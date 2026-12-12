@@ -14,13 +14,14 @@ Rules that hold throughout:
 
 1. **Login.** The author runs `ssh csd3` and completes the two-factor prompt. Every later command reuses that connection.
 2. **Space.** Check free space and file counts on the study's storage before any download. The panel's weights come to about 70 GB in a few dozen files. If `study3`'s storage lacks 100 GB free, the weights go to a new folder `a10_models` in the group's RDS project instead. `A10_MODELS_DIR` names that folder in every job.
-3. **Sync.** Copy the branch's code to `study3` and check every pinned file with `sha256sum -c`, as for A8. The list is the design block's `pins` plus A10's own files.
+3. **Sync.** First check the cluster's copy against the list from `python research/scripts/a10_sync_list.py` (58 files) with `sha256sum -c`, and keep a tar of any file that differs before replacing it, as for A8 (`logs/a8_pre_sync_2026-11-21.tar`). Then copy the branch's files and run `sha256sum -c` again: every line must say OK.
 4. **Downloads** (`slurm_jobs/a10_download.sh`, one job per model, CPU):
    - the five panel models at their pinned revisions, weights and configuration files only (no repository code);
    - LibreFace's expression checkpoint, into the `au_tools` weights folder.
    Each job writes `results/a10/downloads/<model>.json` with every file's sha256. Pull the records; commit them under `research/reproduction/a10/`.
 5. **Prototype manifest and renders** (`slurm_jobs/a10_cpu.sh`, `STEP=manifest`, then `STEP=render`). 56 renders in one tar file on the cluster. Commit the manifest's sha256, not the images.
 6. **Equivalence on CPU** (`STEP=equivalence`, `MODEL=qwen3vl`, then `MODEL=gemma4`). Each job scores the first 12 A3 items (120 cells) with the generic runner and compares them with the locked A3 cells. The draft's rule is the same `correct` value in every cell, and every joint log probability within 0.25 nats.
+   - Resources: an 8B model on CPU takes roughly 10 to 20 s a forward pass and a cell needs about 8, so give each job more cores and time than the script's default, for example `--cpus-per-task=32 --time=10:00:00`. Scoring stays in bfloat16, the study's dtype; Ice Lake has no native bfloat16 arithmetic, so this is slower than float32, but it keeps the cells comparable.
    - Pass: the generic runner is qualified on CPU for that model's family.
    - Fail: no panel model of that family is scored on CPU with the runner. The record says why. The GPU check in Phase 3 decides the GPU route.
 7. **Pixel check** (`STEP=pixels`, one job per panel model, CPU). One noise image: does `strip_pixels` run on this architecture? The record fixes each model's image-free input for V2 (`strip_pixels`, or a mid-grey image where it fails).
