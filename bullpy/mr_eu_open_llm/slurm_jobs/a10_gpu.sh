@@ -36,7 +36,7 @@ N_SHARDS="${N_SHARDS:-1}"
 SHARD="${SLURM_ARRAY_TASK_ID:-0}"
 DTYPE="${DTYPE:-bfloat16}"
 MAX_CELLS="${MAX_CELLS:-}"
-export A10_MODELS_DIR="${A10_MODELS_DIR:?set A10_MODELS_DIR, the folder of the panel weights}"
+export A10_MODELS_DIR="${A10_MODELS_DIR:-}"  # the folder of the panel weights on RDS; needed by panel steps
 
 if [ -n "${VIRTUAL_ENV:-}" ]; then
   PATH="$(printf '%s' "${PATH}" | tr ':' '\n' | grep -vxF "${VIRTUAL_ENV}/bin" | paste -sd: -)"

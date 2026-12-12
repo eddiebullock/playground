@@ -23,7 +23,7 @@ PROJECT_ROOT=~/rds/hpc-work/study3
 ENV_ROOT=~/rds/hpc-work/study2
 MODEL="${MODEL:?set MODEL}"
 TOOLS="${PROJECT_ROOT}/venvs/au_tools"
-export A10_MODELS_DIR="${A10_MODELS_DIR:?set A10_MODELS_DIR, the folder of the panel weights}"
+export A10_MODELS_DIR="${A10_MODELS_DIR:-}"  # the folder of the panel weights on RDS; needed by panel steps
 
 module load miniconda || module load miniconda3 || true
 export CONDA_ENVS_PATH="${ENV_ROOT}/conda_envs"
