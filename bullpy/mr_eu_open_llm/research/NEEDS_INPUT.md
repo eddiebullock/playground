@@ -139,7 +139,9 @@ These only matter at submission. Nothing waits on them.
 - **A10.2: a model panel.** Size series and a third family:
   - Qwen3-VL-2B and -4B, alongside the locked 8B and 32B.
   - Gemma 4 E2B, alongside E4B and 31B.
-  - InternVL3.5-8B, plus one more family at about 8B.
+  - Pixtral-12B (Mistral), a family with its own language model and vision encoder.
+  - InternVL3.5-8B. It is not an independent family: its configuration names Qwen3-8B as its language model (checked 2026-12-13), so beside Qwen3-VL-8B it contrasts the vision side. If only one new family fits, Pixtral comes first.
+  - Revisions and licences (all Apache-2.0, none gated) are in the draft.
   - Each goes through the face-swap test, then the randomised-cue test if it passes. The white-box gates (G2 to G4) are not required, and A10 says why before any data.
   - Cost: about 1 to 2 A100-hours per model for the face-swap test, and 15 to 30 per model for the randomised-cue tests.
 

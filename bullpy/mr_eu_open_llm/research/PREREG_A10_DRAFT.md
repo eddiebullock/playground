@@ -1,0 +1,114 @@
+# DRAFT amendment A10: Molmo2 through the randomised-cue tests, and a model panel
+
+**Status: DRAFT, 2026-12-13. Not frozen.** It freezes only after the author answers NEEDS_INPUT 21 (which parts, which models, and the cluster priority), at the tag `a10-freeze`. No A10 model output exists. The only A10 code so far is the generic runner, `cuealign/hf_runner.py`, smoke-tested on a tiny random checkpoint and on a model with known logits (`tests/test_cuealign_runner.py`). Nothing here changes A1 to A9, their frozen code, or any locked result.
+
+**Written:** 2026-12-13, on the `icml2027` branch.
+**Known at writing:** every locked result of A1 to A9, the A8 face-swap results for Qwen3-VL-32B and Gemma 4 31B, and the exploratory analyses E1 to E5 (DECISIONS 2026-12-13, row 107). The panel below was chosen knowing that both large models passed the face-swap test. No result exists for any panel model.
+**Why:** reviewers at ML venues will say "two small models" (PLAN.md, Section 4, Tier 2). A10 asks whether the dissociation between answers and cue use holds on a third model, at other sizes and in other families.
+
+## Parts
+
+### A10.1 Molmo2 through A4 and A9 (recommended first)
+
+- **What:** Molmo2 (`allenai/Molmo2-O-7B`, the study's pinned copy) scored on A4's renders and A9's Liu renders. A4's frozen design already names Molmo2 as its descriptive model (`scripts/a4_design.py`, `DESCRIPTIVE_MODELS`), and A9 inherits it (`scripts/a9_design.py`). The frozen runners accept it (`--model molmo2`). No code changes.
+- **Why it matters:** Molmo2 passed A1 and A3 (DECISIONS 2026-11-12), so its answers depend on the face, but it fails G2 and G4. Its natural-clip results are locked (RESULTS_REGISTRY). Its randomised-cue result shows directly whether its natural-clip agreement with people reflects shared cue use.
+- **Analysis:** the frozen `a4_analyse` and `a9_analyse`, run once each, after all shards are complete. The Holm family stays Gemma 4 and Qwen3-VL. Molmo2's decision is "Descriptive", as A4's code assigns to any model outside its family.
+- **Consistency check:** in the new summaries, the Gemma 4 and Qwen3-VL entries must equal the locked summaries (`results/a4/summary.json`, `results/a9/summary.json`) value for value. If any differs, the run stops, and the difference is reported before anything else is read.
+- **Descriptive reading, fixed now:** besides "Descriptive", the paper reports what A4's rule would give with G2 and G4 set aside: residual CEA, its interval, R_S and the bound. It is labelled "rule reading without the white-box gates, descriptive". It never enters A4's or A9's decision tables.
+- **Environment:** Molmo2 runs in its own cluster environment (transformers 4.57.3), as in A1 and A3 (`research/reproduction/environment_pinned.yml`).
+
+### A10.2 A model panel
+
+Candidates, with the Hugging Face revisions read on 2026-12-13. At freeze, each is re-pinned and its full weights hashed after download.
+
+| Model | Revision | Licence | Role |
+|---|---|---|---|
+| `Qwen/Qwen3-VL-2B-Instruct` | `89644892e4d85e24eaac8bacfd4f463576704203` | Apache-2.0 | size series with the locked 8B and the A8 32B |
+| `Qwen/Qwen3-VL-4B-Instruct` | `ebb281ec70b05090aa6165b016eac8ec08e71b17` | Apache-2.0 | size series |
+| `google/gemma-4-E2B-it` | `4adf15748de9e1a0097b6274cee9c15836c41c37` | Apache-2.0 | size series with the locked E4B and the A8 31B |
+| `mistral-experimental/pixtral-12b` | `c2756cbbb9422eba9f6c5c439a214b0392dfc998` | Apache-2.0 | a family with its own language model (Mistral) and vision encoder |
+| `OpenGVLab/InternVL3_5-8B-HF` | `741a7d03020411e666c6109218ab71e08151ef86` | Apache-2.0 | a different vision encoder on a Qwen3-8B language model |
+
+None is gated, and all load through transformers without repository code.
+
+**InternVL3.5-8B is not an independent family.** Its configuration names `Qwen3ForCausalLM` as its language model (36 layers, width 4096). Against Qwen3-VL-8B, it contrasts the vision side and multimodal training on a related language model. Pixtral-12B is the independent family. If only one new family fits in the queue, Pixtral comes first.
+
+**Stage A, the face swap.** A3's design without change:
+
+- the same 243 items, partners, apex face crops at 768 by 768, five rotations, prompt, prefill and exact option probabilities;
+- the same statistics, from the frozen `research/scripts/analyse_rotation.py`.
+
+Scoring uses the generic runner. The Holm family is the panel models scored at Stage A. A model passes when its Holm p is below .05 and the lower end of its actor-bootstrap interval is above 0. This is A1's rule.
+
+**The face gate for the panel, fixed now.** A4's frozen gate requires A1, and A1 is not run here (`rq0_status(None, True, "single_face")` is False). So a panel model's face gate is its Stage A pass alone. This is A10's own gate, which is one reason A10's decisions form their own class.
+
+**Stage B, randomised cues.** Each model that passes Stage A is scored on A4's and A9's frozen manifests, task options, rotations (six for basic, four for conversational) and prompt, through the generic runner. It is analysed with the frozen A4 functions:
+
+- the effect matrix, residual CEA, cue-label null, stimulus bootstrap, split-half R_S and the decision rule, with the frozen constants and the ruling on the both-conditions case (DECISIONS 2026-11-12);
+- in code, through `cuealign.cea`, which loads the frozen files at their pinned bytes.
+
+**Gates for Stage B decisions.**
+
+- Required: the Stage A pass; A4's V1 to V4, computed by A4's frozen functions from the model's own cells; and no more than 5 percent of stimuli lost.
+- Not required: G2 to G4. Those checks need per-architecture adapters for activations and token swaps, and none exists for these families. Stage A and V2 (image dependence) show that the image reaches the answer; they do not show which tokens carry it.
+- So Stage B decisions are A10's own: "Aligned (A10)", "Not aligned on these renders (A10)" and "Inconclusive (A10)". They are reported in their own table and never enter A4's or A9's Holm family, headlines or decision tables.
+
+**Holm family for Stage B:** per dataset, the panel models with complete cells, as in A4.
+
+**Open before freeze: the image-free readout for V2.** A4 strips pixel inputs and keeps the image tokens (`scripts/vision_gates.strip_pixels`), which depends on each architecture. The runner-equivalence step below tests whether `strip_pixels` runs on each panel architecture. Where it does not, a mid-grey image of the same size is the image-free input. That is a different operationalisation, and the freeze must fix it per model before any data.
+
+### A10.3 Answers against cues across models (descriptive)
+
+- **Models:** every model with both a face-swap result and a basic_WC residual CEA: the locked Gemma 4 and Qwen3-VL, Molmo2 after A10.1, and the panel models that reach Stage B.
+- **Measures:** the Spearman correlation between each answer-level measure and residual CEA, with a bootstrap interval over models. The answer-level measures are own-face accuracy, the face-swap difference, and the A3 secondary agreement with people.
+- **Status:** descriptive. With five to nine models the interval will be wide. The claim is about what answer measures fail to predict, never a population estimate.
+
+### A10.4 The 32B and 31B models on the A10 path (optional)
+
+Qwen3-VL-32B and Gemma 4 31B through Stage B, with the panel's gates. A8's gated path stays as frozen and deferred. This runs only if the queue is quiet, at about 60 to 100 A100-hours each on two GPUs (PLAN.md).
+
+## The generic runner, and its equivalence check
+
+`cuealign/hf_runner.py` scores as the study does. It imports, rather than copies, the study's prefix tables, joint log probabilities, token appending and last-position logits. It uses the same prefill and the same full forward passes without a key-value cache (DECISIONS 2026-11-04). Only the encoding is new: the processor's own chat template with one image, where the study had one adapter per model. It never runs repository code, and it records each weight file's sha256.
+
+**Before any new model is scored,** the runner must reproduce existing A3 cells of two locked models: Qwen3-VL-8B and Gemma 4 E4B, in their cluster environments.
+
+- **Cells:** the first 12 items by sorted trial id, five rotations, both conditions: 120 cells per model.
+- **Pass:** the same `correct` value in every cell, and every joint log probability within 0.25 nats of the locked value. 0.25 nats is the study's bf16 tolerance (`CACHE_TOLERANCE`, DECISIONS 2026-11-04).
+- **If it fails for one model,** the panel models of that family are not scored with the runner until the reason is found and recorded.
+- **The same job** runs `strip_pixels` once per panel architecture, on a noise image, to settle V2's input (above).
+
+## Relation to A1 to A9
+
+1. No locked verdict changes. A10 never rescues, overturns or qualifies an A1 to A9 decision.
+2. No pooling. A10 estimates are never averaged or meta-analysed with A4 or A9 estimates. Tables may place them side by side, labelled as separate tests.
+3. A10.1 adds a descriptive model to A4 and A9 exactly as their frozen designs allow.
+4. A10.2's decisions are a class of their own (above), because the face gate and the white-box gates differ from A4's.
+
+## Deadline rule
+
+Results not analysed by 19 January 2027 go to the rebuttal and to the NeurIPS or TMLR version. The ICML text is written to stand without them.
+
+## Cost
+
+- **A10.1:** about 22 A100-hours for A4 and 10 for A9, at A4's measured rates.
+- **A10.2:** about 1 to 2 A100-hours per model for Stage A, and 15 to 30 for Stage B at about 8B. Pixtral-12B will cost more, in proportion to size; this has not been measured.
+- **Runner equivalence:** under one hour per model.
+
+**Routes:** `intr` slices from 10 January; `gpu2` for short jobs; CPU partitions from 23 December for the 2B and 4B models, but only after an equivalence check against A100 cells. Nothing is submitted without the author's go-ahead and their own cluster login.
+
+## Freeze checklist
+
+1. The author answers NEEDS_INPUT 21: which parts, which models, and the priority against the social world model runs.
+2. Pin each chosen model: download to RDS, hash the full weights, and record the revision, licence and transformers version.
+3. Write `scripts/a10_design.py` (a design block with its hash, and pins of the frozen files it reuses), `scripts/a10_run.py` (the Stage A and Stage B drivers, built from A3's and A4's frozen inputs with the generic runner), `scripts/a10_analyse.py` (the frozen functions only) and the Slurm scripts, with tests.
+4. Run the equivalence job on the cluster and commit its record.
+5. Fix V2's image-free input per panel model, from that record.
+6. Audit the amendment against A3, A4 and A9; answer the audit; tag `a10-freeze`.
+7. Run A10.1, then A10.2 Stage A, then Stage B for the models that pass. Analyse each part once, after its shards are complete.
+
+**No new recovery study is planned.** Stage B uses A4's estimator, design sizes and decision rule unchanged, and A4's and A9's recoveries validated them. If the freeze changes anything that recovery covered, this point is reopened before the tag.
+
+## Deviations
+
+None yet.
