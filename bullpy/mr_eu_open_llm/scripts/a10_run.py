@@ -215,6 +215,10 @@ def run_equivalence(args: argparse.Namespace) -> Dict[str, Any]:
     items, by_id, partners, face = a3_inputs()
     chosen = items[: a10.EQUIVALENCE["n_items"]]
     locked = {a3_cell_key(r): r for r in read_cells(Path(A3_CELLS.format(m=args.model)))["rows"]}
+    if args.model_dir is None:
+        from scripts.evaluate import resolve_model_path  # the study's own copy of the locked model
+
+        args.model_dir = resolve_model_path(args.model)
     handle = hf_runner.load(args.model_dir, dtype=args.dtype, device=args.device)
     rows = [score_a3_cell(handle, cell, face) for cell in stage_a_cells(chosen, by_id, partners)]
     record = {"model": args.model, "device": handle.device, "dtype": args.dtype, "design_sha256": a10.design_hash(),
@@ -608,7 +612,7 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
         return p
 
     p = common(sub.add_parser("equivalence"), frozen=False)
-    p.add_argument("--model_dir", type=Path, required=True, help="the locked model's own weights folder")
+    p.add_argument("--model_dir", type=Path, default=None, help="default: the study's own copy of the locked model")
     common(sub.add_parser("pixels"), frozen=False)
     sub.add_parser("manifest")
     sub.add_parser("render")

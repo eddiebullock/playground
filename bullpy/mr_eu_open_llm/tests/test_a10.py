@@ -456,3 +456,22 @@ def test_read_rows_refuses_duplicates_partial_lines_and_other_designs(tmp_path):
     other.write_text(json.dumps(dict(row, design_sha256="0" * 64)) + "\n")
     with pytest.raises(SystemExit, match="design hashes"):
         aa.read_rows([other], aa.a3_key, a10.design_hash())
+
+
+def test_fetch_takes_only_the_files_the_runner_reads():
+    from scripts import a10_fetch
+
+    got = a10_fetch.patterns()
+    assert "*.safetensors" in got and "*.json" in got and not any(g.endswith(".py") for g in got)
+
+
+def test_job_scripts_carry_no_account_and_pass_the_freeze_flag():
+    for name in ("a10_cpu.sh", "a10_gpu.sh", "a10_download.sh"):
+        text = (ROOT / "slurm_jobs" / name).read_text(encoding="utf-8")
+        assert "#SBATCH -A" not in text and "SL3" not in text, name
+    gpu = (ROOT / "slurm_jobs" / "a10_gpu.sh").read_text(encoding="utf-8")
+    for step in ("stage_a", "stage_b", "wording", "prototypes"):
+        line = next(l for l in gpu.splitlines() if l.strip().startswith(f"python -m scripts.a10_run {step}"))
+        block = gpu[gpu.index(line):].split(";;")[0]
+        assert "--a10_frozen" in block, step
+    assert all(f in a10.A10_FILES for f in ("slurm_jobs/a10_cpu.sh", "slurm_jobs/a10_gpu.sh", "scripts/a10_fetch.py"))

@@ -35,8 +35,12 @@ _STATED = re.compile(r"Current `design_sha256` of the block below: `([0-9a-f]{64
 
 A10_FILES = (
     "scripts/a10_design.py",
+    "scripts/a10_fetch.py",
     "scripts/a10_run.py",
     "scripts/a10_analyse.py",
+    "slurm_jobs/a10_cpu.sh",
+    "slurm_jobs/a10_gpu.sh",
+    "slurm_jobs/a10_download.sh",
 )
 
 
