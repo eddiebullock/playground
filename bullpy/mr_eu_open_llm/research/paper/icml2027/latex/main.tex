@@ -1,7 +1,7 @@
 %% ICML 2027 submission draft. Anonymous. Built with research/paper/icml2027/build.sh.
 %% Every number carries a registry pointer in a comment: % REG: <section>, <claim>
 %% (research/RESULTS_REGISTRY.md). Exploratory numbers point to research/reproduction/icml_e*.json
-%% and are labelled exploratory in the text (DECISIONS 2026-12-13, row 107).
+%% and are labelled exploratory in the text (DECISIONS 2026-12-13, rows 107 and 108).
 \documentclass{article}
 \usepackage[T1]{fontenc} % Times under XeTeX (tectonic) as under pdflatex
 \usepackage{microtype}
@@ -31,6 +31,7 @@
 
 \newcommand{\CEA}{\mathrm{CEA}}
 \newcommand{\E}{\mathbb{E}}
+\input{tables_generated} % numbers and tables generated from the output files (make_icml_tables.py)
 
 \icmltitlerunning{Beyond Matching Answers: Testing Facial Cue Use in Vision-Language Models}
 
@@ -242,6 +243,7 @@ Face crop & Qwen3-VL & 0.282 & 0.038 & 0.244 (0.212, 0.276)\\
 
 All three models met the face-dependence rule on both inputs (\cref{tab:swap}). With the item's own face Qwen3-VL and Gemma~4 were well above chance, and swapping the face cut their accuracy by 40 and 23 points on the composite input. On a single face crop the two larger models in the same families were face dependent too ($\delta=0.329$ and $0.316$, Holm $P=0.00006$ each, in a family of two). % REG: A8 A3 table
 Dependence is not competence: Molmo2 was at chance with its own face on the composite input (0.163 against 1/6) and below it on the crop (0.072), and it chose ``None of the above'' on 0.579 of real composite cells; it passes because swapped faces pull its accuracy further down. % REG: A1 table; Rows added 2026-11-12, late, A1 share of answers None of the above
+With 243 items from 17 actors the rule detects $\delta$ of \EsevenMDD\ with power 0.80, depending on each model's spread across items, and every observed $\delta$ exceeds its own detectable value by a factor of \EsevenRatio\ (exploratory; \cref{tab:e7}). % REG: E7 (icml_e7_face_swap_sensitivity.json)
 On Gemma~4, the composite left a median of 1.08 image tokens across the face, against 9.01 on the crop (gate: 8), which is why the crop is the input for later stages. % REG: Input delivery, Gemma 4 tokens across the face, median
 People chose the acted label on 0.689 of responses on the same items (actor bootstrap 0.658 to 0.718), and their modal answer was the acted label on 0.881 of items (exploratory). % REG: E2
 
@@ -300,7 +302,8 @@ So a model whose cue effects line up with people's can agree only weakly with th
 
 \subsection{Supporting Tests}
 \label{sec:exp-support}
-Two further preregistered tests are summarised here and reported in \cref{app:support}. \emph{Stimulus edits:} on single faces, region masks and spatial-frequency filters moved each model's option-free judgement in the direction predicted by human studies on other stimuli on 5 of 10 contrasts for Gemma~4 and 4 of 10 for Qwen3-VL, the rest inconclusive; on video, no change of frame order matched a prediction, one opposed it without surviving a stricter threshold, and none was null. \emph{Prior against evidence:} face evidence, not word knowledge alone, moved both models' option-free judgements towards the portrayed emotion on both inputs ($E^*=0.670$ to $1.048$, every interval above zero). % REG: A2 tables; A2 classes after the fill rule; A5 confirmatory analysis (2026-11-14)
+Two further preregistered tests are summarised here and reported in \cref{app:support}. \emph{Stimulus edits:} on single faces, region masks and spatial-frequency filters moved each model's option-free judgement in the direction predicted by human studies on other stimuli on 5 of 10 contrasts for Gemma~4 and 4 of 10 for Qwen3-VL, the rest inconclusive (\cref{tab:a2}). Both models matched three: a mouth mask lowered Happy, a brow mask lowered Angry, and masking the mouth lowered Happy and Disgusted more than masking the eyes did. Gemma~4 also matched both spatial-frequency predictions, and Qwen3-VL an eye mask lowering Sad. On video, no change of frame order matched a prediction, one opposed it without surviving a stricter threshold, and none was null. Descriptively, reordering a clip's eight frames changed the answer on \EsixReorder\ of clips, but a random order departed from the clip's own order no more detectably than two random orders departed from each other, whereas repeating the apex frame, which removes the motion, changed answers more (exploratory; \cref{tab:e6}). % REG: E6 (icml_e6_frame_order.json)
+ \emph{Prior against evidence:} face evidence, not word knowledge alone, moved both models' option-free judgements towards the portrayed emotion on both inputs ($E^*=0.670$ to $1.048$, every interval above zero). % REG: A2 tables; A2 classes after the fill rule; A5 confirmatory analysis (2026-11-14)
 
 % ------------------------------------------------------------------ 6
 \section{Discussion}
