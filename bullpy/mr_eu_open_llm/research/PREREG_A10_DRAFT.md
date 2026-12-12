@@ -3,7 +3,7 @@
 **Status: DRAFT, 2026-12-13. Not frozen.** It freezes only after the author answers NEEDS_INPUT 21 (which parts, which models, and the cluster priority), at the tag `a10-freeze`. No A10 model output exists. The only A10 code so far is the generic runner, `cuealign/hf_runner.py`, smoke-tested on a tiny random checkpoint and on a model with known logits (`tests/test_cuealign_runner.py`). Nothing here changes A1 to A9, their frozen code, or any locked result.
 
 **Written:** 2026-12-13, on the `icml2027` branch.
-**Known at writing:** every locked result of A1 to A9, the A8 face-swap results for Qwen3-VL-32B and Gemma 4 31B, and the exploratory analyses E1 to E5 (DECISIONS 2026-12-13, row 107). The panel below was chosen knowing that both large models passed the face-swap test. No result exists for any panel model.
+**Known at writing:** every locked result of A1 to A9, the A8 face-swap results for Qwen3-VL-32B and Gemma 4 31B, and the exploratory analyses E1 to E5 (DECISIONS 2026-12-13, row 107) and E6 and E7 (row 108). The panel below was chosen knowing that both large models passed the face-swap test. No result exists for any panel model.
 **Why:** reviewers at ML venues will say "two small models" (PLAN.md, Section 4, Tier 2). A10 asks whether the dissociation between answers and cue use holds on a third model, at other sizes and in other families.
 
 ## Parts
@@ -67,6 +67,15 @@ Scoring uses the generic runner. The Holm family is the panel models scored at S
 
 Qwen3-VL-32B and Gemma 4 31B through Stage B, with the panel's gates. A8's gated path stays as frozen and deferred. This runs only if the queue is quiet, at about 60 to 100 A100-hours each on two GPUs (PLAN.md).
 
+### A10.5 Prompt wording on the face-swap test (added 2026-12-13, descriptive)
+
+- **Why:** a reviewer can say that every result comes from one prompt. E5 already shows what option order does to the cue-level statistic, but the instruction's wording has never varied: A1, A3 and A4 all used the frozen six-option prompt (`scripts/prompts.py`, `build_4afc_prompt`).
+- **What:** A3 (single face, exact option probabilities, five rotations, own and swapped face) rerun on the three locked models (Qwen3-VL-8B, Gemma 4 E4B, Molmo2) under two new wordings. Only the instruction lines change. The option block, the answer format, the prefill `EMOTION:` and the scoring stay as frozen.
+- **The wordings, fixed now.** The frozen instruction is "You are performing a 6-alternative forced-choice mental state recognition task." followed by "Analyze video frames only. Choose exactly one label." Wording W1 replaces both lines with "Which of the options below best describes what the person in this image is feeling? Choose exactly one option." Wording W2 replaces both lines with "Look at this person's face. Pick the one label that best matches their state of mind."
+- **Reading:** per model and wording, A3's frozen estimand (delta, sign-flip *P*, actor bootstrap interval), set beside the locked A3 result. The face-dependence reading of A3's rule is reported for each wording, Holm across the three models within a wording. It is descriptive: it never changes the locked A3 verdict or the face gate of any amendment. "Robust to wording" is said only if every model that passed A3 passes under both wordings.
+- **Route:** the frozen A3 runner with a runtime wrapper that swaps the instruction lines and nothing else, with a test that the built prompt differs from the frozen one only in those lines. Molmo2 runs in its own environment, as in A3.
+- **Cost:** A3 took about 1 to 2 A100-hours per model, so about 6 to 12 A100-hours for three models and two wordings.
+
 ## The generic runner, and its equivalence check
 
 `cuealign/hf_runner.py` scores as the study does. It imports, rather than copies, the study's prefix tables, joint log probabilities, token appending and last-position logits. It uses the same prefill and the same full forward passes without a key-value cache (DECISIONS 2026-11-04). Only the encoding is new: the processor's own chat template with one image, where the study had one adapter per model. It never runs repository code, and it records each weight file's sha256.
@@ -93,6 +102,7 @@ Results not analysed by 19 January 2027 go to the rebuttal and to the NeurIPS or
 
 - **A10.1:** about 22 A100-hours for A4 and 10 for A9, at A4's measured rates.
 - **A10.2:** about 1 to 2 A100-hours per model for Stage A, and 15 to 30 for Stage B at about 8B. Pixtral-12B will cost more, in proportion to size; this has not been measured.
+- **A10.5:** about 6 to 12 A100-hours for three models and two wordings.
 - **Runner equivalence:** under one hour per model.
 
 **Routes:** `intr` slices from 10 January; `gpu2` for short jobs; CPU partitions from 23 December for the 2B and 4B models, but only after an equivalence check against A100 cells. Nothing is submitted without the author's go-ahead and their own cluster login.
