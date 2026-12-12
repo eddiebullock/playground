@@ -136,6 +136,7 @@ These only matter at submission. Nothing waits on them.
 - **A10.1 (recommended first): Molmo2 through A4 and A9.** A4's frozen design already names Molmo2 as its descriptive model, so the runner and analysis are unchanged.
   - Molmo2 is at chance on the natural clips yet matches people's answer pattern there as well as Qwen3-VL does (.543 against .549). Its randomised-cue result would show directly whether the natural-clip comparison can be trusted.
   - Cost: about 30 A100-hours. That is three or four one-hour `intr` slices on two to three nodes, or a few ordinary GPU jobs.
+  - It needs no new code. The frozen job scripts already take Molmo2, so once A10 is frozen it is two submissions: `A4_FROZEN=1 MODEL=molmo2 N_SHARDS=12 sbatch --array=0-11 slurm_jobs/study3_a4.sh`, then the same for A9.
 - **A10.2: a model panel.** Size series and a third family:
   - Qwen3-VL-2B and -4B, alongside the locked 8B and 32B.
   - Gemma 4 E2B, alongside E4B and 31B.
@@ -145,13 +146,15 @@ These only matter at submission. Nothing waits on them.
   - Each goes through the face-swap test, then the randomised-cue test if it passes. The white-box gates (G2 to G4) are not required, and A10 says why before any data.
   - Cost: about 1 to 2 A100-hours per model for the face-swap test, and 15 to 30 per model for the randomised-cue tests.
 
+- **A10.5 (added 2026-12-13): prompt wording.** The face-swap test (A3) on the three locked models under two new instruction wordings, fixed in the draft. It answers "is it one prompt?" for the face-dependence result. About 6 to 12 A100-hours.
+
 **When.**
 - The cluster is off until 23 December 00:00 UTC. Its GPU nodes are reserved until 10 January.
 - So most GPU work fits between 10 and 19 January, on a busy free-tier queue. It also shares your one `intr` slot with the social world model runs.
 - Anything not analysed by 19 January goes to the rebuttal and the NeurIPS version. The ICML text is written to stand without it.
 
 **The choice.**
-- (a) Recommended: A10.1, then as much of A10.2 as the queue allows.
+- (a) Recommended: A10.1, then A10.5, then as much of A10.2 as the queue allows.
 - (b) A10.1 only.
 - (c) Neither for ICML.
 
