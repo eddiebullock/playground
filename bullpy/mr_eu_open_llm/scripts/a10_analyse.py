@@ -1,0 +1,716 @@
+"""
+Amendment A10: the analyses. See research/PREREG_A10_DRAFT.md and its design block.
+
+Every statistic is a frozen function, imported: A3's face-swap summary and rule
+(scripts/face_input_validity.py), A4's effect matrices, null, interval, reliability, gates and rule
+(scripts/a4_analyse.py, through cuealign.cea for the rule), A9's analysis of the second sample
+(scripts/a9_analyse.py), and the exploratory E4 and E10 measures (research/scripts/icml_exploratory*.py).
+What is new is only bookkeeping: which models form a family, A10's own labels, and the
+correlation across models of A10.3. Each part is analysed once, after its shards are complete.
+
+  molmo2       A10.1: checks the frozen A4 or A9 summary rerun with Molmo2 against the locked one,
+               and adds Molmo2's rule reading without the white-box gates (descriptive)
+  stage_a      A10.2 Stage A: A3's estimand and rule, Holm across the panel
+  stage_b      A10.2 Stage B: A4's or A9's analysis, A10's gates and labels, Holm across the panel
+  wording      A10.5: A3's estimand under each wording, Holm across the three locked models
+  prototypes   A10.6: prototype accuracy, binomial test, Holm across the models scored
+  classifier   A10.7: the classifier as one subject in A4's and A9's G-computation (descriptive)
+  cross_model  A10.3: answer-level measures against residual CEA across models (descriptive)
+
+Run with single-threaded BLAS (OMP_NUM_THREADS=1 and the like), as the locked A4 analysis was.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+for _p in (ROOT, ROOT / "src", ROOT / "research" / "scripts"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+from scripts import a10_design as a10  # noqa: E402
+
+HUMAN_TRIALS = ROOT / "data/eu_emotions_human_entropy.json"
+A3_SUMMARY = ROOT / "research/reproduction/face_input_validity_summary.json"
+A4_SUMMARY = ROOT / "results/a4/summary.json"
+A9_SUMMARY = ROOT / "results/a9/summary.json"
+A4_MANIFEST = ROOT / "results/a4/manifest.csv"
+A9_MANIFEST = ROOT / "results/a9/manifest.csv"
+A4_HUMAN = ROOT / "research/reproduction/human_au_effects.json"
+A4_CEILING = ROOT / "research/reproduction/a4_human_ceiling.json"
+A4_RECOVERY = ROOT / "research/reproduction/a4_recovery.json"
+A9_HUMAN = ROOT / "research/reproduction/a9_human_target.json"
+A9_CEILING = ROOT / "research/reproduction/a9_human_ceiling.json"
+A9_RECOVERY = ROOT / "research/reproduction/a9_recovery.json"
+DETECTOR = ROOT / "research/reproduction/a4_v1_pilot.csv"
+SNOEK_ZIP = ROOT / "data/external/snoek_au/au_emotion_data.zip"
+E4_OUTPUT = ROOT / "research/reproduction/icml_e4_answer_metrics.json"
+E10_OUTPUT = ROOT / "research/reproduction/icml_e10_stage2_residual.json"
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def load_json(path: Path) -> Any:
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def write(part: str, payload: Mapping[str, Any], output: Optional[Path] = None) -> Path:
+    out = output or a10.output_dir("summary") / f"{part}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(payload, indent=1, default=float) + "\n", encoding="utf-8")
+    print(out, sha256(out))
+    return out
+
+
+def header(part: str, inputs: Iterable[Path]) -> Dict[str, Any]:
+    return {"amendment": "A10", "part": part, "design_sha256": a10.design_hash(), "code_sha256": a10.own_code_sha256(),
+            "input_sha256": {Path(p).as_posix(): sha256(p) for p in inputs if Path(p).exists()},
+            "class": "A10's own decisions, never pooled with A1 to A9; descriptive where the draft says so"}
+
+
+# --------------------------------------------------------------------------
+# Reading cells
+# --------------------------------------------------------------------------
+
+
+def shard_paths(folder: Path, model: str) -> List[Path]:
+    """Scored shards of one model: cells_<model>_<digits>.jsonl, nothing else."""
+    prefix = f"cells_{model}_"
+    return sorted(p for p in Path(folder).glob(f"{prefix}*.jsonl") if p.stem[len(prefix):].isdigit())
+
+
+def read_rows(paths: Sequence[Path], key: Callable[[Mapping[str, Any]], tuple], expected_hash: str) -> List[Dict[str, Any]]:
+    """Rows of every shard, each cell once, each carrying the A10 design hash."""
+    from scripts.face_input_validity import read_cells
+
+    rows: List[Dict[str, Any]] = []
+    seen = set()
+    for path in paths:
+        state = read_cells(path)
+        if state["n_partial_dropped"]:
+            raise SystemExit(f"{path} ends in a partial line: its shard did not finish.")
+        for row in state["rows"]:
+            k = key(row)
+            if k in seen:
+                raise SystemExit(f"Cell {k} appears twice.")
+            seen.add(k)
+            rows.append(row)
+    hashes = {r.get("design_sha256") for r in rows}
+    if rows and hashes != {expected_hash}:
+        raise SystemExit(f"Cells carry design hashes {sorted(map(str, hashes))[:3]}, not {expected_hash}.")
+    return rows
+
+
+def require_complete(rows: Sequence[Mapping[str, Any]], planned: Iterable[tuple], key: Callable, what: str) -> None:
+    have = {key(r) for r in rows}
+    missing = [k for k in planned if k not in have]
+    if missing:
+        raise SystemExit(f"{what}: {len(missing)} planned cells are missing (first {missing[0]}). Analyse once, when complete.")
+
+
+def a3_key(r: Mapping[str, Any]) -> tuple:
+    return (r["trial_id"], r["rotation"], r["condition"])
+
+
+def render_key(r: Mapping[str, Any]) -> tuple:
+    return (r["stim_id"], r["task"], r["rotation"], r["readout"])
+
+
+# --------------------------------------------------------------------------
+# A10.1: Molmo2 through A4 and A9
+# --------------------------------------------------------------------------
+
+
+def differences(new: Any, old: Any, path: str = "") -> List[str]:
+    """Every place where two JSON values differ, exactly (floats too)."""
+    if isinstance(old, dict):
+        if not isinstance(new, dict):
+            return [path or "/"]
+        out = []
+        for k in sorted(set(old) | set(new)):
+            if k not in new or k not in old:
+                out.append(f"{path}/{k}")
+            else:
+                out += differences(new[k], old[k], f"{path}/{k}")
+        return out
+    if isinstance(old, list):
+        if not isinstance(new, list) or len(new) != len(old):
+            return [path]
+        out = []
+        for i, (a, b) in enumerate(zip(new, old)):
+            out += differences(a, b, f"{path}/{i}")
+        return out
+    if isinstance(old, float) and isinstance(new, float) and np.isnan(old) and np.isnan(new):
+        return []
+    return [] if new == old else [path]
+
+
+def consistency(new: Mapping[str, Any], locked: Mapping[str, Any], amendment: str) -> List[str]:
+    """The draft's check: the locked models' entries equal the locked summary value for value."""
+    if amendment == "a4":
+        out = differences({k: new[k] for k in ("design_sha256", "statistic", "human_reference", "detector")},
+                          {k: locked[k] for k in ("design_sha256", "statistic", "human_reference", "detector")})
+        for dataset, by_model in locked["datasets"].items():
+            for model, entry in by_model.items():
+                out += differences(new["datasets"][dataset].get(model), entry, f"/datasets/{dataset}/{model}")
+        for model, entry in locked["models"].items():
+            out += differences(new["models"].get(model), entry, f"/models/{model}")
+        return out
+    out = []
+    for key in locked:
+        if key == "models":
+            for model, entry in locked["models"].items():
+                out += differences(new["models"].get(model), entry, f"/models/{model}")
+        elif key not in ("input_sha256", "code_sha256"):
+            out += differences(new.get(key), locked[key], f"/{key}")
+    return out
+
+
+def rule_reading(entries: Mapping[str, Mapping[str, Any]], model: str, statistic: str) -> Dict[str, Any]:
+    """A4's rule for a descriptive model with G2 to G4 set aside. Its p is Holm-adjusted over the
+    dataset's models as if it were a third member; the locked models' decisions are untouched."""
+    from cuealign import cea
+
+    names = sorted(entries)
+    adjusted = dict(zip(names, cea.holm([entries[m][statistic]["p_cue"] for m in names])))
+    entry = entries[model]
+    block = entry[statistic]
+    gates = {k: v for k, v in entry["gates"].items() if k != "g2_g4"}
+    outcome = cea.decide(gates, entry["p_signal"], adjusted[model], block["cfa"], block["ci"], block["r_s"])
+    return {"label": a10.DESIGN["molmo2"]["rule_reading"], "outcome": outcome, "p_holm_as_third_member": adjusted[model],
+            "gates_used": gates, "value": block["cfa"], "ci": block["ci"], "r_s": block["r_s"],
+            "bound": cea.constants()["bound"],
+            "upper_over_sqrt_r_s": (block["ci"][1] / np.sqrt(block["r_s"])) if block["r_s"] > 0 else None}
+
+
+def run_molmo2(args: argparse.Namespace) -> Dict[str, Any]:
+    locked = load_json(A4_SUMMARY if args.amendment == "a4" else A9_SUMMARY)
+    new = load_json(args.summary)
+    diffs = consistency(new, locked, args.amendment)
+    payload = header("molmo2", [args.summary, A4_SUMMARY, A9_SUMMARY])
+    payload.update(amendment=args.amendment, consistency={"n_differences": len(diffs), "differences": diffs[:50],
+                                                          "pass": not diffs})
+    if diffs:
+        payload["note"] = "The rerun differs from the locked summary. Nothing else is read."
+        write(f"molmo2_{args.amendment}", payload, args.output)
+        raise SystemExit(f"{len(diffs)} differences from the locked summary, first {diffs[0]}")
+    if args.amendment == "a4":
+        statistic = new["statistic"]
+        payload["molmo2"] = {ds: {"decision": by_model["molmo2"]["decision"],
+                                  "rule_reading_descriptive": rule_reading(by_model, "molmo2", statistic)}
+                             for ds, by_model in new["datasets"].items() if "molmo2" in by_model}
+        payload["headline"] = new["models"].get("molmo2", {}).get("headline")
+    else:
+        statistic = new["statistic"]
+        payload["molmo2"] = {"liu_WC": {"decision": new["models"]["molmo2"]["decision"],
+                                        "rule_reading_descriptive": rule_reading(new["models"], "molmo2", statistic)}}
+    write(f"molmo2_{args.amendment}", payload, args.output)
+    return payload
+
+
+# --------------------------------------------------------------------------
+# A10.2 Stage A, and A10.5: A3's estimand and rule
+# --------------------------------------------------------------------------
+
+
+def a3_planned(items: Sequence[str]) -> List[tuple]:
+    """Every A3 cell of the items: five rotations, own and swapped face."""
+    return [(t, r, c) for t in items for r in a10.STAGE_A["rotations"] for c in a10.STAGE_A["conditions"]]
+
+
+def a3_family(cells: Mapping[str, Sequence[Mapping[str, Any]]], human: Mapping[str, Any]) -> Dict[str, Dict[str, Any]]:
+    """A3's summary of each model, then A3's rule with Holm over the models given."""
+    from scripts import face_input_validity as fiv
+
+    return fiv.decide({m: fiv.summarise_model(rows, human) for m, rows in cells.items()})
+
+
+def a3_items() -> List[str]:
+    """A3's 243 items: manifest trials whose human entry has six options (run.load_items's rule)."""
+    human = load_json(HUMAN_TRIALS)["trials"]
+    trials = load_json(ROOT / "data/eu_emotions_full_manifest.json")["trials"]
+    return sorted(str(t["trial_id"]) for t in trials
+                  if human.get(str(t["trial_id"])) and len(human[str(t["trial_id"])].get("human_options", [])) == 6)
+
+
+def run_stage_a(args: argparse.Namespace) -> Dict[str, Any]:
+    human = load_json(HUMAN_TRIALS)["trials"]
+    expected = a3_items()
+    folder = a10.output_dir("stage_a")
+    cells, inputs = {}, [HUMAN_TRIALS]
+    for model in a10.PANEL_MODELS:
+        paths = shard_paths(folder, model)
+        if not paths:
+            continue
+        rows = read_rows(paths, a3_key, a10.design_hash())
+        trial_ids = sorted({r["trial_id"] for r in rows})
+        require_complete(rows, a3_planned(expected), a3_key, f"Stage A {model}")
+        if trial_ids != expected:
+            raise SystemExit(f"Stage A {model}: items differ from A3's.")
+        cells[model] = rows
+        inputs += paths
+    decided = a3_family(cells, human)
+    payload = header("stage_a", inputs)
+    payload.update(family=sorted(cells), rule=a10.STAGE_A["rule"],
+                   models={m: {**entry, "stage_a_pass": entry["vision_dependent"]} for m, entry in decided.items()})
+    write("stage_a", payload, args.output)
+    return payload
+
+
+def run_wording(args: argparse.Namespace) -> Dict[str, Any]:
+    human = load_json(HUMAN_TRIALS)["trials"]
+    locked = load_json(A3_SUMMARY)
+    folder = a10.output_dir("wording")
+    payload = header("wording", [HUMAN_TRIALS, A3_SUMMARY])
+    by_wording = {}
+    for wording in ("W1", "W2"):
+        cells = {}
+        for model in a10.WORDINGS["models"]:
+            path = folder / f"cells_{model}_{wording}.jsonl"
+            if path.exists():
+                rows = read_rows([path], a3_key, a10.design_hash())
+                require_complete(rows, a3_planned(a3_items()), a3_key, f"{model} {wording}")
+                cells[model] = rows
+                payload["input_sha256"][path.name] = sha256(path)
+        decided = a3_family(cells, human) if cells else {}
+        by_wording[wording] = {m: {"delta": e["delta_real_minus_mismatch"], "ci": e["delta_ci_actor_bootstrap"],
+                                   "p_holm": e["p_delta_holm"], "face_dependent": e["vision_dependent"],
+                                   "accuracy_real": e["accuracy_real"],
+                                   "locked_a3": {"delta": locked[m]["delta_real_minus_mismatch"],
+                                                 "face_dependent": locked[m]["vision_dependent"]}}
+                               for m, e in decided.items()}
+    complete = all(set(by_wording[w]) == set(a10.WORDINGS["models"]) for w in by_wording)
+    passed_a3 = [m for m in a10.WORDINGS["models"] if locked[m]["vision_dependent"]]
+    robust = complete and all(by_wording[w][m]["face_dependent"] for w in by_wording for m in passed_a3)
+    payload.update(wordings=by_wording, complete=complete, models_that_passed_a3=passed_a3,
+                   robust_to_wording=robust if complete else None, family=a10.WORDINGS["family"])
+    write("wording", payload, args.output)
+    return payload
+
+
+# --------------------------------------------------------------------------
+# A10.2 Stage B: A4's and A9's analyses with A10's gates and labels
+# --------------------------------------------------------------------------
+
+
+def apply_a10_rule(results: Dict[str, Dict[str, Any]], gates: Mapping[str, Mapping[str, Any]], statistic: str) -> None:
+    """Holm across the panel models given, then A4's rule (with the 2026-11-12 ruling) under A10's labels."""
+    from cuealign import cea
+
+    names = sorted(results)
+    adjusted = dict(zip(names, cea.holm([results[m][statistic]["p_cue"] for m in names]))) if names else {}
+    for model, entry in results.items():
+        block = entry[statistic]
+        entry["statistic"] = statistic
+        entry["p_holm"] = adjusted[model]
+        entry["gates"] = {**dict(gates[model]), "clips_kept": entry.get("lost_ok") is True}
+        entry["outcome"] = cea.decide(entry["gates"], entry["p_signal"], entry["p_holm"], block["cfa"], block["ci"], block["r_s"])
+        entry["decision"] = a10.a10_label(entry["outcome"])
+
+
+def stage_a_passes(path: Optional[Path] = None) -> Dict[str, bool]:
+    summary = load_json(path or a10.output_dir("summary") / "stage_a.json")
+    if summary.get("design_sha256") != a10.design_hash():
+        raise SystemExit("The Stage A summary was not made on this design.")
+    return {m: bool(e["stage_a_pass"]) for m, e in summary["models"].items()}
+
+
+def stage_b_rows(amendment: str, model: str, manifest: Sequence[Mapping[str, Any]]) -> Tuple[List[Dict[str, Any]], List[Path]]:
+    from scripts import a10_run
+
+    paths = shard_paths(a10.output_dir(f"stage_b_{amendment}"), model)
+    rows = read_rows(paths, render_key, a10.design_hash())
+    planned = [render_key(c) for c in a10_run.stage_b_cells(amendment, manifest, 0, 1)]
+    require_complete(rows, planned, render_key, f"Stage B {amendment} {model}")
+    return rows, paths
+
+
+def run_stage_b(args: argparse.Namespace) -> Dict[str, Any]:
+    import pandas as pd
+
+    from scripts import a4_analyse as an
+    from scripts import a4_design as d
+
+    passes = stage_a_passes()
+    detector = an.detector_gate(pd.read_csv(DETECTOR, keep_default_na=False).to_dict("records"))
+    payload = header(f"stage_b_{args.amendment}", [DETECTOR, a10.output_dir("summary") / "stage_a.json"])
+    results_by: Dict[str, Dict[str, Any]] = {}
+    if args.amendment == "a4":
+        d.check_manifest(A4_MANIFEST)
+        statistic = an.confirmatory_statistic(A4_RECOVERY, d.design_hash())
+        manifest = pd.read_csv(A4_MANIFEST).to_dict("records")
+        store, ceiling = load_json(A4_HUMAN), load_json(A4_CEILING)["datasets"]
+        import human_au_effects as hae
+
+        frames, _ = hae.load_zip(SNOEK_ZIP)
+        cells = {}
+        for model in a10.PANEL_MODELS:
+            if passes.get(model) and shard_paths(a10.output_dir("stage_b_a4"), model):
+                cells[model], paths = stage_b_rows("a4", model, manifest)
+                payload["input_sha256"].update({p.name: sha256(p) for p in paths})
+        for dataset in d.DATASETS:
+            task = d.TASK_OF[dataset]
+            frame, label_col = frames[dataset]
+            human_table = an.human_stimulus_table(frame, d.HUMAN_LABELS[task], label_col)
+            results = {m: an.analyse_dataset(cells[m], manifest, dataset, store, ceiling) for m in cells}
+            gates = {}
+            for model, entry in results.items():
+                responses = an.stimulus_responses(cells[model], task)
+                chosen = [r for r in manifest if r["set"] == "main" and r["dataset"] == dataset and r["stim_id"] in responses]
+                P = np.vstack([responses[r["stim_id"]] for r in chosen])
+                entry["behaviour"] = an.behaviour_metrics(P, np.vstack([human_table[r["cfg"]] for r in chosen]))
+                gates[model] = {"stage_a": passes[model],
+                                **an.validity_gate(P, entry["replicate"], an.image_rms(cells[model], task), detector)}
+            apply_a10_rule(results, gates, statistic)
+            results_by[dataset] = results
+        payload.update(statistic=statistic, detector=detector, datasets=results_by)
+    else:
+        from scripts import a9_analyse as a9an
+        from scripts import a9_design as a9
+
+        a9.check_manifest(A9_MANIFEST)
+        statistic, design, _r_star = a9an.recovery_choice(A9_RECOVERY)
+        manifest = pd.read_csv(A9_MANIFEST).to_dict("records")
+        store, ceiling = load_json(A9_HUMAN), load_json(A9_CEILING)["datasets"]
+        human_table, status = a9an.human_configuration_table()
+        results, gates = {}, {}
+        for model in a10.PANEL_MODELS:
+            if not (passes.get(model) and shard_paths(a10.output_dir("stage_b_a9"), model)):
+                continue
+            rows, paths = stage_b_rows("a9", model, manifest)
+            payload["input_sha256"].update({p.name: sha256(p) for p in paths})
+            entry, P = a9an.analyse_model(rows, manifest, store, ceiling, human_table if human_table is not None else status, design)
+            gates[model] = {"stage_a": passes[model],
+                            **an.validity_gate(P, entry["replicate"], an.image_rms(rows, a9.TASK), detector)}
+            results[model] = entry
+        apply_a10_rule(results, gates, statistic)
+        payload.update(statistic=statistic, design=design, behaviour_status=status, detector=detector,
+                       datasets={a9.DATASET: results})
+    write(f"stage_b_{args.amendment}", payload, args.output)
+    return payload
+
+
+# --------------------------------------------------------------------------
+# A10.6: the prototypes
+# --------------------------------------------------------------------------
+
+
+def prototype_reading(P: Mapping[str, np.ndarray], manifest: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
+    """Accuracy over the 48 prototype renders, per emotion, and the neutral faces' abstain check."""
+    from scipy.stats import binomtest
+
+    from scripts import a4_design as d
+
+    options = list(d.OPTIONS[a10.PROTOTYPES["task"]])
+    rule = a10.PROTOTYPES["rule"]
+
+    def top(p: np.ndarray) -> Optional[str]:
+        best = np.flatnonzero(p == p.max())
+        return options[int(best[0])] if len(best) == 1 else None  # ties count as wrong
+
+    protos = [r for r in manifest if r["set"] == "prototype"]
+    missing = [r["stim_id"] for r in manifest if r["stim_id"] not in P]
+    if missing:
+        raise SystemExit(f"{len(missing)} renders have no complete response.")
+    correct = {r["stim_id"]: top(P[r["stim_id"]]) == r["target"] for r in protos}
+    per_emotion = {}
+    for label in sorted(a10.PROTOTYPES["aus"]):
+        mine = [r for r in protos if r["prototype"] == label]
+        per_emotion[label] = {"identities_correct": int(sum(correct[r["stim_id"]] for r in mine)), "identities": len(mine),
+                              "mean_p_target": float(np.mean([P[r["stim_id"]][options.index(r["target"])] for r in mine]))}
+    k, n = int(sum(correct.values())), len(protos)
+    neutral = [r for r in manifest if r["set"] == "neutral"]
+    return {"accuracy": k / n, "n_correct": k, "n": n, "chance": 1 / rule["chance_denominator"],
+            "p_binomial": float(binomtest(k, n, 1 / rule["chance_denominator"], alternative="greater").pvalue),
+            "per_emotion": per_emotion,
+            "emotions_read": int(sum(v["identities_correct"] >= rule["min_identities"] for v in per_emotion.values())),
+            "neutral_abstain_share": float(np.mean([top(P[r["stim_id"]]) == d.ABSTAIN for r in neutral])) if neutral else None}
+
+
+def run_prototypes(args: argparse.Namespace) -> Dict[str, Any]:
+    import pandas as pd
+
+    from cuealign import cea
+    from scripts import a4_analyse as an
+    from scripts import a4_design as d
+
+    manifest_path = a10.output_dir("prototypes") / "manifest.csv"
+    manifest = pd.read_csv(manifest_path).to_dict("records")
+    payload = header("prototypes", [manifest_path])
+    readings = {}
+    for model in (*a10.LOCKED_MODELS, *a10.PANEL_MODELS):
+        path = a10.output_dir("prototypes") / f"cells_{model}.jsonl"
+        if not path.exists():
+            continue
+        rows = read_rows([path], render_key, a10.design_hash())
+        payload["input_sha256"][path.name] = sha256(path)
+        readings[model] = prototype_reading(an.stimulus_responses(rows, a10.PROTOTYPES["task"]), manifest)
+    names = sorted(readings)
+    adjusted = dict(zip(names, cea.holm([readings[m]["p_binomial"] for m in names]))) if names else {}
+    rule = a10.PROTOTYPES["rule"]
+    for model, entry in readings.items():
+        entry["p_holm"] = adjusted[model]
+        entry["reads_prototypes"] = bool(entry["p_holm"] < rule["alpha"] and entry["emotions_read"] >= rule["min_prototypes"])
+    classifier = classifier_rows()
+    if classifier is not None:
+        options = list(d.OPTIONS["basic"])
+        P = {r["stim_id"]: np.array(a10.classifier_options(r["probabilities"], options))
+             for r in classifier if r["source"] == "prototype" and r["face_found"]}
+        lost = [r["stim_id"] for r in manifest if r["stim_id"] not in P]
+        entry = {"faces_not_found": lost}
+        if not lost:
+            entry.update(prototype_reading(P, manifest))
+            entry["note"] = "an anchor, outside the Holm family; its p is unadjusted"
+        payload["classifier"] = entry
+    payload.update(models=readings, family="the vision-language models scored; the classifier is reported apart")
+    write("prototypes", payload, args.output)
+    return payload
+
+
+# --------------------------------------------------------------------------
+# A10.7: the classifier anchor
+# --------------------------------------------------------------------------
+
+
+def classifier_rows() -> Optional[List[Dict[str, Any]]]:
+    folder = a10.output_dir("classifier")
+    paths = sorted(p for p in folder.glob("scores_*.jsonl") if p.stem[len("scores_"):].isdigit()) if folder.exists() else []
+    if not paths:
+        return None
+    return read_rows(paths, lambda r: (r["source"], r["stim_id"]), a10.design_hash())
+
+
+def anchor_estimate(P: np.ndarray, X_au: np.ndarray, gender: np.ndarray, lam: float, human: np.ndarray, seed: int) -> Dict[str, Any]:
+    from scripts import a4_analyse as an
+
+    out = an.estimate(P, X_au, gender, lam, human, rng=np.random.default_rng(seed))
+    out.pop("tau")
+    return out
+
+
+def run_classifier(args: argparse.Namespace) -> Dict[str, Any]:
+    import pandas as pd
+
+    from scripts import a4_analyse as an
+    from scripts import a4_design as d
+    from scripts import a9_analyse as a9an
+    from scripts import a9_design as a9
+
+    rows = classifier_rows()
+    if rows is None:
+        raise SystemExit("No classifier scores.")
+    d.check_manifest(A4_MANIFEST)
+    a9.check_manifest(A9_MANIFEST)
+    options = list(d.OPTIONS["basic"])
+    soft = {(r["source"], r["stim_id"]): np.array(a10.classifier_options(r["probabilities"], options))
+            for r in rows if r["face_found"]}
+    hard = {(r["source"], r["stim_id"]): np.array(a10.hard_choice(r["probabilities"], options))
+            for r in rows if r["face_found"]}
+    payload = header("classifier", [A4_HUMAN, A9_HUMAN])
+    payload.update(classifier=a10.CLASSIFIER["name"], readouts={"soft": a10.CLASSIFIER["probabilities"],
+                                                                "hard": a10.CLASSIFIER["sensitivity"]})
+    manifest4 = pd.read_csv(A4_MANIFEST).to_dict("records")
+    store4 = load_json(A4_HUMAN)
+    datasets: Dict[str, Any] = {}
+    for dataset in ("basic_WC", "basic_EA"):
+        main = [r for r in manifest4 if r["set"] == "main" and r["dataset"] == dataset]
+        kept = [r for r in main if ("a4", r["stim_id"]) in soft]
+        _ids, X_au, gender = an.design(kept)
+        human, lam = an.human_matrix(store4, dataset)
+        entry: Dict[str, Any] = {"n_main": len(main), "share_lost": 1 - len(kept) / len(main)}
+        entry["lost_ok"] = entry["share_lost"] <= a10.CLASSIFIER["max_lost_share"]
+        for name, table in (("soft", soft), ("hard", hard)):
+            P = np.vstack([table[("a4", r["stim_id"])] for r in kept])
+            entry[name] = anchor_estimate(P, X_au, gender, lam, human, d.SEED)
+        datasets[dataset] = entry
+    statistic, design, _ = a9an.recovery_choice(A9_RECOVERY)
+    manifest9 = pd.read_csv(A9_MANIFEST).to_dict("records")
+    store9 = load_json(A9_HUMAN)
+    entry = {"design": design}
+    for name, table in (("soft", soft), ("hard", hard)):
+        responses = {stim: p for (source, stim), p in table.items() if source == "a9"}
+        kept, P, gender, lost, _per_face = a9an.configuration_responses(responses, manifest9, design)
+        _ids, X_au, _g = an.design(kept)
+        human, lam = an.human_matrix(store9, a9.DATASET)
+        entry.update(share_lost=lost, lost_ok=lost <= a10.CLASSIFIER["max_lost_share"])
+        entry[name] = anchor_estimate(P, X_au, gender, lam, human, a9.SEED)
+    datasets[a9.DATASET] = entry
+    payload.update(statistic="residual", datasets=datasets,
+                   note="descriptive: a reference point on the residual CEA scale, with no gates and no decision")
+    write("classifier", payload, args.output)
+    return payload
+
+
+# --------------------------------------------------------------------------
+# A10.3: answers against cues across models
+# --------------------------------------------------------------------------
+
+
+def spearman(x: Sequence[float], y: Sequence[float]) -> float:
+    from scipy.stats import spearmanr
+
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    if len(x) < 3 or np.ptp(x) == 0 or np.ptp(y) == 0:
+        return float("nan")
+    return float(spearmanr(x, y)[0])
+
+
+def across_models(table: Mapping[str, Mapping[str, float]], measure: str, cea_key: str, draws: int, seed: int) -> Dict[str, Any]:
+    """Spearman correlation across models, with a percentile bootstrap over models."""
+    names = sorted(m for m, row in table.items() if row.get(measure) is not None and row.get(cea_key) is not None)
+    x = np.array([table[m][measure] for m in names], float)
+    y = np.array([table[m][cea_key] for m in names], float)
+    out: Dict[str, Any] = {"models": names, "n": len(names)}
+    if len(names) < a10.CROSS_MODEL["min_models"]:
+        out["rho"] = None
+        out["note"] = f"fewer than {a10.CROSS_MODEL['min_models']} models: not reported"
+        return out
+    rng = np.random.default_rng(seed)
+    boot = []
+    for _ in range(draws):
+        i = rng.integers(0, len(names), len(names))
+        boot.append(spearman(x[i], y[i]))
+    boot = np.asarray(boot)
+    out.update(rho=spearman(x, y), ci=[float(v) for v in np.nanquantile(boot, [0.025, 0.975])],
+               draws_undefined=int(np.isnan(boot).sum()))
+    return out
+
+
+def answer_measures(rows: Sequence[Mapping[str, Any]], human_trials: Mapping[str, Any]) -> Dict[str, float]:
+    """E4's answer-level measures on a model's own-face crop cells (frozen E4 code)."""
+    import icml_exploratory as ie
+
+    a3 = ie.frozen_a3()
+    ids3, R, _, _, real_items, _ = ie.a3_matrices(rows, a3)
+    by_item: Dict[str, List[Mapping[str, Any]]] = {}
+    for row in rows:
+        if row["status"] == "ok" and row["condition"] == "real" and row["trial_id"] in real_items:
+            by_item.setdefault(row["trial_id"], []).append(row)
+    dists = np.array([ie.softmax_mean(by_item[k], human_trials[k]["human_options"]) for k in ids3])
+    metrics = ie.answer_metrics(
+        dists, ie.human_matrix(human_trials, ids3),
+        np.array([human_trials[k]["human_options"].index(human_trials[k]["human_target_label"]) for k in ids3]),
+        R.mean(axis=0), [ie.actor_of(k) for k in ids3], [human_trials[k]["human_options"] for k in ids3])
+    return {k: metrics[k]["value"] for k in ("r_p_acted_label", "mean_js_divergence_bits", "modal_agreement",
+                                             "error_consistency")}
+
+
+def crop_pattern_scores(cells: Mapping[str, Sequence[Mapping[str, Any]]]) -> Dict[str, float]:
+    """E10(b)'s residualised pattern score on each model's crop cells (frozen E10 code).
+
+    E10 reads A3 cells from a fixed path pattern; here it reads the merged A10 cells instead,
+    written to a scratch folder, by pointing that pattern there for the call."""
+    import tempfile
+
+    import icml_exploratory as ie
+    import icml_exploratory_e8_e11 as e811
+
+    if not cells:
+        return {}
+    scc, scf = e811.stage2_modules()
+    an = e811.frozen_a4()
+    human = scc.load_human(ie.HUMAN)
+    human_trials = ie.human_trials()
+    ids, tables = e811.stage2_tables(scc, scf, human)
+    lam = scc.choose_lambda(scc.build_design(human, tables["composite"]))
+    out = {}
+    original = ie.A3_CELLS
+    with tempfile.TemporaryDirectory() as tmp:
+        for model, rows in cells.items():
+            path = Path(tmp) / f"cells_{model}.jsonl"
+            path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+        try:
+            ie.A3_CELLS = str(Path(tmp) / "cells_{m}.jsonl")
+            for model in cells:
+                table, complete = e811.crop_responses(model, human_trials, scc)
+                kept = [t for t in ids if t in set(complete)]
+                part = e811.stage2_run(scf, human, table, kept, tables["composite"], lam, an.remove_common, scc._pearson)
+                out[model] = float(part["residual"]["score"])
+        finally:
+            ie.A3_CELLS = original
+    return out
+
+
+def run_cross_model(args: argparse.Namespace) -> Dict[str, Any]:
+    human_trials = load_json(HUMAN_TRIALS)["trials"]
+    locked_a3, a4, e4, e10 = load_json(A3_SUMMARY), load_json(A4_SUMMARY), load_json(E4_OUTPUT), load_json(E10_OUTPUT)
+    inputs = [A3_SUMMARY, A4_SUMMARY, E4_OUTPUT, E10_OUTPUT]
+    table: Dict[str, Dict[str, Any]] = {}
+    for model in a10.LOCKED_MODELS:
+        e = locked_a3[model]
+        row = {"source": "locked A3, A4, E4 and E10", "accuracy_real": e["accuracy_real"],
+               "delta_real_minus_mismatch": e["delta_real_minus_mismatch"],
+               "rho_ptarget_human": e["secondary"]["rho_ptarget_human"],
+               "crop_residual_pattern_score": e10["models"][model]["crop_input_A3"]["residual"]["score"]}
+        row.update({k: e4["single_face_A3"][model][k]["value"] for k in ("r_p_acted_label", "mean_js_divergence_bits",
+                                                                          "modal_agreement", "error_consistency")})
+        for dataset in a10.CROSS_MODEL["cea"]:
+            entry = a4["datasets"][dataset].get(model)
+            row[f"{dataset}_residual_cea"] = entry["residual"]["cfa"] if entry else None
+        table[model] = row
+    molmo = a10.output_dir("summary") / "molmo2_a4.json"
+    if molmo.exists() and load_json(molmo)["consistency"]["pass"]:
+        rerun = load_json(args.molmo2_a4_summary)
+        for dataset in a10.CROSS_MODEL["cea"]:
+            table["molmo2"][f"{dataset}_residual_cea"] = rerun["datasets"][dataset]["molmo2"]["residual"]["cfa"]
+        inputs += [molmo, args.molmo2_a4_summary]
+    stage_a = a10.output_dir("summary") / "stage_a.json"
+    stage_b = a10.output_dir("summary") / "stage_b_a4.json"
+    if stage_a.exists():
+        sa = load_json(stage_a)
+        sb = load_json(stage_b)["datasets"] if stage_b.exists() else {}
+        inputs += [stage_a, stage_b]
+        panel_cells = {}
+        for model, e in sa["models"].items():
+            rows = read_rows(shard_paths(a10.output_dir("stage_a"), model), a3_key, a10.design_hash())
+            panel_cells[model] = rows
+            row = {"source": "A10 Stage A and B", "accuracy_real": e["accuracy_real"],
+                   "delta_real_minus_mismatch": e["delta_real_minus_mismatch"],
+                   "rho_ptarget_human": e["secondary"]["rho_ptarget_human"], **answer_measures(rows, human_trials)}
+            for dataset in a10.CROSS_MODEL["cea"]:
+                entry = sb.get(dataset, {}).get(model)
+                row[f"{dataset}_residual_cea"] = entry["residual"]["cfa"] if entry else None
+            table[model] = row
+        for model, score in crop_pattern_scores(panel_cells).items():
+            table[model]["crop_residual_pattern_score"] = score
+    payload = header("cross_model", inputs)
+    draws, seed = a10.CROSS_MODEL["bootstrap_draws"], a10.SEED
+    payload.update(table=table, correlations={
+        dataset: {m: across_models(table, m, f"{dataset}_residual_cea", draws, seed) for m in a10.CROSS_MODEL["answer_measures"]}
+        for dataset in a10.CROSS_MODEL["cea"]},
+        note="descriptive: what answer-level measures fail to predict across these models, not a population estimate")
+    write("cross_model", payload, args.output)
+    return payload
+
+
+def main(argv: Optional[Sequence[str]] = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    sub = parser.add_subparsers(dest="part", required=True)
+    p = sub.add_parser("molmo2")
+    p.add_argument("--amendment", choices=("a4", "a9"), required=True)
+    p.add_argument("--summary", type=Path, required=True, help="the frozen analysis rerun with Molmo2's cells")
+    p = sub.add_parser("stage_b")
+    p.add_argument("--amendment", choices=("a4", "a9"), required=True)
+    for name in ("stage_a", "wording", "prototypes", "classifier"):
+        sub.add_parser(name)
+    p = sub.add_parser("cross_model")
+    p.add_argument("--molmo2_a4_summary", type=Path, default=ROOT / "results/a10/molmo2/a4_summary.json")
+    for p in sub.choices.values():
+        p.add_argument("--output", type=Path, default=None)
+    args = parser.parse_args(argv)
+    {"molmo2": run_molmo2, "stage_a": run_stage_a, "stage_b": run_stage_b, "wording": run_wording,
+     "prototypes": run_prototypes, "classifier": run_classifier, "cross_model": run_cross_model}[args.part](args)
+
+
+if __name__ == "__main__":
+    main()

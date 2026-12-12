@@ -1,6 +1,6 @@
 # DRAFT amendment A10: Molmo2 through the randomised-cue tests, and a model panel
 
-**Status: DRAFT, 2026-12-13. Not frozen.** It freezes only after the author answers NEEDS_INPUT 21 (which parts, which models, and the cluster priority), at the tag `a10-freeze`. No A10 model output exists. The only A10 code so far is the generic runner, `cuealign/hf_runner.py`, smoke-tested on a tiny random checkpoint and on a model with known logits (`tests/test_cuealign_runner.py`). Nothing here changes A1 to A9, their frozen code, or any locked result.
+**Status: DRAFT, 2026-12-13. Not frozen.** The author chose option (a) of NEEDS_INPUT 21 on 2026-12-13 (DECISIONS row 110). A10 freezes at the tag `a10-freeze`, after the cluster steps of the freeze checklist (downloads, hashes and the equivalence record). No A10 model output exists. The A10 code is `scripts/a10_design.py` (the block below), `scripts/a10_run.py`, `scripts/a10_analyse.py`, the job scripts `slurm_jobs/a10_*.sh` and `tests/test_a10.py`, with the generic runner `cuealign/hf_runner.py`. Nothing here changes A1 to A9, their frozen code, or any locked result.
 
 **Written:** 2026-12-13, on the `icml2027` branch.
 **Known at writing:** every locked result of A1 to A9, the A8 face-swap results for Qwen3-VL-32B and Gemma 4 31B, and the exploratory analyses E1 to E5 (DECISIONS 2026-12-13, row 107), E6 and E7 (row 108) and E8 to E11 (row 109). A10.6 and A10.7 were added after E8 and E11 showed that the bound of 0.30 sits near a textbook prototype matrix and below most individual observers, and after an internal review of the draft asked for a positive control. The panel below was chosen knowing that both large models passed the face-swap test. No result exists for any panel model.
@@ -144,3 +144,425 @@ Results not analysed by 19 January 2027 go to the rebuttal and to the NeurIPS or
 ## Deviations
 
 None yet.
+
+## Settled on 2026-12-13, before any A10 output (from writing the code)
+
+- **The classifier for A10.7 is LibreFace's own.** The pinned LibreFace 0.2.0 has a facial-expression model (RepVGG, trained on AffectNet) with eight classes: neutral, happiness, sadness, surprise, fear, disgust, anger and contempt. So no other classifier is needed. Anger, disgust, fear, happiness, sadness and surprise map to the six labels; neutral and contempt are summed into "other" (the option "None of the above").
+- **The classifier's probabilities.** Its head ends in a sigmoid, and LibreFace reports only the top class. A10.7 uses the softmax over the eight classes of the scores before that sigmoid. The top class is unchanged, so the hard choice agrees with LibreFace's own output. As a sensitivity, the hard choice itself (all mass on the top class's option) goes through the same analysis.
+- **The classifier's input.** Each render is aligned by the project's LibreFace wrapper (`extract_au_measures.LibreFace.align`, as for A4's V1 detector) and preprocessed as LibreFace's own expression solver does. A render on which no face is found is lost, and at most 5 percent may be lost per dataset, as for the models.
+- **A10.6's prototypes lose no AU.** Every family in `CLASSIC` has a target in A4's renderer (`render_au_faces.AU_COLS`), so `dropped_aus` is empty. A lateral family is set on both sides.
+- **Stage B leaves out A4's blind readouts.** They are A4's secondary route, outside every decision. Panel models get the multiple-choice cells and the image-free cells of A4's and A9's manifests.
+- **A10.4 is not part of this freeze.** The generic runner loads a model onto one device, and a 32B or 31B model in bfloat16 does not fit one A100 with room for its forward passes (A8, DECISIONS 2026-11-15). It would need its own record.
+- **GPU order for the panel,** if the queue allows only some: Pixtral-12B, InternVL3.5-8B, Gemma 4 E2B, Qwen3-VL-4B, Qwen3-VL-2B. The two families come first, as the draft says.
+- **The CPU route.** Qwen3-VL-2B, Qwen3-VL-4B and Gemma 4 E2B may run on CPU nodes, but only if the equivalence job, run on CPU as well, passes for their family.
+
+## Design block
+
+Current `design_sha256` of the block below: `f44be614c22f59c9efaa8ec26dbe8839f2c5eb385ff82be33c4233c743a66e06`.
+
+The fields set to null are filled at the freeze from the cluster records (weight hashes, environments, the image-free input for V2, the classifier's weight hash and the equivalence record). Filling them changes the block's hash, which `scripts/a10_design.py` and this sentence then restate.
+
+```json
+{
+ "amendment": "A10",
+ "written": "2026-12-13",
+ "seed": 20261213,
+ "deadline": "2027-01-19",
+ "pins": {
+  "a3": {
+   "scripts/face_input_validity.py": "8a681a652d8e34065372d4f45bce650ba5276b5138e3aa64cf4310d65e93d818",
+   "src/paper_v2/option_score.py": "ae949e4c1c3abc6a775a535c4e0a5042bce59ba14f7ac1afeefd476f032a5a2b",
+   "research/reproduction/face_input_validity_summary.json": "c1c64e6975b32356a3314268c054f0dee483ddf74b11cd66d03b2faf972e64a4",
+   "data/eu_emotions_full_manifest.json": "54e9976f1a05557b487a3965ba254656bc3b62ce34ba4449eb4e387518b5df7d",
+   "data/eu_emotions_human_entropy.json": "f9d91b4e47816fd01b773f0a63f8fff39c7e0cfa2c56a2136b1f52ba5cc33744"
+  },
+  "a4": {
+   "scripts/a4_design.py": "a0bf7bb1c69ec7af1f11fabb5a9f31a6c694a30b92e624f1e1c241f161d062a8",
+   "scripts/a4_analyse.py": "30f8f529d128b555ccfbf4d31ac3de70d91f90b1f5bfd52360ae9f39305fe56d",
+   "scripts/a4_run.py": "f842e574bf5cdaebbe9057d0ecc0e311c900dd54ff0ca221d1f9baa3768a8dc6",
+   "research/scripts/a4_stimuli.py": "d0dff6930ede7f908e8d7faee2bc647adeb02f366601d04bea47353833715875",
+   "research/scripts/render_au_faces.py": "6bdfa4e947b06aa7c2213dc31fbd297df4f8b97ca045a40905c6de4800c001d4",
+   "research/reproduction/human_au_effects.json": "58c0f082cbf6aa4827054188ac2fc47da58a254c38da2c7ac202e8f52399310c",
+   "research/reproduction/a4_human_ceiling.json": "21fe4f8441532992ecb22b60fba4afc59c38e70aed5407b2d0e8ab48b76cd2eb",
+   "research/reproduction/a4_recovery.json": "1ebfc8ea00da4261e3a05e6de09b3fbe7bd259ce0a5d840fe4c7ab03894bedca",
+   "research/reproduction/a4_gates.json": "02b026ea5ffed38ab612a9fb620a2e1a78f6feab90cb404ee62234997a3febe3",
+   "research/reproduction/a4_v1_pilot.csv": "c735615a034c281909c96894c700d224638e281f55f995a0959eeef8a6fb3994",
+   "results/a4/summary.json": "08148303f2eb6bc98b694fdc4776da2fd0f800b634cfcc1d5584c66714ee36af"
+  },
+  "a9": {
+   "scripts/a9_design.py": "57e851eccd185813795bb79548e82f6f3178b5dc1d4ab14641c4b744cd6c4d9d",
+   "scripts/a9_analyse.py": "a90dbb7b400605e0e10eb73d697deb4560d75412ae2a5d84a130511e7f072bc9",
+   "scripts/a9_run.py": "e9d14fb6158918d2f806da1d877301392487e5f51460304b7d1b08616617b144",
+   "research/PREREG_A9_DRAFT.md": "9939a45ffca467b5957c63fe49dfdedc0f8ff10965dd61e7ee34b034beb0469f",
+   "research/scripts/a9_human_target.py": "a47dc63a59079235b64b7cbee28855f8edb3804bb925d07388e356055a265d24",
+   "research/reproduction/a9_human_target.json": "3f93ccbe2506ad9e01d79c8f594da6eb0bcd33790d410fda2d3945aeaa526ab0",
+   "research/reproduction/a9_human_ceiling.json": "a32e2dbe2e41b00b19594be1261d4aebe78dfb6170e3ab0837d3f612e62de669",
+   "research/reproduction/a9_recovery.json": "0ca7bd249fc0c0f705a5d7676e6eb30db88cb019d5a30c71195d67d20b752d68",
+   "results/a9/summary.json": "1d1a99959e79f58c52a36284819cce13c317cb54d1a27184273bce07cb3e4a7f"
+  },
+  "shared": {
+   "scripts/prompts.py": "871272d4aa6c86ff809f7631a4db81aeeb41564ba7f0a31809ea08e6dcf64ba7",
+   "scripts/run_stimulus_interventions.py": "f7880c94e9671cc294cd4eaeece2108d7cd1d7a4c7e6f9e30a1c495964e6cd82",
+   "scripts/stimulus_interventions.py": "93c601eb42d6700d4f0fc8ba72317ed5c2e354105d57fcac611c59660125deb3",
+   "scripts/vision_gates.py": "6327b6f88e99409cba5c63d5aca0fe97348fbce4f3b08522158a8d9ba3ce8194",
+   "scripts/activation_forward.py": "695b1bd7dbb86c2d141621057dd7854a5f48703cb56d70403a4c0b0f5aedec4f",
+   "research/scripts/analyse_rotation.py": "98890c5bff65f13abeb0549b61fe414dc9fa30082b84bcb564671683ec12e24f",
+   "research/scripts/human_au_effects.py": "c02a945ba578156cc4394e7d3a49761ad6e74495585034fbb059a4ce40199a2b",
+   "research/scripts/extract_au_measures.py": "bc846844a3ea37fe39b80e128e0e0753b7680a2976e62180b24b296cabe00ab8",
+   "research/scripts/icml_exploratory.py": "f91eab039112c0c719811e5588bea5de9ae11bd1d2c9f1bf05b0ba707250d3e7",
+   "research/scripts/icml_exploratory_e8_e11.py": "6e430b421bbb6e801884afeba65eee6f012ef4aa01d1c8782d4c511044ef5b9d",
+   "cuealign/_frozen.py": "f13d9241a0664799dce62abd42496ad00a37be999a9e1ff1891b355adc788aa2",
+   "cuealign/cea.py": "0da57235c3f49614e4eac10a0dfecc67f0ea7ecd4d1a0a68c6c32f9946a223f7",
+   "cuealign/hf_runner.py": "a5deef20e3f06c56f2468e1b5cacfba687936024d8217053cf027d779224e2bb",
+   "config.py": "75d4a11128aad7d026cbc66331ed9cfd0c51acee1b64a986c2b2138cd1ba77e8",
+   "scripts/evaluate.py": "cc672f9438fe0b165dc2d620f5fad0e0c3a8845857a91e68871e0dad669a2481",
+   "scripts/multi_frame.py": "2cdc5c454f0fe9ecccbd167d7b145d29b7a9d602bbb7a6e5cf61c28cbe4e1b35",
+   "src/paper_v2/schema.py": "4acc626669439384115ae0efcb52cec4edee02c07662a242212d5f7b9c359b47",
+   "research/scripts/same_clip_family_analysis.py": "2e633c534bf1bf0fbfd6d133aff587003be30578ee09ecf800d4eedce5de493f",
+   "research/scripts/same_clip_cue_analysis.py": "26dc0a48de85a720c89142e856ccde8b73363ab2815de96e0034d5b3da9a7109",
+   "research/reproduction/eu_au_measures.csv": "a148351851e4487ca83d0e5719dad25a99acd7a8d3ce8e00f8a77e4fa47db655",
+   "research/reproduction/icml_e4_answer_metrics.json": "f6eb02e4190e0eda2885755e3e10b8fef102ae9a5847dceb33c24e6c6b14d309",
+   "research/reproduction/icml_e10_stage2_residual.json": "014276074e58b72770e1255a702af389a1abddc0aaffbf454f3e4055ce8c0515"
+  }
+ },
+ "local_pins": {
+  "results/stimulus_interventions/geometry.json": "2bc76dd60be233ee6072ba5b2049721899c5febcd953ec49bff1dcc2f2c72383",
+  "results/a4/manifest.csv": "2ef1161e895224d499b360144690a07c5440bb018105e9c2ffc762f68badd2d1",
+  "data/external/snoek_au/au_emotion_data.zip": "6542ef31530545135f9572609a194d34c80566078b82fea0490266e6f015d706",
+  "results/a9/manifest.csv": "4b2f04aee90a46723227429751bf7a068d36499bbd419279856113acb547250a"
+ },
+ "outputs": {
+  "equivalence": "results/a10/equivalence",
+  "stage_a": "results/a10/stage_a",
+  "stage_b_a4": "results/a10/stage_b_a4",
+  "stage_b_a9": "results/a10/stage_b_a9",
+  "wording": "results/a10/wording",
+  "prototypes": "results/a10/prototypes",
+  "classifier": "results/a10/classifier",
+  "summary": "results/a10/summary"
+ },
+ "labels": {
+  "Aligned": "Aligned (A10)",
+  "Not aligned": "Not aligned on these renders (A10)",
+  "Inconclusive": "Inconclusive (A10)"
+ },
+ "molmo2": {
+  "key": "molmo2",
+  "a4_gates": "research/reproduction/a4_gates.json",
+  "a4_detector": "research/reproduction/a4_v1_pilot.csv",
+  "consistency": "the locked models' entries of the new A4 and A9 summaries equal the locked summaries value for value, or nothing else is read",
+  "rule_reading": "rule reading without the white-box gates, descriptive"
+ },
+ "panel": {
+  "qwen3vl_2b": {
+   "repo": "Qwen/Qwen3-VL-2B-Instruct",
+   "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+   "licence": "Apache-2.0",
+   "role": "size series with the locked 8B and the A8 32B",
+   "cpu_route": true,
+   "weights_sha256": null,
+   "transformers": null,
+   "torch": null,
+   "environment": null,
+   "v2_input": null
+  },
+  "qwen3vl_4b": {
+   "repo": "Qwen/Qwen3-VL-4B-Instruct",
+   "revision": "ebb281ec70b05090aa6165b016eac8ec08e71b17",
+   "licence": "Apache-2.0",
+   "role": "size series",
+   "cpu_route": true,
+   "weights_sha256": null,
+   "transformers": null,
+   "torch": null,
+   "environment": null,
+   "v2_input": null
+  },
+  "gemma4_e2b": {
+   "repo": "google/gemma-4-E2B-it",
+   "revision": "4adf15748de9e1a0097b6274cee9c15836c41c37",
+   "licence": "Apache-2.0",
+   "role": "size series with the locked E4B and the A8 31B",
+   "cpu_route": true,
+   "weights_sha256": null,
+   "transformers": null,
+   "torch": null,
+   "environment": null,
+   "v2_input": null
+  },
+  "pixtral_12b": {
+   "repo": "mistral-experimental/pixtral-12b",
+   "revision": "c2756cbbb9422eba9f6c5c439a214b0392dfc998",
+   "licence": "Apache-2.0",
+   "role": "a family with its own language model and vision encoder",
+   "cpu_route": false,
+   "weights_sha256": null,
+   "transformers": null,
+   "torch": null,
+   "environment": null,
+   "v2_input": null
+  },
+  "internvl35_8b": {
+   "repo": "OpenGVLab/InternVL3_5-8B-HF",
+   "revision": "741a7d03020411e666c6109218ab71e08151ef86",
+   "licence": "Apache-2.0",
+   "role": "another vision encoder on a related (Qwen3-8B) language model",
+   "cpu_route": false,
+   "weights_sha256": null,
+   "transformers": null,
+   "torch": null,
+   "environment": null,
+   "v2_input": null
+  }
+ },
+ "gpu_order": [
+  "pixtral_12b",
+  "internvl35_8b",
+  "gemma4_e2b",
+  "qwen3vl_4b",
+  "qwen3vl_2b"
+ ],
+ "equivalence": {
+  "models": [
+   "qwen3vl",
+   "gemma4"
+  ],
+  "n_items": 12,
+  "rotations": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "conditions": [
+   "real",
+   "mismatch"
+  ],
+  "tolerance_nats": 0.25,
+  "rule": "the same correct value in every cell and every joint log probability within the tolerance of the locked A3 cell",
+  "pixel_check": "strip_pixels once per panel architecture on a noise image; where the forward fails, the panel model's V2 input is a mid-grey image of the same size",
+  "record": "research/reproduction/a10_equivalence.json",
+  "record_sha256": null
+ },
+ "stage_a": {
+  "design": "A3 without change",
+  "rotations": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "conditions": [
+   "real",
+   "mismatch"
+  ],
+  "mismatch_seed": 42,
+  "input_route": "single_face",
+  "geometry_sha256": "2bc76dd60be233ee6072ba5b2049721899c5febcd953ec49bff1dcc2f2c72383",
+  "max_lost_share": 0.05,
+  "alpha": 0.05,
+  "family": "the panel models scored at Stage A",
+  "rule": "Holm p below alpha and the actor-bootstrap interval's lower end above 0 (A1's rule)"
+ },
+ "stage_b": {
+  "manifests": [
+   "a4",
+   "a9"
+  ],
+  "readouts": [
+   "mcq",
+   "image_free"
+  ],
+  "left_out": "A4's blind readouts (its secondary route, outside every decision)",
+  "required_gates": [
+   "stage_a",
+   "v1_detector",
+   "v2_image_dependence",
+   "v3_config_carries",
+   "v4_domain",
+   "clips_kept"
+  ],
+  "not_required": [
+   "rq0",
+   "g2_g4"
+  ],
+  "family": "per dataset, the panel models with complete cells",
+  "statistic": "residual",
+  "a9_design": "as A9's recovery chose"
+ },
+ "wordings": {
+  "models": [
+   "qwen3vl",
+   "gemma4",
+   "molmo2"
+  ],
+  "frozen_lines": [
+   "You are performing a {n}-alternative forced-choice mental state recognition task.",
+   "Analyze video frames only. Choose exactly one label."
+  ],
+  "W1": "Which of the options below best describes what the person in this image is feeling? Choose exactly one option.",
+  "W2": "Look at this person's face. Pick the one label that best matches their state of mind.",
+  "family": "Holm across the three models within a wording",
+  "robust": "every model that passed A3 passes under both wordings"
+ },
+ "prototypes": {
+  "source": "research/scripts/human_au_effects.py CLASSIC",
+  "aus": {
+   "anger": [
+    "AU04",
+    "AU05",
+    "AU07",
+    "AU23"
+   ],
+   "disgust": [
+    "AU09",
+    "AU10",
+    "AU15",
+    "AU16"
+   ],
+   "fear": [
+    "AU01",
+    "AU02",
+    "AU04",
+    "AU05",
+    "AU20",
+    "AU26"
+   ],
+   "happy": [
+    "AU06",
+    "AU12"
+   ],
+   "sadness": [
+    "AU01",
+    "AU04",
+    "AU15"
+   ],
+   "surprise": [
+    "AU01",
+    "AU02",
+    "AU05",
+    "AU26"
+   ]
+  },
+  "amplitude": 1.0,
+  "laterality": "both sides of a lateral family",
+  "identities": [
+   [
+    "female_a",
+    0
+   ],
+   [
+    "female_b",
+    0
+   ],
+   [
+    "male_a",
+    0
+   ],
+   [
+    "male_b",
+    0
+   ],
+   [
+    "ea_female",
+    0
+   ],
+   [
+    "ea_female",
+    1
+   ],
+   [
+    "ea_male",
+    0
+   ],
+   [
+    "ea_male",
+    1
+   ]
+  ],
+  "neutral": true,
+  "dropped_aus": [],
+  "task": "basic",
+  "label_of": {
+   "anger": "Anger",
+   "disgust": "Disgust",
+   "fear": "Fear",
+   "happy": "Happy",
+   "sadness": "Sadness",
+   "surprise": "Surprise"
+  },
+  "rule": {
+   "alpha": 0.05,
+   "chance_denominator": 7,
+   "min_prototypes": 4,
+   "min_identities": 5
+  },
+  "models": [
+   "gemma4",
+   "qwen3vl",
+   "molmo2",
+   "panel",
+   "classifier"
+  ]
+ },
+ "classifier": {
+  "name": "LibreFace 0.2.0 facial expression recognition (AffectNet, eight classes)",
+  "package": "libreface==0.2.0",
+  "wheel_sha256": "96db24e02b574a20492ae4ec74f365bd200f0aee4f7f94ccf9585b482b997a90",
+  "weights": "Facial_Expression_Recognition/weights/repvgg.pt",
+  "weights_drive_id": "1yPBUjPhkwcIkRLt47-JJRLRD7rCwPIVU",
+  "weights_sha256": null,
+  "classes": [
+   "Neutral",
+   "Happiness",
+   "Sadness",
+   "Surprise",
+   "Fear",
+   "Disgust",
+   "Anger",
+   "Contempt"
+  ],
+  "to_option": {
+   "Anger": "Anger",
+   "Disgust": "Disgust",
+   "Fear": "Fear",
+   "Happiness": "Happy",
+   "Sadness": "Sadness",
+   "Surprise": "Surprise",
+   "Neutral": "None of the above",
+   "Contempt": "None of the above"
+  },
+  "probabilities": "softmax over the eight classes of the head's scores before its final sigmoid, summed into the seven options",
+  "sensitivity": "the hard choice: all mass on the option of the top class",
+  "alignment": "research/scripts/extract_au_measures.LibreFace.align, as A4's V1 detector",
+  "preprocess": "aligned face resized to 224 by 224, ToTensor, ImageNet normalisation, as LibreFace's solver_inference_image",
+  "datasets": [
+   "basic_WC",
+   "basic_EA",
+   "liu_WC"
+  ],
+  "max_lost_share": 0.05
+ },
+ "cross_model": {
+  "min_models": 6,
+  "bootstrap_draws": 10000,
+  "cea": [
+   "basic_WC",
+   "basic_EA"
+  ],
+  "statistic": "Spearman correlation across models, percentile bootstrap over models",
+  "answer_measures": [
+   "accuracy_real",
+   "delta_real_minus_mismatch",
+   "rho_ptarget_human",
+   "r_p_acted_label",
+   "mean_js_divergence_bits",
+   "modal_agreement",
+   "error_consistency",
+   "crop_residual_pattern_score"
+  ]
+ }
+}
+```
