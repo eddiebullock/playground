@@ -761,6 +761,12 @@ PINS: Dict[str, str] = {
         "f6eb02e4190e0eda2885755e3e10b8fef102ae9a5847dceb33c24e6c6b14d309",
     "research/reproduction/icml_e5_rotation_cea.json":
         "150c47b61b7e9b4a05ed1a5675febdb1173d856f5ce014bb192394a5431dfa52",
+    # Added 2026-12-13: exploratory E6 and E7 (DECISIONS 2026-12-13, row 108), made by
+    # research/scripts/icml_exploratory_e6_e7.py.
+    "research/reproduction/icml_e6_frame_order.json":
+        "b26ce4c92989700f0c5547a0d07b1ce5e297b4fa5e487ea4fd00b39a11e0da3d",
+    "research/reproduction/icml_e7_face_swap_sensitivity.json":
+        "c6592c07cd0983fe3044b9d6557592957063e099ac12b2adfd4a0c0d832eda79",
 }
 
 R = "research/reproduction/"
@@ -835,6 +841,10 @@ ICML_EXPLORATORY = [R + f for f in (
     "icml_e3_answer_ceiling.json",
     "icml_e4_answer_metrics.json",
     "icml_e5_rotation_cea.json",
+    # E6 and E7, defined in DECISIONS row 108, by research/scripts/icml_exploratory_e6_e7.py from A2's cells
+    # and A1's and A3's files.
+    "icml_e6_frame_order.json",
+    "icml_e7_face_swap_sensitivity.json",
 )]
 
 # A8, ended for this paper after Phase A on 2026-11-23 (DECISIONS 2026-11-23, row 105): the single pull's manifest and every
@@ -928,9 +938,9 @@ HASH_STEPS: List[Step] = [
                                 "frozen analysis) from shard files kept on the cluster; verified by hash, cannot be "
                                 "rerun from public inputs")),
     Step("hash_icml_exploratory", None, minutes=0.0, outputs=
-         _hash_outs(ICML_EXPLORATORY, "ICML track exploratory E1 to E5 (2026-12-13) by research/scripts/icml_exploratory.py "
-                                      "from locked model outputs kept off git; verified by hash, rebuild with that script "
-                                      "where those files are present")),
+         _hash_outs(ICML_EXPLORATORY, "ICML track exploratory E1 to E7 (2026-12-13) by research/scripts/icml_exploratory.py "
+                                      "and research/scripts/icml_exploratory_e6_e7.py from locked model outputs kept off "
+                                      "git; verified by hash, rebuild with those scripts where those files are present")),
     Step("hash_cluster_checks", None, minutes=0.0, outputs=
          _hash_outs(CLUSTER_CHECKS, "cluster checks on videos, AU frames, model forwards or the cluster tree; "
                                     "verified by hash, cannot be rerun from public inputs")),

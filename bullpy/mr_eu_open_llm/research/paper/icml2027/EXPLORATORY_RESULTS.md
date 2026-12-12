@@ -1,6 +1,6 @@
-# Exploratory analyses E1 to E5: what they found
+# Exploratory analyses E1 to E7: what they found
 
-**Run:** 2026-12-13. **Defined:** DECISIONS 2026-12-13 (decisions table row 107), with every detail fixed before the analysis it governs ran. **Script:** `research/scripts/icml_exploratory.py`, 15 tests in `tests/test_icml_exploratory.py`. **Outputs:** `research/reproduction/icml_e{1..5}_*.json`. **Registry:** the two sections dated 2026-12-13 at the end of `RESULTS_REGISTRY.md`.
+**Run:** 2026-12-13. **Defined:** DECISIONS 2026-12-13 (decisions table row 107 for E1 to E5; row 108 for E6 and E7, which also records what was already known when they were defined), with every detail fixed before the analysis it governs ran. **Script:** `research/scripts/icml_exploratory.py`, 15 tests in `tests/test_icml_exploratory.py`. **Outputs:** `research/reproduction/icml_e{1..5}_*.json`. **Registry:** the two sections dated 2026-12-13 at the end of `RESULTS_REGISTRY.md`.
 
 All five are post hoc and descriptive. They read only locked outputs and public human data. None changes a frozen verdict, and the paper labels each one exploratory. Each analysis first reproduces its locked inputs: A1 and A3 accuracies and deltas to 1e-12, the output correlation to 1e-12, residual CEA to 1e-9.
 
@@ -81,6 +81,46 @@ These are composite-input values with actor bootstrap intervals in the output fi
 - **Gemma 4, basic emotions:** its alignment holds under every single option order, staying between .360 and .548 on all three basic-emotion samples.
 - **Qwen3-VL:** its value moves by up to .25 with option order alone. On two of six orders it passes .30, the smallest effect of interest, on both basic EA and the Liu sample. So a cue-level comparison run under one option order could have reported a human-sized value for a model that the rotation-balanced analysis finds Not aligned on the Liu sample. Rotation matters for the cue test too, not only for accuracy.
 - **Conversational task:** values are less stable for both models (ranges .159 to .287).
+
+## E6. Does reordering a clip's frames change the answer? (A2's video route)
+
+Script `research/scripts/icml_exploratory_e6_e7.py e6`; output `icml_e6_frame_order.json`. 243 clips, 17 actors, both models A2 ran. Its option-free change rates and between-shuffle rate equal A2's locked summary to 1e-12.
+
+| Model | Readout | Two shuffles disagree | Shuffle a | Shuffle b | Reverse | Apex frame alone | Shuffles' excess over the reference | Apex alone minus shuffles |
+|---|---|---|---|---|---|---|---|---|
+| Qwen3-VL | option-free | .193 | .189 | .226 | .169 | .366 | .014 (-.020 to .050) | .158 (.081 to .238) |
+| | six-option | .095 | .123 | .103 | .132 | .198 | .019 (-.008 to .046) | .084 (.033 to .131) |
+| Gemma 4 | option-free | .198 | .226 | .251 | .206 | .391 | .041 (-.013 to .093) | .152 (.105 to .202) |
+| | six-option | .173 | .243 | .173 | .169 | .321 | .035 (-.017 to .093) | .113 (.064 to .158) |
+
+**Reading, by the rule fixed before running.**
+- **The models are not blind to order.** Scoring is exact and deterministic, so a model that ignored order would give the same answer under every reordering. Instead, any reordering changes the answer on about a tenth to a quarter of clips.
+- **But the clip's own order is not special.** A random order departs from the clip's own order about as often as two random orders depart from each other. For Qwen3-VL the excess lies within .05 of that reference on both readouts (the option-free interval's upper end is .0498, at the margin). For Gemma 4 it is unclear: the point excess is .035 to .041, and the interval runs from below zero to .093.
+- **Which frames are shown matters more than their order.** Keeping only the apex frame changes the answer on .084 to .158 more clips than reordering does, with every interval above zero. Cutting frames also exceeds the reference in places: the last third for Gemma 4 (.107 option-free, .070 six-option), the first third for Qwen3-VL (.148 and .099).
+- **What it licenses.** "Reordering changed the answers, but a random order departed from the clip's own order no more detectably than two random orders departed from each other; fewer frames changed them more." It does not license "the models ignore time" or "treat a clip as a bag of frames":
+  - Gemma 4's interval reaches .09.
+  - A2's confirmatory frame-order contrasts were Inconclusive, apart from one Opposes, and none was null.
+  - Qwen3-VL's video input merges pairs of frames, so order within a pair is partly lost before the language model sees it.
+- **Where it goes.** One sentence in the main text's supporting tests, with the table in the appendix. It answers the pasted advice's question ("do the models even change their answer when frames are shuffled?") without the "frame-order null" that does not exist.
+
+## E7. What face-swap delta could the test detect with 243 items from 17 actors?
+
+Script `research/scripts/icml_exploratory_e6_e7.py e7`; output `icml_e7_face_swap_sensitivity.json`. The item differences reproduce the locked deltas to 1e-12. Shift model: each model's own item differences, centred and then moved by the true delta; 1,000 simulated studies per delta, resampling whole actors; the frozen rule (sign-flip *P* below the Holm threshold and an actor-bootstrap interval above zero).
+
+| Input | Model | Observed delta (locked) | Smallest delta detected with power .80, strictest Holm step (.05/3) | At .05 | Normal approximation, strict |
+|---|---|---|---|---|---|
+| Composite (A1) | Qwen3-VL | .402 | .085 | .075 | .083 |
+| | Gemma 4 | .228 | .095 | .080 | .085 |
+| | Molmo2 | .071 | .040 | .035 | .034 |
+| Single face (A3) | Qwen3-VL | .244 | .060 | .050 | .049 |
+| | Gemma 4 | .216 | .125 | .110 | .115 |
+| | Molmo2 | .063 | .035 | .030 | .036 |
+
+**Reading.**
+- Every observed delta is above its model's detectable delta, by a factor of 1.7 to 4.7. So the face-swap stage had the power it needed for the effects it found. Even Molmo2's small drop is nearly twice what the test could detect, because Molmo2's answers vary little between items.
+- The detectable delta depends on the model's own spread across items, from .035 (Molmo2) to .125 (Gemma 4 on single faces). A new model with Gemma 4's spread would need a drop of about .12 to pass with 80% power.
+- At a true delta of 0, the simulated pass rate at the strict step was .001 to .028 (target .0167). The highest is Gemma 4 on single faces, which suggests that resampling 17 actors makes the rule slightly liberal. The observed *P* values (Holm .00009 to .00014) are far below the threshold, so this does not touch any verdict.
+- **Where it goes.** One sentence in Stage 1 ("with 243 items from 17 actors, the test detects deltas of .035 to .125 with 80% power; every observed delta exceeds its model's"), with the table in the appendix. Stages 2 and 3 already report their power from recovery runs on synthetic observers, made before any model ran.
 
 ## What this changes in the ICML plan
 
