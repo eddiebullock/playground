@@ -1199,4 +1199,4 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   1. which project's GPU jobs go first between 10 and 19 January, this one or the social world model;
   2. whether this project may use the `intr` queue. The author's yes for `intr` on 2026-12-10 covers the social world model programme only.
 - **Unchanged.** A1 to A9, their frozen code and every locked result. The deadline rule of the draft stands: anything not analysed by 19 January 2027 goes to the rebuttal and to the NeurIPS or TMLR version.
-- **Disclosure.** Decisions table row 110; PREREG_A10 (written from the draft at freeze).
+- **Disclosure.** Decisions table row 110; `research/PREREG_A10_DRAFT.md` itself, frozen in place at the tag `a10-freeze`. (Corrected the same day: this line first said that a separate PREREG_A10 would be written from the draft at the freeze. As for A9, the draft file stays the amendment's one place, because `scripts/a10_design.py` reads its block and checks its hash; a second copy could drift from it. `research/A10_RUNBOOK.md`, step 9.)
