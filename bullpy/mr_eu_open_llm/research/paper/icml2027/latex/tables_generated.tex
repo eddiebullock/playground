@@ -6,12 +6,27 @@
 % research/reproduction/icml_e3_answer_ceiling.json sha256 d434bee424680a58747e7393a1635727243a9ec8e4da5b51c9eb867f572c730f
 % research/reproduction/icml_e4_answer_metrics.json sha256 f6eb02e4190e0eda2885755e3e10b8fef102ae9a5847dceb33c24e6c6b14d309
 % research/reproduction/icml_e5_rotation_cea.json sha256 150c47b61b7e9b4a05ed1a5675febdb1173d856f5ce014bb192394a5431dfa52
+% research/reproduction/icml_e6_frame_order.json sha256 b26ce4c92989700f0c5547a0d07b1ce5e297b4fa5e487ea4fd00b39a11e0da3d
+% research/reproduction/icml_e7_face_swap_sensitivity.json sha256 c6592c07cd0983fe3044b9d6557592957063e099ac12b2adfd4a0c0d832eda79
+% research/reproduction/stimulus_interventions_gemma4.json sha256 4ceb8840aa98d0b8980e565eb32ecda455d14689549e3dde2a9dbf9fdf655c0c
+% research/reproduction/stimulus_interventions_qwen3vl.json sha256 ff6a7741f610f3950501b9cc6ca02268ad1b579d4569230ea203a19df831bf07
+% research/reproduction/a2_extras_gemma4.json sha256 792ee9adabb9e232c795a1dee0f5254d6fb71aa6d5621f1bfd0f680307e915b4
+% research/reproduction/a2_extras_qwen3vl.json sha256 0d2e8d0d0efb3c60e5a6656eb98a71acf97cd28eee27a882c2c100a6538725ca
 \newcommand{\EtwoAcc}{0.689}
 \newcommand{\EtwoAccCI}{0.658 to 0.718}
 \newcommand{\EtwoModal}{0.881}
 \newcommand{\EtwoModalCI}{0.848 to 0.910}
 \newcommand{\EtwoNone}{0.067}
 \newcommand{\EtwoResp}{57 to 299 (mean 116.8)}
+
+\newcommand{\EsixRef}{0.095 to 0.198}
+\newcommand{\EsixReorder}{0.103 to 0.251}
+\newcommand{\EsixExcess}{0.014 to 0.041}
+\newcommand{\EsixExcessCI}{$-$0.020 to 0.093}
+\newcommand{\EsixApex}{0.084 to 0.158}
+\newcommand{\EsixApexLow}{0.033}
+\newcommand{\EsevenMDD}{0.035 to 0.125}
+\newcommand{\EsevenRatio}{1.7 to 4.7}
 
 \newcommand{\TabStageThree}{%
 \begin{table*}[!htbp]
@@ -131,3 +146,76 @@ Conv., EA & Qwen3-VL & 0.063 & $-$0.106 & 0.181 & 0 of 4 & Inconclusive\\
 \end{tabular}
 \end{adjustbox}
 \end{table}}
+
+\newcommand{\TabEsix}{%
+\begin{table*}[!htbp]
+\caption{E6 (exploratory): share of the 243 clips whose answer changes from the original under each video condition, on the option-free readout (top lexicon family) and the six-option readout (arg max over two option orders). Reference: share on which the two shuffles disagree with each other. Every condition sends eight frames: shuffles and reverse reorder the original frames, the apex condition repeats the apex frame, and each third is resampled to eight frames. Last two columns: paired differences with actor bootstrap 95\% CIs (10{,}000 draws).}
+\label{tab:e6}
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}llcccccccll@{}}
+\toprule
+Model & Readout & Reference & Shuffle a & Shuffle b & Reverse & Apex frame repeated & First third only & Last third only & Shuffles $-$ reference & Apex $-$ shuffles\\
+\midrule
+Qwen3-VL & Option-free & 0.193 & 0.189 & 0.226 & 0.169 & 0.366 & 0.342 & 0.280 & 0.014 ($-$0.020, 0.050) & 0.158 (0.081, 0.238)\\
+Qwen3-VL & Six-option & 0.095 & 0.123 & 0.103 & 0.132 & 0.198 & 0.193 & 0.115 & 0.019 ($-$0.008, 0.046) & 0.084 (0.033, 0.131)\\
+Gemma 4 & Option-free & 0.198 & 0.226 & 0.251 & 0.206 & 0.391 & 0.230 & 0.305 & 0.041 ($-$0.013, 0.093) & 0.152 (0.105, 0.202)\\
+Gemma 4 & Six-option & 0.173 & 0.243 & 0.173 & 0.169 & 0.321 & 0.173 & 0.243 & 0.035 ($-$0.017, 0.093) & 0.113 (0.064, 0.158)\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}}
+
+\newcommand{\TabEseven}{%
+\begin{table}[!htbp]
+\caption{E7 (exploratory): the smallest face-swap $\delta$ the frozen rule detects with power 0.80, by simulation (each model's item differences centred and shifted; 1{,}000 studies per shift resampling 17 actors). Strict: the first Holm step for three models ($0.05/3$); lenient: $0.05$. Normal: $(z_{1-\alpha}+z_{0.8})$ times the bootstrap SD, strict. Size: simulated pass rate at $\delta=0$, strict.}
+\label{tab:e7}
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Input & Model & Observed $\delta$ & Strict & Lenient & Normal & Size\\
+\midrule
+Composite & Qwen3-VL & 0.402 & 0.085 & 0.075 & 0.083 & 0.020\\
+Composite & Gemma 4 & 0.228 & 0.095 & 0.080 & 0.085 & 0.010\\
+Composite & Molmo2 & 0.071 & 0.040 & 0.035 & 0.034 & 0.014\\
+Face crop & Qwen3-VL & 0.244 & 0.060 & 0.050 & 0.049 & 0.016\\
+Face crop & Gemma 4 & 0.216 & 0.125 & 0.110 & 0.115 & 0.028\\
+Face crop & Molmo2 & 0.063 & 0.035 & 0.030 & 0.036 & 0.001\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}}
+
+\newcommand{\TabAtwo}{%
+\begin{table*}[!htbp]
+\caption{Stimulus edits: every preregistered contrast and each model's class after the fill rule, on the option-free readout (centred log-ratio of the predicted label's family). $P$: Westfall--Young step-down over actors within route, one-sided in the predicted direction; $^\dagger$two-sided, which decides Opposes. Predictions come from human studies on other stimuli (basic emotions only). No contrast was Null, and the frame-order contrasts cannot show that order is ignored (\cref{tab:e6} describes what reordering does).}
+\label{tab:a2}
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lllllllll@{}}
+\toprule
+& & & & & \multicolumn{2}{c}{Gemma 4} & \multicolumn{2}{c}{Qwen3-VL}\\
+\cmidrule(lr){6-7}\cmidrule(l){8-9}
+ID & Input & Edit & Acted label & Predicted & Class & $P$ & Class & $P$\\
+\midrule
+P1 & Face & Mouth mask & Happy & acted label falls & Matches & 0.004 & Matches & 0.004\\
+P2 & Face & Mouth mask & Disgusted & acted label falls & Inconclusive & 0.234 & Inconclusive & 0.448\\
+P3 & Face & Eye mask & Afraid & acted label falls & Inconclusive & 0.309 & Inconclusive & 0.062\\
+P4 & Face & Eye mask & Sad & acted label falls & Inconclusive & 0.152 & Matches & 0.017\\
+P5 & Face & Brow mask & Angry & acted label falls & Matches & 0.042 & Matches & 0.004\\
+P6 & Face & Mouth mask minus eye mask & Happy, Disgusted vs Afraid & acted label falls more & Matches & 0.004 & Matches & 0.004\\
+P7 & Face & Mouth mask & Happy, Sad, Angry & Neutral rises & Inconclusive & 0.056 & Inconclusive & 0.076\\
+P8 & Face & Mouth mask & Disgusted & Angry rises & Inconclusive & 0.809 & Inconclusive & 0.709\\
+P9 & Face & Low- minus high-pass filter & Happy & acted label higher & Matches & 0.042 & Inconclusive & 0.061\\
+P10 & Face & Low- minus high-pass filter & Sad & acted label lower & Matches & 0.008 & Inconclusive & 0.902\\
+P12 & Video & Frames shuffled & Happy, Surprised & acted label falls & Opposes & 0.024$^\dagger$ & Inconclusive & 0.095\\
+P13 & Video & Frames shuffled & low-intensity clips & acted label falls & Inconclusive & 1.000 & Inconclusive & 0.301\\
+P14a & Video & First third minus last third & Afraid & Surprised higher & Inconclusive & 1.000 & Inconclusive & 0.943\\
+P14b & Video & First third minus last third & Surprised & Afraid higher & Inconclusive & 0.052 & Inconclusive & 0.549\\
+P15a & Video & First third minus last third & Angry & Disgusted higher & Inconclusive & 1.000 & Inconclusive & 0.958\\
+P15b & Video & First third minus last third & Disgusted & Angry higher & Inconclusive & 0.999 & Inconclusive & 0.958\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}}

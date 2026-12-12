@@ -160,7 +160,9 @@ A9 & Stage 3 on a second sample & 2026-11-09, before any model saw a render of i
 \section{Supporting Tests}
 \label{app:support}
 
-\textbf{Stimulus edits (A2).} On the option-free readout (``In one plain word \dots\ what is this person feeling?'', scored as the centred log-ratio of 21 lexicon families), 14 predictions from human studies on other stimuli gave 16 contrasts: region masks and spatial-frequency filters on single faces (10), and frame-order changes on video (6). Each was tested by an exact sign-flip test over actors with Westfall--Young step-down correction, and classed Matches, Opposes, Null or Inconclusive under fixed gates and fill checks. On single faces, Gemma~4 matched 5 of 10 contrasts and Qwen3-VL 4 of 10, the rest Inconclusive; at step-down $P<0.01$ the matches held for a mouth mask on Happy and the mouth-minus-eye contrast for both models, for the low-minus-high-pass contrast on Sad for Gemma~4, and for a brow mask on Angry for Qwen3-VL. On video, no contrast matched; one opposed its prediction for Gemma~4 without holding at 0.01, and none was null. No frame-order null exists, so the video contrasts cannot show that order is ignored. % REG: A2 classes after the fill rule (four rows)
+\textbf{Stimulus edits (A2).} On the option-free readout (``In one plain word \dots\ what is this person feeling?'', scored as the centred log-ratio of 21 lexicon families), 14 predictions from human studies on other stimuli gave 16 contrasts: region masks and spatial-frequency filters on single faces (10), and frame-order changes on video (6). Each was tested by an exact sign-flip test over actors with Westfall--Young step-down correction, and classed Matches, Opposes, Null or Inconclusive under fixed gates and fill checks. On single faces, Gemma~4 matched 5 of 10 contrasts and Qwen3-VL 4 of 10, the rest Inconclusive; at step-down $P<0.01$ the matches held for a mouth mask on Happy and the mouth-minus-eye contrast for both models, for the low-minus-high-pass contrast on Sad for Gemma~4, and for a brow mask on Angry for Qwen3-VL. On video, no contrast matched; one opposed its prediction for Gemma~4 without holding at 0.01, and none was null. No frame-order null exists, so the video contrasts cannot show that order is ignored. \Cref{tab:a2} lists every contrast and both models' classes. % REG: A2 classes after the fill rule (four rows)
+
+\TabAtwo
 
 \textbf{Prior against evidence (A5).} With image-free, grey and mismatched-face baselines on the same readout, the face-evidence estimate $E^\ast$ was 0.755 and 0.670 for Gemma~4 (crop and video) and 0.867 and 1.048 for Qwen3-VL, every 95\% interval above zero and step-down $P\le0.00002$; the evidence class was Shown in all four cells. % REG: A5 confirmatory analysis (2026-11-14)
 
@@ -169,9 +171,13 @@ A9 & Stage 3 on a second sample & 2026-11-09, before any model saw a render of i
 \section{Exploratory Analyses}
 \label{app:exploratory}
 
-Five analyses were defined in the decision log on 2026-12-13, with every detail fixed before each ran: E1 the fixed-first layout, E2 people's accuracy on the same items, E3 a noise ceiling for answer agreement on the renders, E4 answer-level metrics on natural clips, and E5 residual CEA from single option orders. They change no preregistered result. Each output file records the sha256 of the script and of every input.
+Seven analyses were defined in the decision log on 2026-12-13, with every detail fixed before each ran: E1 the fixed-first layout, E2 people's accuracy on the same items, E3 a noise ceiling for answer agreement on the renders, E4 answer-level metrics on natural clips, E5 residual CEA from single option orders, and, in a later entry, E6 what reordering a clip's frames does to the answer and E7 the sensitivity of the face-swap test. When E6 was defined, the change rates of the option-free readout under each video condition were already known from the preregistered analysis's descriptive output; its six-option rates, paired differences and intervals were not. They change no preregistered result. Each output file records the sha256 of the script and of every input.
 
 \textbf{E2.} From the public norms, people chose the acted label on \EtwoAcc\ of responses (actor bootstrap \EtwoAccCI), and the acted label was the crowd's modal answer on \EtwoModal\ of items (\EtwoModalCI), with \EtwoResp\ respondents per item and \EtwoNone\ of responses on None of the above. Respondents saw the full silent clip under a different procedure, so this is a reference, not a matched comparison. % REG: E2 (icml_e2_human_accuracy.json)
+
+\textbf{E6.} Scoring is exact and deterministic, so a model that ignored frame order would give the same answer under every reordering. Instead, shuffling or reversing the eight frames changed the answer on \EsixReorder\ of clips (\cref{tab:e6}). Two random orders of the same frames, however, disagreed with each other on \EsixRef\ of clips, and the clip's own order departed from a random order by only \EsixExcess\ more (intervals \EsixExcessCI): within 0.05 of the reference for Qwen3-VL on both readouts, and unclear for Gemma~4. Repeating the apex frame, which removes the motion but keeps the input size, changed the answer on \EsixApex\ more clips than reordering did (every interval above \EsixApexLow). So, descriptively, what the frames show moved the answers more than the order they came in, and the natural order was not detectably favoured over a random one. This is not evidence that order is ignored: the confirmatory contrasts were inconclusive, Gemma~4's interval reaches 0.09, and Qwen3-VL's video input merges pairs of frames. % REG: E6 (icml_e6_frame_order.json)
+
+\textbf{E7.} Under a shift model that keeps each model's spread of item differences, the frozen rule detects $\delta$ of \EsevenMDD\ with power 0.80 at the strictest Holm step, and every observed $\delta$ exceeds its own detectable value by a factor of \EsevenRatio\ (\cref{tab:e7}). Stages 2 and 3 fixed their power on synthetic observers before any model ran (\cref{app:stage2,app:stage3}). % REG: E7 (icml_e7_face_swap_sensitivity.json)
 
 \Cref{tab:e1,tab:e4,tab:e3,tab:e5} give E1, E4, E3 and E5 in full.
 
@@ -179,6 +185,8 @@ Five analyses were defined in the decision log on 2026-12-13, with every detail 
 \TabEfour
 \TabEthree
 \TabEfive
+\TabEsix
+\TabEseven
  Two readings are worth stating. In E4 on the crop input, the ordering of Gemma~4 and Qwen3-VL changes metric by metric again, and Molmo2's divergence from people is far above a uniform guess, so answer-level comparisons also depend on the input. In E5, the full-set value is not an average of single-order values, because responses are averaged over orders before the fit; for Qwen3-VL on conversational WC it lies below every single-order value.
 
 \section{Reproducibility}

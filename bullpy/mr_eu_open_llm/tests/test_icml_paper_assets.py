@@ -75,3 +75,49 @@ def test_main_text_numbers_have_registry_pointers():
     """main.tex keeps its registry pointers (a floor on their count, not a check of each number)."""
     text = (PAPER / "latex" / "main.tex").read_text()
     assert len(re.findall(r"% REG", text)) >= 25
+
+
+def test_a2_contrast_descriptions_match_the_frozen_design():
+    """Each worded contrast in the appendix table names the frozen contrast's route, labels and edits."""
+    import sys
+    for p in (str(ROOT), str(ROOT / "src"), str(ROOT / "research" / "scripts")):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    from scripts.stimulus_design import CONFIRMATORY
+
+    tables = _load("make_icml_tables")
+    frozen = {c.id: c for c in CONFIRMATORY}
+    assert [row[0] for row in tables.A2_CONTRASTS] == [c.id for c in CONFIRMATORY]
+    edit_words = {"mask_mouth": "Mouth mask", "mask_eyes": "Eye mask", "mask_brows": "Brow mask",
+                  "sf_low": "Low- minus high-pass", "shuffle": "shuffled", "trunc_first_third": "First third minus last third"}
+    for cid, route, edit, labels, predicted in tables.A2_CONTRASTS:
+        c = frozen[cid]
+        assert route == c.route
+        for label in c.labels:
+            assert label in labels
+        for label in c.versus_labels:
+            assert label in labels
+        if c.low_intensity:
+            assert "low-intensity" in labels
+        assert any(key in c.a[0] and word in edit for key, word in edit_words.items())
+        if c.b and c.b[0] not in ("original",):
+            assert "minus" in edit
+        if c.outcome != "acted":
+            assert predicted.startswith(c.outcome)
+        else:
+            assert "acted label" in predicted
+            word = {-1: ("falls", "lower"), 1: ("rises", "higher")}[c.direction]
+            assert any(w in predicted for w in word)
+
+
+def test_e6_e7_tables_read_the_outputs():
+    import json
+    tables = _load("make_icml_tables")
+    d = {k: json.loads(p.read_text()) for k, p in tables.SOURCES.items()}
+    e6 = tables.table_e6(d)
+    assert "0.198" in e6 and "0.193" in e6  # option-free between-shuffle rates, Gemma 4 and Qwen3-VL (locked A2 values)
+    e7 = tables.table_e7(d)
+    for observed in ("0.402", "0.228", "0.071", "0.244", "0.216", "0.063"):  # locked A1 and A3 deltas
+        assert observed in e7
+    a2 = tables.table_a2(d)
+    assert a2.count("Matches &") == 9 and a2.count("Opposes &") == 1  # 5 + 4 matches; one Opposes (registry)
