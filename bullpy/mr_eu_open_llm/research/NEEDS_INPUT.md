@@ -111,6 +111,82 @@ These only matter at submission. Nothing waits on them.
 
 **Resolved 2026-11-14, about 08:40, on your instruction: option (a).** The wrapper `slurm_jobs/study3_intr_a7_stage1.sh` passed 11 stub checks and is on the cluster. The four `gpu2` tasks are held. A sequencer submits the job once A2's last slice ends (DECISIONS 2026-11-14).
 
+## 20. Venue and submission logistics for ICML 2027 (decision, 2026-12-13)
+
+**Context.** On 2026-12-13 you asked for the study to be made ready for submission, with ICML or NeurIPS in mind. The plan is `research/paper/icml2027/PLAN.md`. ICML 2027 takes abstracts by **14 January 2027** and papers by **22 January 2027**, both 23:59 AoE (22:59 the next day, Sydney time). A paper under review at ICML cannot be under review at a journal at the same time, so the Nature Human Behaviour submission would wait for ICML's answer: first-stage rejections by 23 February, decisions on 3 May.
+
+**The choice.**
+- **(a) Recommended: ICML 2027 now**, contribution type "Datasets, Evaluations and Benchmarks". Then NeurIPS 2027 or TMLR if it is rejected, or NHB after it if you prefer the journal. The NHB manuscript stays as it is.
+- **(b) NHB now, as planned.** The ICML draft stays a draft.
+
+**Only you can do these, if (a):**
+1. **Authors.** Fix the author list and order by 14 January. After that, names can be reordered but not added or removed.
+2. **OpenReview profiles** for every author. ICML suggests making them by 31 December.
+3. **Reciprocal reviewer.** If any author has a paper at ICML, NeurIPS, ICLR, ACL, CVPR, AAAI, KDD, COLT, TMLR or a similar venue, one such author must agree to review. A paper with no such author is allowed.
+4. **AI disclosure statement.** ICML now requires one when generative AI was used substantively (code, analysis, drafting). I will draft it from the repository's records; you edit it and sign it off.
+5. **Preprint.** Allowed, as long as it is not advertised as an ICML submission. Your choice.
+6. **Submit** on OpenReview: the abstract by 14 January, the PDF and code zip by 22 January.
+
+**What I need.** A letter. The ICML draft goes ahead either way, because it costs nothing to keep.
+
+## 21. A10: Molmo2 through the randomised-cue test, and a model panel (decision, 2026-12-13)
+
+**Context.** Reviewers at ML venues will say "two small models". Two additions would answer that. Neither changes a frozen result. Both would be preregistered as amendment A10 before any new model output exists. The draft is in `research/PREREG_A10_DRAFT.md`, written on this branch.
+
+- **A10.1 (recommended first): Molmo2 through A4 and A9.** A4's frozen design already names Molmo2 as its descriptive model, so the runner and analysis are unchanged.
+  - Molmo2 is at chance on the natural clips yet matches people's answer pattern there as well as Qwen3-VL does (.543 against .549). Its randomised-cue result would show directly whether the natural-clip comparison can be trusted.
+  - Cost: about 30 A100-hours. That is three or four one-hour `intr` slices on two to three nodes, or a few ordinary GPU jobs.
+- **A10.2: a model panel.** Size series and a third family:
+  - Qwen3-VL-2B and -4B, alongside the locked 8B and 32B.
+  - Gemma 4 E2B, alongside E4B and 31B.
+  - InternVL3.5-8B, plus one more family at about 8B.
+  - Each goes through the face-swap test, then the randomised-cue test if it passes. The white-box gates (G2 to G4) are not required, and A10 says why before any data.
+  - Cost: about 1 to 2 A100-hours per model for the face-swap test, and 15 to 30 per model for the randomised-cue tests.
+
+**When.**
+- The cluster is off until 23 December 00:00 UTC. Its GPU nodes are reserved until 10 January.
+- So most GPU work fits between 10 and 19 January, on a busy free-tier queue. It also shares your one `intr` slot with the social world model runs.
+- Anything not analysed by 19 January goes to the rebuttal and the NeurIPS version. The ICML text is written to stand without it.
+
+**The choice.**
+- (a) Recommended: A10.1, then as much of A10.2 as the queue allows.
+- (b) A10.1 only.
+- (c) Neither for ICML.
+
+**Also needed.** Which project gets the GPU first between 10 and 19 January. You will also need to log in to CSD3 once it is back. Nothing is submitted without your go-ahead.
+
+## 22. Example renders in the paper's figures? (decision, 2026-12-13)
+
+**Context.** Reviewers understand the randomised-cue test faster when they see two or three of the rendered faces. GOALS rule 3 keeps stimuli, frames and edited images out of the public repository. The renders were therefore never published.
+
+The renders are synthetic avatars, not real people:
+- MakeHuman's assets are CC0.
+- FACSHuman's targets are LGPL-3.0 and say nothing about rendered output (`research/notes_au_render.md`).
+
+EU-Emotion frames show real actors and stay out in every case.
+
+**The choice.**
+- (a) Recommended: allow two or three renders in one figure of the paper PDF only. They would not go in the repository, and the figure would be built locally from the cluster's tar files.
+- (b) Keep the rule as it is, and use a schematic drawing in Figure 1 instead.
+
+**What I need.** A letter. Until then, Figure 1 is drawn as a schematic.
+
+## 23. A closed frontier model (GPT, Gemini, Claude)? (optional, 2026-12-13)
+
+**Context.** The pasted advice suggested adding one. The plan argues against it for this submission (PLAN.md, Section 1.4):
+- Paid APIs break the free-only rule.
+- Sending EU-Emotion clips of real actors to a commercial service goes beyond the permission given for this study.
+- Most frontier APIs give no exact option probabilities.
+- No closed model can run the white-box gates.
+
+A free-tier run on the synthetic renders alone is possible, but only for part of the protocol and at low volume.
+
+**The choice.**
+- (a) Recommended: no closed model for ICML. The paper states the protocol's limit: a closed model can run only the face-swap stage, and only if its terms allow the stimuli.
+- (b) A free-tier run on the renders only, after ICML.
+
+No action is needed unless you want (b).
+
 ## 14. A8: neither large model can run the frozen gate script on CSD3's A100s. Should Qwen3-VL-32B continue under a device-only deviation? (decision, 2026-11-15, about 22:30) — RESOLVED 2026-11-17: option (b)
 
 **Resolved 2026-11-17: you chose (b).** The prepared branch was merged into `p1-pipeline` (`d93228d`, `3b814ab`; PR #133) and recorded in DECISIONS 2026-11-17, row 102 (written 2026-11-20). Next: the 8B check on the cluster, which waits on item 16.

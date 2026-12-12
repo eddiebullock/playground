@@ -2,7 +2,26 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-11-24 Europe/London
+**Updated:** 2026-12-13 Australia/Sydney
+
+## Hand-off, 2026-12-13: an ICML 2027 track
+
+- **The author's instruction (2026-12-13):** make the study ready for submission, with ICML or NeurIPS in mind. Review the advice from another chat, improve on it, plan, and carry the plan out. Keep git up to date as `eddiebullock` with frequent commits.
+- **Branch `icml2027`**, cut from `p1-pipeline` at `96cec9e`. PR #136 (`p1-pipeline` into `main`) is still open and unchanged.
+- **The plan:** `research/paper/icml2027/PLAN.md`.
+  - Section 1 checks the pasted advice against the repository.
+  - Three changes from that advice: there is no frame-order null, there is no closed frontier model, and Molmo2 goes through the randomised-cue test.
+  - Recommended venue: ICML 2027 (abstract 14 January, paper 22 January, AoE), contribution type "Datasets, Evaluations and Benchmarks". Nature Human Behaviour can only follow the ICML answer, since parallel submission is barred.
+- **Records:**
+  - DECISIONS 2026-12-13, two entries: the track (row 106), and five exploratory analyses, E1 to E5 (row 107). The analyses were defined before any of them ran.
+  - NEEDS_INPUT items 20 to 23: venue and logistics; A10 (Molmo2 through A4 and A9, and a model panel); example renders in figures; a closed model.
+- **Nothing frozen changes.** No new model output exists. A10 is a draft and stays one until the author answers item 21.
+- **Next steps, in order:**
+  1. Run E1 to E5 on the Mac, with tests.
+  2. Build the ICML LaTeX draft.
+  3. Draft A10's preregistration and its generic runner.
+  4. Package the toolkit.
+- **Cluster:** off until 23 December 00:00 UTC, with GPU nodes reserved until 10 January. Nothing of this project is queued.
 
 ## Hand-off, 2026-11-24
 
