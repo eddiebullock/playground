@@ -18,7 +18,7 @@ The acted label was listed first in A1's rotation 0 on all 243 items, which is t
 | | Molmo2 | .140 | .072 | .115 | .063 |
 
 **Reading.**
-- For the two stronger models, a target-first layout changes accuracy and the face-swap delta by at most .04. That is less than the pasted advice expected, so the "naive-evaluation gap" is not a headline.
+- For the two stronger models, a target-first layout changes accuracy and the face-swap delta by at most .043 (Qwen3-VL's single-face accuracy, .0428). That is less than the pasted advice expected, so the "naive-evaluation gap" is not a headline.
 - Position matters most for the weakest model. Molmo2's single-face accuracy is .140 with the target first and .025 with it in the second slot (rotation 4). Its face-swap delta nearly doubles with the target first.
 - Accuracy by rotation varies even for the stronger models: Gemma 4's composite accuracy ranges from .354 to .444 across the five orders. So any single order carries a position error of this size, in a direction that differs between models.
 
