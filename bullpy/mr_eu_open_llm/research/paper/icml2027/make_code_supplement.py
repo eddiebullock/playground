@@ -61,9 +61,13 @@ FILES = [
     "research/reproduction/icml_e3_answer_ceiling.json", "research/reproduction/icml_e4_answer_metrics.json",
     "research/reproduction/icml_e5_rotation_cea.json", "research/reproduction/icml_e6_frame_order.json",
     "research/reproduction/icml_e7_face_swap_sensitivity.json", "research/reproduction/icml_compute.json",
+    # exploratory analyses E8 to E11, added after an internal review of a draft
+    "research/scripts/icml_exploratory_e8_e11.py", "research/scripts/same_clip_family_analysis.py",
+    "research/reproduction/icml_e8_bound_sensitivity.json", "research/reproduction/icml_e9_stage2_spectrum.json",
+    "research/reproduction/icml_e10_stage2_residual.json", "research/reproduction/icml_e11_cea_anchors.json",
     # tests
     "tests/test_cuealign.py", "tests/test_cuealign_runner.py",
-    "tests/test_icml_exploratory.py", "tests/test_icml_exploratory_e6_e7.py",
+    "tests/test_icml_exploratory.py", "tests/test_icml_exploratory_e6_e7.py", "tests/test_icml_exploratory_e8_e11.py",
 ]
 
 # Comment-only replacements, applied to the copy in the supplement and reported in its README.
@@ -84,7 +88,7 @@ Anonymised for review. It holds:
 - The frozen analysis code the package loads. The package checks each file against its sha256
   before use, so an edited copy fails to load.
 - The locked derived outputs the tests compare against, and the tests.
-- The exploratory analyses E1 to E7 of the appendix and the compute account: their scripts, the
+- The exploratory analyses E1 to E11 of the appendix and the compute account: their scripts, the
   frozen code they load, and their output files. Each output records the sha256 of its script and
   of every input. Rerunning them needs the model outputs, so their data tests skip here.
 
