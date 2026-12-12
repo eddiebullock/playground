@@ -1,0 +1,460 @@
+{
+  "bootstrap": {
+    "draws": 10000,
+    "interval": "percentile 95%",
+    "seed": 42,
+    "unit": "actor"
+  },
+  "composite_input_A1": {
+    "gemma4": {
+      "accuracy": {
+        "ci": [
+          0.3567555867555867,
+          0.44885765417630097
+        ],
+        "value": 0.4016460905349794
+      },
+      "error_consistency": {
+        "ci": [
+          0.11621714425950264,
+          0.21312458785420677
+        ],
+        "value": 0.1609672257452735
+      },
+      "locked_copied": {
+        "rho_p_target_human": 0.44387082849442794,
+        "within_category_r_p_target_human": 0.13765604387099098
+      },
+      "mean_js_divergence_bits": {
+        "ci": [
+          0.32353142886988956,
+          0.3737968271408229
+        ],
+        "value": 0.3490262777217529
+      },
+      "mean_unparsed_share": 0.04901234567901236,
+      "modal_agreement": {
+        "ci": [
+          0.40350877192982454,
+          0.4979757085020243
+        ],
+        "value": 0.45041322314049587
+      },
+      "modal_kappa": {
+        "ci": [
+          0.37476938117586667,
+          0.46897983978998514
+        ],
+        "value": 0.42258978866922614
+      },
+      "model_modal_accuracy": 0.3991769547325103,
+      "model_tied_mode_items": 2,
+      "n_items": 243,
+      "n_items_with_tied_human_mode_left_out_of_modal_metrics": 1,
+      "n_items_without_parsed_draws": 0,
+      "r_p_acted_label": {
+        "ci": [
+          0.36633698096364936,
+          0.5186872693145985
+        ],
+        "value": 0.44412513917665464
+      }
+    },
+    "molmo2": {
+      "accuracy": {
+        "ci": [
+          0.1440320987654321,
+          0.18275979091902014
+        ],
+        "value": 0.16296296296296298
+      },
+      "error_consistency": {
+        "ci": [
+          0.026549974168209655,
+          0.055724858511101476
+        ],
+        "value": 0.03909590714722058
+      },
+      "locked_copied": {
+        "rho_p_target_human": 0.3803329375963037,
+        "within_category_r_p_target_human": 0.23301216855367135
+      },
+      "mean_js_divergence_bits": {
+        "ci": [
+          0.3405026682330844,
+          0.380167135321141
+        ],
+        "value": 0.3618824165335599
+      },
+      "mean_unparsed_share": 0.002427983539094652,
+      "modal_agreement": {
+        "ci": [
+          0.11983471074380166,
+          0.19200349344978163
+        ],
+        "value": 0.1487603305785124
+      },
+      "modal_kappa": {
+        "ci": [
+          0.10156229369435642,
+          0.16813382242293326
+        ],
+        "value": 0.12890317845847385
+      },
+      "model_modal_accuracy": 0.13168724279835392,
+      "model_tied_mode_items": 2,
+      "n_items": 243,
+      "n_items_with_tied_human_mode_left_out_of_modal_metrics": 1,
+      "n_items_without_parsed_draws": 0,
+      "r_p_acted_label": {
+        "ci": [
+          0.2265404781942645,
+          0.38891038700972724
+        ],
+        "value": 0.30564875186189827
+      }
+    },
+    "qwen3vl": {
+      "accuracy": {
+        "ci": [
+          0.42560000000000003,
+          0.5148936170212766
+        ],
+        "value": 0.4691358024691358
+      },
+      "error_consistency": {
+        "ci": [
+          0.03186781309117513,
+          0.17806532039398326
+        ],
+        "value": 0.10040134219356535
+      },
+      "locked_copied": {
+        "rho_p_target_human": 0.4092048727832623,
+        "within_category_r_p_target_human": 0.28761996725111033
+      },
+      "mean_js_divergence_bits": {
+        "ci": [
+          0.32628389375309313,
+          0.39757979544852184
+        ],
+        "value": 0.36283811533788035
+      },
+      "mean_unparsed_share": 0.0008230452674897191,
+      "modal_agreement": {
+        "ci": [
+          0.4173545584694475,
+          0.5364856579448853
+        ],
+        "value": 0.47520661157024796
+      },
+      "modal_kappa": {
+        "ci": [
+          0.3931659362540771,
+          0.5140305167745851
+        ],
+        "value": 0.4528201110952856
+      },
+      "model_modal_accuracy": 0.4732510288065844,
+      "model_tied_mode_items": 0,
+      "n_items": 243,
+      "n_items_with_tied_human_mode_left_out_of_modal_metrics": 1,
+      "n_items_without_parsed_draws": 0,
+      "r_p_acted_label": {
+        "ci": [
+          0.2606898127086211,
+          0.46465157997565154
+        ],
+        "value": 0.3603588166499163
+      }
+    }
+  },
+  "cue_level_locked_copied": {
+    "gemma4": {
+      "a4_basic_EA_decision": "Aligned",
+      "a4_basic_EA_residual_cea": 0.5163415968055479,
+      "a4_basic_WC_decision": "Aligned",
+      "a4_basic_WC_residual_cea": 0.3856143472162388,
+      "a4_conversational_EA_decision": "Aligned",
+      "a4_conversational_EA_residual_cea": 0.3694127300520648,
+      "a4_conversational_WC_decision": "Not aligned",
+      "a4_conversational_WC_residual_cea": 0.025086995578356933,
+      "a9_decision": "Aligned",
+      "a9_residual_cea": 0.48292308858896416,
+      "natural_clip_pattern_p": 0.0006,
+      "natural_clip_pattern_score": 0.41817
+    },
+    "molmo2": {
+      "natural_clip_pattern_p": 0.0002,
+      "natural_clip_pattern_score": 0.54333,
+      "randomised_cues": "not run (A4's descriptive model; no cells)"
+    },
+    "qwen3vl": {
+      "a4_basic_EA_decision": "Inconclusive",
+      "a4_basic_EA_residual_cea": 0.26432146252729166,
+      "a4_basic_WC_decision": "Inconclusive",
+      "a4_basic_WC_residual_cea": 0.03627522548418466,
+      "a4_conversational_EA_decision": "Inconclusive",
+      "a4_conversational_EA_residual_cea": 0.0632072470770941,
+      "a4_conversational_WC_decision": "Inconclusive",
+      "a4_conversational_WC_residual_cea": -0.2161196618555733,
+      "a9_decision": "Not aligned",
+      "a9_residual_cea": 0.22965072834876304,
+      "natural_clip_pattern_p": 0.0002,
+      "natural_clip_pattern_score": 0.54887
+    }
+  },
+  "defined_in": "DECISIONS 2026-12-13, five exploratory analyses for the ICML version (decisions table row 107)",
+  "exploratory": true,
+  "input_sha256": {
+    "data/eu_emotions_human_entropy.json": "f9d91b4e47816fd01b773f0a63f8fff39c7e0cfa2c56a2136b1f52ba5cc33744",
+    "research/reproduction/face_input_validity_summary.json": "c1c64e6975b32356a3314268c054f0dee483ddf74b11cd66d03b2faf972e64a4",
+    "research/reproduction/rotation_summary.json": "81500bdd229f88c5aa4038736d4ccc0eb2e04080613dc95380cc8c3dd067072a",
+    "research/reproduction/same_clip_family_model_gemma4.json": "0f9c0a2658cb15c4ac5e0ec03d87fa1f4a521a71ba5e758d54993e96ac37519d",
+    "research/reproduction/same_clip_family_model_molmo2.json": "9ad3d59dd71b8c2a4f897ac8f05d1c9ed805f9e566c75ceb3651d2eafaf66e3f",
+    "research/reproduction/same_clip_family_model_qwen3vl.json": "bc0d67951cad79abb28cae1697f96946ec87e6f83eb6096d9cd772ad5cedb810",
+    "results/a4/summary.json": "08148303f2eb6bc98b694fdc4776da2fd0f800b634cfcc1d5584c66714ee36af",
+    "results/a9/summary.json": "1d1a99959e79f58c52a36284819cce13c317cb54d1a27184273bce07cb3e4a7f",
+    "results/baseline/eu_emotions/gemma4/eval_v2_eu_emotions_gemma4_video_only_seed42_rot0_real.json": "6bc0470a9a5fff5d6491d6f3b09deddd0acddae8ce64a64b159b5a8d6ddf4bf0",
+    "results/baseline/eu_emotions/gemma4/eval_v2_eu_emotions_gemma4_video_only_seed42_rot1_real.json": "3a53ef5ca4b9c8ba048882a329e4e76c7235f1638f3d463a75dab3008e30af84",
+    "results/baseline/eu_emotions/gemma4/eval_v2_eu_emotions_gemma4_video_only_seed42_rot2_real.json": "11c4fa7386dbc2f0a4125119269b0ae9f9bcca46f8f43aab86f1c60f5584c033",
+    "results/baseline/eu_emotions/gemma4/eval_v2_eu_emotions_gemma4_video_only_seed42_rot3_real.json": "194f42ee5f28d6fcafe6c88af92ee189b9ed40e1b5be1ee44043173c609df475",
+    "results/baseline/eu_emotions/gemma4/eval_v2_eu_emotions_gemma4_video_only_seed42_rot4_real.json": "400af11f45cbe85d4b03679ecf7d30e9e844872207758ae0f9ca253100471716",
+    "results/baseline/eu_emotions/molmo2/eval_v2_eu_emotions_molmo2_video_only_seed42_rot0_real.json": "6c28f6578e94aa78ee4821aff09fcd4001578d6f8c24746503a09c012de51746",
+    "results/baseline/eu_emotions/molmo2/eval_v2_eu_emotions_molmo2_video_only_seed42_rot1_real.json": "251450120ad8df9df3d0f2625b96c9f9a01e5cf1b2a6bfbe4cf97a62d2531a1a",
+    "results/baseline/eu_emotions/molmo2/eval_v2_eu_emotions_molmo2_video_only_seed42_rot2_real.json": "eb114494de9fc29a912af5594ffcc272aa0b2d0312c787f374782b368c736e2d",
+    "results/baseline/eu_emotions/molmo2/eval_v2_eu_emotions_molmo2_video_only_seed42_rot3_real.json": "4b33b4f0163b094a4e7e626b9847fa9b53787c1f8b61dcde98d24c122fbb20b8",
+    "results/baseline/eu_emotions/molmo2/eval_v2_eu_emotions_molmo2_video_only_seed42_rot4_real.json": "9155d773e119d2a79f14105f3d3f78d3e3d73c7d8f5e04b6602824da097a3afa",
+    "results/baseline/eu_emotions/qwen3vl/eval_v2_eu_emotions_qwen3vl_video_only_seed42_rot0_real.json": "a0631fd176f41f3a3f2baeb8a9d30ee6227d7a9f507ad39ae9c9ed3e5ce86b44",
+    "results/baseline/eu_emotions/qwen3vl/eval_v2_eu_emotions_qwen3vl_video_only_seed42_rot1_real.json": "03b8c63399ee442b4f3b5c80a8bdfea03d6af95547752d4727ddda0aa87ff869",
+    "results/baseline/eu_emotions/qwen3vl/eval_v2_eu_emotions_qwen3vl_video_only_seed42_rot2_real.json": "097aa0a34559a457fc9b5040bcccc2248a3b333e5136a6088b3f24142ecb0c5e",
+    "results/baseline/eu_emotions/qwen3vl/eval_v2_eu_emotions_qwen3vl_video_only_seed42_rot3_real.json": "8eaae49e358fd38a5cc656414f95d5c5caa5df4009aee8430cf6adf92b55ad6f",
+    "results/baseline/eu_emotions/qwen3vl/eval_v2_eu_emotions_qwen3vl_video_only_seed42_rot4_real.json": "9fa1d3968ce6eb10d72f6244f31b10ebebb3b1b56201eb3bb4311959ab445e80",
+    "results/face_input_validity/cells_gemma4.jsonl": "05eec2d4f822eb3357f5333efcb10fb289a5686ed848c0b4c60f3e402b9af685",
+    "results/face_input_validity/cells_molmo2.jsonl": "cd80b5c528bdb04acd8a7d256b9199b8cb7d2a1f809513aae9d9e585dd3ea6be",
+    "results/face_input_validity/cells_qwen3vl.jsonl": "a3f302b3b150180facff87348f710f12e4927e7b04f2349e3b95b834434bc7e6"
+  },
+  "rankings_descriptive": {
+    "composite_input_A1": {
+      "accuracy": [
+        "qwen3vl",
+        "gemma4",
+        "molmo2"
+      ],
+      "error_consistency": [
+        "gemma4",
+        "qwen3vl",
+        "molmo2"
+      ],
+      "mean_js_divergence_bits (lower first)": [
+        "gemma4",
+        "molmo2",
+        "qwen3vl"
+      ],
+      "modal_agreement": [
+        "qwen3vl",
+        "gemma4",
+        "molmo2"
+      ],
+      "r_p_acted_label": [
+        "gemma4",
+        "qwen3vl",
+        "molmo2"
+      ]
+    },
+    "natural_clip_pattern_score": [
+      "qwen3vl",
+      "molmo2",
+      "gemma4"
+    ],
+    "single_face_A3": {
+      "accuracy": [
+        "gemma4",
+        "qwen3vl",
+        "molmo2"
+      ],
+      "error_consistency": [
+        "gemma4",
+        "qwen3vl",
+        "molmo2"
+      ],
+      "mean_js_divergence_bits (lower first)": [
+        "gemma4",
+        "qwen3vl",
+        "molmo2"
+      ],
+      "modal_agreement": [
+        "gemma4",
+        "qwen3vl",
+        "molmo2"
+      ],
+      "r_p_acted_label": [
+        "qwen3vl",
+        "gemma4",
+        "molmo2"
+      ]
+    }
+  },
+  "reference_uniform_mean_js_divergence_bits": 0.36898967025174895,
+  "script": "research/scripts/icml_exploratory.py",
+  "script_sha256": "f38f05cc2d780b2ce0348a94979ae1ec3b7a0b4e4a1f52160467a58d6ded78c5",
+  "single_face_A3": {
+    "gemma4": {
+      "accuracy": {
+        "ci": [
+          0.3094823151695757,
+          0.43865615381955253
+        ],
+        "value": 0.37119341563786
+      },
+      "error_consistency": {
+        "ci": [
+          0.0592849326223646,
+          0.1507803224679226
+        ],
+        "value": 0.1045264184498881
+      },
+      "locked_copied": {
+        "rho_p_target_human": 0.37550482602751567,
+        "within_category_r_p_target_human": 0.165228799965808
+      },
+      "mean_js_divergence_bits": {
+        "ci": [
+          0.36902483525787355,
+          0.45297120634279675
+        ],
+        "value": 0.4107529124342965
+      },
+      "modal_agreement": {
+        "ci": [
+          0.3469387755102041,
+          0.48047253512596894
+        ],
+        "value": 0.4132231404958678
+      },
+      "modal_kappa": {
+        "ci": [
+          0.31688815382926055,
+          0.45309016615447156
+        ],
+        "value": 0.38556715777428124
+      },
+      "model_modal_accuracy": 0.37448559670781895,
+      "model_tied_mode_items": 0,
+      "n_items": 243,
+      "n_items_with_tied_human_mode_left_out_of_modal_metrics": 1,
+      "r_p_acted_label": {
+        "ci": [
+          0.20275173323319942,
+          0.4296598046562064
+        ],
+        "value": 0.31796540615123453
+      }
+    },
+    "molmo2": {
+      "accuracy": {
+        "ci": [
+          0.04830359797799584,
+          0.09842550442913386
+        ],
+        "value": 0.07242798353909466
+      },
+      "error_consistency": {
+        "ci": [
+          0.006664957703153064,
+          0.022229127188973324
+        ],
+        "value": 0.013560416498506807
+      },
+      "locked_copied": {
+        "rho_p_target_human": 0.3424562330988354,
+        "within_category_r_p_target_human": 0.1080379467502685
+      },
+      "mean_js_divergence_bits": {
+        "ci": [
+          0.644646022011313,
+          0.6816231004693654
+        ],
+        "value": 0.6639302136316425
+      },
+      "modal_agreement": {
+        "ci": [
+          0.038135593220338986,
+          0.09716599190283401
+        ],
+        "value": 0.06611570247933884
+      },
+      "modal_kappa": {
+        "ci": [
+          0.025170882304005167,
+          0.07955865492501321
+        ],
+        "value": 0.05129317074016896
+      },
+      "model_modal_accuracy": 0.04938271604938271,
+      "model_tied_mode_items": 0,
+      "n_items": 243,
+      "n_items_with_tied_human_mode_left_out_of_modal_metrics": 1,
+      "r_p_acted_label": {
+        "ci": [
+          0.12678867740879132,
+          0.3165152168531812
+        ],
+        "value": 0.22373659659777403
+      }
+    },
+    "qwen3vl": {
+      "accuracy": {
+        "ci": [
+          0.25522868272976484,
+          0.30996115537848606
+        ],
+        "value": 0.28230452674897116
+      },
+      "error_consistency": {
+        "ci": [
+          0.035038379802513536,
+          0.11171203615593507
+        ],
+        "value": 0.07256004087889631
+      },
+      "locked_copied": {
+        "rho_p_target_human": 0.39155429960432125,
+        "within_category_r_p_target_human": 0.19866124325614457
+      },
+      "mean_js_divergence_bits": {
+        "ci": [
+          0.49622625530270686,
+          0.5603657013357647
+        ],
+        "value": 0.527923902519629
+      },
+      "modal_agreement": {
+        "ci": [
+          0.2595704620315143,
+          0.32806324110671936
+        ],
+        "value": 0.29338842975206614
+      },
+      "modal_kappa": {
+        "ci": [
+          0.23763227584052646,
+          0.30292233027832843
+        ],
+        "value": 0.2698496718187593
+      },
+      "model_modal_accuracy": 0.27983539094650206,
+      "model_tied_mode_items": 0,
+      "n_items": 243,
+      "n_items_with_tied_human_mode_left_out_of_modal_metrics": 1,
+      "r_p_acted_label": {
+        "ci": [
+          0.23820269966202626,
+          0.40893321751758577
+        ],
+        "value": 0.32701105607438496
+      }
+    }
+  },
+  "what": "E4: answer-level agreement with people on the 243 natural clips (accuracy, correlation of the acted label's probability, Jensen-Shannon divergence, modal agreement and kappa, error consistency), beside the locked natural-clip pattern scores and residual CEA on the randomised renders"
+}
