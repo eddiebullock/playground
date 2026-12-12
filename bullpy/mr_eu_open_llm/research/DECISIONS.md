@@ -1127,5 +1127,27 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
     - Items whose human distribution has a tied maximum leave the modal metrics and error consistency. Their number is reported.
   - **E4, references.** One reference row: the Jensen-Shannon divergence of the uniform distribution from people's. It is a scale reference, not a model.
   - **Intervals.** Percentile intervals from an actor bootstrap: 17 actors, 10,000 draws, seed 42.
+- **Details of E3 and E5, fixed before either ran (2026-12-13, after E1, E2 and E4 had run; neither E3 nor E5 had been run).**
+  - **E3, responses and check.**
+    - Model responses come from the frozen functions: `stimulus_responses` on A4's datasets, and on A9 `configuration_responses` under the design its recovery chose.
+    - The observed output correlation is recomputed with the frozen `behaviour_metrics`. The script stops unless it equals the locked value to 1e-12.
+    - Human tables follow the frozen ones: A4's from the Snoek trials grouped by configuration, A9's from Liu's response codes.
+  - **E3, human halves.**
+    - Each configuration's trials are permuted at random and cut in two. With an odd count, the first half gets the extra trial.
+    - Configurations with fewer than two trials are left out.
+    - 200 splits, seed 42. Mean correlation, then Spearman-Brown.
+  - **E3, model halves.**
+    - The rotation set is split into two halves of equal size. Every distinct split is enumerated: ten for six rotations, three for four. 200 random splits would only repeat them.
+    - Under A9's design B, each half is the mean over the four faces of that half's rotation mean.
+  - **E3, ceiling and corrected value.**
+    - Ceiling: the square root of the product of the two reliabilities, each floored at 0.
+    - Corrected residual CEA: copied from the locked `residual.over_ceiling`. That is the frozen correction, residual CEA over the human residual ceiling times the square root of the model's `r_s`.
+    - Interval: the stimulus bootstrap draws one row index for both matrices.
+    - E3 covers A4's four datasets and A9, for both models. The reading of the gap is stated for the cells where Gemma 4 is Aligned.
+  - **E5.**
+    - For each rotation, the model's response is the softmax of that rotation's joint log probabilities, in canonical order. Stimuli with a usable response on that rotation enter. Under A9's design B, a configuration needs that rotation on all four faces, and gender is 0 as frozen.
+    - The fit is the frozen `fit_tau`, with the dataset's human ridge and the frozen design. Residual CEA is the frozen `cosine` of `remove_common` on both matrices.
+    - The full-set residual CEA is recomputed by the same code from the frozen `stimulus_responses`. The script stops unless it equals the locked value to 1e-9.
+    - The blind-readout value is A4's locked `cfa_six_labels`, a raw CEA on the option-free readout. It is copied, not recomputed.
 - **Class.** Exploratory analyses added after the confirmatory results were read. Nothing in the frozen claims changes.
 - **Disclosure.** Decisions table row 107; the ICML appendix, "Exploratory analyses", which states that each was defined here before it ran.
