@@ -8,10 +8,13 @@ family and never change a class or a locked number.
     python research/scripts/icml_exploratory.py e1   # fixed-first accuracy, A1 and A3
     python research/scripts/icml_exploratory.py e2   # human accuracy on the same 243 items
     python research/scripts/icml_exploratory.py e4   # answer-level metrics on natural clips
+    python research/scripts/icml_exploratory.py e3   # noise ceiling for answer agreement on the renders
+    python research/scripts/icml_exploratory.py e5   # cue alignment under a single option order
 
 Each writes research/reproduction/icml_e<n>_<name>.json with the sha256 of this script and of
 every input. Frozen code is imported, never edited: A1 through analyse_rotation_run.py's
-hash-checked loader and its errored-trial wrapper, A3 through face_input_validity.py.
+hash-checked loader and its errored-trial wrapper, A3 through face_input_validity.py, A4 and A9
+through a4_analyse.py and a9_analyse.py.
 """
 
 from __future__ import annotations
@@ -27,7 +30,7 @@ from typing import Any, Callable, Dict, List, Mapping, Sequence
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-for _p in (str(ROOT), str(ROOT / "src")):
+for _p in (str(ROOT), str(ROOT / "src"), str(ROOT / "research" / "scripts")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
@@ -527,15 +530,363 @@ def run_e4(output: Path | None = None) -> Dict[str, Any]:
     return payload
 
 
+# ---------------------------------------------------------------- E3 and E5: the randomised renders
+
+A4_MANIFEST = ROOT / "results/a4/manifest.csv"
+A9_MANIFEST = ROOT / "results/a9/manifest.csv"
+A4_HUMAN = ROOT / "research/reproduction/human_au_effects.json"
+A9_HUMAN = ROOT / "research/reproduction/a9_human_target.json"
+SNOEK_ZIP = ROOT / "data/external/snoek_au/au_emotion_data.zip"
+HUMAN_SPLITS = 200
+E3_BOOT = 1_000
+
+
+def frozen_a4():
+    from scripts import a4_analyse as an
+    from scripts import a4_design as d
+
+    return an, d
+
+
+def frozen_a9():
+    from scripts import a9_analyse as a9an
+    from scripts import a9_design as a9d
+
+    return a9an, a9d
+
+
+def manifest_rows(path: Path) -> List[Dict[str, Any]]:
+    import pandas as pd
+
+    return pd.read_csv(path).to_dict("records")
+
+
+def rotation_table(rows: Sequence[Mapping[str, Any]], task: str, an) -> Dict[str, Dict[int, np.ndarray]]:
+    """Per stimulus and rotation, the option probabilities in canonical order, filtered exactly as the
+    frozen stimulus_responses filters."""
+    from scripts import a4_design as d
+
+    canon = d.OPTIONS[task]
+    seen: Dict[str, Dict[int, np.ndarray]] = {}
+    for r in rows:
+        if r.get("task") != task or r.get("readout", "mcq") != "mcq" or r.get("status") != "ok":
+            continue
+        p = an.softmax(r["joint_logprob"])
+        order = [list(r["options"]).index(o) for o in canon]
+        seen.setdefault(r["stim_id"], {})[r["rotation"]] = p[order]
+    return seen
+
+
+def centred_r(a: np.ndarray, b: np.ndarray) -> float:
+    """behaviour_metrics' output correlation: option means removed, Pearson over stimuli and options."""
+    from human_au_effects import pearson as hae_pearson
+
+    return hae_pearson(a - a.mean(axis=0), b - b.mean(axis=0))
+
+
+def spearman_brown(r: float, factor: float = 2.0) -> float:
+    return float(factor * r / (1 + (factor - 1) * r)) if np.isfinite(r) else float("nan")
+
+
+def rotation_splits(rotations: Sequence[int]) -> List[tuple]:
+    """Every distinct split of the rotation set into two equal halves; the half holding the first
+    rotation is listed first, so no split appears twice."""
+    from itertools import combinations
+
+    rotations = tuple(rotations)
+    if len(rotations) % 2:
+        raise ValueError("an odd rotation set has no equal halves")
+    first, rest = rotations[0], rotations[1:]
+    out = []
+    for combo in combinations(rest, len(rotations) // 2 - 1):
+        half = (first, *combo)
+        out.append((half, tuple(r for r in rotations if r not in half)))
+    return out
+
+
+def human_split_half(cfg_index: np.ndarray, label_index: np.ndarray, n_cfg: int, n_labels: int,
+                     splits: int = HUMAN_SPLITS, seed: int = SEED) -> Dict[str, Any]:
+    """Split each configuration's trials at random into halves (the first half gets the extra trial of
+    an odd count), take per-configuration response shares in each half, and correlate the halves with
+    the output statistic. Configurations with fewer than two trials are left out."""
+    counts = np.bincount(cfg_index, minlength=n_cfg)
+    keep_cfg = counts >= 2
+    rng = np.random.default_rng(seed)
+    start = np.r_[0, np.cumsum(counts)][:-1]
+    rs = []
+    for _ in range(splits):
+        keys = rng.random(len(cfg_index))
+        order = np.lexsort((keys, cfg_index))
+        rank = np.empty(len(cfg_index), dtype=int)
+        rank[order] = np.arange(len(cfg_index)) - start[cfg_index[order]]
+        first = rank < np.ceil(counts[cfg_index] / 2)
+        tables = []
+        for mask in (first, ~first):
+            c = np.zeros((n_cfg, n_labels))
+            np.add.at(c, (cfg_index[mask], label_index[mask]), 1)
+            tot = c.sum(axis=1, keepdims=True)
+            with np.errstate(invalid="ignore", divide="ignore"):
+                tables.append(c / tot)
+        usable = keep_cfg & np.isfinite(tables[0]).all(axis=1) & np.isfinite(tables[1]).all(axis=1)
+        rs.append(centred_r(tables[0][usable], tables[1][usable]))
+    r = float(np.mean(rs))
+    return {"split_half_r": r, "spearman_brown": spearman_brown(r), "splits": splits,
+            "configurations_left_out": int((~keep_cfg).sum())}
+
+
+def model_split_half(per_rotation: Sequence[Mapping[int, np.ndarray]], rotations: Sequence[int]) -> Dict[str, Any]:
+    """per_rotation: one dict per kept stimulus (rows in order), rotation -> option probabilities, or under
+    A9's design B the mean over the four faces of each rotation."""
+    rs = []
+    splits = rotation_splits(rotations)
+    for a, b in splits:
+        A = np.vstack([np.mean([s[r] for r in a], axis=0) for s in per_rotation])
+        B = np.vstack([np.mean([s[r] for r in b], axis=0) for s in per_rotation])
+        rs.append(centred_r(A, B))
+    r = float(np.mean(rs))
+    return {"split_half_r": r, "spearman_brown": spearman_brown(r), "splits": len(splits)}
+
+
+def corrected_interval(P: np.ndarray, H: np.ndarray, ceiling: float, draws: int = E3_BOOT, seed: int = SEED) -> List[float]:
+    rng = np.random.default_rng(seed)
+    values = np.empty(draws)
+    for b in range(draws):
+        idx = rng.integers(0, len(P), len(P))
+        values[b] = centred_r(P[idx], H[idx]) / ceiling
+    return [float(np.nanquantile(values, 0.025)), float(np.nanquantile(values, 0.975))]
+
+
+def e3_entry(P: np.ndarray, H: np.ndarray, human_rel: Mapping[str, Any], model_rel: Mapping[str, Any],
+             locked: Mapping[str, Any]) -> Dict[str, Any]:
+    from scripts import a4_analyse as an
+
+    observed = an.behaviour_metrics(P, H)["output_r"]
+    if abs(observed - locked["behaviour"]["output_r"]) > 1e-12:
+        raise SystemExit(f"output_r {observed} is not the locked {locked['behaviour']['output_r']}")
+    ceiling = float(np.sqrt(max(human_rel["spearman_brown"], 0.0) * max(model_rel["spearman_brown"], 0.0)))
+    corrected = observed / ceiling if ceiling > 0 else float("nan")
+    ci = corrected_interval(P, H, ceiling) if ceiling > 0 else [float("nan")] * 2
+    cea = locked["residual"]["over_ceiling"]
+    return {
+        "n_stimuli": int(len(P)),
+        "output_r_locked": observed,
+        "human_reliability": dict(human_rel),
+        "model_reliability": dict(model_rel),
+        "ceiling": ceiling,
+        "output_r_over_ceiling": corrected,
+        "output_r_over_ceiling_ci": ci,
+        "residual_cea_locked": locked["residual"]["cfa"],
+        "residual_cea_over_ceiling_locked": cea,
+        "decision_locked": locked.get("decision"),
+        "gap_survives_ceiling": bool(np.isfinite(ci[1]) and ci[1] < cea),
+    }
+
+
+def a4_inputs():
+    an, d = frozen_a4()
+    digest = d.design_hash()
+    manifest = manifest_rows(A4_MANIFEST)
+    cells = {m: an.read_shards(an.shard_files(ROOT / "results/a4", m), digest) for m in d.MODELS}
+    return an, d, manifest, cells
+
+
+def a9_inputs():
+    an, _ = frozen_a4()
+    a9an, a9d = frozen_a9()
+    digest = a9d.design_hash()
+    manifest = manifest_rows(A9_MANIFEST)
+    cells = {m: an.read_shards(an.shard_files(ROOT / "results/a9", m), digest) for m in a9d.MODELS}
+    return a9an, a9d, manifest, cells
+
+
+def a9_rotation_rows(kept: Sequence[Mapping[str, Any]], manifest: Sequence[Mapping[str, Any]],
+                     table: Mapping[str, Mapping[int, np.ndarray]], a9d, design: str) -> List[Dict[int, np.ndarray]]:
+    """Per kept configuration, rotation -> response: one face under design A, the mean of the four under B."""
+    if design == "A":
+        return [dict(table[r["stim_id"]]) for r in kept]
+    faces: Dict[str, List[str]] = {}
+    for r in manifest:
+        if r["set"] in ("main", "all_identities") and r["dataset"] == a9d.DATASET:
+            faces.setdefault(r["cfg"], []).append(r["stim_id"])
+    out = []
+    for r in kept:
+        ids = faces[r["cfg"]]
+        out.append({rot: np.mean([table[s][rot] for s in ids], axis=0) for rot in a9d.a4.rotations(a9d.TASK)})
+    return out
+
+
+def run_e3(output: Path | None = None) -> Dict[str, Any]:
+    import human_au_effects as hae
+
+    an, d, manifest, cells = a4_inputs()
+    a4 = json.loads(A4_SUMMARY.read_text(encoding="utf-8"))
+    frames, _ = hae.load_zip(SNOEK_ZIP)
+    results: Dict[str, Any] = {}
+    for dataset in d.DATASETS:
+        task = d.TASK_OF[dataset]
+        frame, label_col = frames[dataset]
+        labels = list(d.HUMAN_LABELS[task])
+        human_table = an.human_stimulus_table(frame, labels, label_col)
+        results[dataset] = {}
+        for m in d.MODELS:
+            responses = an.stimulus_responses(cells[m], task)
+            chosen = [r for r in manifest if r["set"] == "main" and r["dataset"] == dataset and r["stim_id"] in responses]
+            P = np.vstack([responses[r["stim_id"]] for r in chosen])
+            H = np.vstack([human_table[r["cfg"]] for r in chosen])
+            cfg_pos = {r["cfg"]: i for i, r in enumerate(chosen)}
+            sub = frame[frame[label_col].isin(labels) & frame["cfg"].isin(list(cfg_pos))]
+            human_rel = human_split_half(sub["cfg"].map(cfg_pos).to_numpy(int),
+                                         sub[label_col].map({l: i for i, l in enumerate(labels)}).to_numpy(int),
+                                         len(chosen), len(labels))
+            table = rotation_table(cells[m], task, an)
+            per_rot = [table[r["stim_id"]] for r in chosen]
+            check = np.vstack([np.mean([s[k] for k in d.rotations(task)], axis=0) for s in per_rot])
+            if np.abs(check - P).max() > 1e-12:
+                raise SystemExit(f"{m} {dataset}: rotation table does not reproduce stimulus_responses")
+            model_rel = model_split_half(per_rot, d.rotations(task))
+            results[dataset][m] = e3_entry(P, H, human_rel, model_rel, a4["datasets"][dataset][m])
+
+    a9an, a9d, manifest9, cells9 = a9_inputs()
+    a9 = json.loads(A9_SUMMARY.read_text(encoding="utf-8"))
+    design = a9["design"]
+    human_table9, status = a9an.human_configuration_table()
+    if human_table9 is None:
+        raise SystemExit(f"A9 human table {status}")
+    import a9_human_target as ht
+
+    Y = ht.response_labels(ht.load_liu()["codes"])
+    labels9 = list(a9d.HUMAN_LABELS)
+    results["liu_WC"] = {}
+    for m in a9d.MODELS:
+        responses = an.stimulus_responses(cells9[m], a9d.TASK)
+        kept, P, _gender, _lost, _faces = a9an.configuration_responses(responses, manifest9, design)
+        H = np.vstack([human_table9[r["cfg"]] for r in kept])
+        cfg_pos = {r["cfg"]: i for i, r in enumerate(kept)}
+        cfg_idx, lab_idx = [], []
+        lab_pos = {l: i for i, l in enumerate(labels9)}
+        for i in range(Y.shape[0]):
+            key = f"liu{i + 1:04d}"
+            if key not in cfg_pos:
+                continue
+            for value in Y[i]:
+                if value in lab_pos:
+                    cfg_idx.append(cfg_pos[key])
+                    lab_idx.append(lab_pos[value])
+        human_rel = human_split_half(np.array(cfg_idx), np.array(lab_idx), len(kept), len(labels9))
+        table = rotation_table(cells9[m], a9d.TASK, an)
+        per_rot = a9_rotation_rows(kept, manifest9, table, a9d, design)
+        check = np.vstack([np.mean([s[k] for k in a9d.a4.rotations(a9d.TASK)], axis=0) for s in per_rot])
+        if np.abs(check - P).max() > 1e-12:
+            raise SystemExit(f"{m} liu_WC: rotation table does not reproduce configuration_responses")
+        model_rel = model_split_half(per_rot, a9d.a4.rotations(a9d.TASK))
+        results["liu_WC"][m] = e3_entry(P, H, human_rel, model_rel, a9["models"][m])
+
+    payload = header(
+        "E3: a noise ceiling for answer agreement on the randomised renders (the frozen output correlation, "
+        "option means removed), from split halves of each configuration's human trials and of the model's "
+        "rotation set, set beside residual CEA under its own frozen correction",
+        [A4_SUMMARY, A9_SUMMARY, A4_MANIFEST, A9_MANIFEST, SNOEK_ZIP]
+        + [p for m in ("gemma4", "qwen3vl") for p in an.shard_files(ROOT / "results/a4", m)]
+        + [p for m in ("gemma4", "qwen3vl") for p in an.shard_files(ROOT / "results/a9", m)],
+    )
+    payload["bootstrap"] = {"unit": "stimulus (one index for both matrices)", "draws": E3_BOOT, "seed": SEED,
+                            "interval": "percentile 95%"}
+    payload["a9_design"] = design
+    payload["reading"] = ("descriptive: on a cell where Gemma 4 is Aligned, the gap survives the ceiling if the upper "
+                          "end of the corrected output correlation's interval lies below the corrected residual CEA; "
+                          "the two statistics differ in kind, so this is an observation, never a test")
+    payload["datasets"] = results
+    payload["path"] = str(write("icml_e3_answer_ceiling.json", payload, output))
+    return payload
+
+
+def single_rotation_cea(P: np.ndarray, X_au: np.ndarray, gender: np.ndarray, lam: float, human: np.ndarray, an) -> float:
+    tau = an.fit_tau(P, X_au, gender, lam)
+    return an.cosine(an.remove_common(tau), an.remove_common(human))
+
+
+def run_e5(output: Path | None = None) -> Dict[str, Any]:
+    an, d, manifest, cells = a4_inputs()
+    a4 = json.loads(A4_SUMMARY.read_text(encoding="utf-8"))
+    store = json.loads(A4_HUMAN.read_text(encoding="utf-8"))
+    results: Dict[str, Any] = {}
+    for dataset in d.DATASETS:
+        task = d.TASK_OF[dataset]
+        human, lam = an.human_matrix(store, dataset)
+        results[dataset] = {}
+        for m in d.MODELS:
+            responses = an.stimulus_responses(cells[m], task)
+            main = [r for r in manifest if r["set"] == "main" and r["dataset"] == dataset]
+            kept = [r for r in main if r["stim_id"] in responses]
+            ids, X_au, gender = an.design(kept)
+            full = single_rotation_cea(np.vstack([responses[s] for s in ids]), X_au, gender, lam, human, an)
+            locked = a4["datasets"][dataset][m]["residual"]["cfa"]
+            if abs(full - locked) > 1e-9:
+                raise SystemExit(f"{m} {dataset}: residual CEA {full} is not the locked {locked}")
+            table = rotation_table(cells[m], task, an)
+            per: Dict[str, Any] = {}
+            for rot in d.rotations(task):
+                rows = [r for r in main if rot in table.get(r["stim_id"], {})]
+                ids_r, X_r, g_r = an.design(rows)
+                P_r = np.vstack([table[s][rot] for s in ids_r])
+                per[str(rot)] = {"residual_cea": single_rotation_cea(P_r, X_r, g_r, lam, human, an), "n_stimuli": len(rows)}
+            values = [v["residual_cea"] for v in per.values()]
+            results[dataset][m] = {"full_set_locked": locked, "decision_locked": a4["datasets"][dataset][m]["decision"],
+                                   "single_rotation": per, "min": float(min(values)), "max": float(max(values)),
+                                   "range": float(max(values) - min(values))}
+    a9an, a9d, manifest9, cells9 = a9_inputs()
+    a9 = json.loads(A9_SUMMARY.read_text(encoding="utf-8"))
+    design = a9["design"]
+    store9 = json.loads(A9_HUMAN.read_text(encoding="utf-8"))
+    human9, lam9 = an.human_matrix(store9, a9d.DATASET)
+    results["liu_WC"] = {}
+    for m in a9d.MODELS:
+        responses = an.stimulus_responses(cells9[m], a9d.TASK)
+        kept, P, gender, _lost, _faces = a9an.configuration_responses(responses, manifest9, design)
+        _ids, X_au, _g = an.design(kept)
+        full = single_rotation_cea(P, X_au, gender, lam9, human9, an)
+        locked = a9["models"][m]["residual"]["cfa"]
+        if abs(full - locked) > 1e-9:
+            raise SystemExit(f"{m} liu_WC: residual CEA {full} is not the locked {locked}")
+        table = rotation_table(cells9[m], a9d.TASK, an)
+        per = {}
+        for rot in a9d.a4.rotations(a9d.TASK):
+            single = {s: {rot: v[rot]} for s, v in table.items() if rot in v}
+            one = {s: v[rot] for s, v in single.items()}
+            kept_r, P_r, g_r, _l, _f = a9an.configuration_responses(one, manifest9, design)
+            _i, X_r, _gg = an.design(kept_r)
+            per[str(rot)] = {"residual_cea": single_rotation_cea(P_r, X_r, g_r, lam9, human9, an), "n_configurations": len(kept_r)}
+        values = [v["residual_cea"] for v in per.values()]
+        results["liu_WC"][m] = {"full_set_locked": locked, "decision_locked": a9["models"][m].get("decision"),
+                                "single_rotation": per, "min": float(min(values)), "max": float(max(values)),
+                                "range": float(max(values) - min(values))}
+    payload = header(
+        "E5: residual CEA from one option order at a time, in place of the mean over the complete rotation set, "
+        "with the frozen fit, ridge, human matrix and common-profile removal",
+        [A4_SUMMARY, A9_SUMMARY, A4_MANIFEST, A9_MANIFEST, A4_HUMAN, A9_HUMAN]
+        + [p for m in ("gemma4", "qwen3vl") for p in an.shard_files(ROOT / "results/a4", m)]
+        + [p for m in ("gemma4", "qwen3vl") for p in an.shard_files(ROOT / "results/a9", m)],
+    )
+    payload.pop("bootstrap")
+    payload["a9_design"] = design
+    payload["blind_readout_locked_copied"] = {
+        m: {"cfa_six_labels_raw": a4["models"][m]["blind"]["cfa_six_labels"],
+            "what": "raw CEA (no common-profile removal) of the option-free readout on basic_EA's six labels"}
+        for m in d.MODELS}
+    payload["datasets"] = results
+    payload["path"] = str(write("icml_e5_rotation_cea.json", payload, output))
+    return payload
+
+
 # ---------------------------------------------------------------- CLI
 
 
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("analysis", choices=("e1", "e2", "e4"))
+    parser.add_argument("analysis", choices=("e1", "e2", "e3", "e4", "e5"))
     parser.add_argument("--output", type=Path, help="Write here instead of research/reproduction/.")
     args = parser.parse_args(argv)
-    run = {"e1": run_e1, "e2": run_e2, "e4": run_e4}[args.analysis]
+    run = {"e1": run_e1, "e2": run_e2, "e3": run_e3, "e4": run_e4, "e5": run_e5}[args.analysis]
     payload = run(args.output)
     print(payload["path"])
 

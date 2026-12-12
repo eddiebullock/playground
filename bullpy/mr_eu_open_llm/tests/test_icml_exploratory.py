@@ -129,3 +129,40 @@ def test_e1_reproduces_the_locked_rotation_means(tmp_path):
         assert a1["face_swap_delta"]["rotation_mean"] == pytest.approx(locked_a1[m]["delta_real_minus_mismatch"], abs=1e-12)
         a3 = out["single_face_A3"][m]
         assert a3["face_swap_delta"]["rotation_mean"] == pytest.approx(locked_a3[m]["delta_real_minus_mismatch"], abs=1e-12)
+
+
+def test_rotation_splits_enumerate_each_split_once():
+    six = ie.rotation_splits(range(6))
+    assert len(six) == 10 and all(0 in a and len(a) == 3 and len(b) == 3 for a, b in six)
+    assert len({frozenset(a) for a, _ in six}) == 10
+    assert len(ie.rotation_splits(range(4))) == 3
+    with pytest.raises(ValueError):
+        ie.rotation_splits(range(5))
+
+
+def test_spearman_brown_steps_up_a_half_test():
+    assert ie.spearman_brown(0.5) == pytest.approx(2 / 3)
+    assert ie.spearman_brown(1.0) == pytest.approx(1.0)
+
+
+def test_human_split_half_on_deterministic_and_on_random_responders():
+    rng = np.random.default_rng(0)
+    n_cfg, n_lab, per = 40, 4, 30
+    cfg = np.repeat(np.arange(n_cfg), per)
+    fixed = np.repeat(rng.integers(0, n_lab, n_cfg), per)  # every trial of a configuration gives one label
+    assert ie.human_split_half(cfg, fixed, n_cfg, n_lab, splits=5)["split_half_r"] == pytest.approx(1.0)
+    noise = rng.integers(0, n_lab, len(cfg))  # labels unrelated to the configuration
+    assert abs(ie.human_split_half(cfg, noise, n_cfg, n_lab, splits=20)["split_half_r"]) < 0.2
+    odd = np.r_[cfg, [n_cfg]]  # one configuration with a single trial is left out
+    out = ie.human_split_half(odd, np.r_[fixed, [0]], n_cfg + 1, n_lab, splits=3)
+    assert out["configurations_left_out"] == 1
+
+
+def test_model_split_half_is_one_for_a_position_free_model():
+    rng = np.random.default_rng(1)
+    rows = []
+    for _ in range(30):
+        p = rng.dirichlet(np.ones(5))
+        rows.append({r: p for r in range(4)})  # the same answer under every option order
+    out = ie.model_split_half(rows, range(4))
+    assert out["split_half_r"] == pytest.approx(1.0) and out["splits"] == 3
