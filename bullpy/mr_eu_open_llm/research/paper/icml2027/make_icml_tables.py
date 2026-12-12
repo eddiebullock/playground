@@ -29,6 +29,7 @@ SOURCES = {
     "a2_qwen3vl": REPRO / "stimulus_interventions_qwen3vl.json",
     "a2x_gemma4": REPRO / "a2_extras_gemma4.json",
     "a2x_qwen3vl": REPRO / "a2_extras_qwen3vl.json",
+    "compute": REPRO / "icml_compute.json",
 }
 OUT = ROOT / "research" / "paper" / "icml2027" / "latex" / "tables_generated.tex"
 MODEL = {"gemma4": "Gemma 4", "qwen3vl": "Qwen3-VL", "molmo2": "Molmo2"}
@@ -335,6 +336,25 @@ def macros_e6_e7(d):
     ])
 
 
+def macros_compute(d):
+    """GPU-hours spent scoring (mechanics only), as quoted in the text."""
+    s = d["compute"]["stages"]
+    one = [v["gpu_hours"] for v in s["stage1_single_face_A3"].values()]
+    three = [s["stage3_first_sample_A4"][m]["gpu_hours"] + s["stage3_second_sample_A9"][m]["gpu_hours"]
+             for m in s["stage3_first_sample_A4"]]
+    cells1 = {v["cells_timed"] for v in s["stage1_single_face_A3"].values()}
+    cells3 = {s["stage3_first_sample_A4"][m]["cells_timed"] + s["stage3_second_sample_A9"][m]["cells_timed"]
+              for m in s["stage3_first_sample_A4"]}
+    if len(cells1) != 1 or len(cells3) != 1:
+        raise SystemExit("models differ in their number of timed cells")
+    return "\n".join([
+        rf"\newcommand{{\ComputeSone}}{{{min(one):.2f} to {max(one):.2f}}}",
+        rf"\newcommand{{\ComputeSthree}}{{{min(three):.1f} to {max(three):.1f}}}",
+        rf"\newcommand{{\ComputeSoneCells}}{{{cells1.pop():,}}}".replace(",", "{,}"),
+        rf"\newcommand{{\ComputeSthreeCells}}{{{cells3.pop():,}}}".replace(",", "{,}"),
+    ])
+
+
 def macros_e2(d):
     p = d["e2"]["people"]
     lo, hi = p["mean_respondent_accuracy_ci"]
@@ -361,7 +381,7 @@ def main():
     tables = {"TabStageThree": table_stage3(d), "TabEone": table_e1(d), "TabEfour": table_e4(d),
               "TabEthree": table_e3(d), "TabEfive": table_e5(d), "TabEsix": table_e6(d), "TabEseven": table_e7(d),
               "TabAtwo": table_a2(d)}
-    parts = [macros_e2(d), macros_e6_e7(d)] + [f"\\newcommand{{\\{name}}}{{%\n{body}}}" for name, body in tables.items()]
+    parts = [macros_e2(d), macros_e6_e7(d), macros_compute(d)] + [f"\\newcommand{{\\{name}}}{{%\n{body}}}" for name, body in tables.items()]
     OUT.write_text("\n".join(head) + "\n\n".join(parts) + "\n")
     print("wrote", OUT.relative_to(ROOT))
 

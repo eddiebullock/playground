@@ -767,6 +767,10 @@ PINS: Dict[str, str] = {
         "b26ce4c92989700f0c5547a0d07b1ce5e297b4fa5e487ea4fd00b39a11e0da3d",
     "research/reproduction/icml_e7_face_swap_sensitivity.json":
         "c6592c07cd0983fe3044b9d6557592957063e099ac12b2adfd4a0c0d832eda79",
+    # Added 2026-12-13: compute accounting for the ICML version, by research/scripts/icml_compute.py from the
+    # mechanics fields (seconds, forwards) of the locked cells; no score is read.
+    "research/reproduction/icml_compute.json":
+        "5d0ebb3e2c7f4b85e3a6c4ca001d074dab1b726e98ba003fcad9d008d58f01dd",
 }
 
 R = "research/reproduction/"
@@ -845,6 +849,8 @@ ICML_EXPLORATORY = [R + f for f in (
     # and A1's and A3's files.
     "icml_e6_frame_order.json",
     "icml_e7_face_swap_sensitivity.json",
+    # Compute accounting (mechanics only), by research/scripts/icml_compute.py.
+    "icml_compute.json",
 )]
 
 # A8, ended for this paper after Phase A on 2026-11-23 (DECISIONS 2026-11-23, row 105): the single pull's manifest and every
@@ -938,8 +944,8 @@ HASH_STEPS: List[Step] = [
                                 "frozen analysis) from shard files kept on the cluster; verified by hash, cannot be "
                                 "rerun from public inputs")),
     Step("hash_icml_exploratory", None, minutes=0.0, outputs=
-         _hash_outs(ICML_EXPLORATORY, "ICML track exploratory E1 to E7 (2026-12-13) by research/scripts/icml_exploratory.py "
-                                      "and research/scripts/icml_exploratory_e6_e7.py from locked model outputs kept off "
+         _hash_outs(ICML_EXPLORATORY, "ICML track exploratory E1 to E7 and compute accounting (2026-12-13) by research/scripts/icml_exploratory.py "
+                                      "research/scripts/icml_exploratory_e6_e7.py and research/scripts/icml_compute.py from locked model outputs kept off "
                                       "git; verified by hash, rebuild with those scripts where those files are present")),
     Step("hash_cluster_checks", None, minutes=0.0, outputs=
          _hash_outs(CLUSTER_CHECKS, "cluster checks on videos, AU frames, model forwards or the cluster tree; "
