@@ -53,8 +53,17 @@ FILES = [
     # locked derived outputs the tests compare against
     "research/reproduction/face_input_validity_summary.json", "research/reproduction/cfa_identifiability.json",
     "research/reproduction/eu_au_measures.csv", "results/a4/summary.json", "results/a9/summary.json",
+    # exploratory analyses E1 to E7 and the compute account: scripts, the frozen code they load, outputs
+    "research/scripts/icml_exploratory.py", "research/scripts/icml_exploratory_e6_e7.py",
+    "research/scripts/icml_compute.py", "research/scripts/analyse_rotation_run.py",
+    "scripts/face_input_validity.py", "scripts/analyse_stimulus_interventions.py",
+    "research/reproduction/icml_e1_fixed_first.json", "research/reproduction/icml_e2_human_accuracy.json",
+    "research/reproduction/icml_e3_answer_ceiling.json", "research/reproduction/icml_e4_answer_metrics.json",
+    "research/reproduction/icml_e5_rotation_cea.json", "research/reproduction/icml_e6_frame_order.json",
+    "research/reproduction/icml_e7_face_swap_sensitivity.json", "research/reproduction/icml_compute.json",
     # tests
     "tests/test_cuealign.py", "tests/test_cuealign_runner.py",
+    "tests/test_icml_exploratory.py", "tests/test_icml_exploratory_e6_e7.py",
 ]
 
 # Comment-only replacements, applied to the copy in the supplement and reported in its README.
@@ -75,6 +84,9 @@ Anonymised for review. It holds:
 - The frozen analysis code the package loads. The package checks each file against its sha256
   before use, so an edited copy fails to load.
 - The locked derived outputs the tests compare against, and the tests.
+- The exploratory analyses E1 to E7 of the appendix and the compute account: their scripts, the
+  frozen code they load, and their output files. Each output records the sha256 of its script and
+  of every input. Rerunning them needs the model outputs, so their data tests skip here.
 
 It holds no stimuli, frames, renders or faces, and no model outputs on clips or renders. Those
 cannot be redistributed, so the tests that need them skip.
