@@ -1189,3 +1189,14 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   - (b) A textbook theory. For basic emotions only, the prototype matrix of the frozen `human_au_effects.CLASSIC` (written down before any estimate was seen): entry 1 where a family is in a label's prototype and 0 elsewhere, "other" 0, each column then centred over labels. Reported: its residual CEA and raw CEA with each basic-emotion human matrix (WC, EA). Reading: descriptive; equal weights for every prototype AU are an assumption of this anchor, not of the theory.
 - **Class.** Exploratory analyses added after the confirmatory results were read. Nothing in the frozen claims changes.
 - **Disclosure.** Decisions table row 109; the ICML appendix, "Exploratory analyses", which states that each was defined here before it ran, what prompted it and what was known when it was defined.
+
+## 2026-12-13: Amendment A10 goes ahead as option (a) of NEEDS_INPUT item 21 (the author's instruction; before any A10 model output)
+
+- **The instruction.** Asked whether option (a) of item 21 was approved, the author replied: "please proceed with all jobs required to make this a paper likely to be accepted by icml". Option (a) is: A10.7 and the A10.6 renders on CPU from 23 December; A10.1, the A10.6 scoring and A10.5 on GPU from 10 January; then as much of A10.2 as the queue allows; then the cross-model analysis A10.3.
+- **What follows now, on the Mac, before the cluster is back.** The freeze work of `research/PREREG_A10_DRAFT.md` that needs no cluster: `scripts/a10_design.py`, `scripts/a10_run.py`, `scripts/a10_analyse.py`, the job scripts and their tests. No model weights come to the Mac, and no A10 model output can exist before the tag `a10-freeze`.
+- **What follows on the cluster (from 23 December, with the author's login).** Downloads of the panel weights and the expression classifier, each hashed; the runner-equivalence job; the A10.6 renders. Then the audit and the tag `a10-freeze`. Only then A10.7 on CPU, and the GPU parts from 10 January, in the order of option (a).
+- **Not covered by this instruction, so asked separately (NEEDS_INPUT item 25):**
+  1. which project's GPU jobs go first between 10 and 19 January, this one or the social world model;
+  2. whether this project may use the `intr` queue. The author's yes for `intr` on 2026-12-10 covers the social world model programme only.
+- **Unchanged.** A1 to A9, their frozen code and every locked result. The deadline rule of the draft stands: anything not analysed by 19 January 2027 goes to the rebuttal and to the NeurIPS or TMLR version.
+- **Disclosure.** Decisions table row 110; PREREG_A10 (written from the draft at freeze).

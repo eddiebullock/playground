@@ -129,7 +129,9 @@ These only matter at submission. Nothing waits on them.
 
 **What I need.** A letter. The ICML draft goes ahead either way, because it costs nothing to keep.
 
-## 21. A10: Molmo2 through the randomised-cue test, and a model panel (decision, 2026-12-13)
+## 21. A10: Molmo2 through the randomised-cue test, and a model panel (decision, 2026-12-13) — RESOLVED 2026-12-13: option (a)
+
+**Resolved 2026-12-13: you chose (a)** ("please proceed with all jobs required to make this a paper likely to be accepted by icml"). Recorded in DECISIONS 2026-12-13 (row 110). The freeze work that needs no cluster is under way on the Mac. The two questions below "Also needed" are now item 25.
 
 **Context.** Reviewers at ML venues will say "two small models". Two additions would answer that. Neither changes a frozen result. Both would be preregistered as amendment A10 before any new model output exists. The draft is in `research/PREREG_A10_DRAFT.md`, written on this branch.
 
@@ -195,6 +197,26 @@ A free-tier run on the synthetic renders alone is possible, but only for part of
 
 No action is needed unless you want (b).
 
+## 25. A10 on the cluster: GPU order, and the `intr` queue (decision, 2026-12-13)
+
+**Context.** You approved A10 as option (a) of item 21. Its GPU parts can only run between 10 January, when the GPU reservation ends, and 19 January, the deadline rule's last day. The social world model runs want the same free-tier GPU hours in the same days. Your yes for `intr` on 2026-12-10 covered the social world model programme only.
+
+**The A10 GPU jobs, in option (a)'s order, with rough costs:**
+1. A10.1, Molmo2 through A4 and A9: about 32 A100-hours.
+2. A10.6, scoring the 56 textbook-face renders: minutes per model.
+3. A10.5, the prompt-wording check: about 6 to 12 A100-hours.
+4. A10.2, the panel: about 1 to 2 A100-hours per model for the face-swap stage, then 15 to 30 per model for the randomised-cue stage.
+
+In November, ordinary free-tier GPU jobs waited from about 3 hours to more than 2 days; the 8B check of item 19 waited 49 hours with no start planned (item 19). So on the ordinary queue alone, even item 1 may not finish by 19 January, and items 3 and 4 would finish only in part.
+
+**Questions.**
+1. **GPU order, 10 to 19 January.** (a) This project first. (b) The social world model first. (c) Interleave: one job of each in turn.
+2. **`intr` for this project.** It runs one job of up to an hour at a time, on up to 3 nodes, and starts within minutes. It would take A10.1 off the slow queue. While it is in use, neither you nor the social world model can use it. (a) Yes, back to back for A10's GPU jobs. (b) No: ordinary queue only.
+
+**Recommended default.** 1(a) and 2(a), if the ICML deadline matters most; otherwise 1(c) and 2(b).
+
+**Meanwhile.** Nothing is submitted. The CPU parts from 23 December (downloads, the equivalence job, renders) need only your login.
+
 ## 24. The ICML draft: what only you can settle (2026-12-13)
 
 **Context.** The anonymous ICML draft is in `research/paper/icml2027/latex/` (build with `research/paper/icml2027/build.sh`). Every number in it was checked against the registry and the locked outputs. After the revision against the internal review (commits of 2026-12-13), its main text ends at the foot of page 8 of the 8 allowed. A10 results would need room made: the appendix can take tables, but any main-text addition needs an equal cut.
@@ -210,7 +232,7 @@ No action is needed unless you want (b).
 5. **Anonymity.** The public repository carries your name and dated amendments, so the submission must not link to it. The anonymised code supplement is built by `research/paper/icml2027/make_code_supplement.py`. It stops if any file names you, your account or the institution, and it runs its tests in a clean folder. It is not uploaded anywhere. You choose how it goes in: a zip on OpenReview, or an anonymous repository service.
    - **New (2026-12-13): letting reviewers read the preregistration.** The paper's case rests partly on its preregistered amendments, but the zip does not hold them, because some files name you, the institution or the cluster. A scan found identifying strings in only four files: PREREG_A3 (1), PREREG_A6 (1), PREREG_A8 (15) and DECISIONS (10); PREREGISTRATION.md and the other amendments have none. Options: (a) add redacted copies to the zip, after a full read for anything else identifying; (b) register them anonymously (for example an OSF anonymous view-only link); (c) leave them for the camera-ready version, as the appendix now says. A zip cannot prove the freeze dates either way; only the public repository's history or a registry does.
 
-No decision blocks the agent's work. The toolkit, the A10 draft and the supplement builder are done; A10 waits on item 21.
+No decision blocks the agent's work. The toolkit, the A10 draft and the supplement builder are done. Item 21 was resolved as option (a); A10's GPU order waits on item 25.
 
 ## 14. A8: neither large model can run the frozen gate script on CSD3's A100s. Should Qwen3-VL-32B continue under a device-only deviation? (decision, 2026-11-15, about 22:30) — RESOLVED 2026-11-17: option (b)
 
