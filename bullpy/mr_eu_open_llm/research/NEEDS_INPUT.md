@@ -187,6 +187,19 @@ A free-tier run on the synthetic renders alone is possible, but only for part of
 
 No action is needed unless you want (b).
 
+## 24. The ICML draft: what only you can settle (2026-12-13)
+
+**Context.** The anonymous ICML draft is in `research/paper/icml2027/latex/` (build with `research/paper/icml2027/build.sh`). Every number in it was checked against the registry and the locked outputs. Its main text ends on page 6 of the 8 allowed, so there is room for A10 results or for your additions.
+
+**What it needs from you.**
+1. **Title.** The working title is "Beyond Matching Answers: Testing Whether Vision-Language Models Use Facial Cues as People Do". Keep it or choose another.
+2. **AI Use Statement.** The draft has a placeholder marked for you to edit. ICML requires the section; its wording is yours.
+3. **Five citations to check** (`research/paper/icml2027/CITATIONS.md`, rows marked "check"). Two matter most: read the full text of Zhao et al. 2027, the closest prior work, and of Daube et al. 2021, the nearest precedent; both are cited from their abstracts. Robins 1986 is cited, as in the NHB draft, without its full text having been read. The venues of Zheng et al. (ICLR 2024) and LibreFace (WACV 2024) come from their arXiv comments.
+4. **A pdflatex build.** The draft builds with tectonic here. Before submission, build it once with pdflatex (Overleaf is free) and check that every font is Type 1, as the ICML style requires.
+5. **Anonymity.** The public repository carries your name and dated amendments. ICML allows preprints, but the code supplement must be anonymised (plan item T7, not started).
+
+No decision blocks the agent's next steps (the toolkit, the A10 draft and the code supplement).
+
 ## 14. A8: neither large model can run the frozen gate script on CSD3's A100s. Should Qwen3-VL-32B continue under a device-only deviation? (decision, 2026-11-15, about 22:30) — RESOLVED 2026-11-17: option (b)
 
 **Resolved 2026-11-17: you chose (b).** The prepared branch was merged into `p1-pipeline` (`d93228d`, `3b814ab`; PR #133) and recorded in DECISIONS 2026-11-17, row 102 (written 2026-11-20). Next: the 8B check on the cluster, which waits on item 16.

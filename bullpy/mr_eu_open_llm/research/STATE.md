@@ -17,10 +17,12 @@ Single source of truth for the paper-v2 agent. Update after every meaningful ste
   - NEEDS_INPUT items 20 to 23: venue and logistics; A10 (Molmo2 through A4 and A9, and a model panel); example renders in figures; a closed model.
 - **Nothing frozen changes.** No new model output exists. A10 is a draft and stays one until the author answers item 21.
 - **Next steps, in order:**
-  1. Run E1 to E5 on the Mac, with tests.
-  2. Build the ICML LaTeX draft.
+  1. Run E1 to E5 on the Mac, with tests. Done (9f162b3, de9de88); plain reading in `research/paper/icml2027/EXPLORATORY_RESULTS.md`.
+  2. Build the ICML LaTeX draft. Done as a draft (6279f44): `research/paper/icml2027/latex/`, built by `build.sh`, main text ends on page 6 of 8. Every number checked against the registry; the figure and appendix tables are generated from locked outputs; citations recorded in `CITATIONS.md`. Author items in NEEDS_INPUT 24.
   3. Draft A10's preregistration and its generic runner.
   4. Package the toolkit.
+  5. Build the anonymised code supplement (plan item T7).
+- **PR #138** (`icml2027` into `main`) is open and carries this work.
 - **Cluster:** off until 23 December 00:00 UTC, with GPU nodes reserved until 10 January. Nothing of this project is queued.
 
 ## Hand-off, 2026-11-24
