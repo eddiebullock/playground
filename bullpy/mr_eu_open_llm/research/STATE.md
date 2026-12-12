@@ -19,9 +19,11 @@ Single source of truth for the paper-v2 agent. Update after every meaningful ste
 - **Next steps, in order:**
   1. Run E1 to E5 on the Mac, with tests. Done (9f162b3, de9de88); plain reading in `research/paper/icml2027/EXPLORATORY_RESULTS.md`.
   2. Build the ICML LaTeX draft. Done as a draft (6279f44): `research/paper/icml2027/latex/`, built by `build.sh`, main text ends on page 6 of 8. Every number checked against the registry; the figure and appendix tables are generated from locked outputs; citations recorded in `CITATIONS.md`. Author items in NEEDS_INPUT 24.
-  3. Draft A10's preregistration and its generic runner.
-  4. Package the toolkit.
-  5. Build the anonymised code supplement (plan item T7).
+  3. Draft A10's preregistration and its generic runner. Done: `research/PREREG_A10_DRAFT.md` (not frozen; waits on NEEDS_INPUT 21) and `cuealign/hf_runner.py`, tested on known logits and on a tiny checkpoint.
+  4. Package the toolkit. Done: `cuealign/`, with tests against the locked results (A3 exact; A4 point estimates; all ten decisions; spectra; opt-in, A4's inference to the bit).
+  5. Build the anonymised code supplement (plan item T7). Done: `research/paper/icml2027/make_code_supplement.py`; rebuild it on the submission commit.
+  6. Fixed on the way: the reproduction inventory now lists E1 to E5 as hash records (its test had failed since they were committed).
+  7. Still to do: recheck ICML's submission-process page on or after 15 December; then everything else waits on the author (NEEDS_INPUT 20 to 24) or on the cluster.
 - **PR #138** (`icml2027` into `main`) is open and carries this work.
 - **Cluster:** off until 23 December 00:00 UTC, with GPU nodes reserved until 10 January. Nothing of this project is queued.
 

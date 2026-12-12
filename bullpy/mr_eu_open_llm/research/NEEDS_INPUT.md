@@ -198,9 +198,9 @@ No action is needed unless you want (b).
 2. **AI Use Statement.** The draft has a placeholder marked for you to edit. ICML requires the section; its wording is yours.
 3. **Five citations to check** (`research/paper/icml2027/CITATIONS.md`, rows marked "check"). Two matter most: read the full text of Zhao et al. 2027, the closest prior work, and of Daube et al. 2021, the nearest precedent; both are cited from their abstracts. Robins 1986 is cited, as in the NHB draft, without its full text having been read. The venues of Zheng et al. (ICLR 2024) and LibreFace (WACV 2024) come from their arXiv comments.
 4. **A pdflatex build.** The draft builds with tectonic here. Before submission, build it once with pdflatex (Overleaf is free) and check that every font is Type 1, as the ICML style requires.
-5. **Anonymity.** The public repository carries your name and dated amendments. ICML allows preprints, but the code supplement must be anonymised (plan item T7, not started).
+5. **Anonymity.** The public repository carries your name and dated amendments, so the submission must not link to it. The anonymised code supplement is built by `research/paper/icml2027/make_code_supplement.py`. It stops if any file names you, your account or the institution, and it runs its tests in a clean folder. It is not uploaded anywhere. You choose how it goes in: a zip on OpenReview, or an anonymous repository service.
 
-No decision blocks the agent's next steps (the toolkit, the A10 draft and the code supplement).
+No decision blocks the agent's work. The toolkit, the A10 draft and the supplement builder are done; A10 waits on item 21.
 
 ## 14. A8: neither large model can run the frozen gate script on CSD3's A100s. Should Qwen3-VL-32B continue under a device-only deviation? (decision, 2026-11-15, about 22:30) — RESOLVED 2026-11-17: option (b)
 

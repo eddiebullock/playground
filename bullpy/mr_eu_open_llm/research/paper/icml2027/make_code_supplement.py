@@ -1,0 +1,217 @@
+"""Build the anonymised code supplement for the ICML submission, and check it runs from a clean folder.
+
+The supplement holds the toolkit (cuealign/), the frozen analysis code it loads, the locked derived
+outputs its tests compare against, and those tests. It holds no stimuli, frames, renders or faces,
+and no model outputs on clips or renders (those stay off git; see scripts/reproduce.py), so the
+tests that need them skip.
+
+Anonymity:
+- Every file is scanned for identifying strings before the zip is written, and any hit stops the
+  build.
+- The strings are read at run time (the git user name and its parts, the remote account, the home
+  folder, the login name), plus a fixed list of institution and service names.
+- A file pinned by sha256 anywhere in the study is never edited.
+- One comment line, in a file the toolkit does not pin, is replaced. The supplement's README
+  says so and gives both hashes.
+
+    python research/paper/icml2027/make_code_supplement.py [--out PATH]
+"""
+from __future__ import annotations
+
+import argparse
+import getpass
+import hashlib
+import io
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+HERE = Path(__file__).resolve().parent
+DEFAULT_OUT = HERE / "build" / "code_supplement.zip"
+
+FILES = [
+    # toolkit
+    "cuealign/__init__.py", "cuealign/_frozen.py", "cuealign/face_swap.py", "cuealign/diagnostic.py",
+    "cuealign/cea.py", "cuealign/hf_runner.py", "cuealign/README.md",
+    # frozen analysis code the toolkit loads, at its pinned bytes
+    "research/scripts/analyse_rotation.py", "research/scripts/human_au_effects.py",
+    "research/scripts/cfa_identifiability.py", "research/scripts/same_clip_cue_analysis.py",
+    "scripts/__init__.py", "scripts/a4_analyse.py", "scripts/a4_design.py",
+    # files A4's design hash covers, so they travel byte for byte
+    "scripts/prompts.py", "scripts/run_stimulus_interventions.py", "research/scripts/render_au_faces.py",
+    "research/reproduction/human_au_effects.json",
+    # imported by the runner's scoring functions
+    "scripts/stimulus_design.py", "scripts/stimulus_interventions.py", "scripts/vision_gates.py",
+    "src/paper_v2/__init__.py", "src/paper_v2/option_score.py", "src/paper_v2/metrics.py",
+    "src/paper_v2/schema.py",  # imported by analyse_rotation.py
+    # locked derived outputs the tests compare against
+    "research/reproduction/face_input_validity_summary.json", "research/reproduction/cfa_identifiability.json",
+    "research/reproduction/eu_au_measures.csv", "results/a4/summary.json", "results/a9/summary.json",
+    # tests
+    "tests/test_cuealign.py", "tests/test_cuealign_runner.py",
+]
+
+# Comment-only replacements, applied to the copy in the supplement and reported in its README.
+REDACT = {
+    "src/paper_v2/option_score.py": [("stays off the model stack until a CSD3 job is free.",
+                                      "stays off the model stack until a cluster job is free.")],
+}
+
+INSTITUTION_TERMS = ("Cambridge", "CSD3", "cam.ac.uk", "/rds/", "hpc-work")
+
+README = """# Code supplement
+
+Anonymised for review. It holds:
+
+- `cuealign/`: the paper's three-stage protocol (Section 4) as a small package. Stage 1 is the face
+  swap, Stage 2 the identifiability diagnostic of Section 3, and Stage 3 Cue Effect Alignment under
+  randomised cues.
+- The frozen analysis code the package loads. The package checks each file against its sha256
+  before use, so an edited copy fails to load.
+- The locked derived outputs the tests compare against, and the tests.
+
+It holds no stimuli, frames, renders or faces, and no model outputs on clips or renders. Those
+cannot be redistributed, so the tests that need them skip.
+
+## Run
+
+    python -m pytest -q tests
+
+This needs Python 3.10 or later with numpy, scipy, pandas, scikit-learn, opencv-python and
+pillow. The runner's tests also need torch and transformers.
+
+## What runs here, and what was checked with the model outputs
+
+{counts}
+
+The locked decisions and the cue spectra are checked here. The tests that skip here were run on
+the full data before submission. There they reproduce:
+
+- the face-swap test on the three models of the single-face retest, exactly;
+- the effect matrices and both alignment statistics in all eight cells of the main randomised-cue
+  test;
+- with `CUEALIGN_SLOW=1`, the frozen run's p values, intervals and reliabilities for one cell, to
+  the bit. A second cell was checked the same way.
+
+## Changes from the original files
+
+{redactions}
+
+Licence: MIT. The copyright line is withheld for review.
+"""
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def identifiers() -> list:
+    found = set(INSTITUTION_TERMS)
+    git = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()  # noqa: E731
+    name, email = git("config", "user.name"), git("config", "user.email")
+    if name:
+        found.add(name)
+        found.update(p for p in name.split() if len(p) >= 4)
+    if email:
+        # the local part only: a provider or noreply domain names no one
+        local = email.split("@")[0]
+        found.update({email, local})
+        found.update(p for p in re.split(r"[+._-]+", local) if len(p) >= 4 and not p.isdigit())
+    remote = subprocess.run(["git", "remote", "get-url", "origin"], cwd=ROOT, capture_output=True, text=True).stdout
+    m = re.search(r"github\.com[:/]([^/]+)/", remote)
+    if m:
+        found.add(m.group(1))
+    found.add(str(Path.home()))
+    found.add(getpass.getuser())
+    return sorted(found, key=str.lower)
+
+
+def pinned_paths() -> set:
+    """Every file whose sha256 the toolkit or A4's design hash depends on: never edited."""
+    sys.path.insert(0, str(ROOT))
+    from cuealign import _frozen
+    from scripts import a4_design
+
+    return set(_frozen.PINS) | set(a4_design.DESIGN_FILES)
+
+
+def build(out: Path) -> dict:
+    ids = identifiers()
+    pinned = pinned_paths()
+    files, notes = {}, []
+    for rel in FILES:
+        data = (ROOT / rel).read_bytes()
+        for old, new in REDACT.get(rel, []):
+            if rel in pinned:
+                raise SystemExit(f"{rel} is pinned; it cannot be edited")
+            text = data.decode("utf-8")
+            if text.count(old) != 1:
+                raise SystemExit(f"{rel}: the text to replace is not there exactly once")
+            before = sha256_bytes(data)
+            data = text.replace(old, new).encode("utf-8")
+            notes.append(f"- `{rel}`: in a comment, the name of a computing service became a generic word. The code "
+                         f"is unchanged. sha256 {before} in the original, {sha256_bytes(data)} here.")
+        files[rel] = data
+    hits = []
+    for rel, data in files.items():
+        text = data.decode("utf-8", errors="ignore").lower()
+        for term in ids:
+            if term.lower() in text or term.lower() in rel.lower():
+                hits.append((rel, f"identifier #{ids.index(term)}"))
+    if hits:
+        raise SystemExit(f"identifying strings found, nothing written: {hits}")
+    return {"files": files, "notes": notes, "ids": ids}
+
+
+def write_zip(path: Path, files: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
+        for rel in sorted(files):
+            info = zipfile.ZipInfo(f"code_supplement/{rel}", date_time=(2027, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            zf.writestr(info, files[rel])
+
+
+def check_clean(path: Path) -> str:
+    """Unzip into a fresh folder and run the tests there, with no path from this tree."""
+    with tempfile.TemporaryDirectory() as tmp:
+        with zipfile.ZipFile(path) as zf:
+            zf.extractall(tmp)
+        folder = Path(tmp) / "code_supplement"
+        env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "CUEALIGN_TINY_VLM", "CUEALIGN_SLOW")}
+        run = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"],
+                             cwd=folder, env=env, capture_output=True, text=True)
+        tail = run.stdout.strip().splitlines()[-1] if run.stdout.strip() else run.stderr[-500:]
+        if run.returncode != 0:
+            raise SystemExit(f"tests failed in the clean folder:\n{run.stdout[-3000:]}\n{run.stderr[-2000:]}")
+        return tail
+
+
+def main(argv=None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    args = parser.parse_args(argv)
+    built = build(args.out)
+    files = dict(built["files"])
+    # first pass without the counts, to learn them; then the README carries them
+    files["README.md"] = README.format(counts="(counted below)", redactions="\n".join(built["notes"]) or "None.").encode()
+    write_zip(args.out, files)
+    counts = check_clean(args.out)
+    files["README.md"] = README.format(counts=f"Here: {counts}.", redactions="\n".join(built["notes"]) or "None.").encode()
+    for term in built["ids"]:
+        if term.lower() in files["README.md"].decode().lower():
+            raise SystemExit("the README carries an identifying string")
+    write_zip(args.out, files)
+    check_clean(args.out)
+    print(f"wrote {args.out.relative_to(ROOT) if args.out.is_relative_to(ROOT) else args.out}: "
+          f"{len(files)} files, {args.out.stat().st_size // 1024} KiB; clean-folder tests: {counts}")
+
+
+if __name__ == "__main__":
+    main()
