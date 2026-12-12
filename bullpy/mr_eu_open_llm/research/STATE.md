@@ -4,6 +4,19 @@ Single source of truth for the paper-v2 agent. Update after every meaningful ste
 
 **Updated:** 2026-12-13 Australia/Sydney
 
+## Hand-off, 2026-12-13 (evening): A10 goes ahead, freeze work on the Mac
+
+- **The author's go-ahead:** "please proceed with all jobs required to make this a paper likely to be accepted by icml", in reply to the question on option (a) of NEEDS_INPUT 21. Recorded in DECISIONS row 110; item 21 resolved.
+- **Still the author's (NEEDS_INPUT 25):** which project's GPU jobs go first from 10 to 19 January, and whether this project may use `intr`.
+- **Done on the Mac, nothing on the cluster:**
+  - Design block in `research/PREREG_A10_DRAFT.md`, read by `scripts/a10_design.py`. It pins every frozen file A10 reuses; its open fields (weight hashes, environments, V2 inputs, the classifier's hash, the equivalence record) can only be filled from cluster records.
+  - `scripts/a10_run.py` (equivalence, pixel check, prototype manifest and renders, Stage A, Stage B, wording, prototypes, classifier), `scripts/a10_analyse.py` (A10.1 consistency and rule reading, Stage A, Stage B, wording, prototypes, classifier, A10.3), `scripts/a10_fetch.py`, `slurm_jobs/a10_{cpu,gpu,download}.sh` (no account written in any).
+  - `tests/test_a10.py`: 30 tests. Each scoring step refuses before the freeze. Stage A cells equal A3's for the same scores. The panel's Stage A analysis rebuilds the locked A3 summary from the locked cells (a binomial p differs in its 14th digit between scipy builds; all else exact).
+  - Settled before any output: LibreFace 0.2.0's expression model (eight AffectNet classes; neutral and contempt into "other") is A10.7's classifier, read as the softmax of the scores before its final sigmoid; no prototype AU is dropped; Stage B leaves out A4's blind readouts; A10.4 is outside this freeze.
+  - `research/A10_RUNBOOK.md`: the cluster steps from 23 December, with their checks and stop rules.
+- **Under way:** an independent audit of the A10 code (freeze checklist step 6, first round).
+- **Next:** answer the audit; then, from 23 December with the author's login, Phase 1 of the runbook.
+
 ## Hand-off, 2026-12-13 (later): the review response
 
 - **The author asked** whether the improvements had been carried out, not only prepared. The answer, item by item, is PLAN.md Section 9; the internal review and the response are Section 9.1.
