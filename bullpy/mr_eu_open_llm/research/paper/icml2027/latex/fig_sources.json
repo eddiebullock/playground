@@ -1,0 +1,174 @@
+{
+ "script": "research/paper/icml2027/make_icml_figures.py",
+ "script_sha256": "29e36d2052fb2b08e7823df7b16cff1132e5e3f3e169ae57103cdfed4f0972ae",
+ "inputs": {
+  "results/a4/summary.json": "08148303f2eb6bc98b694fdc4776da2fd0f800b634cfcc1d5584c66714ee36af",
+  "results/a9/summary.json": "1d1a99959e79f58c52a36284819cce13c317cb54d1a27184273bce07cb3e4a7f",
+  "research/reproduction/icml_e3_answer_ceiling.json": "d434bee424680a58747e7393a1635727243a9ec8e4da5b51c9eb867f572c730f"
+ },
+ "figures": {
+  "fig_cea": "(a) residual CEA, A4 and A9 frozen summaries; (b) E3 noise-corrected answer r against residual CEA (exploratory)"
+ },
+ "rows": [
+  {
+   "dataset": "basic_WC",
+   "model": "gemma4",
+   "cea": 0.3856143472162388,
+   "ci": [
+    0.3718772532324666,
+    0.3966415975741862
+   ],
+   "decision": "Aligned",
+   "human": 0.7795698666450647,
+   "answer_r": 0.15065876038584802,
+   "answer_ci": [
+    0.13625930855622312,
+    0.16522836018390685
+   ]
+  },
+  {
+   "dataset": "basic_WC",
+   "model": "qwen3vl",
+   "cea": 0.03627522548418466,
+   "ci": [
+    0.010477643939621705,
+    0.06524414436987372
+   ],
+   "decision": "Inconclusive",
+   "human": 0.7795698666450647,
+   "answer_r": 0.04740843197303499,
+   "answer_ci": [
+    0.033923507451566234,
+    0.06110193170373472
+   ]
+  },
+  {
+   "dataset": "basic_EA",
+   "model": "gemma4",
+   "cea": 0.5163415968055479,
+   "ci": [
+    0.49726908201721737,
+    0.5353327325541948
+   ],
+   "decision": "Aligned",
+   "human": 0.7795698666450647,
+   "answer_r": 0.2378898397939211,
+   "answer_ci": [
+    0.21641004214085077,
+    0.25796745791534165
+   ]
+  },
+  {
+   "dataset": "basic_EA",
+   "model": "qwen3vl",
+   "cea": 0.26432146252729166,
+   "ci": [
+    0.2189510186693586,
+    0.29880052491869774
+   ],
+   "decision": "Inconclusive",
+   "human": 0.7795698666450647,
+   "answer_r": 0.0882768407263837,
+   "answer_ci": [
+    0.07043567271618084,
+    0.10660129729588876
+   ]
+  },
+  {
+   "dataset": "liu_WC",
+   "model": "gemma4",
+   "cea": 0.48292308858896416,
+   "ci": [
+    0.46926962839408504,
+    0.495537800445369
+   ],
+   "decision": "Aligned",
+   "human": 0.6901,
+   "answer_r": 0.3164856232385134,
+   "answer_ci": [
+    0.2888732962389163,
+    0.3445360965844522
+   ]
+  },
+  {
+   "dataset": "liu_WC",
+   "model": "qwen3vl",
+   "cea": 0.22965072834876304,
+   "ci": [
+    0.1890053840737414,
+    0.2688916781318215
+   ],
+   "decision": "Not aligned",
+   "human": 0.6901,
+   "answer_r": 0.09112020626461828,
+   "answer_ci": [
+    0.06588548135254033,
+    0.11864135792192196
+   ]
+  },
+  {
+   "dataset": "conversational_WC",
+   "model": "gemma4",
+   "cea": 0.025086995578356933,
+   "ci": [
+    -0.007141820616816625,
+    0.05216720322124174
+   ],
+   "decision": "Not aligned",
+   "human": 0.7323097667078874,
+   "answer_r": -0.03525946620239826,
+   "answer_ci": [
+    -0.055953256183031416,
+    -0.012964179605510212
+   ]
+  },
+  {
+   "dataset": "conversational_WC",
+   "model": "qwen3vl",
+   "cea": -0.2161196618555733,
+   "ci": [
+    -0.2790712076818071,
+    -0.0965619199697234
+   ],
+   "decision": "Inconclusive",
+   "human": 0.7323097667078874,
+   "answer_r": -0.06591380099303137,
+   "answer_ci": [
+    -0.11926443201568403,
+    -0.02531543236664809
+   ]
+  },
+  {
+   "dataset": "conversational_EA",
+   "model": "gemma4",
+   "cea": 0.3694127300520648,
+   "ci": [
+    0.3481300317080619,
+    0.38501432102104877
+   ],
+   "decision": "Aligned",
+   "human": 0.7323097667078874,
+   "answer_r": 0.16533183427015696,
+   "answer_ci": [
+    0.14559741536595522,
+    0.1864825791730848
+   ]
+  },
+  {
+   "dataset": "conversational_EA",
+   "model": "qwen3vl",
+   "cea": 0.0632072470770941,
+   "ci": [
+    -0.11285330172228562,
+    0.19845160319861546
+   ],
+   "decision": "Inconclusive",
+   "human": 0.7323097667078874,
+   "answer_r": -0.014179911797521325,
+   "answer_ci": [
+    -0.045721497294681314,
+    0.015283025176003565
+   ]
+  }
+ ]
+}
