@@ -84,9 +84,9 @@ These are composite-input values with actor bootstrap intervals in the output fi
 
 ## E6. Does reordering a clip's frames change the answer? (A2's video route)
 
-Script `research/scripts/icml_exploratory_e6_e7.py e6`; output `icml_e6_frame_order.json`. 243 clips, 17 actors, both models A2 ran. Its option-free change rates and between-shuffle rate equal A2's locked summary to 1e-12.
+Script `research/scripts/icml_exploratory_e6_e7.py e6`; output `icml_e6_frame_order.json`. 243 clips, 17 actors, both models A2 ran. Its option-free change rates and between-shuffle rate equal A2's locked summary to 1e-12. Every condition sends the same eight frame slots: the shuffles and the reverse reorder the original eight frames; the apex condition repeats the apex frame eight times, so it removes the motion but not the input size; each truncation resamples eight frames inside the first or the last third of the clip.
 
-| Model | Readout | Two shuffles disagree | Shuffle a | Shuffle b | Reverse | Apex frame alone | Shuffles' excess over the reference | Apex alone minus shuffles |
+| Model | Readout | Two shuffles disagree | Shuffle a | Shuffle b | Reverse | Apex frame repeated | Shuffles' excess over the reference | Apex repeated minus shuffles |
 |---|---|---|---|---|---|---|---|---|
 | Qwen3-VL | option-free | .193 | .189 | .226 | .169 | .366 | .014 (-.020 to .050) | .158 (.081 to .238) |
 | | six-option | .095 | .123 | .103 | .132 | .198 | .019 (-.008 to .046) | .084 (.033 to .131) |
@@ -96,8 +96,8 @@ Script `research/scripts/icml_exploratory_e6_e7.py e6`; output `icml_e6_frame_or
 **Reading, by the rule fixed before running.**
 - **The models are not blind to order.** Scoring is exact and deterministic, so a model that ignored order would give the same answer under every reordering. Instead, any reordering changes the answer on about a tenth to a quarter of clips.
 - **But the clip's own order is not special.** A random order departs from the clip's own order about as often as two random orders depart from each other. For Qwen3-VL the excess lies within .05 of that reference on both readouts (the option-free interval's upper end is .0498, at the margin). For Gemma 4 it is unclear: the point excess is .035 to .041, and the interval runs from below zero to .093.
-- **Which frames are shown matters more than their order.** Keeping only the apex frame changes the answer on .084 to .158 more clips than reordering does, with every interval above zero. Cutting frames also exceeds the reference in places: the last third for Gemma 4 (.107 option-free, .070 six-option), the first third for Qwen3-VL (.148 and .099).
-- **What it licenses.** "Reordering changed the answers, but a random order departed from the clip's own order no more detectably than two random orders departed from each other; fewer frames changed them more." It does not license "the models ignore time" or "treat a clip as a bag of frames":
+- **What the frames show matters more than their order.** Replacing the clip by its apex frame, repeated so that the input size stays the same, changes the answer on .084 to .158 more clips than reordering does, with every interval above zero. Showing only one third of the clip also exceeds the reference in places: only the last third for Gemma 4 (.107 option-free, .070 six-option), only the first third for Qwen3-VL (.148 and .099).
+- **What it licenses.** "Reordering changed the answers, but a random order departed from the clip's own order no more detectably than two random orders departed from each other; removing the motion changed them more." It does not license "the models ignore time" or "treat a clip as a bag of frames":
   - Gemma 4's interval reaches .09.
   - A2's confirmatory frame-order contrasts were Inconclusive, apart from one Opposes, and none was null.
   - Qwen3-VL's video input merges pairs of frames, so order within a pair is partly lost before the language model sees it.
