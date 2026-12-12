@@ -9,6 +9,7 @@ Run from the repository root:
 """
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 from pathlib import Path
@@ -30,8 +31,22 @@ SOURCES = {
     "a2x_gemma4": REPRO / "a2_extras_gemma4.json",
     "a2x_qwen3vl": REPRO / "a2_extras_qwen3vl.json",
     "compute": REPRO / "icml_compute.json",
+    "e8": REPRO / "icml_e8_bound_sensitivity.json",
+    "e9": REPRO / "icml_e9_stage2_spectrum.json",
+    "e10": REPRO / "icml_e10_stage2_residual.json",
+    "e11": REPRO / "icml_e11_cea_anchors.json",
+    "delivery_gemma4": REPRO / "input_delivery_gemma4.json",
+    "delivery_qwen3vl": REPRO / "input_delivery_qwen3vl.json",
+    "delivery_molmo2": REPRO / "input_delivery_molmo2.json",
 }
 OUT = ROOT / "research" / "paper" / "icml2027" / "latex" / "tables_generated.tex"
+LIT_CSV = REPRO / "literature_table.csv"  # coded for the preregistered study (registry: Literature table)
+LIT_KEYS = {"1": "strachan2026gpt4o", "2": "refoua2026crossethnic", "8": "bhattacharyya2025evaluating",
+            "9": "zhao2026emotion", "10": "xing2026emotion", "11": "agarwal2026vision",
+            "12": "hallmen2026parsed", "13": "zhang2026interpreting"}
+LIT_CODES = {"yes": "yes", "partial": "partly", "no": "no", "na": "does not arise", "not_stated": "not stated"}
+LIT_COLUMNS = (("target_position_code", "target_position"), ("option_sets_code", "option_sets"),
+               ("delivery_check_code", "delivery_check"), ("face_dependence_code", "face_dependence"))
 MODEL = {"gemma4": "Gemma 4", "qwen3vl": "Qwen3-VL", "molmo2": "Molmo2"}
 DATASET = {"basic_WC": "Basic, WC", "basic_EA": "Basic, EA", "liu_WC": "Basic, 2nd sample",
            "conversational_WC": "Conv., WC", "conversational_EA": "Conv., EA"}
@@ -76,13 +91,13 @@ def stage3_rows(d):
 def table_stage3(d):
     body = "\n".join(stage3_rows(d))
     return rf"""\begin{{table*}}[!htbp]
-\caption{{Stage 3, every model and dataset, as the frozen analyses wrote them. Bound: the interval's upper end over $\sqrt{{R_S}}$, which must fall below 0.30 for Not aligned. Holm $P$ is within each amendment's family of two models. Raw CEA is secondary. Gates: those not passed.}}
+\caption{{Stage 3, every model and dataset, as the frozen analyses wrote them. Bound: the interval's upper end over $\sqrt{{\mathrm{{rel}}_S}}$, which must fall below 0.30 for Not aligned. Holm $P$ is within each amendment's family of two models. Raw CEA is secondary. Gates: those not passed.}}
 \label{{tab:stage3-full}}
 \centering\small
 \begin{{adjustbox}}{{max width=\linewidth}}
 \begin{{tabular}}{{@{{}}llcccccccl@{{}}}}
 \toprule
-Dataset & Model & Signal $P$ & Residual CEA (95\% CI) & $R_S$ & Bound & Holm $P$ & Raw CEA & Gates failed & Decision\\
+Dataset & Model & Signal $P$ & Residual CEA (95\% CI) & $\mathrm{{rel}}_S$ & Bound & Holm $P$ & Raw CEA & Gates failed & Decision\\
 \midrule
 {body}
 \bottomrule
@@ -355,6 +370,180 @@ def macros_compute(d):
     ])
 
 
+def ci2(pair) -> str:
+    return f"({pair[0]:.2f}, {pair[1]:.2f})".replace("-", "$-$")
+
+
+def p4(p: float) -> str:
+    return f"{p:.4f}" if p < 0.001 else f"{p:.3f}"
+
+
+NATURAL_ROUTE = {"composite_input_A1": "legacy_full", "single_face_A3": "single_face"}
+NATURAL_PATTERN = {"composite_input_A1": "composite_input_A1", "single_face_A3": "crop_input_A3"}
+
+
+def table_natural(d):
+    """Main-text table: answer metrics (E4), Stage 2 pattern scores (E10) and face tokens, both inputs."""
+    metrics = ("accuracy", "r_p_acted_label", "mean_js_divergence_bits", "modal_agreement", "error_consistency")
+    rows = []
+    for key, name in INPUTS:
+        for i, m in enumerate(("qwen3vl", "gemma4", "molmo2")):
+            e = d["e4"][key][m]
+            s = d["e10"]["models"][m][NATURAL_PATTERN[key]]
+            tokens = d[f"delivery_{m}"]["verdicts"][NATURAL_ROUTE[key]]["gate_1_median_tokens_across_face"]
+            values = " & ".join(f3(e[k]["value"]) for k in metrics)
+            cis = " & ".join(rf"{{\scriptsize {ci2(e[k]['ci'])}}}" for k in metrics)
+            label = name if i == 0 else ""
+            rows.append(f"{label} & {MODEL[m]} & {tokens:.1f} & {values} & {f3(s['raw']['score'])} & {f3(s['residual']['score'])}\\\\")
+            rows.append(rf" & & & {cis} & {{\scriptsize $P$ {p4(s['raw']['p'])}}} & {{\scriptsize $P$ {p4(s['residual']['p'])}}}\\[2pt]")
+        if key == INPUTS[0][0]:
+            rows.append(r"\midrule")
+    body = "\n".join(rows)
+    uniform = f3(d["e4"]["reference_uniform_mean_js_divergence_bits"])
+    return rf"""\begin{{table*}}[t]
+\caption{{Natural clips, both inputs: answer-level agreement with people (exploratory; actor bootstrap 95\% CIs below each value) and the Stage~2 pattern score. Tokens: median image tokens across the face (delivery gate: 8). $r$: correlation over items of the probability of the acted label. JS: Jensen--Shannon divergence in bits (lower is closer; a uniform guess scores {uniform}). Modal: agreement of modal answers. EC: error consistency. Pattern: the Stage~2 family pattern score (preregistered on the composite input; exploratory on the crop); Residual: the same with each slope matrix's own mean profile removed (exploratory); permutation $P$ below.}}
+\label{{tab:metrics}}
+\centering\small\setlength{{\tabcolsep}}{{4.5pt}}
+\begin{{tabular}}{{@{{}}llcccccccc@{{}}}}
+\toprule
+Input & Model & Tokens & Acc. & $r$ & JS$\downarrow$ & Modal & EC & Pattern & Residual\\
+\midrule
+{body}
+\bottomrule
+\end{{tabular}}
+\end{{table*}}"""
+
+
+ABBREV = {"Aligned": "A", "Not aligned": "N", "Inconclusive": "I"}
+
+
+def table_e8(d):
+    rows = []
+    for c in d["e8"]["cells"]:
+        ds = "liu_WC" if c["dataset"] == "second_sample" else c["dataset"]
+        grid = " & ".join(ABBREV[v] for v in c["decision_by_bound"].values())
+        rows.append(f"{DATASET[ds]} & {MODEL[c['model']]} & {f3(c['residual_cea'])} & {f3(c['corrected_upper'])} & {grid}\\\\")
+    body = "\n".join(rows)
+    heads = " & ".join(f"{float(b):.2f}" for b in d["e8"]["bounds"])
+    return rf"""\begin{{table}}[!htbp]
+\caption{{E8 (exploratory): the Stage~3 outcome if the bound $c$ had been set elsewhere, every other input locked. A: Aligned; N: Not aligned on these renders; I: Inconclusive. Upper: the interval's upper end over $\sqrt{{\mathrm{{rel}}_S}}$. The 0.30 column is the preregistered rule and reproduces every locked decision.}}
+\label{{tab:e8}}
+\centering\small\setlength{{\tabcolsep}}{{4pt}}
+\begin{{tabular}}{{@{{}}llcccccccc@{{}}}}
+\toprule
+& & & & \multicolumn{{5}}{{c}}{{Bound $c$}}\\
+\cmidrule(l){{5-9}}
+Dataset & Model & Residual CEA & Upper & {heads}\\
+\midrule
+{body}
+\bottomrule
+\end{{tabular}}
+\end{{table}}"""
+
+
+def table_e11(d):
+    rows = []
+    e = d["e11"]
+    for ds in ("basic_WC", "basic_EA", "conversational_WC", "conversational_EA"):
+        x = e["individual_observers"][ds]
+        s = x["subjects"]
+        models = " & ".join(f"{f3(x['models'][m]['locked_residual_cea'])} ({100 * x['models'][m]['share_of_subjects_below']:.0f}\\%)"
+                            for m in STAGE3)
+        proto = f3(e["textbook_prototypes"][ds]["residual_cea"]) if ds in e["textbook_prototypes"] else "--"
+        rows.append(f"{DATASET[ds]} & {s['n']} & {f3(s['median'])} ({f3(s['q25'])}, {f3(s['q75'])}) & "
+                    f"{f3(s['min'])}--{f3(s['max'])} & {models} & {proto}\\\\")
+    body = "\n".join(rows)
+    return rf"""\begin{{table}}[!htbp]
+\caption{{E11 (exploratory): anchors on the residual CEA scale. Observers: each observer's effect matrix against the mean of the others in the group, median (quartiles) and range; a single observer's matrix carries its own sampling noise, which lowers these values. Models: the locked residual CEA, with the share of observers it exceeds. Prototypes: a matrix with 1 where an AU is in a basic emotion's textbook prototype (fixed in the analysis code before any estimate), against the human matrix.}}
+\label{{tab:e11}}
+\centering\small\setlength{{\tabcolsep}}{{3.5pt}}
+\begin{{adjustbox}}{{max width=\linewidth}}
+\begin{{tabular}}{{@{{}}lccccccc@{{}}}}
+\toprule
+& \multicolumn{{3}}{{c}}{{Observers}} & & & \\
+\cmidrule(lr){{2-4}}
+Dataset & $n$ & Median (quartiles) & Range & Gemma 4 & Qwen3-VL & Prototypes\\
+\midrule
+{body}
+\bottomrule
+\end{{tabular}}
+\end{{adjustbox}}
+\end{{table}}"""
+
+
+SUBSETS = (("without_AU22_AU27", "Without AU22, 27"), ("flagged_families", "Unconfirmed only"),
+           ("confirmed_families", "Confirmed only"))
+
+
+def table_subsets(d):
+    rows = []
+    for ds in ORDER:
+        for m in STAGE3:
+            e = d["a9"]["models"][m] if ds == "liu_WC" else d["a4"]["datasets"][ds][m]
+            cells = " & ".join(f3(e["sensitivities"][k]["residual"]) for k, _ in SUBSETS)
+            rows.append(f"{DATASET[ds]} & {MODEL[m]} & {f3(e['residual']['cfa'])} & {cells}\\\\")
+    body = "\n".join(rows)
+    heads = " & ".join(h for _, h in SUBSETS)
+    return rf"""\begin{{table}}[!htbp]
+\caption{{Stage~3 sensitivity analyses of the frozen analyses (preregistered, descriptive): residual CEA on subsets of the 25 AU families, each with the mean profile of the full matrix removed. Confirmed: the four families a detector confirmed in the renders (AU1, 5, 25 and 26); unconfirmed: the other 21; AU22 and AU27 are approximated by the renderer.}}
+\label{{tab:subsets}}
+\centering\small\setlength{{\tabcolsep}}{{4pt}}
+\begin{{tabular}}{{@{{}}llcccc@{{}}}}
+\toprule
+Dataset & Model & All 25 & {heads}\\
+\midrule
+{body}
+\bottomrule
+\end{{tabular}}
+\end{{table}}"""
+
+
+def macros_review(d):
+    """Values quoted in the text from E8 to E11 and the preregistered subset sensitivities."""
+    def largest_aligned(cell):
+        ok = [float(b) for b, v in cell["decision_by_bound"].items() if v == "Aligned"]
+        return f"{max(ok):.2f}" if ok else "none"
+
+    cells = {(c["dataset"], c["model"]): c for c in d["e8"]["cells"]}
+    spec = d["e9"]["cue_inputs"]
+    mins = [v["lambda_min"] for v in spec.values()]
+    comp = {m: d["e10"]["models"][m]["composite_input_A1"] for m in d["e10"]["models"]}
+    resid = [c["residual"]["score"] for c in comp.values()]
+    obs = d["e11"]["individual_observers"]
+    medians = [v["subjects"]["median"] for v in obs.values()]
+    lowest = min(v["subjects"]["min"] for v in obs.values())
+    proto = d["e11"]["textbook_prototypes"]
+    unconfirmed = [d["a4"]["datasets"][ds]["gemma4"]["sensitivities"]["flagged_families"]["residual"]
+                   for ds in ("basic_WC", "basic_EA")] + [d["a9"]["models"]["gemma4"]["sensitivities"]["flagged_families"]["residual"]]
+    share = lambda ds: f"{100 * obs[ds]['models']['gemma4']['share_of_subjects_below']:.0f}"  # noqa: E731
+    lines = {
+        "EeightGemmaWC": largest_aligned(cells[("basic_WC", "gemma4")]),
+        "EeightGemmaEA": largest_aligned(cells[("basic_EA", "gemma4")]),
+        "EeightGemmaSecond": largest_aligned(cells[("second_sample", "gemma4")]),
+        "EeightQwenEA": largest_aligned(cells[("basic_EA", "qwen3vl")]),
+        "EeightQwenSecond": largest_aligned(cells[("second_sample", "qwen3vl")]),
+        "EnineMin": f"{min(mins):.2f} to {max(mins):.2f}",
+        "EnineComposite": f"{spec['composite']['lambda_min']:.3f}",
+        "EnineCond": f"{spec['composite']['condition_number']:.2f}",
+        "EtenResid": f"{min(resid):.2f} to {max(resid):.2f}",
+        "EtenResidMaxP": p4(max(c["residual"]["p"] for c in comp.values())),
+        "EtenMolmoResid": f3(comp["molmo2"]["residual"]["score"]),
+        "EtenMolmoResidP": p4(comp["molmo2"]["residual"]["p"]),
+        "EtenQwenResid": f3(comp["qwen3vl"]["residual"]["score"]),
+        "EtenGemmaResid": f3(comp["gemma4"]["residual"]["score"]),
+        "EelevenMedians": f"{min(medians):.2f} to {max(medians):.2f}",
+        "EelevenLowest": f"{lowest:.2f}",
+        "EelevenProto": f"{proto['basic_EA']['residual_cea']:.2f} (EA) and {proto['basic_WC']['residual_cea']:.2f} (WC)",
+        "EelevenGemmaShareWC": share("basic_WC"),
+        "EelevenGemmaShareEA": share("basic_EA"),
+        "SubsetGemmaUnconfirmed": f"{min(unconfirmed):.2f} to {max(unconfirmed):.2f}",
+    }
+    for k in ("e8", "e9", "e10", "e11"):
+        if d[k].get("exploratory") is not True:
+            raise SystemExit(f"{k} is not marked exploratory")
+    return "\n".join(rf"\newcommand{{\{k}}}{{{v}}}" for k, v in lines.items())
+
+
 def macros_e2(d):
     p = d["e2"]["people"]
     lo, hi = p["mean_respondent_accuracy_ci"]
@@ -370,18 +559,52 @@ def macros_e2(d):
     ])
 
 
+def tex_text(s: str) -> str:
+    for ch, rep in (("\\", r"\textbackslash{}"), ("&", r"\&"), ("%", r"\%"), ("_", r"\_"), ("#", r"\#"), ("$", r"\$")):
+        s = s.replace(ch, rep)
+    return " ".join(s.split())
+
+
+def table_lit(rows):
+    out = []
+    for r in rows:
+        inferred = {c.strip() for c in r["inferred_cells"].split(";") if c.strip()}
+        cells = []
+        for code_col, name in LIT_COLUMNS:
+            code = r[code_col]
+            if code not in LIT_CODES:
+                raise SystemExit(f"unknown code {code!r} in {LIT_CSV.name}, ref {r['ref']}")
+            cells.append(LIT_CODES[code] + (" (inferred)" if name in inferred else ""))
+        out.append(f"\\citet{{{LIT_KEYS[r['ref']]}}} & {tex_text(r['stimuli'])} & " + " & ".join(cells) + "\\\\")
+    body = "\n".join(out)
+    return rf"""\begin{{table}}[!htbp]
+\caption{{The eight recent studies of emotion or mental-state recognition by VLMs cited in \cref{{sec:intro}}, as coded for the preregistered study. A code records what our reading of the paper found, at the level of reading stated in the coding file; ``not stated'' means not stated in what we read, and ``does not arise'' means the main readout has no option list. Target position: the correct option's position was controlled. One option set: one set of options served every item, so the options cannot identify the answer. Delivery: a check that the face reached the model at a usable resolution. Face dependence: a test that the answer depends on the face; ``partly'' marks an image-free, inverted or altered-image arm with no swapped or mismatched face.}}
+\label{{tab:lit}}
+\centering\footnotesize\setlength{{\tabcolsep}}{{3pt}}
+\begin{{tabular}}{{@{{}}>{{\raggedright\arraybackslash}}p{{2.5cm}}>{{\raggedright\arraybackslash}}p{{6.6cm}}>{{\raggedright\arraybackslash}}p{{1.6cm}}>{{\raggedright\arraybackslash}}p{{1.6cm}}>{{\raggedright\arraybackslash}}p{{1.3cm}}>{{\raggedright\arraybackslash}}p{{1.6cm}}@{{}}}}
+\toprule
+Study & Stimuli & Target position & One option set & Delivery & Face dependence\\
+\midrule
+{body}
+\bottomrule
+\end{{tabular}}
+\end{{table}}"""
+
+
 def main():
     d = {k: json.loads(p.read_text()) for k, p in SOURCES.items()}
-    for k in ("e1", "e2", "e3", "e4", "e5", "e6", "e7"):
+    for k in ("e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11"):
         if d[k].get("exploratory") is not True:
             raise SystemExit(f"{k} is not marked exploratory")
     head = ["% Generated by research/paper/icml2027/make_icml_tables.py. Do not edit by hand.",
-            *[f"% {p.relative_to(ROOT)} sha256 {hashlib.sha256(p.read_bytes()).hexdigest()}" for p in SOURCES.values()],
+            *[f"% {p.relative_to(ROOT)} sha256 {hashlib.sha256(p.read_bytes()).hexdigest()}" for p in (*SOURCES.values(), LIT_CSV)],
             ""]
     tables = {"TabStageThree": table_stage3(d), "TabEone": table_e1(d), "TabEfour": table_e4(d),
               "TabEthree": table_e3(d), "TabEfive": table_e5(d), "TabEsix": table_e6(d), "TabEseven": table_e7(d),
-              "TabAtwo": table_a2(d)}
-    parts = [macros_e2(d), macros_e6_e7(d), macros_compute(d)] + [f"\\newcommand{{\\{name}}}{{%\n{body}}}" for name, body in tables.items()]
+              "TabAtwo": table_a2(d), "TabNatural": table_natural(d), "TabEeight": table_e8(d),
+              "TabEeleven": table_e11(d), "TabSubsets": table_subsets(d),
+              "TabLit": table_lit(list(csv.DictReader(LIT_CSV.open(encoding="utf-8"))))}
+    parts = [macros_e2(d), macros_e6_e7(d), macros_compute(d), macros_review(d)] + [f"\\newcommand{{\\{name}}}{{%\n{body}}}" for name, body in tables.items()]
     OUT.write_text("\n".join(head) + "\n\n".join(parts) + "\n")
     print("wrote", OUT.relative_to(ROOT))
 

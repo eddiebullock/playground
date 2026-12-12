@@ -121,3 +121,60 @@ def test_e6_e7_tables_read_the_outputs():
         assert observed in e7
     a2 = tables.table_a2(d)
     assert a2.count("Matches &") == 9 and a2.count("Opposes &") == 1  # 5 + 4 matches; one Opposes (registry)
+
+
+def _rows(table):
+    """Data rows of a generated tabular: lines between midrule and bottomrule, split on &."""
+    body = table.split("\\midrule", 1)[1].split("\\bottomrule", 1)[0]
+    return [[c.strip() for c in line.rstrip("\\").split("&")] for line in body.strip().splitlines() if "&" in line]
+
+
+def test_e8_table_reproduces_the_locked_decisions_at_the_frozen_bound():
+    import json
+    tables = _load("make_icml_tables")
+    d = {k: json.loads(p.read_text()) for k, p in tables.SOURCES.items()}
+    locked = {(ds, m): dec for ds, m, _, _, dec in REGISTRY_STAGE3}
+    abbrev = {"Aligned": "A", "Not aligned": "N", "Inconclusive": "I"}
+    assert [float(b) for b in d["e8"]["bounds"]][2] == 0.30
+    rows = _rows(tables.table_e8(d))
+    assert len(rows) == 10
+    for row in rows:
+        assert row[6] == abbrev[locked[(row[0], row[1])]]
+
+
+def test_natural_table_reads_the_locked_pattern_scores():
+    import json
+    tables = _load("make_icml_tables")
+    d = {k: json.loads(p.read_text()) for k, p in tables.SOURCES.items()}
+    natural = tables.table_natural(d)
+    # registry, Natural-clip RQ1 table: family pattern scores on the composite input
+    for score in ("0.549", "0.418", "0.543"):
+        assert score in natural
+
+
+def test_literature_table_matches_the_registry_counts_and_the_bibliography():
+    import csv
+    from collections import Counter
+    tables = _load("make_icml_tables")
+    rows = list(csv.DictReader(tables.LIT_CSV.open(encoding="utf-8")))
+    counts = {col: Counter(r[col] for r in rows) for col, _ in tables.LIT_COLUMNS}
+    # registry, "Literature table, eight papers coded"
+    assert counts["target_position_code"] == Counter(yes=1, partial=1, no=2, not_stated=1, na=3)
+    assert counts["option_sets_code"] == Counter(yes=3, no=1, not_stated=2, na=2)
+    assert counts["delivery_check_code"] == Counter(not_stated=8)
+    assert counts["face_dependence_code"] == Counter(no=5, partial=3)
+    assert len(_rows(tables.table_lit(rows))) == 8
+    bib = (PAPER / "latex" / "references.bib").read_text()
+    for key in tables.LIT_KEYS.values():
+        assert "{" + key + "," in bib
+
+
+def test_every_citation_and_reference_resolves():
+    bib = (PAPER / "latex" / "references.bib").read_text()
+    keys = set(re.findall(r"@\w+\{([^,\s]+),", bib))
+    sources = [(PAPER / "latex" / f).read_text() for f in ("main.tex", "appendix.tex", "tables_generated.tex")]
+    cited = {k.strip() for s in sources for m in re.finditer(r"\\cite[pt]?\*?\{([^}]+)\}", s) for k in m.group(1).split(",")}
+    assert cited and not cited - keys
+    labels = {l for s in sources for l in re.findall(r"\\label\{([^}]+)\}", s)}
+    refs = {k.strip() for s in sources for m in re.finditer(r"\\[cC]ref\{([^}]+)\}", s) for k in m.group(1).split(",")}
+    assert not refs - labels

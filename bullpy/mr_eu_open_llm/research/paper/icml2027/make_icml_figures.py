@@ -54,6 +54,11 @@ POINT_LABELS = {"basic_WC": ("WC", -0.025, 0.0, "right", "center"), "basic_EA": 
                 "liu_WC": ("2nd", 0.02, 0.014, "left", "bottom"),
                 "conversational_WC": ("Conv. WC", -0.025, -0.012, "right", "top"),
                 "conversational_EA": ("Conv. EA", 0.025, -0.012, "left", "top")}
+# Qwen3-VL's points, labelled too (an independent review found them unlabelled).
+QWEN_LABELS = {"basic_WC": ("WC", 0.025, -0.01, "left", "top"), "basic_EA": ("EA", 0.025, 0.012, "left", "bottom"),
+               "liu_WC": ("2nd", 0.025, -0.012, "left", "top"),
+               "conversational_WC": ("Conv. WC", 0.025, -0.012, "left", "top"),
+               "conversational_EA": ("Conv. EA", -0.025, 0.012, "right", "bottom")}
 
 
 def sha256(path: Path) -> str:
@@ -124,8 +129,6 @@ def draw(rows):
 
     # (b) cue alignment against noise-corrected answer agreement
     lim = (-0.3, 0.62)
-    axb.plot(lim, lim, color=mf.INK2, linewidth=0.7, linestyle=(0, (3, 2)))
-    axb.text(0.545, 0.515, "equal", fontsize=5.8, color=mf.INK2, rotation=45, ha="center", va="center")
     axb.axhline(SESOI, color=mf.INK2, linewidth=0.6, linestyle=(0, (1, 2)))
     axb.text(lim[0] + 0.02, SESOI + 0.012, "bound 0.30", fontsize=5.8, color=mf.INK2, va="bottom")
     axb.axhline(0, color=mf.GRID, linewidth=0.6)
@@ -136,9 +139,8 @@ def draw(rows):
         axb.plot([r["answer_r"], r["answer_r"]], r["ci"], color=colour, linewidth=1.0, alpha=0.8)
         axb.plot([r["answer_r"]], [r["cea"]], marker=marker, markersize=4.8, linestyle="none", color=colour,
                  markeredgecolor=mf.SURFACE, markeredgewidth=0.6)
-        if r["model"] == "gemma4":
-            text, dx, dy, ha, va = POINT_LABELS[r["dataset"]]
-            axb.text(r["answer_r"] + dx, r["cea"] + dy, text, fontsize=5.8, color=mf.INK2, ha=ha, va=va)
+        text, dx, dy, ha, va = (POINT_LABELS if r["model"] == "gemma4" else QWEN_LABELS)[r["dataset"]]
+        axb.text(r["answer_r"] + dx, r["cea"] + dy, text, fontsize=5.8, color=mf.INK2, ha=ha, va=va)
     axb.set_xlim(*lim)
     axb.set_ylim(*lim)
     axb.set_aspect("equal", adjustable="box")

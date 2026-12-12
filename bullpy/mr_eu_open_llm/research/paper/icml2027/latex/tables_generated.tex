@@ -13,6 +13,14 @@
 % research/reproduction/a2_extras_gemma4.json sha256 792ee9adabb9e232c795a1dee0f5254d6fb71aa6d5621f1bfd0f680307e915b4
 % research/reproduction/a2_extras_qwen3vl.json sha256 0d2e8d0d0efb3c60e5a6656eb98a71acf97cd28eee27a882c2c100a6538725ca
 % research/reproduction/icml_compute.json sha256 5d0ebb3e2c7f4b85e3a6c4ca001d074dab1b726e98ba003fcad9d008d58f01dd
+% research/reproduction/icml_e8_bound_sensitivity.json sha256 dfee2ff12f49b2a8611fe2c37f611f7fb6ab7abfeabb73f921a8b4dfe4036f1e
+% research/reproduction/icml_e9_stage2_spectrum.json sha256 f5956bf13bde8ede17ec7d836ffaeb4c5be23395895b9be63b8b7388347ef890
+% research/reproduction/icml_e10_stage2_residual.json sha256 014276074e58b72770e1255a702af389a1abddc0aaffbf454f3e4055ce8c0515
+% research/reproduction/icml_e11_cea_anchors.json sha256 2c44c9231e710cc17998b5d48f0b4ba890f306c86936e89887d135804662c680
+% research/reproduction/input_delivery_gemma4.json sha256 94f55b9fd96767e0c19c0bbeb34eebd5a47dbbbf5b14058d53d6f15a8b40a8ca
+% research/reproduction/input_delivery_qwen3vl.json sha256 802f3231db29f2b27d67e8a6cfd70c78a9ea72c9e3fb4b1cadf7f8c966f1f801
+% research/reproduction/input_delivery_molmo2.json sha256 200ede896d13ccbbea15f7a5e3a561bac9dc7cc35c7ecc3286f4382dd963ec9b
+% research/reproduction/literature_table.csv sha256 b855a64ad672a3a2c9c98cdd7b987e6981cc0a20e39d544b93c44250646b35d6
 \newcommand{\EtwoAcc}{0.689}
 \newcommand{\EtwoAccCI}{0.658 to 0.718}
 \newcommand{\EtwoModal}{0.881}
@@ -34,15 +42,36 @@
 \newcommand{\ComputeSoneCells}{2{,}430}
 \newcommand{\ComputeSthreeCells}{114{,}948}
 
+\newcommand{\EeightGemmaWC}{0.35}
+\newcommand{\EeightGemmaEA}{0.40}
+\newcommand{\EeightGemmaSecond}{0.40}
+\newcommand{\EeightQwenEA}{0.25}
+\newcommand{\EeightQwenSecond}{0.20}
+\newcommand{\EnineMin}{0.55 to 0.66}
+\newcommand{\EnineComposite}{0.620}
+\newcommand{\EnineCond}{2.49}
+\newcommand{\EtenResid}{0.33 to 0.53}
+\newcommand{\EtenResidMaxP}{0.014}
+\newcommand{\EtenMolmoResid}{0.409}
+\newcommand{\EtenMolmoResidP}{0.0004}
+\newcommand{\EtenQwenResid}{0.534}
+\newcommand{\EtenGemmaResid}{0.330}
+\newcommand{\EelevenMedians}{0.65 to 0.71}
+\newcommand{\EelevenLowest}{0.32}
+\newcommand{\EelevenProto}{0.44 (EA) and 0.50 (WC)}
+\newcommand{\EelevenGemmaShareWC}{2}
+\newcommand{\EelevenGemmaShareEA}{13}
+\newcommand{\SubsetGemmaUnconfirmed}{0.38 to 0.48}
+
 \newcommand{\TabStageThree}{%
 \begin{table*}[!htbp]
-\caption{Stage 3, every model and dataset, as the frozen analyses wrote them. Bound: the interval's upper end over $\sqrt{R_S}$, which must fall below 0.30 for Not aligned. Holm $P$ is within each amendment's family of two models. Raw CEA is secondary. Gates: those not passed.}
+\caption{Stage 3, every model and dataset, as the frozen analyses wrote them. Bound: the interval's upper end over $\sqrt{\mathrm{rel}_S}$, which must fall below 0.30 for Not aligned. Holm $P$ is within each amendment's family of two models. Raw CEA is secondary. Gates: those not passed.}
 \label{tab:stage3-full}
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}llcccccccl@{}}
 \toprule
-Dataset & Model & Signal $P$ & Residual CEA (95\% CI) & $R_S$ & Bound & Holm $P$ & Raw CEA & Gates failed & Decision\\
+Dataset & Model & Signal $P$ & Residual CEA (95\% CI) & $\mathrm{rel}_S$ & Bound & Holm $P$ & Raw CEA & Gates failed & Decision\\
 \midrule
 Basic, WC & Gemma 4 & 0.001 & 0.386 (0.372, 0.397) & 0.994 & 0.398 & 0.0002 & 0.382 & none & Aligned\\
 Basic, WC & Qwen3-VL & 0.001 & 0.036 (0.010, 0.065) & 0.975 & 0.066 & 0.281 & 0.112 & V4 & Inconclusive\\
@@ -225,3 +254,119 @@ P15b & Video & First third minus last third & Disgusted & Angry higher & Inconcl
 \end{tabular}
 \end{adjustbox}
 \end{table*}}
+
+\newcommand{\TabNatural}{%
+\begin{table*}[t]
+\caption{Natural clips, both inputs: answer-level agreement with people (exploratory; actor bootstrap 95\% CIs below each value) and the Stage~2 pattern score. Tokens: median image tokens across the face (delivery gate: 8). $r$: correlation over items of the probability of the acted label. JS: Jensen--Shannon divergence in bits (lower is closer; a uniform guess scores 0.369). Modal: agreement of modal answers. EC: error consistency. Pattern: the Stage~2 family pattern score (preregistered on the composite input; exploratory on the crop); Residual: the same with each slope matrix's own mean profile removed (exploratory); permutation $P$ below.}
+\label{tab:metrics}
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+Input & Model & Tokens & Acc. & $r$ & JS$\downarrow$ & Modal & EC & Pattern & Residual\\
+\midrule
+Composite & Qwen3-VL & 11.5 & 0.469 & 0.360 & 0.363 & 0.475 & 0.100 & 0.549 & 0.534\\
+ & & & {\scriptsize (0.43, 0.51)} & {\scriptsize (0.26, 0.46)} & {\scriptsize (0.33, 0.40)} & {\scriptsize (0.42, 0.54)} & {\scriptsize (0.03, 0.18)} & {\scriptsize $P$ 0.0002} & {\scriptsize $P$ 0.0002}\\[2pt]
+ & Gemma 4 & 1.1 & 0.402 & 0.444 & 0.349 & 0.450 & 0.161 & 0.418 & 0.330\\
+ & & & {\scriptsize (0.36, 0.45)} & {\scriptsize (0.37, 0.52)} & {\scriptsize (0.32, 0.37)} & {\scriptsize (0.40, 0.50)} & {\scriptsize (0.12, 0.21)} & {\scriptsize $P$ 0.0006} & {\scriptsize $P$ 0.014}\\[2pt]
+ & Molmo2 & 2.0 & 0.163 & 0.306 & 0.362 & 0.149 & 0.039 & 0.543 & 0.409\\
+ & & & {\scriptsize (0.14, 0.18)} & {\scriptsize (0.23, 0.39)} & {\scriptsize (0.34, 0.38)} & {\scriptsize (0.12, 0.19)} & {\scriptsize (0.03, 0.06)} & {\scriptsize $P$ 0.0002} & {\scriptsize $P$ 0.0004}\\[2pt]
+\midrule
+Face crop & Qwen3-VL & 13.5 & 0.282 & 0.327 & 0.528 & 0.293 & 0.073 & 0.467 & 0.549\\
+ & & & {\scriptsize (0.26, 0.31)} & {\scriptsize (0.24, 0.41)} & {\scriptsize (0.50, 0.56)} & {\scriptsize (0.26, 0.33)} & {\scriptsize (0.04, 0.11)} & {\scriptsize $P$ 0.0002} & {\scriptsize $P$ 0.0004}\\[2pt]
+ & Gemma 4 & 9.0 & 0.371 & 0.318 & 0.411 & 0.413 & 0.105 & 0.469 & 0.392\\
+ & & & {\scriptsize (0.31, 0.44)} & {\scriptsize (0.20, 0.43)} & {\scriptsize (0.37, 0.45)} & {\scriptsize (0.35, 0.48)} & {\scriptsize (0.06, 0.15)} & {\scriptsize $P$ 0.0002} & {\scriptsize $P$ 0.003}\\[2pt]
+ & Molmo2 & 13.0 & 0.072 & 0.224 & 0.664 & 0.066 & 0.014 & 0.382 & 0.263\\
+ & & & {\scriptsize (0.05, 0.10)} & {\scriptsize (0.13, 0.32)} & {\scriptsize (0.64, 0.68)} & {\scriptsize (0.04, 0.10)} & {\scriptsize (0.01, 0.02)} & {\scriptsize $P$ 0.002} & {\scriptsize $P$ 0.015}\\[2pt]
+\bottomrule
+\end{tabular}
+\end{table*}}
+
+\newcommand{\TabEeight}{%
+\begin{table}[!htbp]
+\caption{E8 (exploratory): the Stage~3 outcome if the bound $c$ had been set elsewhere, every other input locked. A: Aligned; N: Not aligned on these renders; I: Inconclusive. Upper: the interval's upper end over $\sqrt{\mathrm{rel}_S}$. The 0.30 column is the preregistered rule and reproduces every locked decision.}
+\label{tab:e8}
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+& & & & \multicolumn{5}{c}{Bound $c$}\\
+\cmidrule(l){5-9}
+Dataset & Model & Residual CEA & Upper & 0.20 & 0.25 & 0.30 & 0.35 & 0.40\\
+\midrule
+Basic, WC & Gemma 4 & 0.386 & 0.398 & A & A & A & A & N\\
+Basic, WC & Qwen3-VL & 0.036 & 0.066 & I & I & I & I & I\\
+Basic, EA & Gemma 4 & 0.516 & 0.537 & A & A & A & A & A\\
+Basic, EA & Qwen3-VL & 0.264 & 0.306 & A & A & I & N & N\\
+Conv., WC & Gemma 4 & 0.025 & 0.053 & N & N & N & N & N\\
+Conv., WC & Qwen3-VL & $-$0.216 & $-$0.131 & I & I & I & I & I\\
+Conv., EA & Gemma 4 & 0.369 & 0.387 & A & A & A & A & N\\
+Conv., EA & Qwen3-VL & 0.063 & 1.148 & I & I & I & I & I\\
+Basic, 2nd sample & Gemma 4 & 0.483 & 0.497 & A & A & A & A & A\\
+Basic, 2nd sample & Qwen3-VL & 0.230 & 0.273 & A & I & N & N & N\\
+\bottomrule
+\end{tabular}
+\end{table}}
+
+\newcommand{\TabEeleven}{%
+\begin{table}[!htbp]
+\caption{E11 (exploratory): anchors on the residual CEA scale. Observers: each observer's effect matrix against the mean of the others in the group, median (quartiles) and range; a single observer's matrix carries its own sampling noise, which lowers these values. Models: the locked residual CEA, with the share of observers it exceeds. Prototypes: a matrix with 1 where an AU is in a basic emotion's textbook prototype (fixed in the analysis code before any estimate), against the human matrix.}
+\label{tab:e11}
+\centering\small\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+& \multicolumn{3}{c}{Observers} & & & \\
+\cmidrule(lr){2-4}
+Dataset & $n$ & Median (quartiles) & Range & Gemma 4 & Qwen3-VL & Prototypes\\
+\midrule
+Basic, WC & 60 & 0.648 (0.582, 0.702) & 0.379--0.805 & 0.386 (2\%) & 0.036 (0\%) & 0.500\\
+Basic, EA & 60 & 0.659 (0.584, 0.752) & 0.325--0.834 & 0.516 (13\%) & 0.264 (0\%) & 0.438\\
+Conv., WC & 20 & 0.708 (0.625, 0.739) & 0.447--0.901 & 0.025 (0\%) & $-$0.216 (0\%) & --\\
+Conv., EA & 20 & 0.659 (0.622, 0.715) & 0.471--0.842 & 0.369 (0\%) & 0.063 (0\%) & --\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}}
+
+\newcommand{\TabSubsets}{%
+\begin{table}[!htbp]
+\caption{Stage~3 sensitivity analyses of the frozen analyses (preregistered, descriptive): residual CEA on subsets of the 25 AU families, each with the mean profile of the full matrix removed. Confirmed: the four families a detector confirmed in the renders (AU1, 5, 25 and 26); unconfirmed: the other 21; AU22 and AU27 are approximated by the renderer.}
+\label{tab:subsets}
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Dataset & Model & All 25 & Without AU22, 27 & Unconfirmed only & Confirmed only\\
+\midrule
+Basic, WC & Gemma 4 & 0.386 & 0.353 & 0.376 & 0.440\\
+Basic, WC & Qwen3-VL & 0.036 & 0.049 & 0.055 & $-$0.052\\
+Basic, EA & Gemma 4 & 0.516 & 0.458 & 0.483 & 0.701\\
+Basic, EA & Qwen3-VL & 0.264 & 0.244 & 0.338 & 0.040\\
+Basic, 2nd sample & Gemma 4 & 0.483 & 0.445 & 0.477 & 0.523\\
+Basic, 2nd sample & Qwen3-VL & 0.230 & 0.267 & 0.321 & $-$0.224\\
+Conv., WC & Gemma 4 & 0.025 & 0.102 & 0.053 & $-$0.172\\
+Conv., WC & Qwen3-VL & $-$0.216 & $-$0.221 & $-$0.237 & 0.048\\
+Conv., EA & Gemma 4 & 0.369 & 0.388 & 0.422 & 0.158\\
+Conv., EA & Qwen3-VL & 0.063 & 0.120 & 0.027 & 0.335\\
+\bottomrule
+\end{tabular}
+\end{table}}
+
+\newcommand{\TabLit}{%
+\begin{table}[!htbp]
+\caption{The eight recent studies of emotion or mental-state recognition by VLMs cited in \cref{sec:intro}, as coded for the preregistered study. A code records what our reading of the paper found, at the level of reading stated in the coding file; ``not stated'' means not stated in what we read, and ``does not arise'' means the main readout has no option list. Target position: the correct option's position was controlled. One option set: one set of options served every item, so the options cannot identify the answer. Delivery: a check that the face reached the model at a usable resolution. Face dependence: a test that the answer depends on the face; ``partly'' marks an image-free, inverted or altered-image arm with no swapped or mismatched face.}
+\label{tab:lit}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{1.3cm}>{\raggedright\arraybackslash}p{1.6cm}@{}}
+\toprule
+Study & Stimuli & Target position & One option set & Delivery & Face dependence\\
+\midrule
+\citet{strachan2026gpt4o} & RMET and MRMET eye-region images; GPT-4o & no & no & not stated & partly\\
+\citet{refoua2026crossethnic} & Three RMET versions (White RMET, B-RMET, K-RMET); three MLLMs through public chat interfaces & no & not stated & not stated & no\\
+\citet{bhattacharyya2025evaluating} & Mixed affective images (EmoSet, FI, Abstract, ArtPhoto, Emotion6); evoked, not expressed, emotion; not face stimuli & partly & yes & not stated & no\\
+\citet{zhao2026emotion} & AffectNet facial-expression task (five categories) used as a probe in a neuron-level study spanning speech and faces & yes & yes (inferred) & not stated & no\\
+\citet{xing2026emotion} & Held-out face images (CMES collection); evaluation images pre-selected as correctly classified & does not arise & does not arise & not stated & no\\
+\citet{agarwal2026vision} & MAFW and DFEW in-the-wild video & not stated & not stated & not stated & no\\
+\citet{hallmen2026parsed} & EmoNet-Face-HQ (40 categories) and FACES photographs; eleven open-weight VLMs & does not arise & yes & not stated & partly\\
+\citet{zhang2026interpreting} & Mixed: human portraits, animal behaviours, anime characters and emojis; images kept only if the target model classifies them confidently & does not arise & does not arise & not stated & partly\\
+\bottomrule
+\end{tabular}
+\end{table}}
