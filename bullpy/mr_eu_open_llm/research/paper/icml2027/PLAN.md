@@ -281,3 +281,21 @@ A reviewer-style agent read the draft as an ICML reviewer would. It scored it 3 
 
 **After the go-ahead (2026-12-13, DECISIONS row 110).** The author chose option (a) of NEEDS_INPUT 21. The freeze work that needs no cluster is done: a design block in the draft that pins every reused frozen file; runners, analyses and a fetch step built from A3's, A4's and A9's frozen functions (`scripts/a10_*.py`); job scripts; 30 tests, one of which rebuilds the locked A3 summary from the locked cells through the panel's Stage A analysis. Settled before any output: LibreFace 0.2.0's own expression model is A10.7's classifier; no prototype AU is dropped; Stage B leaves out A4's blind readouts; A10.4 is outside this freeze. `research/A10_RUNBOOK.md` lists the cluster steps from 23 December. The review's main ask is answered only when those steps run: A10.6 and A10.7 (positive control and anchor), the panel (eight models with Molmo2 and the three locked ones) and A10.3 (the cross-model estimate).
 
+
+### 9.2 Where A10's results go in the paper, if they arrive by 19 January (written 2026-12-13, before any A10 output)
+
+Fixed now so that the text follows the results mechanically. The ICML text stands without any of it (deadline rule). Every number enters through the generated tables and macros, with a `% REG` comment, as now.
+
+| Result | Main text | Appendix |
+|---|---|---|
+| A10.2 Stage A (panel face swap) | Section 5.1: one sentence with the count of panel models that pass and the range of their delta | Table: own and swapped accuracy, delta, interval, Holm P, pass, per panel model |
+| A10.1 Molmo2 through A4 and A9 | Section 5.3: one sentence, labelled descriptive (Molmo2 fails G2 to G4) | Table row beside the locked models, with the rule reading without the white-box gates |
+| A10.2 Stage B (panel, randomised cues) | Section 5.3: one sentence per outcome class (how many Aligned (A10), Not aligned, Inconclusive) | Table: residual CEA, interval, R_S, gates and A10 decision per model and dataset |
+| A10.6 prototypes | Section 5.3, "How strong is Aligned?": which models read the prototypes; this answers "are the renders readable at all" | Table: accuracy, Holm P, per-emotion counts, neutral check |
+| A10.7 classifier anchor | Same paragraph: the classifier's residual CEA beside the observer and prototype anchors | Table: soft and hard readouts per dataset |
+| A10.3 across models | Section 5.4: the Spearman correlations of answer measures with residual CEA, with intervals, and a new panel (c) in Fig. 2 if at least six models have basic WC values | Table: every measure, both datasets |
+| A10.5 wording | Section 5.1: one clause ("unchanged under two other wordings" or what was found) | Table: delta per model and wording beside the locked A3 |
+
+**Room.** The main text is full. Cuts, in this order, until the additions fit: the E1 paragraph ("What a fixed-position design would have reported") to two sentences, details to the appendix; the E5 paragraph ("Option order matters at the cue level too") to one sentence; the A2 details in "Supporting tests" to the appendix; the delivery-audit numbers in "Models and data" to the appendix.
+
+**Abstract, introduction and limitations.** The model count and the dissociation claim change only as the results allow. If the dissociation holds across models with intervals, the abstract says so with the interval; if only descriptively, it says "across N models, descriptively"; if it fails, the claim is narrowed to the two locked models and the panel result is reported as found.
