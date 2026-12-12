@@ -1,6 +1,6 @@
 # Citations in the ICML 2027 draft
 
-Checked 2026-12-13. `latex/references.bib` was generated from the records named below (Crossref, arXiv API, DataCite, and OpenAlex for two abstracts), fetched with a generic client name and no contact details. Nothing was typed from memory.
+Checked 2026-12-13. The 24 rows after barrett2019emotional were added later the same day, for the revision (EmoNet-Face, also added to the bibliography, is not cited): a research agent confirmed each record on a primary source (publisher, DOI resolver, PMLR, ACL Anthology, CVF, OpenReview or arXiv), and three were spot-checked again. `latex/references.bib` was generated from the records named below (Crossref, arXiv API, DataCite, and OpenAlex for two abstracts), fetched with a generic client name and no contact details. Nothing was typed from memory.
 
 Reading level is what has been read for the use the draft makes of the work. "NHB row N" means the entry and its reading level come from `research/paper/v2/references.md` row N, which records the full history. Rows marked **check** need the authors' attention before submission.
 
@@ -39,6 +39,30 @@ Reading level is what has been read for the use the draft makes of the work. "NH
 | gilbert2021facshuman | doi 10.3758/s13428-021-01559-9 | read in full, NHB row 29 | Renderer |
 | oreilly2016eu | doi 10.3758/s13428-015-0601-4 | read in full, NHB row 14 | EU-Emotion stimuli and norms |
 | barrett2019emotional | doi 10.1177/1529100619832930 | partial, NHB row 24 (Executive Summary and conclusions) | Inferring felt states from faces |
+| liu2024mmbench | doi 10.1007/978-3-031-72658-3_13 | record verified on a primary source; Section 4.3 confirmed to describe CircularEval as circularly shifting the choices | Rotating options through every position |
+| balakrishnan2020causal | doi 10.1007/978-3-030-58523-5_32 | record verified on a primary source. **check**: the description (observational benchmarks confounded; synthesised faces varying one attribute) is from the abstract as recalled, not re-read here | Causal benchmarking of face analysis with synthesised faces |
+| hursch1964some | doi 10.1037/h0041729 | record verified on a primary source; cited for the lens model | Lens model |
+| tucker1964suggested | doi 10.1037/h0047061 | record verified on a primary source. **check**: the lens-model equation as stated in Section 6 against Tucker's text | Lens model equation |
+| karelaia2008determinants | doi 10.1037/0033-2909.134.3.404 | record verified on a primary source; a published correction exists (doi 10.1037/a0013550), not read. No number from it is quoted | Lens model meta-analysis |
+| murray2011classification | doi 10.1167/11.5.2 | record verified on a primary source; cited for the method | Classification images (reverse correlation) |
+| gosselin2001bubbles | doi 10.1016/S0042-6989(01)00097-9 | record verified on a primary source; cited for the method | Bubbles (reverse correlation) |
+| rajalingham2018largescale | doi 10.1523/JNEUROSCI.0388-18.2018 | record verified on a primary source; cited for the method | Image-level behavioural comparison |
+| fel2022harmonizing | doi 10.52202/068431-0685 | record verified on a primary source (NeurIPS byline: Rodriguez Rodriguez) | Aligning strategies with people's |
+| sucholutsky2025getting | TMLR 2025, openreview Hiq7lUh4Yn | record verified on a primary source | Representational alignment |
+| tsangko2025reading | doi 10.1109/ACCESS.2025.3636968; arXiv 2506.19079 | read in full (arXiv v1), NHB row 23. **check**: byline, four authors in the published record, five on arXiv | Teeth visibility and VLM accuracy, confounded with category |
+| lian2024gpt4v | doi 10.1016/j.inffus.2024.102367 | record verified on a primary source; cited as an answer-scored benchmark | Emotion benchmarks |
+| lian2025affectgpt | PMLR 267 | record verified on a primary source; cited as an answer-scored benchmark | Emotion benchmarks |
+| wang2024answer | doi 10.18653/v1/2024.findings-acl.441 | record verified on a primary source; the claim is the title's | First-token probabilities against text answers |
+| tong2024eyes | doi 10.1109/CVPR52733.2024.00914 | record verified on a primary source; the claim is the abstract's | Visual shortcomings of multimodal LLMs |
+| yu2012perception | doi 10.1016/j.cag.2011.12.002 | record verified on a primary source; cited for the face grammar platform | Generative face grammar |
+| belsley1980regression | doi 10.1002/0471725153 | record verified on a primary source; cited for the method | Collinearity diagnostics |
+| bhattacharyya2025evaluating | doi 10.18653/v1/2025.findings-naacl.97; arXiv 2502.05660 | read in full (arXiv v1), NHB row 8; published record verified | Coded study |
+| zhao2026emotion | arXiv 2608.17102 | read in full (arXiv v1), NHB row 9; abstract page rechecked 2026-12-13 | Coded study |
+| xing2026emotion | arXiv 2609.34742 | read in full (arXiv v1), NHB row 10; a withdrawn ICLR 2027 submission per OpenReview, so cited as arXiv | Coded study |
+| agarwal2026vision | doi 10.1007/978-3-032-37020-4_9; arXiv 2604.15280 | read in full (arXiv v2), NHB row 11; ECCV 2026 record verified | Coded study |
+| zhang2026interpreting | PMLR 306; arXiv 2605.21980 | read in full (arXiv v2), NHB row 13; ICML 2026 record verified | Coded study |
+| jia2026face | doi 10.1145/3767308.3838643; arXiv 2611.30288 | abstract (arXiv page, 2026-12-13) | Degrading the face; body and scene compensate |
+| schafer2026used | arXiv 2612.01612 | abstract (arXiv page, 2026-12-13) | Altering an input shows it is used, not that it is read |
 
 ## Removed from the draft on 2026-12-13
 
