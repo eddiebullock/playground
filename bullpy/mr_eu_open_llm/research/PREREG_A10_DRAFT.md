@@ -3,7 +3,7 @@
 **Status: DRAFT, 2026-12-13. Not frozen.** It freezes only after the author answers NEEDS_INPUT 21 (which parts, which models, and the cluster priority), at the tag `a10-freeze`. No A10 model output exists. The only A10 code so far is the generic runner, `cuealign/hf_runner.py`, smoke-tested on a tiny random checkpoint and on a model with known logits (`tests/test_cuealign_runner.py`). Nothing here changes A1 to A9, their frozen code, or any locked result.
 
 **Written:** 2026-12-13, on the `icml2027` branch.
-**Known at writing:** every locked result of A1 to A9, the A8 face-swap results for Qwen3-VL-32B and Gemma 4 31B, and the exploratory analyses E1 to E5 (DECISIONS 2026-12-13, row 107) and E6 and E7 (row 108). The panel below was chosen knowing that both large models passed the face-swap test. No result exists for any panel model.
+**Known at writing:** every locked result of A1 to A9, the A8 face-swap results for Qwen3-VL-32B and Gemma 4 31B, and the exploratory analyses E1 to E5 (DECISIONS 2026-12-13, row 107), E6 and E7 (row 108) and E8 to E11 (row 109). A10.6 and A10.7 were added after E8 and E11 showed that the bound of 0.30 sits near a textbook prototype matrix and below most individual observers, and after an internal review of the draft asked for a positive control. The panel below was chosen knowing that both large models passed the face-swap test. No result exists for any panel model.
 **Why:** reviewers at ML venues will say "two small models" (PLAN.md, Section 4, Tier 2). A10 asks whether the dissociation between answers and cue use holds on a third model, at other sizes and in other families.
 
 ## Parts
@@ -61,7 +61,9 @@ Scoring uses the generic runner. The Holm family is the panel models scored at S
 
 - **Models:** every model with both a face-swap result and a basic_WC residual CEA: the locked Gemma 4 and Qwen3-VL, Molmo2 after A10.1, and the panel models that reach Stage B.
 - **Measures:** the Spearman correlation between each answer-level measure and residual CEA, with a bootstrap interval over models. The answer-level measures are own-face accuracy, the face-swap difference, and the A3 secondary agreement with people.
-- **Status:** descriptive. With five to nine models the interval will be wide. The claim is about what answer measures fail to predict, never a population estimate.
+- **Added 2026-12-13, before any panel output:** the natural-item measures of exploratory E4 and E10, computed by their frozen code from each model's Stage A cells (own face, crop input), so they cost no extra GPU time: item correlation with people, Jensen-Shannon divergence, modal agreement, error consistency, and the family pattern score with each matrix's own profile removed. The CEA side adds basic EA where a model has it.
+- **Size:** the target is eight or more models: the three locked models, the five panel models and, if run, A10.4's two. Correlations are reported only with at least six models that have a basic_WC residual CEA; below that, the table of models is shown without them.
+- **Status:** descriptive. With six to ten models the interval will be wide. The claim is about what answer measures fail to predict, never a population estimate.
 
 ### A10.4 The 32B and 31B models on the A10 path (optional)
 
@@ -75,6 +77,24 @@ Qwen3-VL-32B and Gemma 4 31B through Stage B, with the panel's gates. A8's gated
 - **Reading:** per model and wording, A3's frozen estimand (delta, sign-flip *P*, actor bootstrap interval), set beside the locked A3 result. The face-dependence reading of A3's rule is reported for each wording, Holm across the three models within a wording. It is descriptive: it never changes the locked A3 verdict or the face gate of any amendment. "Robust to wording" is said only if every model that passed A3 passes under both wordings.
 - **Route:** the frozen A3 runner with a runtime wrapper that swaps the instruction lines and nothing else, with a test that the built prompt differs from the frozen one only in those lines. Molmo2 runs in its own environment, as in A3.
 - **Cost:** A3 took about 1 to 2 A100-hours per model, so about 6 to 12 A100-hours for three models and two wordings.
+
+### A10.6 A positive control: textbook prototypes rendered (added 2026-12-13, descriptive)
+
+- **Why:** no rendered face has yet been shown to be readable at all. A model that is Not aligned or Inconclusive on the randomised renders might simply fail to read these avatars. A prototype test separates the two.
+- **Stimuli, fixed now:** for each of the six basic emotions, the prototype AU set frozen in `research/scripts/human_au_effects.py` (`CLASSIC`, written before any estimate), every listed AU on both sides at amplitude 1 and every other AU at 0, rendered by A4's frozen renderer at A4's settings on each of A4's eight identities (four Western, four East Asian): 48 renders. A prototype AU that A4's renderer does not support is dropped, and the list of dropped AUs is fixed at freeze from the renderer's AU table, before any render is scored. A neutral render (all AUs at 0) on each identity is scored as well, as a check on the abstain option.
+- **Scoring:** the basic task's seven options, prompt, prefill and six rotations, exactly as A4, through A4's frozen runner (Gemma 4, Qwen3-VL, Molmo2) or the generic runner (panel models).
+- **Reading, fixed now:** per model, prototype accuracy is the share of the 48 renders on which the prototype's label has the highest rotation-averaged probability (chance 1/7), with an exact one-sided binomial test, Holm across the models scored. A model **reads the prototypes** if Holm P < .05 and at least four of the six prototypes are read correctly on at least five of their eight identities. Per emotion, the share of identities read correctly is reported.
+- **Use:** descriptive, beside each model's Stage 3 decision. It never changes a decision. A model that does not read the prototypes has its Not aligned or Inconclusive outcomes flagged as possibly reflecting unreadable renders; a model that reads them but is Not aligned shows that the renders are readable and that its cue effects differ from people's.
+- **Cost:** 56 renders on CPU; 56 x 6 = 336 cells per model, minutes of GPU time each.
+
+### A10.7 A facial-expression classifier on the renders (added 2026-12-13, descriptive)
+
+- **Why:** E11 anchors the residual CEA scale with human observers and a prototype matrix, neither of which looks at the renders. An image-computable system trained only to classify expressions gives a third anchor that sees exactly what the VLMs see.
+- **Classifier:** an open facial-expression classifier run locally, with no paid service. The first choice is the expression output of LibreFace (Chang et al., 2024), already used in this project for AU measures, if its pinned version provides one; otherwise an open classifier trained on AffectNet, named with its revision and weight hash at freeze. Nothing is fine-tuned.
+- **Mapping, fixed at freeze before any render is classified:** the classifier's anger, disgust, fear, happiness, sadness and surprise classes map to the six labels; every other class (for example neutral and contempt) is summed into "other". If the classifier lacks one of the six, A10.7 is not run.
+- **Analysis:** the classifier's probabilities on every main render of basic WC, basic EA and the second sample enter A4's (and A9's) frozen G-computation as one subject at the human ridge strength. Residual CEA against the human matrix, its stimulus-bootstrap interval and raw CEA are reported beside the models. Conversational datasets are out of scope. The A10.6 prototype accuracy is computed for the classifier too.
+- **Use:** descriptive. The classifier has no gates and no decision; it is a reference point on the scale, labelled "classifier anchor, descriptive".
+- **Cost:** CPU only, a few hours over all renders.
 
 ## The generic runner, and its equivalence check
 
@@ -103,6 +123,8 @@ Results not analysed by 19 January 2027 go to the rebuttal and to the NeurIPS or
 - **A10.1:** about 22 A100-hours for A4 and 10 for A9, at A4's measured rates.
 - **A10.2:** about 1 to 2 A100-hours per model for Stage A, and 15 to 30 for Stage B at about 8B. Pixtral-12B will cost more, in proportion to size; this has not been measured.
 - **A10.5:** about 6 to 12 A100-hours for three models and two wordings.
+- **A10.6:** CPU rendering of 56 faces, then minutes of GPU time per model.
+- **A10.7:** CPU only, a few hours.
 - **Runner equivalence:** under one hour per model.
 
 **Routes:** `intr` slices from 10 January; `gpu2` for short jobs; CPU partitions from 23 December for the 2B and 4B models, but only after an equivalence check against A100 cells. Nothing is submitted without the author's go-ahead and their own cluster login.
@@ -110,7 +132,7 @@ Results not analysed by 19 January 2027 go to the rebuttal and to the NeurIPS or
 ## Freeze checklist
 
 1. The author answers NEEDS_INPUT 21: which parts, which models, and the priority against the social world model runs.
-2. Pin each chosen model: download to RDS, hash the full weights, and record the revision, licence and transformers version.
+2. Pin each chosen model: download to RDS, hash the full weights, and record the revision, licence and transformers version. For A10.7, pin the classifier the same way and fix its class mapping. For A10.6, fix the list of prototype AUs the renderer supports.
 3. Write `scripts/a10_design.py` (a design block with its hash, and pins of the frozen files it reuses), `scripts/a10_run.py` (the Stage A and Stage B drivers, built from A3's and A4's frozen inputs with the generic runner), `scripts/a10_analyse.py` (the frozen functions only) and the Slurm scripts, with tests.
 4. Run the equivalence job on the cluster and commit its record.
 5. Fix V2's image-free input per panel model, from that record.

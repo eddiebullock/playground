@@ -253,16 +253,29 @@ The author asked whether the improvements had been carried out, not only prepare
 | 2. A video-native model | Not needed: Qwen3-VL is video-native on the video route, and there is no frame-order null to explain | Section 1.4 |
 | 3. Turn Molmo2 into evidence for the method | Partly: E4 shows it at chance yet level with Qwen3-VL on the pattern score. Its randomised-cue result is A10.1, which needs no new code (the frozen job script takes `MODEL=molmo2`) | E4; A10.1; needs the cluster |
 | 3. Quantify what a naive (fixed-first) design reports | Done: small for the two stronger models (at most .043), large for Molmo2 (E1); the cue-level version moves Qwen3-VL across the .30 bound (E5) | E1, E5 |
-| 3. Do answers change when frames are shuffled? | Done (E6): yes, on a tenth to a quarter of clips, but a random order departs from the clip's own no more detectably than two random orders differ; repeating the apex frame changes more | E6, Table 12 |
-| 3. Which stimulus-edit contrasts held | Done: all 16 by name, both models | Table 7; Section 5.5 |
+| 3. Do answers change when frames are shuffled? | Done (E6): yes, on a tenth to a quarter of clips, but a random order departs from the clip's own no more detectably than two random orders differ; repeating the apex frame changes more | E6 and its appendix table |
+| 3. Which stimulus-edit contrasts held | Done: all 16 by name, both models | The appendix contrast table; Section 5.5 |
 | 4. Human accuracy on the same items | Done (E2): .689 mean, .881 crowd mode | E2; Table 1 |
 | 4. Acted clips only; a second dataset | Limitation stated. CREMA-D for the face-swap stage is not run | Tier 3; needs the cluster |
-| 4. Describe the randomised faces; show that models perceive them | Done: renderer and scoring in the appendix; gates V1 to V4 | Appendix, Stage 3 |
+| 4. Describe the randomised faces; show that models perceive them | Partly: renderer, scoring, prompts and readouts in the appendix; gates V1 to V4; Gemma 4's alignment does not rest on the four detector-confirmed AUs (preregistered subsets). No positive control yet: A10.6 renders the textbook prototypes, A10.7 adds a classifier | Appendix, Stage 3 and Models, Prompts and Readouts; A10.6 and A10.7; needs the cluster |
 | 4. Define residual CEA and "held" formally | Done | Sections 3 and 4; Table 7's caption |
 | 4. Prompt sensitivity | Partly: option order is covered (E1, E5). Wording was never varied; A10.5 would vary it | A10.5; needs the cluster |
 | 4. Confidence intervals and power | Done: intervals on every headline number; E7 for Stage 1; Stages 2 and 3 fixed their power on synthetic observers before any model ran | E7; appendix |
 | 5. A reusable toolkit | Done: `cuealign/`, bit-exact against the locked results, with a generic Hugging Face runner; an anonymised code zip for review | T6, T7 |
-| 6. Write for ML reviewers | Done in the draft; an independent reviewer-style read was run on 2026-12-13 and its fixable points taken (see the commit log) | `latex/main.tex` |
+| 6. Write for ML reviewers | Done: an internal reviewer-style read of the draft on 2026-12-13 scored it 3, weak reject; every point that text or existing data can answer was answered in the revision of the same day (Section 9.1) | `latex/main.tex`, commits `15c27f71` to `42741820` |
 
 **What still changes the evidence, and what it waits on.** Everything left on this list needs GPU runs: Molmo2 through the randomised-cue test (A10.1, about 30 A100-hours, no new code), the panel (A10.2), the wording check (A10.5), and the second dataset (Tier 3). The first three wait on NEEDS_INPUT 21 and the cluster. A10.2 and A10.5 also need their drivers written and tested against existing cells, which is step 3 of A10's freeze checklist.
+
+### 9.1 The internal review of the draft, and the response (2026-12-13)
+
+A reviewer-style agent read the draft as an ICML reviewer would. It scored it 3 (weak reject): soundness 2, presentation 2, significance 2, originality 3, confidence 4. Its single most valuable change: run Stage 3, with a prototype positive control, on at least eight open VLMs plus non-VLM anchors, and estimate across models how natural-item metrics relate to CEA, with the metrics also on the crop input. It said it would move to 5 if the dissociation held with intervals, and to 4 if only descriptively. That change needs the cluster; everything else it raised was answered in text or from existing data.
+
+| Weakness | Response | Status |
+|---|---|---|
+| W1. The dissociation rests on two models and is confounded | E10: every model's Stage 2 score survives removing its shared profile, Molmo2's included. The natural-clip metrics are now on both inputs: on the crop, four of five answer metrics favour Gemma 4, so the claim is narrowed to one reversal between the Stage 2 pattern score and CEA, between two models, shown rather than estimated | Text done; the cross-model estimate needs A10.2 and A10.3 |
+| W2. Stage 3 stimuli not validated | The preregistered subset sensitivities: Gemma 4's alignment holds on the 21 unconfirmed families alone (0.38 to 0.48). Limits stated: no human ratings of the renders, no positive control | Text done; positive control A10.6 and classifier A10.7 drafted; human ratings need ethics |
+| W3. "Aligned" has no interpretable scale | E8: decisions at bounds 0.20 to 0.40. E11: individual observers (medians 0.65 to 0.71, none below 0.32) and a textbook prototype matrix (0.44 and 0.50). Aligned at 0.30 is about prototype level and below most observers; said in the abstract | Done |
+| W4. Incommensurable statistics compared | The "equal" line is gone from Fig. 2b; Section 5.4 is a description, with the lens model as a hypothesis; the abstract no longer says answers understate cue alignment | Done |
+| W5. Theory oversold, does not match the design | Non-degeneracy condition for the residual clause; set-to remark (one free point per item and cue); the lambda_min comparison corrected, with Stage 2's own design at 0.55 to 0.66 (E9) | Done |
+| W6. Limited use as a benchmark | Checkpoints, prompts, temperature and readouts are in a new appendix section; the renderer and configurations are released so the renders can be regenerated; closed models and the one-laboratory human data are stated as limits | Done in text; releasing renders waits on NEEDS_INPUT 22 |
 

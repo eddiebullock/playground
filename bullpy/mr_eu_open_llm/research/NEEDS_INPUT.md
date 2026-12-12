@@ -147,6 +147,9 @@ These only matter at submission. Nothing waits on them.
   - Cost: about 1 to 2 A100-hours per model for the face-swap test, and 15 to 30 per model for the randomised-cue tests.
 
 - **A10.5 (added 2026-12-13): prompt wording.** The face-swap test (A3) on the three locked models under two new instruction wordings, fixed in the draft. It answers "is it one prompt?" for the face-dependence result. About 6 to 12 A100-hours.
+- **A10.6 (added 2026-12-13, after the internal review): a positive control.** The six textbook prototype faces, rendered on the eight identities, scored by every model. It shows whether a model can read these renders at all, so a Not aligned outcome can be told apart from unreadable renders. CPU rendering, then minutes of GPU time per model.
+- **A10.7 (added 2026-12-13): a facial-expression classifier on the renders.** An open classifier (LibreFace's expression output if its pinned version has one) scored on the same renders, as a reference point on the residual CEA scale. CPU only, a few hours.
+- **Panel size.** With A10.1, the five panel models and, if run, the two large ones, the cross-model comparison of answer measures against CEA (A10.3) would have eight to ten models; it reports correlations only with at least six.
 
 **When.**
 - The cluster is off until 23 December 00:00 UTC. Its GPU nodes are reserved until 10 January.
@@ -154,9 +157,9 @@ These only matter at submission. Nothing waits on them.
 - Anything not analysed by 19 January goes to the rebuttal and the NeurIPS version. The ICML text is written to stand without it.
 
 **The choice.**
-- (a) Recommended: A10.1, then A10.5, then as much of A10.2 as the queue allows.
-- (b) A10.1 only.
-- (c) Neither for ICML.
+- (a) Recommended: A10.7 and the A10.6 renders on CPU from 23 December; then A10.1, the A10.6 scoring and A10.5 on GPU from 10 January; then as much of A10.2 as the queue allows.
+- (b) A10.1, A10.6 and A10.7 only.
+- (c) None of them for ICML.
 
 **Also needed.** Which project gets the GPU first between 10 and 19 January. You will also need to log in to CSD3 once it is back. Nothing is submitted without your go-ahead.
 
@@ -194,12 +197,15 @@ No action is needed unless you want (b).
 
 ## 24. The ICML draft: what only you can settle (2026-12-13)
 
-**Context.** The anonymous ICML draft is in `research/paper/icml2027/latex/` (build with `research/paper/icml2027/build.sh`). Every number in it was checked against the registry and the locked outputs. Its main text ends on page 6 of the 8 allowed, so there is room for A10 results or for your additions.
+**Context.** The anonymous ICML draft is in `research/paper/icml2027/latex/` (build with `research/paper/icml2027/build.sh`). Every number in it was checked against the registry and the locked outputs. After the revision against the internal review (commits of 2026-12-13), its main text ends at the foot of page 8 of the 8 allowed. A10 results would need room made: the appendix can take tables, but any main-text addition needs an equal cut.
 
 **What it needs from you.**
 1. **Title.** The working title is "Beyond Matching Answers: Testing Whether Vision-Language Models Use Facial Cues as People Do". Keep it or choose another.
-2. **AI Use Statement.** The draft has a placeholder marked for you to edit. ICML requires the section; its wording is yours.
+2. **AI Use Statement.** The draft has a statement written by the assistant, marked in a LaTeX comment for you to confirm or rewrite. ICML requires the section; its wording is yours.
 3. **Five citations to check** (`research/paper/icml2027/CITATIONS.md`, rows marked "check"). Two matter most: read the full text of Zhao et al. 2027, the closest prior work, and of Daube et al. 2021, the nearest precedent; both are cited from their abstracts. Robins 1986 is cited, as in the NHB draft, without its full text having been read. The venues of Zheng et al. (ICLR 2024) and LibreFace (WACV 2024) come from their arXiv comments.
+3a. **New references (2026-12-13).** 25 references were added for the revision. A research agent confirmed each on a primary source (publisher, DOI resolver, PMLR, ACL Anthology, CVF, OpenReview or arXiv), and three were spot-checked again. Two need your eye:
+   - Tsangko et al. 2025 (IEEE Access): the published record lists four authors and the arXiv version five (Adem Abdelmoula third). The bibliography follows the published record; the IEEE page was blocked, so please check the byline on the IEEE PDF.
+   - Jia et al. 2026 (MIME, ACM MM) and Schafer et al. 2026 (Used Is Not READ, arXiv) were read at abstract level only. Each is cited for one clause that the abstract states.
 4. **A pdflatex build.** The draft builds with tectonic here. Before submission, build it once with pdflatex (Overleaf is free) and check that every font is Type 1, as the ICML style requires.
 5. **Anonymity.** The public repository carries your name and dated amendments, so the submission must not link to it. The anonymised code supplement is built by `research/paper/icml2027/make_code_supplement.py`. It stops if any file names you, your account or the institution, and it runs its tests in a clean folder. It is not uploaded anywhere. You choose how it goes in: a zip on OpenReview, or an anonymous repository service.
    - **New (2026-12-13): letting reviewers read the preregistration.** The paper's case rests partly on its preregistered amendments, but the zip does not hold them, because some files name you, the institution or the cluster. A scan found identifying strings in only four files: PREREG_A3 (1), PREREG_A6 (1), PREREG_A8 (15) and DECISIONS (10); PREREGISTRATION.md and the other amendments have none. Options: (a) add redacted copies to the zip, after a full read for anything else identifying; (b) register them anonymously (for example an OSF anonymous view-only link); (c) leave them for the camera-ready version, as the appendix now says. A zip cannot prove the freeze dates either way; only the public repository's history or a registry does.

@@ -4,6 +4,19 @@ Single source of truth for the paper-v2 agent. Update after every meaningful ste
 
 **Updated:** 2026-12-13 Australia/Sydney
 
+## Hand-off, 2026-12-13 (later): the review response
+
+- **The author asked** whether the improvements had been carried out, not only prepared. The answer, item by item, is PLAN.md Section 9; the internal review and the response are Section 9.1.
+- **Internal review of the draft:** 3, weak reject (soundness 2, presentation 2, significance 2, originality 3). Its main ask, Stage 3 with a prototype positive control on eight or more models plus non-VLM anchors, needs the cluster. Everything else it raised was answered in text or from existing data.
+- **New exploratory analyses, each defined in DECISIONS before it ran:** E6 and E7 (row 108); E8 to E11 (row 109), with outputs pinned in `scripts/reproduce.py` and a registry section. Plain reading of all eleven in the appendix.
+- **Paper revision** (`15c27f71` to `42741820`): 25 references verified on primary sources and added; new generated tables (natural clips on both inputs with the residualised Stage 2 score, E8, E11, the subset sensitivities, the eight coded studies); Fig. 2b without the "equal" line; Fig. 1 corrected; abstract, introduction, related work, Sections 3 to 6 and the appendix revised. Main text now ends at the foot of page 8.
+- **Errors found and fixed in the text:** Fig. 1's delta range and lambda_min values; an appendix sentence that said the crop ordering changes metric by metric (four of five metrics favour Gemma 4 on the crop); a Stage 2 readout sentence that did not match the loader (a clip enters if any answer named an option).
+- **Code supplement:** carries E1 to E11 and the compute account; 56 files; clean-folder tests 47 passed, 7 skipped.
+- **A10 draft:** adds A10.5 (wording), A10.6 (prototype positive control), A10.7 (a facial-expression classifier anchor) and the natural-item measures for A10.3. Not frozen; waits on NEEDS_INPUT 21.
+- **NEEDS_INPUT:** 21 (options now include A10.6 and A10.7), 24 (page count, AI statement, two references to check by eye: the Tsangko byline, and MIME and Used Is Not READ read at abstract level).
+- **The Mac's free disk is 6.8 GiB, under the 8 GB floor.** Nothing large was downloaded this session.
+- **Next:** the author's answers to items 20 to 24; the cluster (CPU from 23 December, GPUs from 10 January).
+
 ## Hand-off, 2026-12-13: an ICML 2027 track
 
 - **The author's instruction (2026-12-13):** make the study ready for submission, with ICML or NeurIPS in mind. Review the advice from another chat, improve on it, plan, and carry the plan out. Keep git up to date as `eddiebullock` with frequent commits.
