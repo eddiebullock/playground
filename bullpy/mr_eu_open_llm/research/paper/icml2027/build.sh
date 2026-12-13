@@ -12,6 +12,7 @@ PY="${PYTHON:-python}"
 cd "$ROOT"
 "$PY" research/paper/icml2027/make_icml_figures.py
 "$PY" research/paper/icml2027/make_icml_tables.py
+"$PY" research/paper/icml2027/make_a10_tables.py
 
 cd "$HERE/latex"
 if command -v tectonic >/dev/null 2>&1; then
