@@ -4,6 +4,19 @@ Single source of truth for the paper-v2 agent. Update after every meaningful ste
 
 **Updated:** 2026-12-13 Australia/Sydney
 
+## Hand-off, 2026-12-13 (small hours): the auditor's second read, answered
+
+- **Second read:** the auditor of row 111 read the fixes (`5038e452`, `54528c79`) against the same frozen code. It confirmed most of them and reported three risks and five smaller points. Each held when checked against the code; all are dealt with before any A10 output: DECISIONS row 112, and the draft's section "Settled after the second audit".
+- **The risks:**
+  - A10.1 did not tie the rerun summary to the Molmo2 cells it had checked. `a10_analyse molmo2` now runs the frozen A4 or A9 analysis itself, with the locked run's command, on the cells it has just checked. It reads only the locked shards and those Molmo2 shards, none may change meanwhile, A9's other inputs must equal the locked run's, and any earlier rerun summary is deleted first.
+  - The renders went into place before the twin check. They now go into place only when A4's six twins are equal, a rerun checks again, and every step that reads them needs the passing record.
+  - The runbook said that skipping a model at Stage B changes no other result. It can (p = 1 raises the others' Holm p). The runbook now asks for all five panel models at Stage B.
+- **Smaller points:** a `--not_complete` deadline rule (a complete set cannot be named); equivalence records also tied to dtype, tolerance, number of items and the cluster pins; record lists in either order with # notes; the analysis checks A10's own code pins; two BOS tokens stop the equivalence and pixel steps; summaries name inputs by repository path.
+- **Left as is:** the generic runner's own command line still scores any folder. No A10 job calls it, and the analysis reads only rows carrying A10's design hash, which its rows lack.
+- **Design block:** three analysis pins added (A4's pre-run check and the A4 and A9 pre-run records), with the `not_complete` and `molmo2.rerun` rules and the wider device rule. Hash `f7bd7bca`.
+- **Tests:** `tests/test_a10.py` 66 passed; full suite 1315 passed, 28 skipped (single-threaded, 15 min beside another job). The tests that describe the draft before the freeze now check what holds at each stage, so the freeze needs no test rewrites.
+- **Next:** from 23 December, with the author's login, Phase 1 of the runbook. NEEDS_INPUT 25 is still open.
+
 ## Hand-off, 2026-12-13 (late night): A10's tables for the ICML draft
 
 - **`research/paper/icml2027/make_a10_tables.py`** (`65b8c83a`, `af3f631f`) writes `latex/tables_a10.tex`, which `main.tex` inputs; `appendix.tex` places `\AtenAppendix` before "The Eight Coded Studies"; `build.sh` runs it.

@@ -130,6 +130,14 @@ def input_head(handle: Any, n: int = 4) -> List[int]:
     return [int(i) for i in inputs["input_ids"][0][:n].tolist()]
 
 
+def require_single_bos(handle: Any, head: Sequence[int]) -> None:
+    """Refuses an encoded prompt that starts with two BOS tokens (a chat template that adds one, and the
+    tokenizer another): the model would be scored on an input it was not trained on."""
+    bos = getattr(getattr(handle, "tokenizer", None), "bos_token_id", None)
+    if bos is not None and len(head) >= 2 and head[0] == head[1] == bos:
+        raise SystemExit(f"The encoded prompt starts with two BOS tokens (id {bos}). Fix the runner before any scoring.")
+
+
 def cell_context(handle: Any, dtype: str) -> Dict[str, str]:
     """Where a cell was scored, so that CPU and GPU cells cannot mix unseen."""
     return {"device": a10.device_class(str(getattr(handle, "device", "unknown"))), "dtype": dtype}
@@ -249,13 +257,15 @@ def run_equivalence(args: argparse.Namespace) -> Dict[str, Any]:
     from scripts.evaluate import resolve_model_path  # the study's own copy of the locked model, never another folder
 
     handle = hf_runner.load(resolve_model_path(args.model), dtype=args.dtype, device=args.device)
+    head = input_head(handle)
+    require_single_bos(handle, head)
     rows = [score_a3_cell(handle, cell, face) for cell in stage_a_cells(chosen, by_id, partners)]
     record = {"model": args.model, "device": a10.device_class(handle.device), "dtype": args.dtype,
               "design_sha256": a10.design_hash(), "pins_sha256": a10.pins_digest(),
               "a10_run_sha256": a10.file_sha256(ROOT / "scripts" / "a10_run.py"),
               "environment": {k: handle.source[k] for k in ("architecture", "transformers", "torch", "python")},
               "weights_sha256": folder_digest(handle.source["folder_sha256"]),
-              "runner_sha256": a10.file_sha256(ROOT / "cuealign" / "hf_runner.py"), "input_head": input_head(handle),
+              "runner_sha256": a10.file_sha256(ROOT / "cuealign" / "hf_runner.py"), "input_head": head,
               "items": [i["trial_id"] for i in chosen], **compare_to_locked(rows, locked)}
     out = ROOT / a10.equivalence_record_name(args.model, handle.device)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -279,11 +289,13 @@ def run_pixels(args: argparse.Namespace) -> Dict[str, Any]:
     from scripts import a4_design as d
 
     handle = load_panel(args.model, args.dtype, args.device, scoring=False)
+    head = input_head(handle)
+    require_single_bos(handle, head)  # Pixtral and InternVL have no locked family to compare with
     image = np.random.default_rng(a10.SEED).integers(0, 256, (768, 768, 3), dtype=np.uint8)
     options = d.rotated_options("basic", 0)
     with_image = generic_score(handle, image, options)
     record: Dict[str, Any] = {"model": args.model, "device": a10.device_class(handle.device), "design_sha256": a10.design_hash(),
-                              "weights_sha256": handle.source["weights_sha256"], "input_head": input_head(handle),
+                              "weights_sha256": handle.source["weights_sha256"], "input_head": head,
                               "environment": {k: handle.source[k] for k in ("architecture", "transformers", "torch", "python")}}
     for route in ("strip_pixels", "grey"):
         try:
@@ -480,16 +492,21 @@ def run_manifest(args: argparse.Namespace) -> Path:
 
 
 def run_render(args: argparse.Namespace) -> Path:
-    """Renders the prototype manifest with A4's renderer and settings, built aside and moved into place."""
+    """Renders the prototype manifest with A4's renderer and settings, built aside. The tar is moved into
+    place only if the renders A4 also made equal A4's pixel for pixel; a rerun checks an existing tar again."""
     import pandas as pd
     import render_au_faces as raf
     from PIL import Image
 
     a10.check_pins(groups=("a4", "a10"), cluster=True)
     manifest = pd.read_csv(a10.output_dir("prototypes") / "manifest.csv")
+    rows = manifest.to_dict("records")
     out = a10.output_dir("prototypes") / "renders.tar"
     if out.exists():
-        print(out, "exists")
+        record = render_record(out, rows)
+        print(out, "exists", record["renders_sha256"], "A4 twins equal:", record["a4_twins"]["equal"])
+        if not record["a4_twins"]["equal"]:
+            raise SystemExit(f"The renders shared with A4 in {out} differ from A4's: the renders are not used.")
         return out
     partial = out.with_suffix(".partial")
     with tarfile.open(partial, "w:") as tar:
@@ -501,16 +518,23 @@ def run_render(args: argparse.Namespace) -> Path:
             info.size = buffer.tell()
             buffer.seek(0)
             tar.addfile(info, buffer)
-    os.replace(partial, out)
-    record = render_record(out, manifest.to_dict("records"))
+    record = render_record(partial, rows, served=out)
     print(out, record["renders_sha256"], "A4 twins equal:", record["a4_twins"]["equal"])
     if not record["a4_twins"]["equal"]:
-        raise SystemExit("The renders shared with A4 differ from A4's: the renders are not used.")
+        raise SystemExit(f"The renders shared with A4 differ from A4's: {partial} is kept to inspect and is not used.")
+    os.replace(partial, out)
     return out
 
 
-def render_record(tar_path: Path, manifest: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
-    """The renders' hash, and the renders whose stim_id A4 also rendered, compared pixel for pixel."""
+def repo_path(path: Path) -> str:
+    """A path as the repository names it, never the machine's (records are committed)."""
+    path = Path(path)
+    return path.relative_to(ROOT).as_posix() if path.is_absolute() and path.is_relative_to(ROOT) else path.as_posix()
+
+
+def render_record(tar_path: Path, manifest: Sequence[Mapping[str, Any]], served: Optional[Path] = None) -> Dict[str, Any]:
+    """The renders' hash, and the renders whose stim_id A4 also rendered, compared pixel for pixel.
+    served: where the tar goes once it passes (the record names that path; the bytes are tar_path's)."""
     import pandas as pd
 
     from scripts import a4_run
@@ -519,9 +543,10 @@ def render_record(tar_path: Path, manifest: Sequence[Mapping[str, Any]]) -> Dict
     twins = sorted({r["stim_id"] for r in manifest} & a4_ids)
     ours, theirs = TarImages(tar_path), a4_run.RenderStore(A4_RENDERS)
     differing = [s for s in twins if not np.array_equal(ours.image(s), theirs.image(s))]
-    record = {"renders": tar_path.as_posix(), "renders_sha256": a10.file_sha256(tar_path),
+    record = {"renders": repo_path(served or tar_path), "renders_sha256": a10.file_sha256(tar_path),
               "n_renders": len({r["stim_id"] for r in manifest}), "threads": os.environ.get("OMP_NUM_THREADS"),
               "a4_twins": {"stim_ids": twins, "differing": differing, "equal": bool(twins) and not differing}}
+    (ROOT / RENDER_RECORD).parent.mkdir(parents=True, exist_ok=True)
     (ROOT / RENDER_RECORD).write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
     return record
 
@@ -540,10 +565,16 @@ class TarImages:
 
 
 def pinned_renders() -> Path:
-    """The prototype renders' tar, refused unless it is the one the block pins."""
+    """The prototype renders' tar, refused unless it is the one the block pins and the render record
+    shows, for those same bytes, the renders A4 also made equal to A4's."""
     path = a10.output_dir("prototypes") / "renders.tar"
-    if not path.exists() or a10.file_sha256(path) != a10.PROTOTYPES["renders_sha256"]:
+    pinned = a10.PROTOTYPES["renders_sha256"]
+    if not path.exists() or a10.file_sha256(path) != pinned:
         raise SystemExit(f"{path} is missing or is not the pinned renders.")
+    record_path = ROOT / RENDER_RECORD
+    record = json.loads(record_path.read_text(encoding="utf-8")) if record_path.exists() else {}
+    if record.get("renders_sha256") != pinned or record.get("a4_twins", {}).get("equal") is not True:
+        raise SystemExit(f"{RENDER_RECORD} does not show the pinned renders' A4 twins equal to A4's: they are not used.")
     return path
 
 

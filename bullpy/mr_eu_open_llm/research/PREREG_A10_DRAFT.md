@@ -1,6 +1,6 @@
 # DRAFT amendment A10: Molmo2 through the randomised-cue tests, and a model panel
 
-**Status: DRAFT, 2026-12-13. Not frozen.** The author chose option (a) of NEEDS_INPUT 21 on 2026-12-13 (DECISIONS row 110). A10 freezes at the tag `a10-freeze`, after the cluster steps of the freeze checklist (downloads, hashes, renders and the CPU equivalence records). An independent audit of the A10 code on 2026-12-13 found three bugs and five risks; all were fixed before any A10 output (DECISIONS row 111, and the section "Settled after the code audit" below). No A10 model output exists. The A10 code is `scripts/a10_design.py` (the block below), `scripts/a10_run.py`, `scripts/a10_analyse.py`, the job scripts `slurm_jobs/a10_*.sh` and `tests/test_a10.py`, with the generic runner `cuealign/hf_runner.py`. Nothing here changes A1 to A9, their frozen code, or any locked result.
+**Status: DRAFT, 2026-12-13. Not frozen.** The author chose option (a) of NEEDS_INPUT 21 on 2026-12-13 (DECISIONS row 110). A10 freezes at the tag `a10-freeze`, after the cluster steps of the freeze checklist (downloads, hashes, renders and the CPU equivalence records). An independent audit of the A10 code on 2026-12-13 found three bugs and five risks; all were fixed before any A10 output (DECISIONS row 111, and the section "Settled after the code audit" below). The auditor's second read of the fixes found three more risks and five smaller points, all dealt with before any A10 output (DECISIONS row 112, and the section "Settled after the second audit"). No A10 model output exists. The A10 code is `scripts/a10_design.py` (the block below), `scripts/a10_run.py`, `scripts/a10_analyse.py`, the job scripts `slurm_jobs/a10_*.sh` and `tests/test_a10.py`, with the generic runner `cuealign/hf_runner.py`. Nothing here changes A1 to A9, their frozen code, or any locked result.
 
 **Written:** 2026-12-13, on the `icml2027` branch.
 **Known at writing:** every locked result of A1 to A9, the A8 face-swap results for Qwen3-VL-32B and Gemma 4 31B, and the exploratory analyses E1 to E5 (DECISIONS 2026-12-13, row 107), E6 and E7 (row 108) and E8 to E11 (row 109). A10.6 and A10.7 were added after E8 and E11 showed that the bound of 0.30 sits near a textbook prototype matrix and below most individual observers, and after an internal review of the draft asked for a positive control. The panel below was chosen knowing that both large models passed the face-swap test. No result exists for any panel model.
@@ -190,9 +190,32 @@ An independent read-only audit of the A10 code, against A3's, A4's and A9's froz
   - the Molmo2 refusals;
   - A4's 64,552 cells.
 
+## Settled after the second audit (2026-12-13, before any A10 output)
+
+The same auditor read the fixes above. It confirmed most of them and found three risks and five smaller points. Each was checked against the code and is dealt with below. None changes an estimand, a threshold or a rule of A1 to A9.
+
+- **A10.1 runs the frozen analysis itself.** `a10_analyse molmo2` first checks Molmo2's cells. It then runs the frozen A4 or A9 analysis with the locked run's own command (`research/scripts/post_phase3.py`: the same gates, detector and defaults, single-threaded BLAS) and writes the result under `results/a10/molmo2`.
+  - It reads only the locked run's shards, whose hashes its pre-run record holds, and the Molmo2 shards just checked. None may change while it runs.
+  - Any earlier rerun summary is deleted first, so only a summary it has just made is read.
+  - A9's summary records its inputs, so each must equal the locked run's. The rerun must contain Molmo2.
+  - Before this change, a rerun made from part of Molmo2's cells could have passed once the rest arrived.
+  - A Molmo2 cell whose log probability is not finite stops A10.1, because A4's ruling 2 cleans only the Holm family.
+  - The pre-run records, and A4's pre-run check (whose `non_finite` A10.1 uses), are pinned for the analysis.
+- **The renders are used only after the twin check.** The tar is built aside and moved into place only if the six renders shared with A4 equal A4's. A rerun checks an existing tar again instead of passing it. Every step that reads the renders also requires the render record to show those same bytes passing. The record names the tar by its repository path.
+- **The deadline.** A set of cells (a model's, or a model's under one wording) is analysed once, when complete. At the deadline, a set that is not complete is named with `--not_complete`; it then enters Holm at p = 1 and is recorded in the summary. A complete set cannot be named, so no finished result can be dropped. Until every set present is complete or named, the part is not analysed.
+- **Skipping Stage B is not neutral.** A model left out of Stage B enters Holm at p = 1 instead of at its own p, which can raise the other models' adjusted p values and never lowers them. All five panel models are scored at Stage B when the queue allows.
+- **What an equivalence record is tied to.** A record must now also match the scoring run's dtype, the block's tolerance and its number of items. The pinned files it is tied to now include the cluster pins.
+- **The lists outside the block.** A line is one path and its sha256, in either order. A line starting with # is a note, such as the date the GPU records were added. Any other line is refused, with its text.
+- **Smaller points.**
+  - Every analysis checks A10's own code pins, so an edited analysis does not run after the freeze.
+  - The equivalence and pixel steps stop if the encoded prompt starts with two BOS tokens. Pixtral and InternVL have no locked family to compare with, so this is their check.
+  - Summaries name their inputs by repository path, never by the machine's.
+  - The generic runner's own command line (`main` in `cuealign/hf_runner.py`) still scores any folder, as a general tool should. No A10 job calls it, and its rows carry no design hash, so no A10 analysis can read them: the analysis reads only rows carrying A10's design hash.
+- **Tests.** `tests/test_a10.py` has 66 tests. The ones that describe the draft before the freeze check what holds at each stage, so they pass through the freeze without being rewritten.
+
 ## Equivalence records
 
-One line per record, `<sha256>  <path>`, added once the record is committed. Empty until the CPU records exist. A GPU record is added with a dated note, before the first GPU-scored panel cell.
+One line per record, `<sha256>  <path>` (either order is read), added once the record is committed. Empty until the CPU records exist. A GPU record is added after a dated note, a line starting with #, before the first GPU-scored panel cell.
 
 ```text
 ```
@@ -206,7 +229,7 @@ At the freeze, one line per A10 file (`a10_design.A10_FILES`), `<path> <sha256>`
 
 ## Design block
 
-Current `design_sha256` of the block below: `ba427da7c56615274d8c50cb5219c33b92578b9baeffc2ef04b130d46df4a8da`.
+Current `design_sha256` of the block below: `f7bd7bcad7ea0e564e603e094a4b9fec4facb9828ec7b02935f3c023165aed71`.
 
 The fields set to null are filled at the freeze from the cluster records (weight hashes, environments, the image-free input for V2, the classifier's weight hash and the equivalence record). Filling them changes the block's hash, which `scripts/a10_design.py` and this sentence then restate.
 
@@ -216,6 +239,7 @@ The fields set to null are filled at the freeze from the cluster records (weight
  "written": "2026-12-13",
  "seed": 20261213,
  "deadline": "2027-01-19",
+ "not_complete": "a set of cells (a model's, or a model's under one wording) is analysed once, when complete; at the deadline a set that is not complete is named (--not_complete) and enters Holm at p = 1, recorded in the summary; a complete set cannot be named, and until every set present is complete or named the part is not analysed",
  "pins": {
   "a3": {
    "scripts/face_input_validity.py": "8a681a652d8e34065372d4f45bce650ba5276b5138e3aa64cf4310d65e93d818",
@@ -282,7 +306,10 @@ The fields set to null are filled at the freeze from the cluster records (weight
   "results/a9/manifest.csv": "4b2f04aee90a46723227429751bf7a068d36499bbd419279856113acb547250a"
  },
  "analysis_pins": {
-  "data/external/snoek_au/au_emotion_data.zip": "6542ef31530545135f9572609a194d34c80566078b82fea0490266e6f015d706"
+  "data/external/snoek_au/au_emotion_data.zip": "6542ef31530545135f9572609a194d34c80566078b82fea0490266e6f015d706",
+  "research/reproduction/a4_prerun.json": "3fd4cc1d8144252daa79b040b4792511c90b0b3c0ab58f202b819adcb92bf191",
+  "research/reproduction/a9_prerun.json": "11a53051e3047ffefb2a4a16256a8859ebf30c87459e5b84bdb298d51ceed5df",
+  "research/scripts/a4_prerun_check.py": "3faca4a1409f96072e63a7841ce21aed2f0c03e27b6a5a3498f70e18c586a29a"
  },
  "outputs": {
   "equivalence": "results/a10/equivalence",
@@ -307,7 +334,8 @@ The fields set to null are filled at the freeze from the cluster records (weight
   "rule_reading": "rule reading without the white-box gates, descriptive",
   "holm": "in the rule reading, Molmo2's p_cue is Holm-adjusted with the dataset's two locked models as a third member, the family A4 would have had with Molmo2 eligible; the locked decisions are untouched",
   "complete": "Molmo2's cells cover the frozen planner's cells (planned_cells(manifest, 0, 1)) and the locked summaries still match their pins, or nothing is read",
-  "before_freeze": "the frozen A4 and A9 runners take only their own flags, so the freeze records that no cells_molmo2_* file exists in results/a4 or results/a9"
+  "before_freeze": "the frozen A4 and A9 runners take only their own flags, so the freeze records that no cells_molmo2_* file exists in results/a4 or results/a9",
+  "rerun": "a10_analyse molmo2 runs the frozen analysis itself with the locked run's command (research/scripts/post_phase3.py: the same gates, detector and defaults, single-threaded BLAS) on the folder that holds Molmo2's cells beside the locked models'; it reads only the locked run's shards (hashed in its pre-run record) and the Molmo2 shards just checked, none may change while it runs, and A9's other recorded inputs must equal the locked run's, or nothing is read; a Molmo2 cell whose log probability is not finite stops A10.1 (A4's ruling 2 cleans only the Holm family)"
  },
  "panel": {
   "qwen3vl_2b": {
@@ -409,7 +437,7 @@ The fields set to null are filled at the freeze from the cluster records (weight
   ],
   "records_dir": "research/reproduction/a10_equivalence",
   "records": "listed with their sha256 in the draft's Equivalence records section, outside this block, so that the GPU records can be added after the freeze",
-  "device_rule": "a panel model is scored on a device only if that device's records pass for its family's locked model, or for both locked models when it has no family, made with the pinned files, the frozen scripts/a10_run.py and the panel model's pinned transformers and torch; on CPU only where cpu_route is true. The freeze does not need the records; each panel scoring step does"
+  "device_rule": "a panel model is scored on a device only if that device's records pass for its family's locked model, or for both locked models when it has no family, made at the same dtype, with the block's tolerance and number of items, the pinned files (the tracked groups and the cluster pins), the frozen scripts/a10_run.py and the panel model's pinned transformers and torch; on CPU only where cpu_route is true. The freeze does not need the records; each panel scoring step does. In the draft's list a line is one path and its sha256, in either order; a line starting with # is a note"
  },
  "stage_a": {
   "design": "A3 without change",

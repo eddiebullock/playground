@@ -34,7 +34,7 @@ if str(ROOT) not in sys.path:
 
 DRAFT = ROOT / "research" / "PREREG_A10_DRAFT.md"
 # Restated in the draft. Any edit to the block must change both, on purpose.
-DESIGN_SHA256 = "ba427da7c56615274d8c50cb5219c33b92578b9baeffc2ef04b130d46df4a8da"
+DESIGN_SHA256 = "f7bd7bcad7ea0e564e603e094a4b9fec4facb9828ec7b02935f3c023165aed71"
 
 _BLOCK = re.compile(r"^## Design block$.*?^```json\n(.*?)^```$", re.M | re.S)
 _CODE = re.compile(r"^## Code hashes$.*?^```text\n(.*?)^```$", re.M | re.S)
@@ -117,17 +117,36 @@ def check_pins(root: Path = ROOT, groups: Optional[Sequence[str]] = None, *, clu
             raise SystemExit(f"{name} is {digest}, not the pinned {pinned}.")
 
 
+_SHA = re.compile(r"[0-9a-f]{64}")
+
+
+def listed_hashes(section: re.Pattern, path: Path = DRAFT) -> Dict[str, str]:
+    """Path to sha256 from one of the draft's lists outside the block. A line holds one path and its
+    sha256 in either order (as sha256sum prints them, or path first as earlier amendments list code);
+    a line starting with # is a note, such as the date a record was added. Any other line is refused."""
+    text = path.read_text(encoding="utf-8")
+    found = section.search(text)
+    listed: Dict[str, str] = {}
+    if found is None:
+        return listed
+    for line in found.group(1).splitlines():
+        fields = line.split()
+        if not fields or fields[0].startswith("#"):
+            continue
+        digests = [f for f in fields if _SHA.fullmatch(f)]
+        if len(fields) != 2 or len(digests) != 1:
+            raise SystemExit(f"{path}: the line {line.strip()!r} is not one path and its sha256 "
+                             "(notes start with #).")
+        name = fields[1] if fields[0] == digests[0] else fields[0]
+        if name in listed:
+            raise SystemExit(f"{path}: {name} is listed twice.")
+        listed[name] = digests[0]
+    return listed
+
+
 def code_pins(path: Path = DRAFT) -> Dict[str, str]:
     """A10's own code, pinned in the draft outside the block at the freeze. Empty before it."""
-    found = _CODE.search(path.read_text(encoding="utf-8"))
-    if found is None:
-        return {}
-    pins = {}
-    for line in found.group(1).splitlines():
-        if line.strip():
-            name, digest = line.split()
-            pins[name] = digest
-    return pins
+    return listed_hashes(_CODE, path)
 
 
 def check_code_pins(root: Path = ROOT, path: Path = DRAFT, *, require: bool = True) -> Dict[str, str]:
@@ -177,9 +196,11 @@ def check_frozen(frozen_flag: bool, root: Path = ROOT, *, cluster: bool = True) 
 
 
 def pins_digest(design: Mapping[str, Any] = None) -> str:
-    """One hash for every file the block pins: an equivalence record is tied to these."""
+    """One hash for every file the block pins for a cluster run (the tracked groups and the cluster
+    pins, which the equivalence step checks): an equivalence record is tied to these."""
     design = DESIGN if design is None else design
-    return hashlib.sha256(json.dumps(design["pins"], sort_keys=True).encode()).hexdigest()
+    pinned = {"pins": design["pins"], "cluster_pins": design["cluster_pins"]}
+    return hashlib.sha256(json.dumps(pinned, sort_keys=True).encode()).hexdigest()
 
 
 def device_class(device: str) -> str:
@@ -193,15 +214,7 @@ def equivalence_record_name(model: str, device: str) -> str:
 
 def equivalence_records(path: Path = DRAFT) -> Dict[str, str]:
     """The equivalence records listed in the draft outside the block, name to sha256. Empty before any."""
-    found = _EQUIV.search(path.read_text(encoding="utf-8"))
-    records: Dict[str, str] = {}
-    if found is None:
-        return records
-    for line in found.group(1).splitlines():
-        if line.strip():
-            digest, name = line.split()
-            records[name] = digest
-    return records
+    return listed_hashes(_EQUIV, path)
 
 
 def equivalence_families(model: str) -> List[str]:
@@ -214,7 +227,8 @@ def check_scoring(model: str, source: Mapping[str, Any], root: Path = ROOT, path
     """May this loaded panel model be scored here? Weights, environment, route and equivalence.
 
     source is the generic runner's record of the load (cuealign.hf_runner.load) with weights_sha256
-    added. Returns the device class."""
+    added. A qualifying record was made on the same device class and dtype, with the block's tolerance
+    and number of items, the pinned files and A10's runner as frozen. Returns the device class."""
     entry = PANEL[model]
     device = device_class(source["device"])
     if device not in EQUIVALENCE["devices"]:
@@ -240,6 +254,11 @@ def check_scoring(model: str, source: Mapping[str, Any], root: Path = ROOT, path
             problems.append("it did not pass")
         if record.get("model") != locked or device_class(record.get("device", "")) != device:
             problems.append("it is for another model or device")
+        if record.get("dtype") != source.get("dtype"):
+            problems.append(f"it was made at dtype {record.get('dtype')}, not {source.get('dtype')}")
+        if (record.get("tolerance_nats") != EQUIVALENCE["tolerance_nats"]
+                or len(record.get("items", [])) != EQUIVALENCE["n_items"]):
+            problems.append("it was made with another tolerance or number of items")
         if record.get("pins_sha256") != pins_digest():
             problems.append("it was made with other pinned files")
         if record.get("a10_run_sha256") != code.get("scripts/a10_run.py"):

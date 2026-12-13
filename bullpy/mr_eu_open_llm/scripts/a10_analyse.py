@@ -6,10 +6,12 @@ Every statistic is a frozen function, imported: A3's face-swap summary and rule
 (scripts/a4_analyse.py, through cuealign.cea for the rule), A9's analysis of the second sample
 (scripts/a9_analyse.py), and the exploratory E4 and E10 measures (research/scripts/icml_exploratory*.py).
 What is new is only bookkeeping: which models form a family, A10's own labels, and the
-correlation across models of A10.3. Each part is analysed once, after its shards are complete.
+correlation across models of A10.3. Each part is analysed once, after its shards are complete; at the
+deadline a set that is not complete is named with --not_complete and enters Holm at p = 1.
 
-  molmo2       A10.1: checks the frozen A4 or A9 summary rerun with Molmo2 against the locked one,
-               and adds Molmo2's rule reading without the white-box gates (descriptive)
+  molmo2       A10.1: reruns the frozen A4 or A9 analysis with the locked run's command on Molmo2's
+               checked cells beside the locked models', checks it against the locked summary, and adds
+               Molmo2's rule reading without the white-box gates (descriptive)
   stage_a      A10.2 Stage A: A3's estimand and rule, Holm across the panel
   stage_b      A10.2 Stage B: A4's or A9's analysis, A10's gates and labels, Holm across the panel
   wording      A10.5: A3's estimand under each wording, Holm across the three locked models
@@ -25,6 +27,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
@@ -72,9 +75,16 @@ def write(part: str, payload: Mapping[str, Any], output: Optional[Path] = None) 
     return out
 
 
+def repo_name(path: Path) -> str:
+    """A path as the repository names it, never the machine's: summaries are committed."""
+    path = Path(path)
+    resolved = path.resolve()
+    return resolved.relative_to(ROOT).as_posix() if resolved.is_relative_to(ROOT) else path.as_posix()
+
+
 def header(part: str, inputs: Iterable[Path]) -> Dict[str, Any]:
     return {"amendment": "A10", "part": part, "design_sha256": a10.design_hash(), "code_sha256": a10.own_code_sha256(),
-            "input_sha256": {Path(p).as_posix(): sha256(p) for p in inputs if Path(p).exists()},
+            "input_sha256": {repo_name(p): sha256(p) for p in inputs if Path(p).exists()},
             "class": "A10's own decisions, never pooled with A1 to A9; descriptive where the draft says so"}
 
 
@@ -98,7 +108,8 @@ def read_rows(paths: Sequence[Path], key: Callable[[Mapping[str, Any]], tuple], 
     for path in paths:
         state = read_cells(path)
         if state["n_partial_dropped"]:
-            raise SystemExit(f"{path} ends in a partial line: its shard did not finish.")
+            raise SystemExit(f"{path} ends in a partial line: its shard did not finish. Analyse once, when complete; "
+                             "at the deadline, name the set with --not_complete.")
         for row in state["rows"]:
             k = key(row)
             if k in seen:
@@ -115,7 +126,37 @@ def require_complete(rows: Sequence[Mapping[str, Any]], planned: Iterable[tuple]
     have = {key(r) for r in rows}
     missing = [k for k in planned if k not in have]
     if missing:
-        raise SystemExit(f"{what}: {len(missing)} planned cells are missing (first {missing[0]}). Analyse once, when complete.")
+        raise SystemExit(f"{what}: {len(missing)} planned cells are missing (first {missing[0]}). Analyse once, when "
+                         "complete; at the deadline, name the set with --not_complete.")
+
+
+def complete_or_named(name: str, paths: Sequence[Path], key: Callable, expected_hash: str, planned: Sequence[tuple],
+                      named: Sequence[str], left_out: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]:
+    """A set of cells (a model's, or a model's under one wording), refused unless complete. At the
+    deadline a set that is not complete is left out by naming it (--not_complete): it then enters Holm at
+    p = 1, as the block states, and is recorded in left_out. A complete set is always used: naming one is
+    refused, so no finished result can be dropped."""
+    from scripts.face_input_validity import read_cells
+
+    if name in named:
+        states = [read_cells(p) for p in paths]
+        have = {key(r) for s in states for r in s["rows"]}
+        partial = sum(s["n_partial_dropped"] for s in states)
+        missing = sum(1 for k in planned if k not in have)
+        if not partial and not missing:
+            raise SystemExit(f"{name} is named as not complete, but its cells are complete: it cannot be left out.")
+        left_out[name] = {"shards": len(paths), "partial_lines": partial, "missing_cells": missing,
+                          "planned_cells": len(planned)}
+        return None
+    rows = read_rows(paths, key, expected_hash)
+    require_complete(rows, planned, key, name)
+    return rows
+
+
+def check_named(named: Sequence[str], allowed: Iterable[str]) -> None:
+    unknown = sorted(set(named) - set(allowed))
+    if unknown:
+        raise SystemExit(f"--not_complete names {unknown}, which are not sets of this part ({sorted(set(allowed))}).")
 
 
 def holm_fixed(pvalues: Mapping[str, float], family: Sequence[str]) -> Dict[str, float]:
@@ -211,9 +252,17 @@ def rule_reading(entries: Mapping[str, Mapping[str, Any]], model: str, statistic
             "upper_over_sqrt_r_s": (block["ci"][1] / np.sqrt(block["r_s"])) if block["r_s"] > 0 else None}
 
 
+SINGLE_THREAD = {v: "1" for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS")}
+PRERUN = {"a4": ROOT / "research/reproduction/a4_prerun.json", "a9": ROOT / "research/reproduction/a9_prerun.json"}
+_SHARD = re.compile(r"cells_[a-z0-9]+_\d+\.jsonl")
+
+
 def molmo2_cells_complete(amendment: str, cells_dir: Path) -> Dict[str, Any]:
-    """Molmo2's cells in the frozen runner's folder against the frozen planner's cells (one shard of one)."""
+    """Molmo2's cells in the frozen runner's folder against the frozen planner's cells (one shard of one),
+    every log probability finite (A4's ruling 2; its clean folder covers only the Holm family, so a
+    Molmo2 cell that is not finite stops A10.1 instead)."""
     import pandas as pd
+    from a4_prerun_check import non_finite
 
     from scripts import a4_analyse as an
     from scripts import a4_design, a4_run, a9_design, a9_run
@@ -228,21 +277,94 @@ def molmo2_cells_complete(amendment: str, cells_dir: Path) -> Dict[str, Any]:
     rows = read_rows(paths, render_key, digest)
     planned = [render_key(c) for c in planner(pd.read_csv(manifest).to_dict("records"), 0, 1)]
     require_complete(rows, planned, render_key, f"Molmo2 {amendment}")
+    bad = [render_key(r) for r in rows if non_finite(r)]
+    if bad:
+        raise SystemExit(f"Molmo2 {amendment}: {len(bad)} cells have a log probability that is not finite "
+                         f"(first {bad[0]}). A10.1 stops; nothing is read.")
     return {"n_cells": len(rows), "n_planned": len(planned), "shards": [p.name for p in paths],
             "shards_sha256": {p.name: sha256(p) for p in paths}}
 
 
+def frozen_shards(amendment: str, cells_dir: Path) -> Dict[str, str]:
+    """Every scored shard the frozen analysis reads (its Holm family's and its descriptive models'), by name."""
+    from scripts import a4_analyse as an
+    from scripts import a4_design, a9_design
+
+    frozen = a4_design if amendment == "a4" else a9_design
+    return {p.name: sha256(p) for m in (*frozen.MODELS, *frozen.DESCRIPTIVE_MODELS) for p in an.shard_files(cells_dir, m)}
+
+
+def frozen_command(amendment: str, cells_dir: Path, output: Path) -> List[str]:
+    """The locked run's own command (research/scripts/post_phase3.py), on the folder that holds Molmo2's
+    cells beside the locked models', writing under results/a10/molmo2."""
+    m = a10.DESIGN["molmo2"]
+    command = [sys.executable, "-m", f"scripts.{amendment}_analyse", "--cells_dir", repo_name(cells_dir),
+               "--gates", m["a4_gates"]]
+    if amendment == "a4":
+        command += ["--detector", m["a4_detector"]]
+    return command + ["--output", repo_name(output)]
+
+
+def rerun_frozen(amendment: str, cells_dir: Path, output: Path) -> Dict[str, str]:
+    """Runs the frozen analysis as the locked run was run (single-threaded BLAS, PYTHONPATH as post_phase3
+    set it) on the cells just checked. Returns the shards it read; none may change while it runs."""
+    import os
+    import subprocess
+
+    before = frozen_shards(amendment, cells_dir)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.unlink(missing_ok=True)  # only a summary this run writes is ever read
+    env = {**os.environ, **SINGLE_THREAD, "PYTHONPATH": f"{ROOT}:{ROOT / 'src'}"}
+    done = subprocess.run(frozen_command(amendment, cells_dir, output), cwd=ROOT, env=env)
+    if done.returncode != 0:
+        raise SystemExit(f"The frozen {amendment.upper()} analysis stopped (exit {done.returncode}). Nothing is read.")
+    if not output.exists():
+        raise SystemExit(f"The frozen {amendment.upper()} analysis wrote no {repo_name(output)}. Nothing is read.")
+    if frozen_shards(amendment, cells_dir) != before:
+        raise SystemExit("A shard changed while the frozen analysis ran. Nothing is read.")
+    return before
+
+
+def rerun_inputs_differ(amendment: str, new: Mapping[str, Any], locked: Mapping[str, Any], shards: Mapping[str, str],
+                        molmo2: Mapping[str, str]) -> List[str]:
+    """The rerun read the locked run's shards (hashed in its pre-run record) and the Molmo2 shards just
+    checked, nothing else; A9's summary records its inputs, so there every other input must be the
+    locked run's too."""
+    record = load_json(PRERUN[amendment])
+    locked_shards = {Path(k).name: v for k, v in record["sha256"].items() if _SHARD.fullmatch(Path(k).name)}
+    out = []
+    extra = sorted(set(shards) - set(locked_shards) - set(molmo2))
+    if extra:
+        out.append(f"/cells: the rerun read shards that are neither locked nor checked ({', '.join(extra[:5])})")
+    out += [f"/cells/{name}" for name, digest in {**locked_shards, **molmo2}.items() if shards.get(name) != digest]
+    if amendment == "a9":
+        new_inputs, old_inputs = new.get("input_sha256", {}), locked.get("input_sha256", {})
+        out += [f"/input_sha256/{k}" for k in old_inputs if k != "cell_shards" and new_inputs.get(k) != old_inputs[k]]
+        if new_inputs.get("cell_shards") != dict(shards):
+            out.append("/input_sha256/cell_shards")
+    return out
+
+
 def run_molmo2(args: argparse.Namespace) -> Dict[str, Any]:
+    """A10.1: the frozen analysis, rerun here on the Molmo2 cells just checked beside the locked models'
+    cells; the consistency check; then Molmo2's rule reading (descriptive)."""
     locked_path = A4_SUMMARY if args.amendment == "a4" else A9_SUMMARY
-    if Path(args.summary).resolve() in (A4_SUMMARY.resolve(), A9_SUMMARY.resolve()):
-        raise SystemExit(f"{args.summary} is a locked summary. Rerun the frozen analysis with --output under results/a10/molmo2.")
-    a10.check_pins(groups=("a4", "a9"))  # the locked summaries are unchanged
-    cells = molmo2_cells_complete(args.amendment, args.cells_dir or locked_path.parent)
-    locked = load_json(locked_path)
-    new = load_json(args.summary)
-    diffs = consistency(new, locked, args.amendment)
-    payload = header("molmo2", [args.summary, A4_SUMMARY, A9_SUMMARY])
-    payload.update(rerun_summary_sha256=sha256(args.summary), molmo2_cells=cells)
+    rerun = Path(args.rerun_output or ROOT / "results/a10/molmo2" / f"{args.amendment}_summary.json")
+    if rerun.resolve() in (A4_SUMMARY.resolve(), A9_SUMMARY.resolve()):
+        raise SystemExit(f"{rerun} is a locked summary. The rerun writes under results/a10/molmo2.")
+    a10.check_pins(groups=("a4", "a9"))  # the locked summaries and the frozen analysis code are unchanged
+    cells_dir = Path(args.cells_dir or locked_path.parent)
+    cells = molmo2_cells_complete(args.amendment, cells_dir)
+    shards = rerun_frozen(args.amendment, cells_dir, rerun)
+    locked, new = load_json(locked_path), load_json(rerun)
+    diffs = rerun_inputs_differ(args.amendment, new, locked, shards, cells["shards_sha256"])
+    diffs += consistency(new, locked, args.amendment)
+    if "molmo2" not in new.get("models", {}) or (
+            args.amendment == "a4" and any("molmo2" not in by_model for by_model in new["datasets"].values())):
+        diffs.append("/molmo2: the rerun has no Molmo2 entry")
+    payload = header("molmo2", [rerun, A4_SUMMARY, A9_SUMMARY, PRERUN[args.amendment]])
+    payload.update(rerun_summary_sha256=sha256(rerun), molmo2_cells=cells, shards_read=shards,
+                   rerun_command=["python", *frozen_command(args.amendment, cells_dir, rerun)[1:]])
     payload.update(amendment=args.amendment, consistency={"n_differences": len(diffs), "differences": diffs[:50],
                                                           "pass": not diffs})
     if diffs:
@@ -303,22 +425,24 @@ def run_stage_a(args: argparse.Namespace) -> Dict[str, Any]:
     human = load_json(HUMAN_TRIALS)["trials"]
     expected = a3_items()
     folder = a10.output_dir("stage_a")
-    cells, inputs = {}, [HUMAN_TRIALS]
+    named = list(getattr(args, "not_complete", None) or [])
+    check_named(named, a10.PANEL_MODELS)
+    cells, inputs, left_out = {}, [HUMAN_TRIALS], {}
     for model in a10.PANEL_MODELS:
         paths = shard_paths(folder, model)
         if not paths:
             continue
-        rows = read_rows(paths, a3_key, a10.design_hash())
-        trial_ids = sorted({r["trial_id"] for r in rows})
-        require_complete(rows, a3_planned(expected), a3_key, f"Stage A {model}")
-        if trial_ids != expected:
+        rows = complete_or_named(model, paths, a3_key, a10.design_hash(), a3_planned(expected), named, left_out)
+        if rows is None:
+            continue
+        if sorted({r["trial_id"] for r in rows}) != expected:
             raise SystemExit(f"Stage A {model}: items differ from A3's.")
         cells[model] = rows
         inputs += paths
     decided = a3_family(cells, human, a10.PANEL_MODELS)
     payload = header("stage_a", inputs)
     payload.update(family=list(a10.PANEL_MODELS), family_rule=a10.STAGE_A["family"], rule=a10.STAGE_A["rule"],
-                   not_complete=[m for m in a10.PANEL_MODELS if m not in cells],
+                   not_complete=[m for m in a10.PANEL_MODELS if m not in cells], left_out_not_complete=left_out,
                    models={m: {**entry, "stage_a_pass": entry["vision_dependent"], "devices": devices_of(cells[m])}
                            for m, entry in decided.items()})
     write("stage_a", payload, args.output)
@@ -330,14 +454,18 @@ def run_wording(args: argparse.Namespace) -> Dict[str, Any]:
     locked = load_json(A3_SUMMARY)
     folder = a10.output_dir("wording")
     payload = header("wording", [HUMAN_TRIALS, A3_SUMMARY])
-    by_wording = {}
+    named = list(getattr(args, "not_complete", None) or [])
+    check_named(named, [f"{m}_{w}" for m in a10.WORDINGS["models"] for w in ("W1", "W2")])
+    planned = a3_planned(a3_items())
+    by_wording, left_out = {}, {}
     for wording in ("W1", "W2"):
         cells = {}
         for model in a10.WORDINGS["models"]:
             path = folder / f"cells_{model}_{wording}.jsonl"
             if path.exists():
-                rows = read_rows([path], a3_key, a10.design_hash())
-                require_complete(rows, a3_planned(a3_items()), a3_key, f"{model} {wording}")
+                rows = complete_or_named(f"{model}_{wording}", [path], a3_key, a10.design_hash(), planned, named, left_out)
+                if rows is None:
+                    continue
                 cells[model] = rows
                 payload["input_sha256"][path.name] = sha256(path)
         decided = a3_family(cells, human, a10.WORDINGS["models"]) if cells else {}
@@ -352,7 +480,8 @@ def run_wording(args: argparse.Namespace) -> Dict[str, Any]:
     passed_a3 = [m for m in a10.WORDINGS["models"] if locked[m]["vision_dependent"]]
     robust = complete and all(by_wording[w][m]["face_dependent"] for w in by_wording for m in passed_a3)
     payload.update(wordings=by_wording, complete=complete, models_that_passed_a3=passed_a3,
-                   robust_to_wording=robust if complete else None, family=a10.WORDINGS["family"])
+                   robust_to_wording=robust if complete else None, family=a10.WORDINGS["family"],
+                   left_out_not_complete=left_out)
     write("wording", payload, args.output)
     return payload
 
@@ -385,13 +514,15 @@ def stage_a_passes(path: Optional[Path] = None) -> Dict[str, bool]:
     return {m: bool(e["stage_a_pass"]) for m, e in summary["models"].items()}
 
 
-def stage_b_rows(amendment: str, model: str, manifest: Sequence[Mapping[str, Any]]) -> Tuple[List[Dict[str, Any]], List[Path]]:
+def stage_b_rows(amendment: str, model: str, manifest: Sequence[Mapping[str, Any]], named: Sequence[str] = (),
+                 left_out: Optional[Dict[str, Any]] = None) -> Tuple[Optional[List[Dict[str, Any]]], List[Path]]:
+    """A model's Stage B cells, complete; None if it is named as not complete at the deadline."""
     from scripts import a10_run
 
     paths = shard_paths(a10.output_dir(f"stage_b_{amendment}"), model)
-    rows = read_rows(paths, render_key, a10.design_hash())
     planned = [render_key(c) for c in a10_run.stage_b_cells(amendment, manifest, 0, 1)]
-    require_complete(rows, planned, render_key, f"Stage B {amendment} {model}")
+    rows = complete_or_named(model, paths, render_key, a10.design_hash(), planned, named,
+                             {} if left_out is None else left_out)
     return rows, paths
 
 
@@ -401,6 +532,9 @@ def run_stage_b(args: argparse.Namespace) -> Dict[str, Any]:
     from scripts import a4_analyse as an
     from scripts import a4_design as d
 
+    named = list(getattr(args, "not_complete", None) or [])
+    check_named(named, a10.PANEL_MODELS)
+    left_out: Dict[str, Any] = {}
     passes = stage_a_passes()
     detector = an.detector_gate(pd.read_csv(DETECTOR, keep_default_na=False).to_dict("records"))
     payload = header(f"stage_b_{args.amendment}", [DETECTOR, a10.output_dir("summary") / "stage_a.json"])
@@ -416,7 +550,10 @@ def run_stage_b(args: argparse.Namespace) -> Dict[str, Any]:
         cells = {}
         for model in a10.PANEL_MODELS:
             if shard_paths(a10.output_dir("stage_b_a4"), model):
-                cells[model], paths = stage_b_rows("a4", model, manifest)
+                rows, paths = stage_b_rows("a4", model, manifest, named, left_out)
+                if rows is None:
+                    continue
+                cells[model] = rows
                 payload["input_sha256"].update({p.name: sha256(p) for p in paths})
         for dataset in d.DATASETS:
             task = d.TASK_OF[dataset]
@@ -435,7 +572,7 @@ def run_stage_b(args: argparse.Namespace) -> Dict[str, Any]:
             apply_a10_rule(results, gates, statistic)
             results_by[dataset] = results
         payload.update(statistic=statistic, detector=detector, datasets=results_by, family=list(a10.PANEL_MODELS),
-                       not_complete=[m for m in a10.PANEL_MODELS if m not in cells])
+                       not_complete=[m for m in a10.PANEL_MODELS if m not in cells], left_out_not_complete=left_out)
     else:
         from scripts import a9_analyse as a9an
         from scripts import a9_design as a9
@@ -449,7 +586,9 @@ def run_stage_b(args: argparse.Namespace) -> Dict[str, Any]:
         for model in a10.PANEL_MODELS:
             if not shard_paths(a10.output_dir("stage_b_a9"), model):
                 continue
-            rows, paths = stage_b_rows("a9", model, manifest)
+            rows, paths = stage_b_rows("a9", model, manifest, named, left_out)
+            if rows is None:
+                continue
             payload["input_sha256"].update({p.name: sha256(p) for p in paths})
             entry, P = a9an.analyse_model(rows, manifest, store, ceiling, human_table if human_table is not None else status, design)
             gates[model] = {"stage_a": passes.get(model, False),
@@ -459,7 +598,7 @@ def run_stage_b(args: argparse.Namespace) -> Dict[str, Any]:
         apply_a10_rule(results, gates, statistic)
         payload.update(statistic=statistic, design=design, behaviour_status=status, detector=detector,
                        datasets={a9.DATASET: results}, family=list(a10.PANEL_MODELS),
-                       not_complete=[m for m in a10.PANEL_MODELS if m not in results])
+                       not_complete=[m for m in a10.PANEL_MODELS if m not in results], left_out_not_complete=left_out)
     write(f"stage_b_{args.amendment}", payload, args.output)
     return payload
 
@@ -511,13 +650,17 @@ def run_prototypes(args: argparse.Namespace) -> Dict[str, Any]:
     manifest_path = a10.output_dir("prototypes") / "manifest.csv"
     manifest = pd.read_csv(manifest_path).to_dict("records")
     payload = header("prototypes", [manifest_path])
-    readings = {}
+    named = list(getattr(args, "not_complete", None) or [])
+    check_named(named, (*a10.LOCKED_MODELS, *a10.PANEL_MODELS))
+    planned = [render_key(c) for c in a10_run.prototype_cells(manifest)]
+    readings, left_out = {}, {}
     for model in (*a10.LOCKED_MODELS, *a10.PANEL_MODELS):
         path = a10.output_dir("prototypes") / f"cells_{model}.jsonl"
         if not path.exists():
             continue
-        rows = read_rows([path], render_key, a10.design_hash())
-        require_complete(rows, [render_key(c) for c in a10_run.prototype_cells(manifest)], render_key, f"Prototypes {model}")
+        rows = complete_or_named(model, [path], render_key, a10.design_hash(), planned, named, left_out)
+        if rows is None:
+            continue
         payload["input_sha256"][path.name] = sha256(path)
         readings[model] = prototype_reading(an.stimulus_responses(rows, a10.PROTOTYPES["task"]), manifest)
         readings[model]["devices"] = devices_of(rows)
@@ -539,7 +682,7 @@ def run_prototypes(args: argparse.Namespace) -> Dict[str, Any]:
             entry["note"] = "an anchor, outside the Holm family; its p is unadjusted"
         payload["classifier"] = entry
     payload.update(models=readings, family=list(family), family_rule=a10.PROTOTYPES["family"],
-                   not_complete=[m for m in family if m not in readings])
+                   not_complete=[m for m in family if m not in readings], left_out_not_complete=left_out)
     write("prototypes", payload, args.output)
     return payload
 
@@ -775,17 +918,24 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     sub = parser.add_subparsers(dest="part", required=True)
     p = sub.add_parser("molmo2")
     p.add_argument("--amendment", choices=("a4", "a9"), required=True)
-    p.add_argument("--summary", type=Path, required=True, help="the frozen analysis rerun with Molmo2's cells")
-    p.add_argument("--cells_dir", type=Path, default=None, help="Molmo2's cells (default: the frozen runner's folder)")
+    p.add_argument("--rerun_output", type=Path, default=None,
+                   help="where the frozen analysis writes its rerun (default results/a10/molmo2/<amendment>_summary.json)")
+    p.add_argument("--cells_dir", type=Path, default=None, help="the cells (default: the frozen runner's folder)")
     p = sub.add_parser("stage_b")
     p.add_argument("--amendment", choices=("a4", "a9"), required=True)
     for name in ("stage_a", "wording", "prototypes", "classifier"):
         sub.add_parser(name)
+    for name in ("stage_a", "stage_b", "wording", "prototypes"):
+        sub.choices[name].add_argument(
+            "--not_complete", nargs="*", default=[],
+            help="at the deadline only: sets whose cells are not complete (models; for wording, <model>_<W1|W2>). "
+                 "They enter Holm at p = 1. A complete set cannot be named.")
     p = sub.add_parser("cross_model")
     p.add_argument("--molmo2_a4_summary", type=Path, default=ROOT / "results/a10/molmo2/a4_summary.json")
     for p in sub.choices.values():
         p.add_argument("--output", type=Path, default=None)
     args = parser.parse_args(argv)
+    a10.check_code_pins(require=True)  # A10's own code, as frozen: an edited analysis does not run
     a10.check_pins(cluster=True, analysis=True)
     {"molmo2": run_molmo2, "stage_a": run_stage_a, "stage_b": run_stage_b, "wording": run_wording,
      "prototypes": run_prototypes, "classifier": run_classifier, "cross_model": run_cross_model}[args.part](args)

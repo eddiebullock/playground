@@ -1223,3 +1223,16 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   - Each step is detailed in `research/PREREG_A10_DRAFT.md`, section "Settled after the code audit". The design block's hash changed accordingly.
 - **Unchanged.** A1 to A9, their frozen code, every locked result, and every A10 estimand, threshold and decision rule. The generic runner's change touches only special tokens, and the equivalence check on the cluster tests it before any panel model is scored.
 - **Disclosure.** Decisions table row 111; `research/PREREG_A10_DRAFT.md`.
+
+## 2026-12-13: A10 draft revised after the auditor's second read (before any A10 output)
+
+- **What happened.** The auditor of row 111 read the fixes against the same frozen code. It confirmed most of them and reported three risks and five smaller points. Each was checked against the code before any change; all held.
+- **Risks closed.**
+  1. A10.1 compared a rerun summary with the locked one, but nothing tied that rerun to the Molmo2 cells it had checked: a rerun made from part of the cells could have passed once the rest arrived. `a10_analyse molmo2` now runs the frozen analysis itself, with the locked run's command, on the cells it has just checked. It reads only the locked run's shards and those Molmo2 shards, none may change while it runs, and A9's other recorded inputs must equal the locked run's. Any earlier rerun summary is deleted first. A Molmo2 cell whose log probability is not finite stops A10.1, since A4's ruling 2 cleans only the Holm family.
+  2. The prototype renders could go into place before the twin check, and a rerun passed an existing tar unchecked. The tar is now built aside and moved into place only when A4's six twins are equal; a rerun checks them again; every step that reads the renders requires the passing record.
+  3. The runbook said that skipping a model at Stage B changes no other model's result. It can: a model without complete cells enters Holm at p = 1, which can raise the others' adjusted p values. The runbook now asks for all five panel models at Stage B when the queue allows.
+- **Deadline rule made explicit.** A set of cells is analysed once, when complete. At the deadline a set that is not complete is named (`--not_complete`), enters Holm at p = 1, and is recorded in the summary. A complete set cannot be named, so no finished result can be dropped.
+- **Smaller points.** An equivalence record must also match the run's dtype and the block's tolerance and number of items, and it is tied to the cluster pins too. The lists outside the block take either order and notes starting with #. Every analysis checks A10's own code pins. The equivalence and pixel steps stop on two BOS tokens. Summaries name their inputs by repository path.
+- **Design changes, all before any A10 output.** The design block gains a `not_complete` rule and a `molmo2.rerun` rule, the device rule's wider tie, and three analysis pins: A4's pre-run check and the A4 and A9 pre-run records. Its hash changed accordingly. Details are in `research/PREREG_A10_DRAFT.md`, section "Settled after the second audit".
+- **Unchanged.** A1 to A9, their frozen code, every locked result, and every A10 estimand, threshold and decision rule.
+- **Disclosure.** Decisions table row 112; `research/PREREG_A10_DRAFT.md`.

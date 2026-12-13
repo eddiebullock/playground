@@ -89,8 +89,9 @@ def test_the_a9_manifest_pin_is_a9s_own():
 
 
 def test_open_fields_are_the_cluster_records_only():
-    missing = a10.open_fields()
-    assert "classifier.weights_sha256" in missing and "prototypes.renders_sha256" in missing
+    missing = a10.open_fields()  # empty once the cluster records have filled the block (freeze step 5)
+    if missing:
+        assert "classifier.weights_sha256" in missing and "prototypes.renders_sha256" in missing
     assert all(m.startswith(("panel.", "classifier.", "prototypes.")) for m in missing)
     filled = json.loads(json.dumps(a10.DESIGN))
     for entry in filled["panel"].values():
@@ -103,19 +104,25 @@ def test_open_fields_are_the_cluster_records_only():
 
 
 def test_nothing_scores_before_the_freeze():
+    """What refuses depends on the stage of the freeze: open fields first, then the missing code pins.
+    Once frozen, only the flag is checked here; the scoring steps' own checks are tested apart."""
+    stage = "open fields" if a10.open_fields() else ("pins no A10 code" if not a10.code_pins() else None)
     with pytest.raises(SystemExit, match="not frozen"):
         a10.check_frozen(False)
-    with pytest.raises(SystemExit, match="open fields"):
-        a10.check_frozen(True)
+    if stage:
+        with pytest.raises(SystemExit, match=stage):
+            a10.check_frozen(True)
     for argv in (["stage_a", "--model", "qwen3vl_2b"], ["stage_b", "--model", "qwen3vl_2b", "--amendment", "a4"],
                  ["wording", "--model", "gemma4", "--wording", "W1"], ["prototypes", "--model", "gemma4"],
                  ["classifier", "--weights", "x"]):
         with pytest.raises(SystemExit, match="not frozen"):
             ar.main(argv)
-        with pytest.raises(SystemExit, match="open fields"):
-            ar.main([*argv, "--a10_frozen"])
+        if stage:
+            with pytest.raises(SystemExit, match=stage):
+                ar.main([*argv, "--a10_frozen"])
 
 
+@pytest.mark.skipif(bool(a10.code_pins()), reason="A10 is frozen: the draft pins its code")
 def test_the_code_pins_are_empty_before_the_freeze():
     assert a10.code_pins() == {}
     with pytest.raises(SystemExit, match="pins no A10 code"):
@@ -148,7 +155,9 @@ def write_record(root, model, on, **changes):
     """A passing record of the locked model on device `on`; changes override its fields, not its name."""
     record = {"model": model, "device": on, "pass": True, "pins_sha256": a10.pins_digest(),
               "a10_run_sha256": a10.file_sha256(ROOT / "scripts/a10_run.py"),
-              "environment": {"transformers": "4.57.3", "torch": "2.9.1"}}
+              "environment": {"transformers": "4.57.3", "torch": "2.9.1"}, "dtype": "bfloat16",
+              "tolerance_nats": a10.EQUIVALENCE["tolerance_nats"],
+              "items": [f"t{i}" for i in range(a10.EQUIVALENCE["n_items"])]}
     record.update(changes)
     path = root / a10.equivalence_record_name(model, on)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -167,7 +176,8 @@ def draft_with(tmp_path, records):
 
 def test_a_panel_model_is_scored_only_on_a_qualified_device(monkeypatch, tmp_path):
     filled_panel(monkeypatch)
-    source = {"device": "cpu", "weights_sha256": "w_qwen3vl_2b", "transformers": "4.57.3", "torch": "2.9.1"}
+    source = {"device": "cpu", "weights_sha256": "w_qwen3vl_2b", "transformers": "4.57.3", "torch": "2.9.1",
+              "dtype": "bfloat16"}
     root = tmp_path / "root"
     with pytest.raises(SystemExit, match="no research/reproduction/a10_equivalence/equivalence_qwen3vl_cpu.json"):
         a10.check_scoring("qwen3vl_2b", source, root, draft_with(tmp_path, []))
@@ -190,7 +200,8 @@ def test_a_panel_model_is_scored_only_on_a_qualified_device(monkeypatch, tmp_pat
 def test_a_model_without_a_family_needs_both_locked_records(monkeypatch, tmp_path):
     filled_panel(monkeypatch)
     root = tmp_path / "root"
-    source = {"device": "cuda", "weights_sha256": "w_pixtral_12b", "transformers": "4.57.3", "torch": "2.9.1"}
+    source = {"device": "cuda", "weights_sha256": "w_pixtral_12b", "transformers": "4.57.3", "torch": "2.9.1",
+              "dtype": "bfloat16"}
     qwen = write_record(root, "qwen3vl", "cuda")
     with pytest.raises(SystemExit, match="equivalence_gemma4_cuda"):
         a10.check_scoring("pixtral_12b", source, root, draft_with(tmp_path, [qwen]))
@@ -204,12 +215,16 @@ def test_a_model_without_a_family_needs_both_locked_records(monkeypatch, tmp_pat
     ({"a10_run_sha256": "0" * 64}, "another scripts/a10_run.py"),
     ({"environment": {"transformers": "4.56.0", "torch": "2.9.1"}}, "another environment"),
     ({"device": "cuda"}, "another model or device"),
+    ({"dtype": "float32"}, "made at dtype float32, not bfloat16"),
+    ({"tolerance_nats": 1.0}, "another tolerance or number of items"),
+    ({"items": ["t0"]}, "another tolerance or number of items"),
 ])
 def test_a_record_that_does_not_qualify_is_refused(monkeypatch, tmp_path, changes, reason):
     filled_panel(monkeypatch)
     root = tmp_path / "root"
     record = write_record(root, "qwen3vl", "cpu", **changes)
-    source = {"device": "cpu", "weights_sha256": "w_qwen3vl_2b", "transformers": "4.57.3", "torch": "2.9.1"}
+    source = {"device": "cpu", "weights_sha256": "w_qwen3vl_2b", "transformers": "4.57.3", "torch": "2.9.1",
+              "dtype": "bfloat16"}
     with pytest.raises(SystemExit, match=reason):
         a10.check_scoring("qwen3vl_2b", source, root, draft_with(tmp_path, [record]))
 
@@ -218,13 +233,15 @@ def test_a_listed_record_must_be_the_file_on_disk(monkeypatch, tmp_path):
     filled_panel(monkeypatch)
     root = tmp_path / "root"
     name, _digest = write_record(root, "qwen3vl", "cpu")
-    source = {"device": "cpu", "weights_sha256": "w_qwen3vl_2b", "transformers": "4.57.3", "torch": "2.9.1"}
+    source = {"device": "cpu", "weights_sha256": "w_qwen3vl_2b", "transformers": "4.57.3", "torch": "2.9.1",
+              "dtype": "bfloat16"}
     with pytest.raises(SystemExit, match="not the listed record"):
         a10.check_scoring("qwen3vl_2b", source, root, draft_with(tmp_path, [(name, "0" * 64)]))
 
 
-def test_the_draft_lists_no_equivalence_record_yet():
-    assert a10.equivalence_records() == {}
+def test_the_listed_equivalence_records_are_the_records_folder_s():
+    for name in a10.equivalence_records():  # none until the CPU records are listed (freeze step 6)
+        assert name.startswith(a10.EQUIVALENCE["records_dir"] + "/equivalence_") and name.endswith(("_cpu.json", "_cuda.json"))
     assert a10.device_class("cuda:0") == "cuda" and a10.device_class("cpu") == "cpu"
 
 
@@ -723,13 +740,261 @@ def test_the_pinned_prototype_manifest_is_the_codes_and_is_never_rewritten():
     assert a10.file_sha256(path) == before == a10.DESIGN["pins"]["a10"]["results/a10/prototypes/manifest.csv"]
 
 
-def test_the_molmo2_check_refuses_the_locked_summary_and_missing_cells(tmp_path):
+@pytest.mark.skipif(bool(a10.code_pins()), reason="A10 is frozen: the draft pins its code")
+def test_no_analysis_runs_before_the_freeze():
+    """Second audit, 6(c): the analysis checks A10's own code pins, so an edited analysis cannot run."""
+    with pytest.raises(SystemExit, match="pins no A10 code"):
+        aa.main(["stage_a"])
+
+
+def test_the_molmo2_check_refuses_the_locked_summary_and_missing_cells(monkeypatch, tmp_path):
+    monkeypatch.setattr(a10, "check_code_pins", lambda *a, **k: {})
     with pytest.raises(SystemExit, match="is a locked summary"):
-        aa.main(["molmo2", "--amendment", "a4", "--summary", str(ROOT / "results/a4/summary.json")])
-    rerun = tmp_path / "a4_summary.json"
-    rerun.write_text("{}", encoding="utf-8")
+        aa.main(["molmo2", "--amendment", "a4", "--rerun_output", str(ROOT / "results/a4/summary.json")])
     with pytest.raises(SystemExit, match="No Molmo2 cells"):
-        aa.main(["molmo2", "--amendment", "a4", "--summary", str(rerun), "--cells_dir", str(tmp_path)])
+        aa.main(["molmo2", "--amendment", "a4", "--rerun_output", str(tmp_path / "a4_summary.json"),
+                 "--cells_dir", str(tmp_path)])
+
+
+def test_a101_reruns_the_frozen_analysis_with_the_locked_runs_command():
+    """Second audit, issue 2: A10.1 runs the frozen analysis itself, as post_phase3.py ran the locked one."""
+    import post_phase3 as pp
+
+    def options(command):  # module and options, the output apart
+        rest = command[3:]
+        pairs = dict(zip(rest[::2], rest[1::2]))
+        return command[1:3], {k: v for k, v in pairs.items() if k != "--output"}
+
+    for amendment in ("a4", "a9"):
+        ours = aa.frozen_command(amendment, ROOT / f"results/{amendment}", ROOT / f"results/a10/molmo2/{amendment}_summary.json")
+        assert options(ours) == options(pp.commands(amendment)[1])
+        assert ours[-2:] == ["--output", f"results/a10/molmo2/{amendment}_summary.json"]
+    assert aa.repo_name(ROOT / "results/a4/summary.json") == "results/a4/summary.json"  # no machine path is written
+
+
+def test_a101_reads_only_the_locked_shards_and_the_molmo2_shards_it_checked():
+    def locked_shards(amendment):
+        record = json.loads((ROOT / f"research/reproduction/{amendment}_prerun.json").read_text(encoding="utf-8"))
+        return {Path(k).name: v for k, v in record["sha256"].items() if "/cells_" in k}
+
+    molmo2 = {f"cells_molmo2_{k}.jsonl": f"{k:064x}" for k in range(12)}
+    shards = {**locked_shards("a4"), **molmo2}
+    assert len(shards) == 36 and aa.rerun_inputs_differ("a4", {}, {}, shards, molmo2) == []
+    assert aa.rerun_inputs_differ("a4", {}, {}, dict(shards, cells_gemma4_0_jsonl="x"), molmo2)[0].startswith(
+        "/cells: the rerun read shards that are neither locked nor checked")
+    assert aa.rerun_inputs_differ("a4", {}, {}, {**shards, "cells_gemma4_0.jsonl": "0" * 64}, molmo2) == [
+        "/cells/cells_gemma4_0.jsonl"]
+    assert aa.rerun_inputs_differ("a4", {}, {}, {**shards, "cells_molmo2_3.jsonl": "0" * 64}, molmo2) == [
+        "/cells/cells_molmo2_3.jsonl"]
+    # A9's summary records its inputs: each must be the locked run's, and its shards those read
+    locked9 = json.loads((ROOT / "results/a9/summary.json").read_text(encoding="utf-8"))
+    shards9 = {**locked_shards("a9"), **molmo2}
+    new9 = {"input_sha256": dict(locked9["input_sha256"], cell_shards=shards9)}
+    assert aa.rerun_inputs_differ("a9", new9, locked9, shards9, molmo2) == []
+    other = {"input_sha256": dict(new9["input_sha256"], gates="0" * 64)}
+    assert aa.rerun_inputs_differ("a9", other, locked9, shards9, molmo2) == ["/input_sha256/gates"]
+    fewer = {"input_sha256": dict(new9["input_sha256"], cell_shards=locked_shards("a9"))}
+    assert aa.rerun_inputs_differ("a9", fewer, locked9, shards9, molmo2) == ["/input_sha256/cell_shards"]
+
+
+def test_a101_reruns_in_its_own_process_and_refuses_cells_that_change(monkeypatch, tmp_path):
+    import subprocess
+
+    cells = tmp_path / "cells"
+    cells.mkdir()
+    for m in ("gemma4", "molmo2"):
+        (cells / f"cells_{m}_0.jsonl").write_text("{}\n", encoding="utf-8")
+    (cells / "cells_molmo2_smoke.jsonl").write_text("{}\n", encoding="utf-8")  # not a scored shard
+    seen = {}
+
+    def fake_run(command, cwd, env):
+        seen.update(command=command, cwd=cwd, env=env)
+        Path(command[command.index("--output") + 1]).write_text("{}", encoding="utf-8")
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    out = tmp_path / "a4_summary.json"
+    assert set(aa.rerun_frozen("a4", cells, out)) == {"cells_gemma4_0.jsonl", "cells_molmo2_0.jsonl"} and out.exists()
+    assert seen["cwd"] == aa.ROOT and seen["command"][1:3] == ["-m", "scripts.a4_analyse"]
+    assert all(seen["env"][v] == "1" for v in aa.SINGLE_THREAD) and seen["env"]["PYTHONPATH"].startswith(str(aa.ROOT))
+
+    def changing_run(command, cwd, env):
+        (cells / "cells_molmo2_0.jsonl").write_text('{"changed": 1}\n', encoding="utf-8")
+        Path(command[command.index("--output") + 1]).write_text("{}", encoding="utf-8")
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(subprocess, "run", changing_run)
+    with pytest.raises(SystemExit, match="A shard changed"):
+        aa.rerun_frozen("a4", cells, out)
+    monkeypatch.setattr(subprocess, "run", lambda command, cwd, env: SimpleNamespace(returncode=1))
+    with pytest.raises(SystemExit, match="stopped"):
+        aa.rerun_frozen("a4", cells, out)
+    out.write_text("{}", encoding="utf-8")  # a summary left by an earlier run
+    monkeypatch.setattr(subprocess, "run", lambda command, cwd, env: SimpleNamespace(returncode=0))
+    with pytest.raises(SystemExit, match="wrote no"):
+        aa.rerun_frozen("a4", cells, out)
+    assert not out.exists()
+
+
+def test_a101_reads_molmo2_only_when_the_rerun_matches_the_locked_run(monkeypatch, tmp_path):
+    import copy
+
+    locked = json.loads((ROOT / "results/a4/summary.json").read_text(encoding="utf-8"))
+    record = json.loads((ROOT / "research/reproduction/a4_prerun.json").read_text(encoding="utf-8"))
+    molmo2 = {f"cells_molmo2_{k}.jsonl": f"{k:064x}" for k in range(12)}
+    shards = {**{Path(k).name: v for k, v in record["sha256"].items() if "/cells_" in k}, **molmo2}
+    rerun = copy.deepcopy(locked)
+    for by_model in rerun["datasets"].values():
+        by_model["molmo2"] = dict(copy.deepcopy(by_model["gemma4"]), decision="Descriptive")
+        by_model["molmo2"]["gates"]["g2_g4"] = False
+    rerun["models"]["molmo2"] = {"headline": "descriptive"}
+
+    def rerun_with(summary):
+        def fake(amendment, cells_dir, output):
+            output.write_text(json.dumps(summary), encoding="utf-8")
+            return shards
+        return fake
+
+    monkeypatch.setattr(aa, "molmo2_cells_complete", lambda amendment, cells_dir: {"shards_sha256": molmo2})
+    monkeypatch.setattr(aa, "rerun_frozen", rerun_with(rerun))
+    args = SimpleNamespace(amendment="a4", rerun_output=tmp_path / "a4_summary.json", cells_dir=tmp_path,
+                           output=tmp_path / "molmo2_a4.json")
+    payload = aa.run_molmo2(args)
+    assert payload["consistency"]["pass"] and set(payload["molmo2"]) == set(locked["datasets"])
+    assert "g2_g4" not in payload["molmo2"]["basic_WC"]["rule_reading_descriptive"]["gates_used"]
+    assert payload["rerun_command"][:3] == ["python", "-m", "scripts.a4_analyse"] and payload["shards_read"] == shards
+    drifted = copy.deepcopy(rerun)
+    drifted["datasets"]["basic_WC"]["gemma4"]["p_signal"] = 0.5  # a locked model's value moved
+    monkeypatch.setattr(aa, "rerun_frozen", rerun_with(drifted))
+    with pytest.raises(SystemExit, match="differences from the locked summary"):
+        aa.run_molmo2(args)
+    assert json.loads(args.output.read_text(encoding="utf-8"))["consistency"]["pass"] is False
+    monkeypatch.setattr(aa, "rerun_frozen", rerun_with(copy.deepcopy(locked)))  # no Molmo2 in the rerun
+    with pytest.raises(SystemExit, match="/molmo2: the rerun has no Molmo2 entry"):
+        aa.run_molmo2(args)
+
+
+def test_an_incomplete_set_stops_the_analysis_unless_named_at_the_deadline(tmp_path):
+    """Second audit, issue 6: a set without complete cells enters Holm at p = 1 only when named; a
+    complete set cannot be named, so no finished result can be dropped."""
+    key = lambda r: (r["stim_id"],)  # noqa: E731
+    planned = [("s1",), ("s2",), ("s3",)]
+    rows = [{"stim_id": s, "design_sha256": "d"} for s in ("s1", "s2")]
+    path = tmp_path / "cells_m_0.jsonl"
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    with pytest.raises(SystemExit, match="name the set with --not_complete"):
+        aa.complete_or_named("m", [path], key, "d", planned, [], {})
+    left_out = {}
+    assert aa.complete_or_named("m", [path], key, "d", planned, ["m"], left_out) is None
+    assert left_out == {"m": {"shards": 1, "partial_lines": 0, "missing_cells": 1, "planned_cells": 3}}
+    path.write_text(path.read_text(encoding="utf-8") + '{"stim_id": "s3"', encoding="utf-8")  # a shard cut mid-line
+    with pytest.raises(SystemExit, match="partial line"):
+        aa.complete_or_named("m", [path], key, "d", planned, [], {})
+    path.write_text("".join(json.dumps(r) + "\n" for r in [*rows, {"stim_id": "s3", "design_sha256": "d"}]),
+                    encoding="utf-8")
+    with pytest.raises(SystemExit, match="cannot be left out"):
+        aa.complete_or_named("m", [path], key, "d", planned, ["m"], {})
+    assert len(aa.complete_or_named("m", [path], key, "d", planned, [], {})) == 3
+    with pytest.raises(SystemExit, match="not sets of this part"):
+        aa.check_named(["pixtral"], a10.PANEL_MODELS)
+    aa.check_named(["gemma4_W2"], [f"{m}_{w}" for m in a10.WORDINGS["models"] for w in ("W1", "W2")])
+
+
+def test_two_bos_tokens_stop_the_run():
+    """Second audit, issue 8: Pixtral and InternVL have no locked family, so the check is in the code."""
+    handle = SimpleNamespace(tokenizer=SimpleNamespace(bos_token_id=2))
+    with pytest.raises(SystemExit, match="two BOS tokens"):
+        ar.require_single_bos(handle, [2, 2, 106])
+    ar.require_single_bos(handle, [2, 106, 1645])
+    ar.require_single_bos(SimpleNamespace(tokenizer=SimpleNamespace(bos_token_id=None)), [5, 5])
+
+
+def test_the_lists_outside_the_block_take_either_order_and_notes(tmp_path):
+    """Second audit, issue 5: a dated note or a reversed line must not break every panel step."""
+    a, b = "a" * 64, "b" * 64
+    draft = tmp_path / "draft.md"
+    draft.write_text("## Equivalence records\n\n```text\n# 2027-01-11: the GPU records, added after the freeze\n"
+                     f"{a}  research/x.json\nresearch/y.json {b}\n\n```\n", encoding="utf-8")
+    assert a10.equivalence_records(draft) == {"research/x.json": a, "research/y.json": b}
+    draft.write_text("## Equivalence records\n\n```text\nGPU records added on 2027-01-11\n```\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="not one path and its sha256"):
+        a10.equivalence_records(draft)
+    draft.write_text(f"## Code hashes\n\n```text\nscripts/a.py {a}\nscripts/a.py {b}\n```\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="listed twice"):
+        a10.code_pins(draft)
+
+
+def test_an_equivalence_record_is_tied_to_the_cluster_pins_too():
+    design = json.loads(json.dumps(a10.DESIGN))
+    before = a10.pins_digest(design)
+    design["cluster_pins"]["results/stimulus_interventions/geometry.json"] = "0" * 64
+    assert a10.pins_digest(design) != before
+
+
+def fake_renders(monkeypatch, tmp_path, differ=()):
+    """run_render on the real prototype manifest with a stand-in renderer and A4 store (A4's render
+    assets are not on the Mac); the twins named in differ come out of A4's store changed."""
+    import pandas as pd
+
+    from scripts import a4_run
+
+    folder = tmp_path / "prototypes"
+    folder.mkdir()
+    manifest = pd.read_csv(ROOT / "results/a10/prototypes/manifest.csv")
+    manifest.to_csv(folder / "manifest.csv", index=False)
+    seeds = dict(zip(manifest["stim_id"], manifest["seed"]))
+    face = lambda seed: np.full((4, 4, 3), int(seed) % 251, np.uint8)  # noqa: E731
+
+    class Store:
+        def __init__(self, path):
+            pass
+
+        def image(self, stim):
+            return face(seeds[stim]) + (1 if stim in differ else 0)
+
+    monkeypatch.setitem(sys.modules, "render_au_faces", SimpleNamespace(render_face=lambda au, identity, seed: face(seed)))
+    monkeypatch.setattr(a4_run, "RenderStore", Store)
+    monkeypatch.setattr(a10, "check_pins", lambda *a, **k: None)
+    monkeypatch.setattr(a10, "output_dir", lambda part: folder)
+    monkeypatch.setattr(ar, "RENDER_RECORD", tmp_path / "a10_renders.json")
+    return folder
+
+
+@pytest.mark.skipif(not A4_MANIFEST.exists(), reason="the manifests are kept off git")
+def test_renders_go_into_place_only_when_a4s_twins_are_equal(monkeypatch, tmp_path):
+    """Second audit, issue 1: the twin check decides, and the renders are used only with its record."""
+    folder = fake_renders(monkeypatch, tmp_path)
+    out = ar.run_render(SimpleNamespace())
+    record = json.loads((tmp_path / "a10_renders.json").read_text(encoding="utf-8"))
+    assert out == folder / "renders.tar" and not (folder / "renders.partial").exists()
+    assert record["a4_twins"]["equal"] and len(record["a4_twins"]["stim_ids"]) == 6
+    assert record["renders_sha256"] == a10.file_sha256(out)
+    monkeypatch.setitem(a10.PROTOTYPES, "renders_sha256", record["renders_sha256"])
+    assert ar.pinned_renders() == out
+    assert ar.run_render(SimpleNamespace()) == out  # a rerun checks the twins again
+    (tmp_path / "a10_renders.json").unlink()
+    with pytest.raises(SystemExit, match="not used"):  # no record, no renders
+        ar.pinned_renders()
+    assert ar.repo_path(ROOT / "results/a10/prototypes/renders.tar") == "results/a10/prototypes/renders.tar"
+
+
+@pytest.mark.skipif(not A4_MANIFEST.exists(), reason="the manifests are kept off git")
+def test_renders_whose_a4_twins_differ_are_never_used(monkeypatch, tmp_path):
+    import pandas as pd
+
+    twins = sorted(set(pd.read_csv(ROOT / "results/a10/prototypes/manifest.csv")["stim_id"])
+                   & set(pd.read_csv(A4_MANIFEST)["stim_id"]))
+    folder = fake_renders(monkeypatch, tmp_path, differ=twins[:1])
+    with pytest.raises(SystemExit, match="is kept to inspect and is not used"):
+        ar.run_render(SimpleNamespace())
+    assert not (folder / "renders.tar").exists() and (folder / "renders.partial").exists()
+    (folder / "renders.partial").rename(folder / "renders.tar")  # put in place by hand
+    with pytest.raises(SystemExit, match="differ from A4's"):  # a rerun no longer passes it as existing
+        ar.run_render(SimpleNamespace())
+    record = json.loads((tmp_path / "a10_renders.json").read_text(encoding="utf-8"))
+    monkeypatch.setitem(a10.PROTOTYPES, "renders_sha256", record["renders_sha256"])
+    with pytest.raises(SystemExit, match="not used"):  # pinned by hand: still refused
+        ar.pinned_renders()
 
 
 @pytest.mark.skipif(not (A4_MANIFEST.exists() and A9_MANIFEST.exists()), reason="the manifests are kept off git")
