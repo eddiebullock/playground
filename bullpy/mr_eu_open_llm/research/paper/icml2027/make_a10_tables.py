@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional
@@ -74,6 +75,33 @@ def bound(block: Mapping[str, Any]) -> str:
     return mt.f3(block["ci"][1] / block["r_s"] ** 0.5) if block.get("r_s", 0) > 0 else "--"
 
 
+def missing(x: Any) -> bool:
+    return x is None or (isinstance(x, float) and math.isnan(x))
+
+
+def num(x: Any) -> str:
+    """A value to three places, or a dash where the analysis wrote none (None or NaN)."""
+    return "--" if missing(x) else mt.f3(x)
+
+
+def interval(pair: Any) -> str:
+    return "(--)" if pair is None or any(missing(v) for v in pair) else mt.ci(pair)
+
+
+def pv(p: Any) -> str:
+    """The draft's p format, which cannot show p below 0.000005 (A10.6's binomial p can be near 1e-41)."""
+    if missing(p):
+        return "--"
+    return r"$<10^{-5}$" if p < 1e-5 else mt.pval(p)
+
+
+COUNT = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten"}
+
+
+def count(n: int) -> str:
+    return COUNT.get(n, str(n))
+
+
 def table(label: str, caption: str, columns: str, head: str, rows: List[str]) -> str:
     body = "\n".join(rows)
     return rf"""\begin{{table*}}[!htbp]
@@ -101,11 +129,13 @@ def table_stage_a(s: Mapping[str, Any]) -> str:
             continue
         rows.append(f"{NAME[m]} & {mt.f3(e['accuracy_real'])} & {mt.f3(e['accuracy_mismatch'])} & "
                     f"{mt.f3(e['delta_real_minus_mismatch'])} {mt.ci(e['delta_ci_actor_bootstrap'])} & "
-                    f"{mt.pval(e['p_delta_holm'])} & {yes(e['stage_a_pass'])}\\\\")
+                    f"{pv(e['p_delta_holm'])} & {yes(e['stage_a_pass'])}\\\\")
     return table("tab:a10-stage-a",
                  "A10.2, Stage A: Stage 1's face swap (A3's items, cells, estimand and rule) on the five panel models "
-                 "of amendment A10. Holm across the five, fixed in advance; a model without complete cells enters at "
-                 r"$P=1$. Face dependent: Holm $P<0.05$ and the actor-bootstrap interval's lower end above 0. "
+                 "of amendment A10. Own, Swapped: accuracy with the actor's own face and with another actor's face; "
+                 r"$\delta$: their difference, with its actor-bootstrap 95\% CI. Holm across the five, fixed in advance; "
+                 r"a model without complete cells enters at $P=1$. Face dependent: Holm $P<0.05$ and the interval's "
+                 "lower end above 0. "
                  "A10's decisions are a class of their own, never pooled with A1 to A9.",
                  "lccccc", r"Model & Own & Swapped & $\delta$ (95\% CI) & Holm $P$ & Face dependent", rows)
 
@@ -122,8 +152,8 @@ def stage_b_rows(sa4: Optional[Mapping[str, Any]], sa9: Optional[Mapping[str, An
             if e is None:
                 continue
             r = e[e["statistic"]]
-            rows.append(f"{mt.DATASET[ds]} & {NAME[m]} & {mt.pval(e['p_signal'])} & {mt.f3(r['cfa'])} {mt.ci(r['ci'])} & "
-                        f"{mt.f3(r['r_s'])} & {bound(r)} & {mt.pval(e['p_holm'])} & {gates_failed(e['gates'])} & "
+            rows.append(f"{mt.DATASET[ds]} & {NAME[m]} & {pv(e['p_signal'])} & {mt.f3(r['cfa'])} {mt.ci(r['ci'])} & "
+                        f"{mt.f3(r['r_s'])} & {bound(r)} & {pv(e['p_holm'])} & {gates_failed(e['gates'])} & "
                         f"{e['decision']}\\\\")
     return rows
 
@@ -142,14 +172,18 @@ def table_stage_b(sa4: Optional[Mapping[str, Any]], sa9: Optional[Mapping[str, A
                  stage_b_rows(sa4, sa9))
 
 
+READING = {"Aligned": "Aligned", "Not aligned": "Not aligned on these renders", "Inconclusive": "Inconclusive"}
+
+
 def table_molmo2(m4: Optional[Mapping[str, Any]], m9: Optional[Mapping[str, Any]]) -> str:
     rows = []
+    reproduced = all(s["consistency"]["pass"] for s in (m4, m9) if s is not None)
     for name, source in (("A4", m4), ("A9", m9)):
         if source is None:
             continue
         if not source["consistency"]["pass"]:
             n = source["consistency"]["n_differences"]
-            rows.append(rf"\multicolumn{{7}}{{l}}{{{name}: the rerun differed from the locked summary in {n} values; nothing else was read}}\\")
+            rows.append(rf"\multicolumn{{7}}{{@{{}}l}}{{{name}: the rerun differed from the locked summary in {n} values; nothing else was read}}\\")
             continue
         for ds in DATASETS:
             e = source.get("molmo2", {}).get(ds)
@@ -158,40 +192,63 @@ def table_molmo2(m4: Optional[Mapping[str, Any]], m9: Optional[Mapping[str, Any]
             r = e["rule_reading_descriptive"]
             rows.append(f"{mt.DATASET[ds]} & {mt.f3(r['value'])} {mt.ci(r['ci'])} & {mt.f3(r['r_s'])} & "
                         f"{mt.f3(r['upper_over_sqrt_r_s']) if r['upper_over_sqrt_r_s'] is not None else '--'} & "
-                        f"{mt.pval(r['p_holm_as_third_member'])} & {gates_failed(r['gates_used'])} & {r['outcome']}\\\\")
+                        f"{pv(r['p_holm_as_third_member'])} & {gates_failed(r['gates_used'])} & {READING[r['outcome']]}\\\\")
     return table("tab:a10-molmo2",
                  "A10.1: Molmo2 through A4 and A9 with the frozen runners and analyses, descriptive, as both designs "
-                 "allow. The reruns reproduced every locked entry value for value. Rule reading: A4's rule without the "
-                 "white-box gates G2 to G4, which Molmo2 fails, and with Molmo2 as a third member of the Holm family "
-                 "beside the two locked models. It is not a decision; the locked decisions are unchanged.",
+                 "allow. " + ("The reruns reproduced every locked entry value for value. " if reproduced else
+                              "Where a rerun did not reproduce the locked entries, nothing else was read from it. ")
+                 + "Rule reading: A4's rule without the "
+                 "white-box gates G2 to G4, which Molmo2 fails, and with Molmo2's $P$ Holm-adjusted beside Gemma 4's "
+                 "and Qwen3-VL's, the family A4 would have had with Molmo2 eligible. It is not a decision; the locked "
+                 "decisions are unchanged, and Gemma 4's and Qwen3-VL's rows are in Table~\\ref{tab:stage3-full}.",
                  "lcccccl", r"Dataset & Residual CEA (95\% CI) & $\mathrm{rel}_S$ & Bound & Holm $P$ & Gates failed & Rule reading",
                  rows)
 
 
+def per_emotion(e: Mapping[str, Any]) -> str:
+    """Identities correct for each emotion, in bold where the emotion is read."""
+    least = a10.PROTOTYPES["rule"]["min_identities"]
+    cells = []
+    for label in sorted(a10.PROTOTYPES["aus"]):
+        k = e["per_emotion"][label]["identities_correct"]
+        cells.append(rf"\textbf{{{k}}}" if k >= least else str(k))
+    return " & ".join(cells)
+
+
 def table_prototypes(s: Mapping[str, Any]) -> str:
-    rows, n_emotions = [], len(a10.PROTOTYPES["aus"])
-    for m in (*a10.LOCKED_MODELS, *a10.PANEL_MODELS):
+    rows, emotions = [], sorted(a10.PROTOTYPES["aus"])
+    family = (*a10.LOCKED_MODELS, *a10.PANEL_MODELS)
+    span = 4 + len(emotions)
+    for m in family:
         e = s["models"].get(m)
         if e is None:
-            rows.append(rf"{NAME[m]} & \multicolumn{{5}}{{l}}{{not complete by the deadline (enters Holm at $P=1$)}}\\")
+            rows.append(rf"{NAME[m]} & \multicolumn{{{span}}}{{l}}{{not complete by the deadline (enters Holm at $P=1$)}}\\")
             continue
-        rows.append(f"{NAME[m]} & {e['n_correct']}/{e['n']} & {mt.pval(e['p_holm'])} & {e['emotions_read']} of {n_emotions} & "
-                    f"{yes(e['reads_prototypes'])} & {mt.f3(e['neutral_abstain_share'])}\\\\")
-    c = s.get("classifier") or {}
-    if "accuracy" in c:
+        rows.append(f"{NAME[m]} & {e['n_correct']}/{e['n']} & {pv(e['p_holm'])} & {per_emotion(e)} & "
+                    f"{yes(e['reads_prototypes'])} & {num(e['neutral_abstain_share'])}\\\\")
+    c = s.get("classifier")
+    if c is not None:
         rows.append(r"\midrule")
-        rows.append(f"Classifier (anchor) & {c['n_correct']}/{c['n']} & {mt.pval(c['p_binomial'])} (unadjusted) & "
-                    f"{c['emotions_read']} of {n_emotions} & -- & {mt.f3(c['neutral_abstain_share'])}\\\\")
-    rule = a10.PROTOTYPES["rule"]
+        if "accuracy" in c:
+            rows.append(f"Classifier (anchor) & {c['n_correct']}/{c['n']} & {pv(c['p_binomial'])} (unadjusted) & "
+                        f"{per_emotion(c)} & -- & {num(c['neutral_abstain_share'])}\\\\")
+        else:
+            rows.append(rf"Classifier (anchor) & \multicolumn{{{span}}}{{l}}{{no face found on "
+                        rf"{len(c['faces_not_found'])} renders, so not read}}\\")
+    rule, n_ids = a10.PROTOTYPES["rule"], len(a10.PROTOTYPES["identities"])
+    neutral = (f" Neutral: share of the {count(n_ids)} neutral faces answered ``None of the above''."
+               if a10.PROTOTYPES["neutral"] else "")
+    head = " & ".join(["Model", "Correct", "Holm $P$", *(a10.PROTOTYPES["label_of"][k] for k in emotions),
+                       "Reads the prototypes", "Neutral"])
     return table("tab:a10-prototypes",
-                 "A10.6, a positive control: textbook prototype AU configurations of six basic emotions, rendered with "
-                 "A4's renderer on eight identities, scored as A4's basic task. Correct: the acted emotion is the "
-                 f"single top option (ties count as wrong); binomial test against 1/{rule['chance_denominator']}, Holm "
-                 "across the eight vision-language models, fixed in advance. Reads the prototypes: Holm "
-                 f"$P<{rule['alpha']}$ and at least {rule['min_prototypes']} emotions read, an emotion being read "
-                 f"when it is correct on at least {rule['min_identities']} of the eight identities. Neutral: share of "
-                 "the eight neutral faces answered ``None of the above''.",
-                 "lccccc", r"Model & Correct & Holm $P$ & Emotions read & Reads the prototypes & Neutral", rows)
+                 f"A10.6, a positive control: the classic prototype AU configurations of {count(len(emotions))} basic "
+                 f"emotions, rendered with A4's renderer on {count(n_ids)} identities, scored as A4's basic task. "
+                 "Correct: the acted emotion is the single top option (ties count as wrong); binomial test against "
+                 f"1/{rule['chance_denominator']}, Holm across the {count(len(family))} vision-language models, fixed "
+                 f"in advance. Under each emotion: the identities, of {count(n_ids)}, on which it is correct, in bold "
+                 f"where the emotion is read (at least {count(rule['min_identities'])}). Reads the prototypes: Holm "
+                 f"$P<{rule['alpha']}$ and at least {count(rule['min_prototypes'])} emotions read." + neutral,
+                 "lcc" + "c" * len(emotions) + "cc", head, rows)
 
 
 def table_classifier(s: Mapping[str, Any]) -> str:
@@ -201,14 +258,15 @@ def table_classifier(s: Mapping[str, Any]) -> str:
         if e is None:
             continue
         soft, hard = e["soft"]["residual"], e["hard"]["residual"]
-        rows.append(f"{mt.DATASET[ds]} & {mt.f3(soft['cfa'])} {mt.ci(soft['ci'])} & {mt.f3(hard['cfa'])} {mt.ci(hard['ci'])} & "
-                    f"{mt.f3(e['share_lost'])}\\\\")
+        rows.append(f"{mt.DATASET[ds]} & {num(soft['cfa'])} {interval(soft['ci'])} & {num(hard['cfa'])} {interval(hard['ci'])} & "
+                    f"{num(e['share_lost'])}\\\\")
+    version = a10.CLASSIFIER["package"].split("==")[1]
     return table("tab:a10-classifier",
-                 "A10.7, an anchor: a facial-expression classifier (LibreFace 0.2.0, trained on AffectNet) on the same "
-                 "renders, read with A4's and A9's estimator. Soft: the softmax over its eight classes of the scores "
-                 "before its final sigmoid, neutral and contempt summed into ``None of the above''; hard: all mass on "
-                 "its top class. Lost: share of renders on which no face was found. A reference point on the residual "
-                 "CEA scale, with no gates and no decision.",
+                 f"A10.7, an anchor: a facial-expression classifier (LibreFace {version}, trained on AffectNet) on the "
+                 "same renders, read with A4's and A9's estimator. Soft: the softmax over its eight classes of the "
+                 "scores before its final sigmoid, neutral and contempt summed into ``None of the above''; hard: all "
+                 "mass on its top class. Lost: share of the dataset's main configurations left out because no face was "
+                 "found in a render. A reference point on the residual CEA scale, with no gates and no decision.",
                  "lccc", r"Dataset & Soft residual CEA (95\% CI) & Hard residual CEA (95\% CI) & Lost", rows)
 
 
@@ -219,20 +277,19 @@ def table_wording(s: Mapping[str, Any]) -> str:
         for w in ("W1", "W2"):
             e = s["wordings"].get(w, {}).get(m)
             if e is None:
-                cells.append("--")
+                cells.append("-- & --")
                 continue
             locked = e["locked_a3"]
-            cells.append(f"{mt.f3(e['delta'])} {mt.ci(e['ci'])} & {mt.pval(e['p_holm'])}")
-        cells = [c if c != "--" else "-- & --" for c in cells]
-        rows.append(f"{NAME[m]} & {mt.f3(locked['delta']) if locked else '--'} & {cells[0]} & {cells[1]}\\\\")
+            cells.append(f"{num(e['delta'])} {interval(e['ci'])} & {pv(e['p_holm'])}")
+        rows.append(f"{NAME[m]} & {num(locked['delta']) if locked else '--'} & {cells[0]} & {cells[1]}\\\\")
     robust = s.get("robust_to_wording")
     verdict = {True: "Every model that passed A3 passed under both wordings.",
                False: "At least one model that passed A3 did not pass under one of the wordings.",
                None: "Not every model was scored under both wordings."}[robust]
     return table("tab:a10-wording",
                  "A10.5: Stage 1's face swap (A3's design) with the two instruction lines of the prompt replaced by "
-                 "one of two other wordings, and nothing else changed. W1: ``" + a10.WORDINGS["W1"] + "'' W2: ``"
-                 + a10.WORDINGS["W2"] + "'' Holm across the three models within a wording. " + verdict,
+                 "one of two other wordings, and nothing else changed. W1: ``" + mt.tex_text(a10.WORDINGS["W1"]) + "'' "
+                 "W2: ``" + mt.tex_text(a10.WORDINGS["W2"]) + "'' Holm across the three models within a wording. " + verdict,
                  "lccccc", r"Model & A3 $\delta$ & W1 $\delta$ (95\% CI) & Holm $P$ & W2 $\delta$ (95\% CI) & Holm $P$", rows)
 
 
@@ -242,15 +299,17 @@ def table_cross_model(s: Mapping[str, Any]) -> str:
         cells = []
         for ds in a10.CROSS_MODEL["cea"]:
             e = s["correlations"][ds][measure]
-            cells.append("--" if e.get("rho") is None else f"{mt.f3(e['rho'])} {mt.ci(e['ci'])}, $n={e['n']}$")
-        rows.append(f"{MEASURE[measure]} & {cells[0]} & {cells[1]}\\\\")
+            cells.append("--" if missing(e.get("rho")) else f"{num(e['rho'])} {interval(e.get('ci'))}, $n={e['n']}$")
+        rows.append(f"{MEASURE[measure]} & " + " & ".join(cells) + "\\\\")
+    columns = "l" + "c" * len(a10.CROSS_MODEL["cea"])
+    head = "Measure & " + " & ".join(mt.DATASET[ds] for ds in a10.CROSS_MODEL["cea"])
     return table("tab:a10-cross-model",
                  "A10.3, descriptive: Spearman correlation across models between each answer-level measure on the "
                  "natural clips and residual CEA on the renders, with a percentile bootstrap over models "
                  f"({a10.CROSS_MODEL['bootstrap_draws']:,} draws). ".replace(",", "{,}") + "Reported only with at least "
-                 f"{a10.CROSS_MODEL['min_models']} models. What these measures fail to predict across these models, "
-                 "not a population estimate.",
-                 "lcc", r"Measure & Basic, WC & Basic, EA", rows)
+                 f"{count(a10.CROSS_MODEL['min_models'])} models. What these measures fail to predict across these models, "
+                 "not a population estimate. A dash: undefined, as where a measure does not vary across the models.",
+                 columns, head, rows)
 
 
 def appendix(s: Mapping[str, Any]) -> str:

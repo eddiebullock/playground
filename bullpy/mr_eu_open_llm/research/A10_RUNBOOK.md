@@ -70,7 +70,8 @@ Pull the cells (git-ignored), check their hashes, and run `scripts/a10_analyse.p
   - The locked models' entries must equal the locked summaries value for value, or nothing else is read.
 - Every analysis first checks every pin, including the Snoek archive, which only the Mac has.
 - `stage_a`, then `stage_b --amendment a4` and `--amendment a9`, `wording`, `prototypes`, `classifier`, and last `cross_model` (A10.3).
-- Each summary goes to RESULTS_REGISTRY with a dated entry. The ICML draft's appendix gets the tables. The main text changes only by an equal cut.
+- Each summary goes to RESULTS_REGISTRY with a dated entry. The ICML draft's appendix gets the tables: `research/paper/icml2027/build.sh` runs `make_a10_tables.py`, which adds a table for each summary in `results/a10/summary/`. It refuses a summary not made on A10's frozen design, and any summary while the draft pins no A10 code. The main text changes only by an equal cut (PLAN 9.2).
+- On the submission commit, add the A10 files the appendix relies on to the code supplement's allowlist (`FILES` in `research/paper/icml2027/make_code_supplement.py`) and rebuild it. Its identifying-string check must still pass.
 
 ## What stops the work
 
