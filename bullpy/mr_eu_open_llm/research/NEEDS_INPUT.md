@@ -111,6 +111,129 @@ These only matter at submission. Nothing waits on them.
 
 **Resolved 2026-11-14, about 08:40, on your instruction: option (a).** The wrapper `slurm_jobs/study3_intr_a7_stage1.sh` passed 11 stub checks and is on the cluster. The four `gpu2` tasks are held. A sequencer submits the job once A2's last slice ends (DECISIONS 2026-11-14).
 
+## 20. Venue and submission logistics for ICML 2027 (decision, 2026-12-13)
+
+**Context.** On 2026-12-13 you asked for the study to be made ready for submission, with ICML or NeurIPS in mind. The plan is `research/paper/icml2027/PLAN.md`. ICML 2027 takes abstracts by **14 January 2027** and papers by **22 January 2027**, both 23:59 AoE (22:59 the next day, Sydney time). A paper under review at ICML cannot be under review at a journal at the same time, so the Nature Human Behaviour submission would wait for ICML's answer: first-stage rejections by 23 February, decisions on 3 May.
+
+**The choice.**
+- **(a) Recommended: ICML 2027 now**, contribution type "Datasets, Evaluations and Benchmarks". Then NeurIPS 2027 or TMLR if it is rejected, or NHB after it if you prefer the journal. The NHB manuscript stays as it is.
+- **(b) NHB now, as planned.** The ICML draft stays a draft.
+
+**Only you can do these, if (a):**
+1. **Authors.** Fix the author list and order by 14 January. After that, names can be reordered but not added or removed.
+2. **OpenReview profiles** for every author. ICML suggests making them by 31 December.
+3. **Reciprocal reviewer.** If any author has a paper at ICML, NeurIPS, ICLR, ACL, CVPR, AAAI, KDD, COLT, TMLR or a similar venue, one such author must agree to review. A paper with no such author is allowed.
+4. **AI disclosure statement.** ICML now requires one when generative AI was used substantively (code, analysis, drafting). I will draft it from the repository's records; you edit it and sign it off.
+5. **Preprint.** Allowed, as long as it is not advertised as an ICML submission. Your choice.
+6. **Submit** on OpenReview: the abstract by 14 January, the PDF and code zip by 22 January.
+
+**What I need.** A letter. The ICML draft goes ahead either way, because it costs nothing to keep.
+
+## 21. A10: Molmo2 through the randomised-cue test, and a model panel (decision, 2026-12-13) — RESOLVED 2026-12-13: option (a)
+
+**Resolved 2026-12-13: you chose (a)** ("please proceed with all jobs required to make this a paper likely to be accepted by icml"). Recorded in DECISIONS 2026-12-13 (row 110). The freeze work that needs no cluster is under way on the Mac. The two questions below "Also needed" are now item 25.
+
+**Context.** Reviewers at ML venues will say "two small models". Two additions would answer that. Neither changes a frozen result. Both would be preregistered as amendment A10 before any new model output exists. The draft is in `research/PREREG_A10_DRAFT.md`, written on this branch.
+
+- **A10.1 (recommended first): Molmo2 through A4 and A9.** A4's frozen design already names Molmo2 as its descriptive model, so the runner and analysis are unchanged.
+  - Molmo2 is at chance on the natural clips yet matches people's answer pattern there as well as Qwen3-VL does (.543 against .549). Its randomised-cue result would show directly whether the natural-clip comparison can be trusted.
+  - Cost: about 30 A100-hours. That is three or four one-hour `intr` slices on two to three nodes, or a few ordinary GPU jobs.
+  - It needs no new code. The frozen job scripts already take Molmo2, so once A10 is frozen it is two submissions: `A4_FROZEN=1 MODEL=molmo2 N_SHARDS=12 sbatch --array=0-11 slurm_jobs/study3_a4.sh`, then the same for A9.
+- **A10.2: a model panel.** Size series and a third family:
+  - Qwen3-VL-2B and -4B, alongside the locked 8B and 32B.
+  - Gemma 4 E2B, alongside E4B and 31B.
+  - Pixtral-12B (Mistral), a family with its own language model and vision encoder.
+  - InternVL3.5-8B. It is not an independent family: its configuration names Qwen3-8B as its language model (checked 2026-12-13), so beside Qwen3-VL-8B it contrasts the vision side. If only one new family fits, Pixtral comes first.
+  - Revisions and licences (all Apache-2.0, none gated) are in the draft.
+  - Each goes through the face-swap test, then the randomised-cue test if it passes. The white-box gates (G2 to G4) are not required, and A10 says why before any data.
+  - Cost: about 1 to 2 A100-hours per model for the face-swap test, and 15 to 30 per model for the randomised-cue tests.
+
+- **A10.5 (added 2026-12-13): prompt wording.** The face-swap test (A3) on the three locked models under two new instruction wordings, fixed in the draft. It answers "is it one prompt?" for the face-dependence result. About 6 to 12 A100-hours.
+- **A10.6 (added 2026-12-13, after the internal review): a positive control.** The six textbook prototype faces, rendered on the eight identities, scored by every model. It shows whether a model can read these renders at all, so a Not aligned outcome can be told apart from unreadable renders. CPU rendering, then minutes of GPU time per model.
+- **A10.7 (added 2026-12-13): a facial-expression classifier on the renders.** An open classifier (LibreFace's expression output if its pinned version has one) scored on the same renders, as a reference point on the residual CEA scale. CPU only, a few hours.
+- **Panel size.** With A10.1, the five panel models and, if run, the two large ones, the cross-model comparison of answer measures against CEA (A10.3) would have eight to ten models; it reports correlations only with at least six.
+
+**When.**
+- The cluster is off until 23 December 00:00 UTC. Its GPU nodes are reserved until 10 January.
+- So most GPU work fits between 10 and 19 January, on a busy free-tier queue. It also shares your one `intr` slot with the social world model runs.
+- Anything not analysed by 19 January goes to the rebuttal and the NeurIPS version. The ICML text is written to stand without it.
+
+**The choice.**
+- (a) Recommended: A10.7 and the A10.6 renders on CPU from 23 December; then A10.1, the A10.6 scoring and A10.5 on GPU from 10 January; then as much of A10.2 as the queue allows.
+- (b) A10.1, A10.6 and A10.7 only.
+- (c) None of them for ICML.
+
+**Also needed.** Which project gets the GPU first between 10 and 19 January. You will also need to log in to CSD3 once it is back. Nothing is submitted without your go-ahead.
+
+## 22. Example renders in the paper's figures? (decision, 2026-12-13)
+
+**Context.** Reviewers understand the randomised-cue test faster when they see two or three of the rendered faces. GOALS rule 3 keeps stimuli, frames and edited images out of the public repository. The renders were therefore never published.
+
+The renders are synthetic avatars, not real people:
+- MakeHuman's assets are CC0.
+- FACSHuman's targets are LGPL-3.0 and say nothing about rendered output (`research/notes_au_render.md`).
+
+EU-Emotion frames show real actors and stay out in every case.
+
+**The choice.**
+- (a) Recommended: allow two or three renders in one figure of the paper PDF only. They would not go in the repository, and the figure would be built locally from the cluster's tar files.
+- (b) Keep the rule as it is, and use a schematic drawing in Figure 1 instead.
+
+**What I need.** A letter. Until then, Figure 1 is drawn as a schematic.
+
+## 23. A closed frontier model (GPT, Gemini, Claude)? (optional, 2026-12-13)
+
+**Context.** The pasted advice suggested adding one. The plan argues against it for this submission (PLAN.md, Section 1.4):
+- Paid APIs break the free-only rule.
+- Sending EU-Emotion clips of real actors to a commercial service goes beyond the permission given for this study.
+- Most frontier APIs give no exact option probabilities.
+- No closed model can run the white-box gates.
+
+A free-tier run on the synthetic renders alone is possible, but only for part of the protocol and at low volume.
+
+**The choice.**
+- (a) Recommended: no closed model for ICML. The paper states the protocol's limit: a closed model can run only the face-swap stage, and only if its terms allow the stimuli.
+- (b) A free-tier run on the renders only, after ICML.
+
+No action is needed unless you want (b).
+
+## 25. A10 on the cluster: GPU order, and the `intr` queue (decision, 2026-12-13)
+
+**Context.** You approved A10 as option (a) of item 21. Its GPU parts can only run between 10 January, when the GPU reservation ends, and 19 January, the deadline rule's last day. The social world model runs want the same free-tier GPU hours in the same days. Your yes for `intr` on 2026-12-10 covered the social world model programme only.
+
+**The A10 GPU jobs, in option (a)'s order, with rough costs:**
+1. A10.1, Molmo2 through A4 and A9: about 32 A100-hours.
+2. A10.6, scoring the 56 textbook-face renders: minutes per model.
+3. A10.5, the prompt-wording check: about 6 to 12 A100-hours.
+4. A10.2, the panel: about 1 to 2 A100-hours per model for the face-swap stage, then 15 to 30 per model for the randomised-cue stage.
+
+In November, ordinary free-tier GPU jobs waited from about 3 hours to more than 2 days; the 8B check of item 19 waited 49 hours with no start planned (item 19). So on the ordinary queue alone, even item 1 may not finish by 19 January, and items 3 and 4 would finish only in part.
+
+**Questions.**
+1. **GPU order, 10 to 19 January.** (a) This project first. (b) The social world model first. (c) Interleave: one job of each in turn.
+2. **`intr` for this project.** It runs one job of up to an hour at a time, on up to 3 nodes, and starts within minutes. It would take A10.1 off the slow queue. While it is in use, neither you nor the social world model can use it. (a) Yes, back to back for A10's GPU jobs. (b) No: ordinary queue only.
+
+**Recommended default.** 1(a) and 2(a), if the ICML deadline matters most; otherwise 1(c) and 2(b).
+
+**Meanwhile.** Nothing is submitted. The CPU parts from 23 December (downloads, the equivalence job, renders) need only your login.
+
+## 24. The ICML draft: what only you can settle (2026-12-13)
+
+**Context.** The anonymous ICML draft is in `research/paper/icml2027/latex/` (build with `research/paper/icml2027/build.sh`). Every number in it was checked against the registry and the locked outputs. After the revision against the internal review (commits of 2026-12-13), its main text ends at the foot of page 8 of the 8 allowed. A10 results would need room made: the appendix can take tables, but any main-text addition needs an equal cut.
+
+**What it needs from you.**
+1. **Title.** The working title is "Beyond Matching Answers: Testing Whether Vision-Language Models Use Facial Cues as People Do". Keep it or choose another.
+2. **AI Use Statement.** The draft has a statement written by the assistant, marked in a LaTeX comment for you to confirm or rewrite. ICML requires the section; its wording is yours.
+3. **Citations to check** (`research/paper/icml2027/CITATIONS.md`, rows marked "check": ten after the revision, three of them new: Balakrishnan et al.'s description, Tucker's lens-model equation, Tsangko et al.'s byline). Two matter most: read the full text of Zhao et al. 2027, the closest prior work, and of Daube et al. 2021, the nearest precedent; both are cited from their abstracts. Robins 1986 is cited, as in the NHB draft, without its full text having been read. The venues of Zheng et al. (ICLR 2024) and LibreFace (WACV 2024) come from their arXiv comments.
+3a. **New references (2026-12-13).** 25 references were added for the revision. A research agent confirmed each on a primary source (publisher, DOI resolver, PMLR, ACL Anthology, CVF, OpenReview or arXiv), and three were spot-checked again. Two need your eye:
+   - Tsangko et al. 2025 (IEEE Access): the published record lists four authors and the arXiv version five (Adem Abdelmoula third). The bibliography follows the published record; the IEEE page was blocked, so please check the byline on the IEEE PDF.
+   - Jia et al. 2026 (MIME, ACM MM) and Schafer et al. 2026 (Used Is Not READ, arXiv) were read at abstract level only. Each is cited for one clause that the abstract states.
+4. **A pdflatex build.** The draft builds with tectonic here. Before submission, build it once with pdflatex (Overleaf is free) and check that every font is Type 1, as the ICML style requires.
+5. **Anonymity.** The public repository carries your name and dated amendments, so the submission must not link to it. The anonymised code supplement is built by `research/paper/icml2027/make_code_supplement.py`. It stops if any file names you, your account or the institution, and it runs its tests in a clean folder. It is not uploaded anywhere. You choose how it goes in: a zip on OpenReview, or an anonymous repository service.
+   - **New (2026-12-13): letting reviewers read the preregistration.** The paper's case rests partly on its preregistered amendments, but the zip does not hold them, because some files name you, the institution or the cluster. A scan found identifying strings in only four files: PREREG_A3 (1), PREREG_A6 (1), PREREG_A8 (15) and DECISIONS (10); PREREGISTRATION.md and the other amendments have none. Options: (a) add redacted copies to the zip, after a full read for anything else identifying; (b) register them anonymously (for example an OSF anonymous view-only link); (c) leave them for the camera-ready version, as the appendix now says. A zip cannot prove the freeze dates either way; only the public repository's history or a registry does.
+
+No decision blocks the agent's work. The toolkit, the A10 draft and the supplement builder are done. Item 21 was resolved as option (a); A10's GPU order waits on item 25.
+
 ## 14. A8: neither large model can run the frozen gate script on CSD3's A100s. Should Qwen3-VL-32B continue under a device-only deviation? (decision, 2026-11-15, about 22:30) — RESOLVED 2026-11-17: option (b)
 
 **Resolved 2026-11-17: you chose (b).** The prepared branch was merged into `p1-pipeline` (`d93228d`, `3b814ab`; PR #133) and recorded in DECISIONS 2026-11-17, row 102 (written 2026-11-20). Next: the 8B check on the cluster, which waits on item 16.

@@ -1,0 +1,180 @@
+"""Checks on the ICML draft's generated tables and figure inputs.
+
+The expected values are the registry's own rows (research/RESULTS_REGISTRY.md: "A4 table",
+"A9 table", and the derived "residual CI upper bound over the square root of R_S" rows), which
+were computed separately from these scripts. A mismatch means a script reads the wrong field.
+"""
+import importlib.util
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PAPER = ROOT / "research" / "paper" / "icml2027"
+
+
+def _load(name):
+    spec = importlib.util.spec_from_file_location(name, PAPER / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+# (dataset label, model, residual CEA, bound, decision) from the registry
+REGISTRY_STAGE3 = [
+    ("Basic, WC", "Gemma 4", "0.386", "0.398", "Aligned"),
+    ("Basic, WC", "Qwen3-VL", "0.036", "0.066", "Inconclusive"),
+    ("Basic, EA", "Gemma 4", "0.516", "0.537", "Aligned"),
+    ("Basic, EA", "Qwen3-VL", "0.264", "0.306", "Inconclusive"),
+    ("Basic, 2nd sample", "Gemma 4", "0.483", "0.497", "Aligned"),
+    ("Basic, 2nd sample", "Qwen3-VL", "0.230", "0.273", "Not aligned"),
+    ("Conv., WC", "Gemma 4", "0.025", "0.053", "Not aligned"),
+    ("Conv., WC", "Qwen3-VL", "$-$0.216", "$-$0.131", "Inconclusive"),
+    ("Conv., EA", "Gemma 4", "0.369", "0.387", "Aligned"),
+    ("Conv., EA", "Qwen3-VL", "0.063", "1.148", "Inconclusive"),
+]
+
+
+def test_stage3_table_matches_registry():
+    tables = _load("make_icml_tables")
+    import json
+    d = {k: json.loads(p.read_text()) for k, p in tables.SOURCES.items()}
+    rows = tables.stage3_rows(d)
+    assert len(rows) == len(REGISTRY_STAGE3)
+    for row, (ds, model, cea, bound, decision) in zip(rows, REGISTRY_STAGE3):
+        cells = [c.strip() for c in row.rstrip("\\").split("&")]
+        assert cells[0] == ds and cells[1] == model
+        assert cells[3].startswith(cea + " ")
+        assert cells[5] == bound
+        assert cells[-1] == decision
+
+
+def test_figure_rows_match_locked_decisions():
+    figs = _load("make_icml_figures")
+    rows, _ = figs.load()
+    assert len(rows) == 10
+    got = [(r["dataset"], r["model"], r["decision"]) for r in rows]
+    labels = {"Basic, WC": "basic_WC", "Basic, EA": "basic_EA", "Basic, 2nd sample": "liu_WC",
+              "Conv., WC": "conversational_WC", "Conv., EA": "conversational_EA"}
+    models = {"Gemma 4": "gemma4", "Qwen3-VL": "qwen3vl"}
+    want = [(labels[ds], models[m], dec) for ds, m, _, _, dec in REGISTRY_STAGE3]
+    assert got == want
+    # the human references the figure draws: A4 WC to EA (residual) and Liu against Snoek basic WC
+    refs = {r["dataset"]: round(r["human"], 3) for r in rows}
+    assert refs["basic_WC"] == 0.780 and refs["conversational_WC"] == 0.732 and refs["liu_WC"] == 0.690
+
+
+def test_generated_tex_is_current():
+    """tables_generated.tex must be what the script writes now (rebuild if this fails)."""
+    tables = _load("make_icml_tables")
+    current = tables.OUT.read_text()
+    tables.main()
+    assert tables.OUT.read_text() == current
+
+
+def test_main_text_numbers_have_registry_pointers():
+    """main.tex keeps its registry pointers (a floor on their count, not a check of each number)."""
+    text = (PAPER / "latex" / "main.tex").read_text()
+    assert len(re.findall(r"% REG", text)) >= 25
+
+
+def test_a2_contrast_descriptions_match_the_frozen_design():
+    """Each worded contrast in the appendix table names the frozen contrast's route, labels and edits."""
+    import sys
+    for p in (str(ROOT), str(ROOT / "src"), str(ROOT / "research" / "scripts")):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    from scripts.stimulus_design import CONFIRMATORY
+
+    tables = _load("make_icml_tables")
+    frozen = {c.id: c for c in CONFIRMATORY}
+    assert [row[0] for row in tables.A2_CONTRASTS] == [c.id for c in CONFIRMATORY]
+    edit_words = {"mask_mouth": "Mouth mask", "mask_eyes": "Eye mask", "mask_brows": "Brow mask",
+                  "sf_low": "Low- minus high-pass", "shuffle": "shuffled", "trunc_first_third": "First third minus last third"}
+    for cid, route, edit, labels, predicted in tables.A2_CONTRASTS:
+        c = frozen[cid]
+        assert route == c.route
+        for label in c.labels:
+            assert label in labels
+        for label in c.versus_labels:
+            assert label in labels
+        if c.low_intensity:
+            assert "low-intensity" in labels
+        assert any(key in c.a[0] and word in edit for key, word in edit_words.items())
+        if c.b and c.b[0] not in ("original",):
+            assert "minus" in edit
+        if c.outcome != "acted":
+            assert predicted.startswith(c.outcome)
+        else:
+            assert "acted label" in predicted
+            word = {-1: ("falls", "lower"), 1: ("rises", "higher")}[c.direction]
+            assert any(w in predicted for w in word)
+
+
+def test_e6_e7_tables_read_the_outputs():
+    import json
+    tables = _load("make_icml_tables")
+    d = {k: json.loads(p.read_text()) for k, p in tables.SOURCES.items()}
+    e6 = tables.table_e6(d)
+    assert "0.198" in e6 and "0.193" in e6  # option-free between-shuffle rates, Gemma 4 and Qwen3-VL (locked A2 values)
+    e7 = tables.table_e7(d)
+    for observed in ("0.402", "0.228", "0.071", "0.244", "0.216", "0.063"):  # locked A1 and A3 deltas
+        assert observed in e7
+    a2 = tables.table_a2(d)
+    assert a2.count("Matches &") == 9 and a2.count("Opposes &") == 1  # 5 + 4 matches; one Opposes (registry)
+
+
+def _rows(table):
+    """Data rows of a generated tabular: lines between midrule and bottomrule, split on &."""
+    body = table.split("\\midrule", 1)[1].split("\\bottomrule", 1)[0]
+    return [[c.strip() for c in line.rstrip("\\").split("&")] for line in body.strip().splitlines() if "&" in line]
+
+
+def test_e8_table_reproduces_the_locked_decisions_at_the_frozen_bound():
+    import json
+    tables = _load("make_icml_tables")
+    d = {k: json.loads(p.read_text()) for k, p in tables.SOURCES.items()}
+    locked = {(ds, m): dec for ds, m, _, _, dec in REGISTRY_STAGE3}
+    abbrev = {"Aligned": "A", "Not aligned": "N", "Inconclusive": "I"}
+    assert [float(b) for b in d["e8"]["bounds"]][2] == 0.30
+    rows = _rows(tables.table_e8(d))
+    assert len(rows) == 10
+    for row in rows:
+        assert row[6] == abbrev[locked[(row[0], row[1])]]
+
+
+def test_natural_table_reads_the_locked_pattern_scores():
+    import json
+    tables = _load("make_icml_tables")
+    d = {k: json.loads(p.read_text()) for k, p in tables.SOURCES.items()}
+    natural = tables.table_natural(d)
+    # registry, Natural-clip RQ1 table: family pattern scores on the composite input
+    for score in ("0.549", "0.418", "0.543"):
+        assert score in natural
+
+
+def test_literature_table_matches_the_registry_counts_and_the_bibliography():
+    import csv
+    from collections import Counter
+    tables = _load("make_icml_tables")
+    rows = list(csv.DictReader(tables.LIT_CSV.open(encoding="utf-8")))
+    counts = {col: Counter(r[col] for r in rows) for col, _ in tables.LIT_COLUMNS}
+    # registry, "Literature table, eight papers coded"
+    assert counts["target_position_code"] == Counter(yes=1, partial=1, no=2, not_stated=1, na=3)
+    assert counts["option_sets_code"] == Counter(yes=3, no=1, not_stated=2, na=2)
+    assert counts["delivery_check_code"] == Counter(not_stated=8)
+    assert counts["face_dependence_code"] == Counter(no=5, partial=3)
+    assert len(_rows(tables.table_lit(rows))) == 8
+    bib = (PAPER / "latex" / "references.bib").read_text()
+    for key in tables.LIT_KEYS.values():
+        assert "{" + key + "," in bib
+
+
+def test_every_citation_and_reference_resolves():
+    bib = (PAPER / "latex" / "references.bib").read_text()
+    keys = set(re.findall(r"@\w+\{([^,\s]+),", bib))
+    sources = [(PAPER / "latex" / f).read_text() for f in ("main.tex", "appendix.tex", "tables_generated.tex")]
+    cited = {k.strip() for s in sources for m in re.finditer(r"\\cite[pt]?\*?\{([^}]+)\}", s) for k in m.group(1).split(",")}
+    assert cited and not cited - keys
+    labels = {l for s in sources for l in re.findall(r"\\label\{([^}]+)\}", s)}
+    refs = {k.strip() for s in sources for m in re.finditer(r"\\[cC]ref\{([^}]+)\}", s) for k in m.group(1).split(",")}
+    assert not refs - labels

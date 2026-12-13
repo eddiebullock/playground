@@ -1,0 +1,156 @@
+{
+  "excludes": "model loading, rendering, video decoding and queueing outside a cell",
+  "hardware": "one NVIDIA A100 per shard, bfloat16, full forward passes without a key-value cache",
+  "input_sha256": {
+    "results/a4/cells_gemma4_0.jsonl": "dbac42772f825d51594cd7f0bf80419b1f97a008b150e1a2988995972d154880",
+    "results/a4/cells_gemma4_1.jsonl": "ad405fb28f68c177a92b3e38f8a58b6d2f84f6f839c19409b01b4a004e58f8c0",
+    "results/a4/cells_gemma4_10.jsonl": "446116f6ca4399dd902dd82a31ebf800f73e1641ca3d7999185a8b6c8ca18153",
+    "results/a4/cells_gemma4_11.jsonl": "dccbfa77e73ebf9991619320042a0773296540aa68a21aa44ce0ee2c85af373e",
+    "results/a4/cells_gemma4_2.jsonl": "ab5addeac996e234f6d26a083602e300c27952298f97d18ea99ef1379ad6ce39",
+    "results/a4/cells_gemma4_3.jsonl": "bedebf07a6a6b9c09d914ec7e2e2c3ba8bf4149bebee3dff9420078eb7aeb9ad",
+    "results/a4/cells_gemma4_4.jsonl": "aa95766b469bcd949e80524a0af8157468e023c854cd8055197498e7d1a818b4",
+    "results/a4/cells_gemma4_5.jsonl": "70d06743ed00bdd0d7407fb2c4595adcc7d3058ae74ce5efd06c345c741d5dc2",
+    "results/a4/cells_gemma4_6.jsonl": "7baffc58350d89ae26d7e8d5daeb715b503e4186df2c742713a9c8ab8cc2326c",
+    "results/a4/cells_gemma4_7.jsonl": "f377c7e7506d0ac9966a529a41b2929f2f5a86912793e1169cce296c1bc40073",
+    "results/a4/cells_gemma4_8.jsonl": "7d3275f1600b3c1f4e02355d81f05ec04aef71fe7f128c0e5a9473ce0560a9a9",
+    "results/a4/cells_gemma4_9.jsonl": "2ee1533fbdfa4969b85c0c633a0436c79bf072b87ebadbb8ed4a030ffe56b63a",
+    "results/a4/cells_qwen3vl_0.jsonl": "99e38b620934689bbde03b5e2474bcf04e83055324bf50a00663a0841528a93d",
+    "results/a4/cells_qwen3vl_1.jsonl": "4ab71fbf0a16c3d689553f253b5090a5d4c6619327e56b03da5f20263d93016e",
+    "results/a4/cells_qwen3vl_10.jsonl": "5908fa0191b569ba3e6debf6d7a00f034c5f2634ebdc557ecf173626f3c68d4a",
+    "results/a4/cells_qwen3vl_11.jsonl": "bfbb55e152d666b0c92802a14696c9a2e0667dba320475e70115e033464f3170",
+    "results/a4/cells_qwen3vl_2.jsonl": "e64e84f891d51edb2476f156a2900ceb93f348b65cd5f35ce5887f2e73a6011c",
+    "results/a4/cells_qwen3vl_3.jsonl": "93b0cd8a9033b2f13409e814a236c309b067d3208d7c81cd99f0cd17940e63ca",
+    "results/a4/cells_qwen3vl_4.jsonl": "57842a37abd6e5b35eda84409a2a55862c57c201f3bc611abafa97b837fa492a",
+    "results/a4/cells_qwen3vl_5.jsonl": "ed45b0dc24340413309eba293220cd5cefd0baccdf51ee9507069f16f4a1ab20",
+    "results/a4/cells_qwen3vl_6.jsonl": "5576331c864020f712b7af2eb0efdb270725c0b2e6785e9b5fcfcbc46a0fa169",
+    "results/a4/cells_qwen3vl_7.jsonl": "19bd1a41aec024fbf8fd6c852bb8559500a770c0b83c931894c480be9a3d19cc",
+    "results/a4/cells_qwen3vl_8.jsonl": "764eb8c451115b20aced2550aed7d5d52648b98c9196087c690ad3dfe0d2b306",
+    "results/a4/cells_qwen3vl_9.jsonl": "d5a2e5ad0485447d80c382fae4024300514567d388e0acf65f7614739949bb15",
+    "results/a9/cells_gemma4_0.jsonl": "34a3aa9ab8a2685292710b8cb1dd5b5a10546b7422233d2656ca407560d00e1a",
+    "results/a9/cells_gemma4_1.jsonl": "ebaed4ed04f1a894b574b3adcf93773d48feb62dee7cae52d28cf1774b61f42f",
+    "results/a9/cells_gemma4_10.jsonl": "8b2c7e28915beb497a36e8379d220bc6d6a052a1d58df11a01aa0b0f1eb69f0f",
+    "results/a9/cells_gemma4_11.jsonl": "fb4dc99c510e155848a93e0564e9f4bf528fe8b4f263adbe4edc4f4eb606f75b",
+    "results/a9/cells_gemma4_2.jsonl": "9ca4ad26c5e877446191b3f9016d4492d052863fe81ecb3b21518be946a69341",
+    "results/a9/cells_gemma4_3.jsonl": "f19bc93fde6499a6d4eccea7f64a3926801c0fc87fb6aa70dc14ee7b8afd2290",
+    "results/a9/cells_gemma4_4.jsonl": "be501db6035dfd135972b87ba12dfba45ef9c9eede038b0c43dadffe09e09e7e",
+    "results/a9/cells_gemma4_5.jsonl": "a1905b18c68136101eef180fc7c9a60832120b4bf7a056c2b6be81424c42b3a2",
+    "results/a9/cells_gemma4_6.jsonl": "7bb6b16170a8de3f342adc68a55798ef687a5734986a748897015d06ec211d08",
+    "results/a9/cells_gemma4_7.jsonl": "ae8954e253d3f4ee463577c1485cf88e113646e8543c23c4bf455ee84c1b3b12",
+    "results/a9/cells_gemma4_8.jsonl": "58df8e5bd744fd22de2de92eaefe9dfd04f67572afbc0e1e7f1840d8a2c6c06e",
+    "results/a9/cells_gemma4_9.jsonl": "745e88392b233df3345bcc1111adc4a4db689bb8c2ea71d20f61a690bac1dcc9",
+    "results/a9/cells_qwen3vl_0.jsonl": "634af85690addcc127e090d42a02cb8bd4be60a2412266c8f1e1d1320b9afedf",
+    "results/a9/cells_qwen3vl_1.jsonl": "de3ce0f2b829afe46efb7859c7236ed443b23ad5a6f4e2fbdb1c730433ba0da9",
+    "results/a9/cells_qwen3vl_10.jsonl": "d29fa21de40057b646655c6687a5ed0e8e66437f41f177a32129694c36387834",
+    "results/a9/cells_qwen3vl_11.jsonl": "30e8c774135fffe91b973d93338a0a3f794d485ee94f8e99784291fe786007b2",
+    "results/a9/cells_qwen3vl_2.jsonl": "9a68f9475360083b0faa394d6b6f5f88cb3ef29d2651770eab9a8eefc04a45a7",
+    "results/a9/cells_qwen3vl_3.jsonl": "4a639b9eadfe919d2c9befda53b06066530bf425e7e733e7129bce28401cd25e",
+    "results/a9/cells_qwen3vl_4.jsonl": "f8f34b5be1b0b4b31cab8a48740ce86618c9dd4ae348482a7f691ca23f0aacde",
+    "results/a9/cells_qwen3vl_5.jsonl": "2aff32c7b4727ebaf8a74941c08aa95ae581f14b416b3844614d8fab1b45f0f9",
+    "results/a9/cells_qwen3vl_6.jsonl": "1ab68a22506092fed8692d0d0cff185de1bd2b3c675a817911b2f17e949950c6",
+    "results/a9/cells_qwen3vl_7.jsonl": "b47149831cee41e8ef59ba1c5f7f0f221569936e27c4fecc7d37acb20d76e46b",
+    "results/a9/cells_qwen3vl_8.jsonl": "484ce6ba716e99f97a0a6e2456b2c2d4c554ed7e650c7da86c03cdbcd4757979",
+    "results/a9/cells_qwen3vl_9.jsonl": "3af32e74ea36cc47012cfb999dcf982ba3133b0d144883d6ef6de1444830b3fa",
+    "results/face_input_validity/cells_gemma4.jsonl": "05eec2d4f822eb3357f5333efcb10fb289a5686ed848c0b4c60f3e402b9af685",
+    "results/face_input_validity/cells_molmo2.jsonl": "cd80b5c528bdb04acd8a7d256b9199b8cb7d2a1f809513aae9d9e585dd3ea6be",
+    "results/face_input_validity/cells_qwen3vl.jsonl": "a3f302b3b150180facff87348f710f12e4927e7b04f2349e3b95b834434bc7e6",
+    "results/stimulus_interventions/cells_gemma4_shard0.jsonl": "f7ae6e2f77e1c97224cadb415c0668eb225effc16feb4b71b4d48e6fa4a53b2d",
+    "results/stimulus_interventions/cells_gemma4_shard1.jsonl": "356bf08edef77e52cac9582eab760d0ae49592701db6404706a0820910917958",
+    "results/stimulus_interventions/cells_gemma4_shard2.jsonl": "ab63a429a6c17a6cbf2c593867cd529d1788d1546a36d04a7621068baa6f0f65",
+    "results/stimulus_interventions/cells_qwen3vl_shard0.jsonl": "6bfc57f34879475dcf4a2c1cb5d680618d3b0d3e06edd1af67762c6ebfbfbf63",
+    "results/stimulus_interventions/cells_qwen3vl_shard1.jsonl": "34e56b3e2cba30ab02217ee2723671818477bd8ab9caf85d2a4505142714d43c",
+    "results/stimulus_interventions/cells_qwen3vl_shard2.jsonl": "cc23ff31dc60007012d0e97baaba5e77e67fbefd444cedd0b9f9824c26a8176b"
+  },
+  "script": "research/scripts/icml_compute.py",
+  "script_sha256": "658471cbe61dc886c7d63fa1d34cdad8b7328393b34368d28ce5d248cc3d6be6",
+  "stages": {
+    "stage1_single_face_A3": {
+      "gemma4": {
+        "cells_timed": 2430,
+        "forward_passes": 15900,
+        "gpu_hours": 0.4995305555555558,
+        "gpu_hours_by_readout": {
+          "all": 0.4995305555555558
+        }
+      },
+      "molmo2": {
+        "cells_timed": 2430,
+        "forward_passes": 20010,
+        "gpu_hours": 0.9860552777777783,
+        "gpu_hours_by_readout": {
+          "all": 0.9860552777777783
+        }
+      },
+      "qwen3vl": {
+        "cells_timed": 2430,
+        "forward_passes": 20010,
+        "gpu_hours": 0.7096805555555528,
+        "gpu_hours_by_readout": {
+          "all": 0.7096805555555528
+        }
+      }
+    },
+    "stage3_first_sample_A4": {
+      "gemma4": {
+        "cells_timed": 78946,
+        "forward_passes": 473558,
+        "gpu_hours": 13.41775805555448,
+        "gpu_hours_by_readout": {
+          "blind": 0.8077208333333326,
+          "blind_image_free": 0.03225972222222223,
+          "image_free": 0.010044722222222224,
+          "mcq": 12.567732777776431
+        }
+      },
+      "qwen3vl": {
+        "cells_timed": 78946,
+        "forward_passes": 626232,
+        "gpu_hours": 20.97157805555394,
+        "gpu_hours_by_readout": {
+          "blind": 1.5799722222222237,
+          "blind_image_free": 0.06583527777777777,
+          "image_free": 0.016176944444444438,
+          "mcq": 19.309593611110067
+        }
+      }
+    },
+    "stage3_second_sample_A9": {
+      "gemma4": {
+        "cells_timed": 36002,
+        "forward_passes": 216012,
+        "gpu_hours": 6.119519444443564,
+        "gpu_hours_by_readout": {
+          "image_free": 0.005490555555555557,
+          "mcq": 6.114028888888016
+        }
+      },
+      "qwen3vl": {
+        "cells_timed": 36002,
+        "forward_passes": 288016,
+        "gpu_hours": 9.672014722224105,
+        "gpu_hours_by_readout": {
+          "image_free": 0.00922527777777778,
+          "mcq": 9.66278944444634
+        }
+      }
+    },
+    "stimulus_edits_A2": {
+      "gemma4": {
+        "cells_timed": 6957,
+        "forward_passes": 216254,
+        "gpu_hours": 11.513225555555566,
+        "gpu_hours_by_readout": {
+          "all": 11.513225555555566
+        }
+      },
+      "qwen3vl": {
+        "cells_timed": 6957,
+        "forward_passes": 330209,
+        "gpu_hours": 26.606373055555494,
+        "gpu_hours_by_readout": {
+          "all": 26.606373055555494
+        }
+      }
+    }
+  },
+  "what": "GPU time spent scoring, summed from each locked cell's own timing field; mechanics only, no score read"
+}

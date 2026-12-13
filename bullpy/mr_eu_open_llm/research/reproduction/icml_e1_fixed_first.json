@@ -1,0 +1,337 @@
+{
+  "bootstrap": {
+    "draws": 10000,
+    "interval": "percentile 95%",
+    "seed": 42,
+    "unit": "actor"
+  },
+  "composite_input_A1": {
+    "gemma4": {
+      "face_swap_delta": {
+        "fixed_first": 0.2222222222222222,
+        "fixed_first_ci": [
+          0.15966386554621848,
+          0.28174603174603174
+        ],
+        "fixed_first_minus_rotation_mean": -0.005761316872428007,
+        "fixed_first_sign_flip_p_descriptive": 2.999970000299997e-05,
+        "rotation_mean": 0.22798353909465022
+      },
+      "mismatch": {
+        "accuracy_by_rotation": [
+          0.15637860082304528,
+          0.18930041152263374,
+          0.1934156378600823,
+          0.17695473251028807,
+          0.1522633744855967
+        ],
+        "accuracy_fixed_first": 0.15637860082304528,
+        "accuracy_rotation_mean": 0.17366255144032922,
+        "difference_ci": [
+          -0.031405275323770625,
+          -0.004031853219328935
+        ],
+        "fixed_first_minus_rotation_mean": -0.017283950617283956
+      },
+      "n_items": 243,
+      "real": {
+        "accuracy_by_rotation": [
+          0.3786008230452675,
+          0.42386831275720166,
+          0.4444444444444444,
+          0.4074074074074074,
+          0.35390946502057613
+        ],
+        "accuracy_fixed_first": 0.3786008230452675,
+        "accuracy_rotation_mean": 0.4016460905349794,
+        "difference_ci": [
+          -0.052941757730760285,
+          0.005785123966942147
+        ],
+        "fixed_first_minus_rotation_mean": -0.023045267489711932
+      },
+      "scoring": "modal answer of 20 draws at T = 1, as A1 scored it",
+      "target_first_rotation": 0
+    },
+    "molmo2": {
+      "face_swap_delta": {
+        "fixed_first": 0.09465020576131687,
+        "fixed_first_ci": [
+          0.05371531877213696,
+          0.13944962508046405
+        ],
+        "fixed_first_minus_rotation_mean": 0.02386831275720165,
+        "fixed_first_sign_flip_p_descriptive": 0.0005399946000539995,
+        "rotation_mean": 0.07078189300411522
+      },
+      "mismatch": {
+        "accuracy_by_rotation": [
+          0.102880658436214,
+          0.09053497942386832,
+          0.09876543209876543,
+          0.07818930041152264,
+          0.09053497942386832
+        ],
+        "accuracy_fixed_first": 0.102880658436214,
+        "accuracy_rotation_mean": 0.09218106995884774,
+        "difference_ci": [
+          -0.007692307692307693,
+          0.030708661417322838
+        ],
+        "fixed_first_minus_rotation_mean": 0.010699588477366254
+      },
+      "n_items": 243,
+      "real": {
+        "accuracy_by_rotation": [
+          0.19753086419753085,
+          0.17695473251028807,
+          0.16872427983539096,
+          0.13991769547325103,
+          0.13168724279835392
+        ],
+        "accuracy_fixed_first": 0.19753086419753085,
+        "accuracy_rotation_mean": 0.16296296296296298,
+        "difference_ci": [
+          -0.003511550369135505,
+          0.0772918990703851
+        ],
+        "fixed_first_minus_rotation_mean": 0.0345679012345679
+      },
+      "scoring": "modal answer of 20 draws at T = 1, as A1 scored it",
+      "target_first_rotation": 0
+    },
+    "qwen3vl": {
+      "face_swap_delta": {
+        "fixed_first": 0.40329218106995884,
+        "fixed_first_ci": [
+          0.3462997605507333,
+          0.4666666666666667
+        ],
+        "fixed_first_minus_rotation_mean": 0.0008230452674896638,
+        "fixed_first_sign_flip_p_descriptive": 2.999970000299997e-05,
+        "rotation_mean": 0.4024691358024692
+      },
+      "mismatch": {
+        "accuracy_by_rotation": [
+          0.053497942386831275,
+          0.053497942386831275,
+          0.06172839506172839,
+          0.08641975308641975,
+          0.07818930041152264
+        ],
+        "accuracy_fixed_first": 0.053497942386831275,
+        "accuracy_rotation_mean": 0.06666666666666667,
+        "difference_ci": [
+          -0.02530665716068087,
+          9.290569243725159e-19
+        ],
+        "fixed_first_minus_rotation_mean": -0.01316872427983539
+      },
+      "n_items": 243,
+      "real": {
+        "accuracy_by_rotation": [
+          0.4567901234567901,
+          0.4444444444444444,
+          0.448559670781893,
+          0.48559670781893005,
+          0.5102880658436214
+        ],
+        "accuracy_fixed_first": 0.4567901234567901,
+        "accuracy_rotation_mean": 0.4691358024691358,
+        "difference_ci": [
+          -0.03621399176954733,
+          0.0112001724137931
+        ],
+        "fixed_first_minus_rotation_mean": -0.01234567901234568
+      },
+      "scoring": "modal answer of 20 draws at T = 1, as A1 scored it",
+      "target_first_rotation": 0
+    }
+  },
+  "defined_in": "DECISIONS 2026-12-13, five exploratory analyses for the ICML version (decisions table row 107)",
+  "exploratory": true,
+  "input_sha256": {
+    "data/eu_emotions_human_entropy.json": "f9d91b4e47816fd01b773f0a63f8fff39c7e0cfa2c56a2136b1f52ba5cc33744",
+    "research/reproduction/face_input_validity_summary.json": "c1c64e6975b32356a3314268c054f0dee483ddf74b11cd66d03b2faf972e64a4",
+    "research/reproduction/rotation_summary.json": "81500bdd229f88c5aa4038736d4ccc0eb2e04080613dc95380cc8c3dd067072a",
+    "results/baseline/eu_emotions/gemma4/eval_v2_eu_emotions_gemma4_video_only_seed42_rot0_mismatch.json": "f0bc17d4844527cc37db6acba24618344e8c466173d973b4b8e19bbc940e0fb5",
+    "results/baseline/eu_emotions/gemma4/eval_v2_eu_emotions_gemma4_video_only_seed42_rot0_real.json": "6bc0470a9a5fff5d6491d6f3b09deddd0acddae8ce64a64b159b5a8d6ddf4bf0",
+    "results/baseline/eu_emotions/gemma4/eval_v2_eu_emotions_gemma4_video_only_seed42_rot1_mismatch.json": "f93fcdc881dd73992ccd39aac031381f2db7d60fc21ead97cebbee482eb8e574",
+    "results/baseline/eu_emotions/gemma4/eval_v2_eu_emotions_gemma4_video_only_seed42_rot1_real.json": "3a53ef5ca4b9c8ba048882a329e4e76c7235f1638f3d463a75dab3008e30af84",
+    "results/baseline/eu_emotions/gemma4/eval_v2_eu_emotions_gemma4_video_only_seed42_rot2_mismatch.json": "9beb1519803beb037b99c954cf860e07cbbf6fd480edd8ce496e3a6e82c1e17d",
+    "results/baseline/eu_emotions/gemma4/eval_v2_eu_emotions_gemma4_video_only_seed42_rot2_real.json": "11c4fa7386dbc2f0a4125119269b0ae9f9bcca46f8f43aab86f1c60f5584c033",
+    "results/baseline/eu_emotions/gemma4/eval_v2_eu_emotions_gemma4_video_only_seed42_rot3_mismatch.json": "14140bf3d6066e099e7fb4f982ce0cbadf960f9a6706d377e53a658d9c48d4ee",
+    "results/baseline/eu_emotions/gemma4/eval_v2_eu_emotions_gemma4_video_only_seed42_rot3_real.json": "194f42ee5f28d6fcafe6c88af92ee189b9ed40e1b5be1ee44043173c609df475",
+    "results/baseline/eu_emotions/gemma4/eval_v2_eu_emotions_gemma4_video_only_seed42_rot4_mismatch.json": "08586af6a7a4553224b7c09d13ca18db000a0cfa8c91107c4847c4207aa3c21c",
+    "results/baseline/eu_emotions/gemma4/eval_v2_eu_emotions_gemma4_video_only_seed42_rot4_real.json": "400af11f45cbe85d4b03679ecf7d30e9e844872207758ae0f9ca253100471716",
+    "results/baseline/eu_emotions/molmo2/eval_v2_eu_emotions_molmo2_video_only_seed42_rot0_mismatch.json": "88a33a5fa02b881b010795a95177356a8e59c468c7a1f63a6873c9bc8bbe97c3",
+    "results/baseline/eu_emotions/molmo2/eval_v2_eu_emotions_molmo2_video_only_seed42_rot0_real.json": "6c28f6578e94aa78ee4821aff09fcd4001578d6f8c24746503a09c012de51746",
+    "results/baseline/eu_emotions/molmo2/eval_v2_eu_emotions_molmo2_video_only_seed42_rot1_mismatch.json": "a724f422ea112cca2501fcdf755470eb175136f9315fe02c49c7485aa86590c8",
+    "results/baseline/eu_emotions/molmo2/eval_v2_eu_emotions_molmo2_video_only_seed42_rot1_real.json": "251450120ad8df9df3d0f2625b96c9f9a01e5cf1b2a6bfbe4cf97a62d2531a1a",
+    "results/baseline/eu_emotions/molmo2/eval_v2_eu_emotions_molmo2_video_only_seed42_rot2_mismatch.json": "aec85a02944013cd456dd1469b78d0d8b574c6e1d02cd449579a2ed5cc5c30b0",
+    "results/baseline/eu_emotions/molmo2/eval_v2_eu_emotions_molmo2_video_only_seed42_rot2_real.json": "eb114494de9fc29a912af5594ffcc272aa0b2d0312c787f374782b368c736e2d",
+    "results/baseline/eu_emotions/molmo2/eval_v2_eu_emotions_molmo2_video_only_seed42_rot3_mismatch.json": "b09a609426508aa4f47c6f8e63e1a9dd06dea4ef8a97bd57bdc9676f8e251ecf",
+    "results/baseline/eu_emotions/molmo2/eval_v2_eu_emotions_molmo2_video_only_seed42_rot3_real.json": "4b33b4f0163b094a4e7e626b9847fa9b53787c1f8b61dcde98d24c122fbb20b8",
+    "results/baseline/eu_emotions/molmo2/eval_v2_eu_emotions_molmo2_video_only_seed42_rot4_mismatch.json": "2cce9c72206a5d518d2445fea1a541bef88c3504429c5d58b35e8bb66b29ead5",
+    "results/baseline/eu_emotions/molmo2/eval_v2_eu_emotions_molmo2_video_only_seed42_rot4_real.json": "9155d773e119d2a79f14105f3d3f78d3e3d73c7d8f5e04b6602824da097a3afa",
+    "results/baseline/eu_emotions/qwen3vl/eval_v2_eu_emotions_qwen3vl_video_only_seed42_rot0_mismatch.json": "ec1f32ca1eb29298ea6d07b8c2d6ffa95087cf16aa8a29d86750a0f54d20fce2",
+    "results/baseline/eu_emotions/qwen3vl/eval_v2_eu_emotions_qwen3vl_video_only_seed42_rot0_real.json": "a0631fd176f41f3a3f2baeb8a9d30ee6227d7a9f507ad39ae9c9ed3e5ce86b44",
+    "results/baseline/eu_emotions/qwen3vl/eval_v2_eu_emotions_qwen3vl_video_only_seed42_rot1_mismatch.json": "0b0a3a6da2468e36af146073441bca0e95cfaa7febab86362788403aaab83d65",
+    "results/baseline/eu_emotions/qwen3vl/eval_v2_eu_emotions_qwen3vl_video_only_seed42_rot1_real.json": "03b8c63399ee442b4f3b5c80a8bdfea03d6af95547752d4727ddda0aa87ff869",
+    "results/baseline/eu_emotions/qwen3vl/eval_v2_eu_emotions_qwen3vl_video_only_seed42_rot2_mismatch.json": "6a315a7fa380024a73e7839fc3ee4344cc56249e7ab65031e7d8a8ef75e20cf2",
+    "results/baseline/eu_emotions/qwen3vl/eval_v2_eu_emotions_qwen3vl_video_only_seed42_rot2_real.json": "097aa0a34559a457fc9b5040bcccc2248a3b333e5136a6088b3f24142ecb0c5e",
+    "results/baseline/eu_emotions/qwen3vl/eval_v2_eu_emotions_qwen3vl_video_only_seed42_rot3_mismatch.json": "2fe86088e3c63652db63f4ccfa7f543807a201c09fe4032450bde8c7a07dd2a6",
+    "results/baseline/eu_emotions/qwen3vl/eval_v2_eu_emotions_qwen3vl_video_only_seed42_rot3_real.json": "8eaae49e358fd38a5cc656414f95d5c5caa5df4009aee8430cf6adf92b55ad6f",
+    "results/baseline/eu_emotions/qwen3vl/eval_v2_eu_emotions_qwen3vl_video_only_seed42_rot4_mismatch.json": "83a24cd683a7ae4a744d529fb7ef0867716822be93151ddb729a82097256885e",
+    "results/baseline/eu_emotions/qwen3vl/eval_v2_eu_emotions_qwen3vl_video_only_seed42_rot4_real.json": "9fa1d3968ce6eb10d72f6244f31b10ebebb3b1b56201eb3bb4311959ab445e80",
+    "results/face_input_validity/cells_gemma4.jsonl": "05eec2d4f822eb3357f5333efcb10fb289a5686ed848c0b4c60f3e402b9af685",
+    "results/face_input_validity/cells_molmo2.jsonl": "cd80b5c528bdb04acd8a7d256b9199b8cb7d2a1f809513aae9d9e585dd3ea6be",
+    "results/face_input_validity/cells_qwen3vl.jsonl": "a3f302b3b150180facff87348f710f12e4927e7b04f2349e3b95b834434bc7e6"
+  },
+  "script": "research/scripts/icml_exploratory.py",
+  "script_sha256": "f38f05cc2d780b2ce0348a94979ae1ec3b7a0b4e4a1f52160467a58d6ded78c5",
+  "single_face_A3": {
+    "gemma4": {
+      "face_swap_delta": {
+        "fixed_first": 0.23868312757201646,
+        "fixed_first_ci": [
+          0.15517241379310345,
+          0.3247863247863248
+        ],
+        "fixed_first_minus_rotation_mean": 0.023045267489711974,
+        "fixed_first_sign_flip_p_descriptive": 0.00014999850001499985,
+        "rotation_mean": 0.21563786008230448
+      },
+      "mismatch": {
+        "accuracy_by_rotation": [
+          0.13580246913580246,
+          0.15637860082304528,
+          0.15637860082304528,
+          0.16872427983539096,
+          0.16049382716049382
+        ],
+        "accuracy_fixed_first": 0.13580246913580246,
+        "accuracy_rotation_mean": 0.15555555555555556,
+        "difference_ci": [
+          -0.0379746835443038,
+          -0.004081632653061227
+        ],
+        "fixed_first_minus_rotation_mean": -0.01975308641975309
+      },
+      "n_items": 243,
+      "real": {
+        "accuracy_by_rotation": [
+          0.37448559670781895,
+          0.34156378600823045,
+          0.3868312757201646,
+          0.3868312757201646,
+          0.3662551440329218
+        ],
+        "accuracy_fixed_first": 0.37448559670781895,
+        "accuracy_rotation_mean": 0.37119341563786007,
+        "difference_ci": [
+          -0.016064257028112452,
+          0.023478348882239042
+        ],
+        "fixed_first_minus_rotation_mean": 0.003292181069958847
+      },
+      "scoring": "arg max of the six exact option probabilities, ties wrong, as A3 scored it",
+      "target_first_rotation": 0
+    },
+    "molmo2": {
+      "face_swap_delta": {
+        "fixed_first": 0.11522633744855967,
+        "fixed_first_ci": [
+          0.08064516129032258,
+          0.152
+        ],
+        "fixed_first_minus_rotation_mean": 0.05267489711934156,
+        "fixed_first_sign_flip_p_descriptive": 4.999950000499995e-05,
+        "rotation_mean": 0.06255144032921811
+      },
+      "mismatch": {
+        "accuracy_by_rotation": [
+          0.024691358024691357,
+          0.00411522633744856,
+          0.00823045267489712,
+          0.012345679012345678,
+          0.0
+        ],
+        "accuracy_fixed_first": 0.024691358024691357,
+        "accuracy_rotation_mean": 0.009876543209876543,
+        "difference_ci": [
+          0.004098360655737706,
+          0.02622950819672131
+        ],
+        "fixed_first_minus_rotation_mean": 0.014814814814814815
+      },
+      "n_items": 243,
+      "real": {
+        "accuracy_by_rotation": [
+          0.13991769547325103,
+          0.04526748971193416,
+          0.0823045267489712,
+          0.06995884773662552,
+          0.024691358024691357
+        ],
+        "accuracy_fixed_first": 0.13991769547325103,
+        "accuracy_rotation_mean": 0.07242798353909465,
+        "difference_ci": [
+          0.05138339920948617,
+          0.0848985260770975
+        ],
+        "fixed_first_minus_rotation_mean": 0.06748971193415639
+      },
+      "scoring": "arg max of the six exact option probabilities, ties wrong, as A3 scored it",
+      "target_first_rotation": 0
+    },
+    "qwen3vl": {
+      "face_swap_delta": {
+        "fixed_first": 0.27983539094650206,
+        "fixed_first_ci": [
+          0.23412698412698413,
+          0.32669322709163345
+        ],
+        "fixed_first_minus_rotation_mean": 0.035390946502057624,
+        "fixed_first_sign_flip_p_descriptive": 2.999970000299997e-05,
+        "rotation_mean": 0.24444444444444444
+      },
+      "mismatch": {
+        "accuracy_by_rotation": [
+          0.04526748971193416,
+          0.03292181069958848,
+          0.03292181069958848,
+          0.03292181069958848,
+          0.04526748971193416
+        ],
+        "accuracy_fixed_first": 0.04526748971193416,
+        "accuracy_rotation_mean": 0.03786008230452675,
+        "difference_ci": [
+          -0.006666666666666667,
+          0.022033898305084745
+        ],
+        "fixed_first_minus_rotation_mean": 0.0074074074074074086
+      },
+      "n_items": 243,
+      "real": {
+        "accuracy_by_rotation": [
+          0.32510288065843623,
+          0.25925925925925924,
+          0.27983539094650206,
+          0.2757201646090535,
+          0.2716049382716049
+        ],
+        "accuracy_fixed_first": 0.32510288065843623,
+        "accuracy_rotation_mean": 0.2823045267489712,
+        "difference_ci": [
+          0.015502545164188043,
+          0.07280870445344127
+        ],
+        "fixed_first_minus_rotation_mean": 0.04279835390946502
+      },
+      "scoring": "arg max of the six exact option probabilities, ties wrong, as A3 scored it",
+      "target_first_rotation": 0
+    }
+  },
+  "what": "E1: accuracy when the acted label is always listed first (the withdrawn v1 layout, run with the fixed decoder as A1's rotation 0), against the five-rotation mean, and the face-swap delta a fixed-first design would have measured"
+}

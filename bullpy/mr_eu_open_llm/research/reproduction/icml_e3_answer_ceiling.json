@@ -1,0 +1,332 @@
+{
+  "a9_design": "B",
+  "bootstrap": {
+    "draws": 1000,
+    "interval": "percentile 95%",
+    "seed": 42,
+    "unit": "stimulus (one index for both matrices)"
+  },
+  "datasets": {
+    "basic_EA": {
+      "gemma4": {
+        "ceiling": 0.9642200205292015,
+        "decision_locked": "Aligned",
+        "gap_survives_ceiling": true,
+        "human_reliability": {
+          "configurations_left_out": 0,
+          "spearman_brown": 0.9421534942523392,
+          "split_half_r": 0.8906334606516921,
+          "splits": 200
+        },
+        "model_reliability": {
+          "spearman_brown": 0.9868033750987973,
+          "split_half_r": 0.973950515473757,
+          "splits": 10
+        },
+        "n_stimuli": 2323,
+        "output_r_locked": 0.22937814620978306,
+        "output_r_over_ceiling": 0.2378898397939211,
+        "output_r_over_ceiling_ci": [
+          0.21641004214085077,
+          0.25796745791534165
+        ],
+        "residual_cea_locked": 0.5163415968055479,
+        "residual_cea_over_ceiling_locked": 0.5270308249801996
+      },
+      "qwen3vl": {
+        "ceiling": 0.9554202898337082,
+        "decision_locked": "Inconclusive",
+        "gap_survives_ceiling": true,
+        "human_reliability": {
+          "configurations_left_out": 0,
+          "spearman_brown": 0.9421534942523392,
+          "split_half_r": 0.8906334606516921,
+          "splits": 200
+        },
+        "model_reliability": {
+          "spearman_brown": 0.9688738998418894,
+          "split_half_r": 0.9396269764612925,
+          "splits": 10
+        },
+        "n_stimuli": 2323,
+        "output_r_locked": 0.0843414847524056,
+        "output_r_over_ceiling": 0.0882768407263837,
+        "output_r_over_ceiling_ci": [
+          0.07043567271618084,
+          0.10660129729588876
+        ],
+        "residual_cea_locked": 0.26432146252729166,
+        "residual_cea_over_ceiling_locked": 0.2756192393573399
+      }
+    },
+    "basic_WC": {
+      "gemma4": {
+        "ceiling": 0.9282002782998691,
+        "decision_locked": "Aligned",
+        "gap_survives_ceiling": true,
+        "human_reliability": {
+          "configurations_left_out": 0,
+          "spearman_brown": 0.8726536224891063,
+          "split_half_r": 0.774077639222,
+          "splits": 200
+        },
+        "model_reliability": {
+          "spearman_brown": 0.9872826221456606,
+          "split_half_r": 0.9748846457413738,
+          "splits": 10
+        },
+        "n_stimuli": 4659,
+        "output_r_locked": 0.13984150331845743,
+        "output_r_over_ceiling": 0.15065876038584802,
+        "output_r_over_ceiling_ci": [
+          0.13625930855622312,
+          0.16522836018390685
+        ],
+        "residual_cea_locked": 0.3856143472162388,
+        "residual_cea_over_ceiling_locked": 0.39873538409329695
+      },
+      "qwen3vl": {
+        "ceiling": 0.9187515257359818,
+        "decision_locked": "Inconclusive",
+        "gap_survives_ceiling": false,
+        "human_reliability": {
+          "configurations_left_out": 0,
+          "spearman_brown": 0.8726536224891063,
+          "split_half_r": 0.774077639222,
+          "splits": 200
+        },
+        "model_reliability": {
+          "spearman_brown": 0.9672845494349984,
+          "split_half_r": 0.9366418880494083,
+          "splits": 10
+        },
+        "n_stimuli": 4659,
+        "output_r_locked": 0.043556569207976396,
+        "output_r_over_ceiling": 0.04740843197303499,
+        "output_r_over_ceiling_ci": [
+          0.033923507451566234,
+          0.06110193170373472
+        ],
+        "residual_cea_locked": 0.03627522548418466,
+        "residual_cea_over_ceiling_locked": 0.03787158675984755
+      }
+    },
+    "conversational_EA": {
+      "gemma4": {
+        "ceiling": 0.8334198849649593,
+        "decision_locked": "Aligned",
+        "gap_survives_ceiling": true,
+        "human_reliability": {
+          "configurations_left_out": 0,
+          "spearman_brown": 0.7404025617667215,
+          "split_half_r": 0.587808881864047,
+          "splits": 200
+        },
+        "model_reliability": {
+          "spearman_brown": 0.9381230434935341,
+          "split_half_r": 0.8834573890556235,
+          "splits": 3
+        },
+        "n_stimuli": 2325,
+        "output_r_locked": 0.13779083829847993,
+        "output_r_over_ceiling": 0.16533183427015696,
+        "output_r_over_ceiling_ci": [
+          0.14559741536595522,
+          0.1864825791730848
+        ],
+        "residual_cea_locked": 0.3694127300520648,
+        "residual_cea_over_ceiling_locked": 0.3867682006265474
+      },
+      "qwen3vl": {
+        "ceiling": 0.579189001201347,
+        "decision_locked": "Inconclusive",
+        "gap_survives_ceiling": true,
+        "human_reliability": {
+          "configurations_left_out": 0,
+          "spearman_brown": 0.7404025617667215,
+          "split_half_r": 0.587808881864047,
+          "splits": 200
+        },
+        "model_reliability": {
+          "spearman_brown": 0.453077712632641,
+          "split_half_r": 0.2928897697916775,
+          "splits": 3
+        },
+        "n_stimuli": 2325,
+        "output_r_locked": -0.008212848951129573,
+        "output_r_over_ceiling": -0.014179911797521325,
+        "output_r_over_ceiling_ci": [
+          -0.045721497294681314,
+          0.015283025176003565
+        ],
+        "residual_cea_locked": 0.0632072470770941,
+        "residual_cea_over_ceiling_locked": 0.38066516466818284
+      }
+    },
+    "conversational_WC": {
+      "gemma4": {
+        "ceiling": 0.8443291465745479,
+        "decision_locked": "Not aligned",
+        "gap_survives_ceiling": true,
+        "human_reliability": {
+          "configurations_left_out": 0,
+          "spearman_brown": 0.7639779706642963,
+          "split_half_r": 0.6180941379134594,
+          "splits": 200
+        },
+        "model_reliability": {
+          "spearman_brown": 0.933131235623756,
+          "split_half_r": 0.8746448174151213,
+          "splits": 3
+        },
+        "n_stimuli": 2318,
+        "output_r_locked": -0.02977059500734504,
+        "output_r_over_ceiling": -0.03525946620239826,
+        "output_r_over_ceiling_ci": [
+          -0.055953256183031416,
+          -0.012964179605510212
+        ],
+        "residual_cea_locked": 0.025086995578356933,
+        "residual_cea_over_ceiling_locked": 0.0260290398659063
+      },
+      "qwen3vl": {
+        "ceiling": 0.37360127167523743,
+        "decision_locked": "Inconclusive",
+        "gap_survives_ceiling": false,
+        "human_reliability": {
+          "configurations_left_out": 0,
+          "spearman_brown": 0.7639779706642963,
+          "split_half_r": 0.6180941379134594,
+          "splits": 200
+        },
+        "model_reliability": {
+          "spearman_brown": 0.18269886771209962,
+          "split_half_r": 0.10053307317433406,
+          "splits": 3
+        },
+        "n_stimuli": 2318,
+        "output_r_locked": -0.02462547987194505,
+        "output_r_over_ceiling": -0.06591380099303137,
+        "output_r_over_ceiling_ci": [
+          -0.11926443201568403,
+          -0.02531543236664809
+        ],
+        "residual_cea_locked": -0.2161196618555733,
+        "residual_cea_over_ceiling_locked": -0.30089191680332955
+      }
+    },
+    "liu_WC": {
+      "gemma4": {
+        "ceiling": 0.9155765813763383,
+        "decision_locked": "Aligned",
+        "gap_survives_ceiling": true,
+        "human_reliability": {
+          "configurations_left_out": 0,
+          "spearman_brown": 0.8464172978456689,
+          "split_half_r": 0.7337291867024126,
+          "splits": 200
+        },
+        "model_reliability": {
+          "spearman_brown": 0.9903867495364327,
+          "split_half_r": 0.9809565683509932,
+          "splits": 10
+        },
+        "n_stimuli": 1200,
+        "output_r_locked": 0.2897668249794779,
+        "output_r_over_ceiling": 0.3164856232385134,
+        "output_r_over_ceiling_ci": [
+          0.2888732962389163,
+          0.3445360965844522
+        ],
+        "residual_cea_locked": 0.48292308858896416,
+        "residual_cea_over_ceiling_locked": 0.5037585920927329
+      },
+      "qwen3vl": {
+        "ceiling": 0.9093231595500653,
+        "decision_locked": "Not aligned",
+        "gap_survives_ceiling": true,
+        "human_reliability": {
+          "configurations_left_out": 0,
+          "spearman_brown": 0.8464172978456689,
+          "split_half_r": 0.7337291867024126,
+          "splits": 200
+        },
+        "model_reliability": {
+          "spearman_brown": 0.9769041944188623,
+          "split_half_r": 0.9548511381726976,
+          "splits": 10
+        },
+        "n_stimuli": 1200,
+        "output_r_locked": 0.08285771385939635,
+        "output_r_over_ceiling": 0.09112020626461828,
+        "output_r_over_ceiling_ci": [
+          0.06588548135254033,
+          0.11864135792192196
+        ],
+        "residual_cea_locked": 0.22965072834876304,
+        "residual_cea_over_ceiling_locked": 0.24197564640970579
+      }
+    }
+  },
+  "defined_in": "DECISIONS 2026-12-13, five exploratory analyses for the ICML version (decisions table row 107)",
+  "exploratory": true,
+  "input_sha256": {
+    "data/external/snoek_au/au_emotion_data.zip": "6542ef31530545135f9572609a194d34c80566078b82fea0490266e6f015d706",
+    "results/a4/cells_gemma4_0.jsonl": "dbac42772f825d51594cd7f0bf80419b1f97a008b150e1a2988995972d154880",
+    "results/a4/cells_gemma4_1.jsonl": "ad405fb28f68c177a92b3e38f8a58b6d2f84f6f839c19409b01b4a004e58f8c0",
+    "results/a4/cells_gemma4_10.jsonl": "446116f6ca4399dd902dd82a31ebf800f73e1641ca3d7999185a8b6c8ca18153",
+    "results/a4/cells_gemma4_11.jsonl": "dccbfa77e73ebf9991619320042a0773296540aa68a21aa44ce0ee2c85af373e",
+    "results/a4/cells_gemma4_2.jsonl": "ab5addeac996e234f6d26a083602e300c27952298f97d18ea99ef1379ad6ce39",
+    "results/a4/cells_gemma4_3.jsonl": "bedebf07a6a6b9c09d914ec7e2e2c3ba8bf4149bebee3dff9420078eb7aeb9ad",
+    "results/a4/cells_gemma4_4.jsonl": "aa95766b469bcd949e80524a0af8157468e023c854cd8055197498e7d1a818b4",
+    "results/a4/cells_gemma4_5.jsonl": "70d06743ed00bdd0d7407fb2c4595adcc7d3058ae74ce5efd06c345c741d5dc2",
+    "results/a4/cells_gemma4_6.jsonl": "7baffc58350d89ae26d7e8d5daeb715b503e4186df2c742713a9c8ab8cc2326c",
+    "results/a4/cells_gemma4_7.jsonl": "f377c7e7506d0ac9966a529a41b2929f2f5a86912793e1169cce296c1bc40073",
+    "results/a4/cells_gemma4_8.jsonl": "7d3275f1600b3c1f4e02355d81f05ec04aef71fe7f128c0e5a9473ce0560a9a9",
+    "results/a4/cells_gemma4_9.jsonl": "2ee1533fbdfa4969b85c0c633a0436c79bf072b87ebadbb8ed4a030ffe56b63a",
+    "results/a4/cells_qwen3vl_0.jsonl": "99e38b620934689bbde03b5e2474bcf04e83055324bf50a00663a0841528a93d",
+    "results/a4/cells_qwen3vl_1.jsonl": "4ab71fbf0a16c3d689553f253b5090a5d4c6619327e56b03da5f20263d93016e",
+    "results/a4/cells_qwen3vl_10.jsonl": "5908fa0191b569ba3e6debf6d7a00f034c5f2634ebdc557ecf173626f3c68d4a",
+    "results/a4/cells_qwen3vl_11.jsonl": "bfbb55e152d666b0c92802a14696c9a2e0667dba320475e70115e033464f3170",
+    "results/a4/cells_qwen3vl_2.jsonl": "e64e84f891d51edb2476f156a2900ceb93f348b65cd5f35ce5887f2e73a6011c",
+    "results/a4/cells_qwen3vl_3.jsonl": "93b0cd8a9033b2f13409e814a236c309b067d3208d7c81cd99f0cd17940e63ca",
+    "results/a4/cells_qwen3vl_4.jsonl": "57842a37abd6e5b35eda84409a2a55862c57c201f3bc611abafa97b837fa492a",
+    "results/a4/cells_qwen3vl_5.jsonl": "ed45b0dc24340413309eba293220cd5cefd0baccdf51ee9507069f16f4a1ab20",
+    "results/a4/cells_qwen3vl_6.jsonl": "5576331c864020f712b7af2eb0efdb270725c0b2e6785e9b5fcfcbc46a0fa169",
+    "results/a4/cells_qwen3vl_7.jsonl": "19bd1a41aec024fbf8fd6c852bb8559500a770c0b83c931894c480be9a3d19cc",
+    "results/a4/cells_qwen3vl_8.jsonl": "764eb8c451115b20aced2550aed7d5d52648b98c9196087c690ad3dfe0d2b306",
+    "results/a4/cells_qwen3vl_9.jsonl": "d5a2e5ad0485447d80c382fae4024300514567d388e0acf65f7614739949bb15",
+    "results/a4/manifest.csv": "2ef1161e895224d499b360144690a07c5440bb018105e9c2ffc762f68badd2d1",
+    "results/a4/summary.json": "08148303f2eb6bc98b694fdc4776da2fd0f800b634cfcc1d5584c66714ee36af",
+    "results/a9/cells_gemma4_0.jsonl": "34a3aa9ab8a2685292710b8cb1dd5b5a10546b7422233d2656ca407560d00e1a",
+    "results/a9/cells_gemma4_1.jsonl": "ebaed4ed04f1a894b574b3adcf93773d48feb62dee7cae52d28cf1774b61f42f",
+    "results/a9/cells_gemma4_10.jsonl": "8b2c7e28915beb497a36e8379d220bc6d6a052a1d58df11a01aa0b0f1eb69f0f",
+    "results/a9/cells_gemma4_11.jsonl": "fb4dc99c510e155848a93e0564e9f4bf528fe8b4f263adbe4edc4f4eb606f75b",
+    "results/a9/cells_gemma4_2.jsonl": "9ca4ad26c5e877446191b3f9016d4492d052863fe81ecb3b21518be946a69341",
+    "results/a9/cells_gemma4_3.jsonl": "f19bc93fde6499a6d4eccea7f64a3926801c0fc87fb6aa70dc14ee7b8afd2290",
+    "results/a9/cells_gemma4_4.jsonl": "be501db6035dfd135972b87ba12dfba45ef9c9eede038b0c43dadffe09e09e7e",
+    "results/a9/cells_gemma4_5.jsonl": "a1905b18c68136101eef180fc7c9a60832120b4bf7a056c2b6be81424c42b3a2",
+    "results/a9/cells_gemma4_6.jsonl": "7bb6b16170a8de3f342adc68a55798ef687a5734986a748897015d06ec211d08",
+    "results/a9/cells_gemma4_7.jsonl": "ae8954e253d3f4ee463577c1485cf88e113646e8543c23c4bf455ee84c1b3b12",
+    "results/a9/cells_gemma4_8.jsonl": "58df8e5bd744fd22de2de92eaefe9dfd04f67572afbc0e1e7f1840d8a2c6c06e",
+    "results/a9/cells_gemma4_9.jsonl": "745e88392b233df3345bcc1111adc4a4db689bb8c2ea71d20f61a690bac1dcc9",
+    "results/a9/cells_qwen3vl_0.jsonl": "634af85690addcc127e090d42a02cb8bd4be60a2412266c8f1e1d1320b9afedf",
+    "results/a9/cells_qwen3vl_1.jsonl": "de3ce0f2b829afe46efb7859c7236ed443b23ad5a6f4e2fbdb1c730433ba0da9",
+    "results/a9/cells_qwen3vl_10.jsonl": "d29fa21de40057b646655c6687a5ed0e8e66437f41f177a32129694c36387834",
+    "results/a9/cells_qwen3vl_11.jsonl": "30e8c774135fffe91b973d93338a0a3f794d485ee94f8e99784291fe786007b2",
+    "results/a9/cells_qwen3vl_2.jsonl": "9a68f9475360083b0faa394d6b6f5f88cb3ef29d2651770eab9a8eefc04a45a7",
+    "results/a9/cells_qwen3vl_3.jsonl": "4a639b9eadfe919d2c9befda53b06066530bf425e7e733e7129bce28401cd25e",
+    "results/a9/cells_qwen3vl_4.jsonl": "f8f34b5be1b0b4b31cab8a48740ce86618c9dd4ae348482a7f691ca23f0aacde",
+    "results/a9/cells_qwen3vl_5.jsonl": "2aff32c7b4727ebaf8a74941c08aa95ae581f14b416b3844614d8fab1b45f0f9",
+    "results/a9/cells_qwen3vl_6.jsonl": "1ab68a22506092fed8692d0d0cff185de1bd2b3c675a817911b2f17e949950c6",
+    "results/a9/cells_qwen3vl_7.jsonl": "b47149831cee41e8ef59ba1c5f7f0f221569936e27c4fecc7d37acb20d76e46b",
+    "results/a9/cells_qwen3vl_8.jsonl": "484ce6ba716e99f97a0a6e2456b2c2d4c554ed7e650c7da86c03cdbcd4757979",
+    "results/a9/cells_qwen3vl_9.jsonl": "3af32e74ea36cc47012cfb999dcf982ba3133b0d144883d6ef6de1444830b3fa",
+    "results/a9/manifest.csv": "4b2f04aee90a46723227429751bf7a068d36499bbd419279856113acb547250a",
+    "results/a9/summary.json": "1d1a99959e79f58c52a36284819cce13c317cb54d1a27184273bce07cb3e4a7f"
+  },
+  "reading": "descriptive: on a cell where Gemma 4 is Aligned, the gap survives the ceiling if the upper end of the corrected output correlation's interval lies below the corrected residual CEA; the two statistics differ in kind, so this is an observation, never a test",
+  "script": "research/scripts/icml_exploratory.py",
+  "script_sha256": "f91eab039112c0c719811e5588bea5de9ae11bd1d2c9f1bf05b0ba707250d3e7",
+  "what": "E3: a noise ceiling for answer agreement on the randomised renders (the frozen output correlation, option means removed), from split halves of each configuration's human trials and of the model's rotation set, set beside residual CEA under its own frozen correction"
+}

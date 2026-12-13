@@ -2,7 +2,114 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-11-23 Europe/London
+**Updated:** 2026-12-13 Australia/Sydney
+
+## Hand-off, 2026-12-13 (small hours): the auditor's second read, answered
+
+- **Second read:** the auditor of row 111 read the fixes (`5038e452`, `54528c79`) against the same frozen code. It confirmed most of them and reported three risks and five smaller points. Each held when checked against the code; all are dealt with before any A10 output: DECISIONS row 112, and the draft's section "Settled after the second audit".
+- **The risks:**
+  - A10.1 did not tie the rerun summary to the Molmo2 cells it had checked. `a10_analyse molmo2` now runs the frozen A4 or A9 analysis itself, with the locked run's command, on the cells it has just checked. It reads only the locked shards and those Molmo2 shards, none may change meanwhile, A9's other inputs must equal the locked run's, and any earlier rerun summary is deleted first.
+  - The renders went into place before the twin check. They now go into place only when A4's six twins are equal, a rerun checks again, and every step that reads them needs the passing record.
+  - The runbook said that skipping a model at Stage B changes no other result. It can (p = 1 raises the others' Holm p). The runbook now asks for all five panel models at Stage B.
+- **Smaller points:** a `--not_complete` deadline rule (a complete set cannot be named); equivalence records also tied to dtype, tolerance, number of items and the cluster pins; record lists in either order with # notes; the analysis checks A10's own code pins; two BOS tokens stop the equivalence and pixel steps; summaries name inputs by repository path.
+- **Left as is:** the generic runner's own command line still scores any folder. No A10 job calls it, and the analysis reads only rows carrying A10's design hash, which its rows lack.
+- **Design block:** three analysis pins added (A4's pre-run check and the A4 and A9 pre-run records), with the `not_complete` and `molmo2.rerun` rules and the wider device rule. Hash `f7bd7bca`.
+- **Tests:** `tests/test_a10.py` 66 passed; full suite 1315 passed, 28 skipped (single-threaded, 15 min beside another job). The tests that describe the draft before the freeze now check what holds at each stage, so the freeze needs no test rewrites.
+- **Next:** from 23 December, with the author's login, Phase 1 of the runbook. NEEDS_INPUT 25 is still open.
+
+## Hand-off, 2026-12-13 (late night): A10's tables for the ICML draft
+
+- **`research/paper/icml2027/make_a10_tables.py`** (`65b8c83a`, `af3f631f`) writes `latex/tables_a10.tex`, which `main.tex` inputs; `appendix.tex` places `\AtenAppendix` before "The Eight Coded Studies"; `build.sh` runs it.
+  - Until A10's summaries exist, `\AtenAppendix` is empty. The PDF built from the old and the new sources is byte-identical with a fixed `SOURCE_DATE_EPOCH`.
+  - With summaries, it adds one table per summary, following PLAN 9.2: Stage A, Stage B, Molmo2's rule reading, prototypes with per-emotion counts and the classifier row, the classifier on the renders, wording, and the cross-model correlations.
+  - It refuses a summary not made on A10's frozen design, and any summary while the draft pins no A10 code.
+- **Checked:** every key it reads against what `scripts/a10_analyse.py` writes; caption facts against the design block (counts, LibreFace's version, the wordings) and A4's preregistration ("Molmo2 fails G2 to G4").
+  - The full appendix, built from test numbers, compiled in a scratch copy with no errors and no overfull boxes; the pages were checked by eye.
+  - One bug found: the draft's p format prints p below 0.000005 as "0.". A10.6's binomial p can be near 1e-41, so A10's tables use their own format (<10^-5). No locked table has such a value.
+- **Tests:** `tests/test_a10_tables.py`, 6 passed.
+- **January:** once A10's code supplement files are known, add them to `make_code_supplement.py`'s allowlist (runbook Phase 4).
+
+## Hand-off, 2026-12-13 (night): the A10 code audit, answered
+
+- **Audit:** an independent, read-only audit of the A10 code found three bugs, five risks and four tests that passed for the wrong reason. Every finding held when checked against the code. All were fixed before any A10 output: commit `5038e452`, DECISIONS row 111, and the draft's section "Settled after the code audit".
+- **The bugs:**
+  - A3-clip steps without A3's cv2 4.11 overlay and decoder preflight;
+  - a pin on the Snoek archive that the cluster sync leaves out;
+  - an A10.7 analysis that did not require complete output.
+- **The main changes:**
+  - Equivalence records are kept per device, outside the block, and `check_scoring` enforces weights, transformers, torch, the CPU route and the device's records.
+  - Holm families are fixed in advance (p = 1 for a member that does not finish).
+  - A4's Stage B covers only the sets A10 analyses (64,552 cells a model, not 78,096).
+  - A10.1 can no longer pass vacuously.
+  - The generic runner gives no second BOS token (Gemma, Pixtral).
+  - The A10.6 manifest is pinned and its renders are checked against A4's twins.
+- **Tests:** `tests/test_a10.py` 52 passed; `tests/test_cuealign_runner.py` 6 passed, 1 skipped; `tests/test_reproduce.py` passed. Design block hash `ba427da7`. The sync list now has 59 files.
+- **Runbook** revised to match (`54528c79`). Cluster records now go under `research/reproduction/` and into `scripts/reproduce.py`.
+- **The Mac's free disk fell to 2.2 GiB** while other sessions' jobs pushed swap to 7 GB. Nothing large was written here, and only small test files were run.
+- **Next:** a second read of the fixes by the same auditor (under way); then, from 23 December with the author's login, Phase 1 of the runbook. NEEDS_INPUT 25 is still open.
+
+## Hand-off, 2026-12-13 (evening): A10 goes ahead, freeze work on the Mac
+
+- **The author's go-ahead:** "please proceed with all jobs required to make this a paper likely to be accepted by icml", in reply to the question on option (a) of NEEDS_INPUT 21. Recorded in DECISIONS row 110; item 21 resolved.
+- **Still the author's (NEEDS_INPUT 25):** which project's GPU jobs go first from 10 to 19 January, and whether this project may use `intr`.
+- **Done on the Mac, nothing on the cluster:**
+  - Design block in `research/PREREG_A10_DRAFT.md`, read by `scripts/a10_design.py`. It pins every frozen file A10 reuses; its open fields (weight hashes, environments, V2 inputs, the classifier's hash, the equivalence record) can only be filled from cluster records.
+  - `scripts/a10_run.py` (equivalence, pixel check, prototype manifest and renders, Stage A, Stage B, wording, prototypes, classifier), `scripts/a10_analyse.py` (A10.1 consistency and rule reading, Stage A, Stage B, wording, prototypes, classifier, A10.3), `scripts/a10_fetch.py`, `slurm_jobs/a10_{cpu,gpu,download}.sh` (no account written in any).
+  - `tests/test_a10.py`: 30 tests. Each scoring step refuses before the freeze. Stage A cells equal A3's for the same scores. The panel's Stage A analysis rebuilds the locked A3 summary from the locked cells (a binomial p differs in its 14th digit between scipy builds; all else exact).
+  - Settled before any output: LibreFace 0.2.0's expression model (eight AffectNet classes; neutral and contempt into "other") is A10.7's classifier, read as the softmax of the scores before its final sigmoid; no prototype AU is dropped; Stage B leaves out A4's blind readouts; A10.4 is outside this freeze.
+  - `research/A10_RUNBOOK.md`: the cluster steps from 23 December, with their checks and stop rules.
+- **Under way:** an independent audit of the A10 code (freeze checklist step 6, first round). Answered the same night (section above).
+- **Next:** answer the audit; then, from 23 December with the author's login, Phase 1 of the runbook.
+
+## Hand-off, 2026-12-13 (later): the review response
+
+- **The author asked** whether the improvements had been carried out, not only prepared. The answer, item by item, is PLAN.md Section 9; the internal review and the response are Section 9.1.
+- **Internal review of the draft:** 3, weak reject (soundness 2, presentation 2, significance 2, originality 3). Its main ask, Stage 3 with a prototype positive control on eight or more models plus non-VLM anchors, needs the cluster. Everything else it raised was answered in text or from existing data.
+- **New exploratory analyses, each defined in DECISIONS before it ran:** E6 and E7 (row 108); E8 to E11 (row 109), with outputs pinned in `scripts/reproduce.py` and a registry section. Plain reading of all eleven in the appendix.
+- **Paper revision** (`15c27f71` to `42741820`): 25 references verified on primary sources and added; new generated tables (natural clips on both inputs with the residualised Stage 2 score, E8, E11, the subset sensitivities, the eight coded studies); Fig. 2b without the "equal" line; Fig. 1 corrected; abstract, introduction, related work, Sections 3 to 6 and the appendix revised. Main text now ends at the foot of page 8.
+- **Errors found and fixed in the text:** Fig. 1's delta range and lambda_min values; an appendix sentence that said the crop ordering changes metric by metric (four of five metrics favour Gemma 4 on the crop); a Stage 2 readout sentence that did not match the loader (a clip enters if any answer named an option).
+- **Code supplement:** carries E1 to E11 and the compute account; 56 files; clean-folder tests 47 passed, 7 skipped.
+- **A10 draft:** adds A10.5 (wording), A10.6 (prototype positive control), A10.7 (a facial-expression classifier anchor) and the natural-item measures for A10.3. Not frozen; waits on NEEDS_INPUT 21.
+- **NEEDS_INPUT:** 21 (options now include A10.6 and A10.7), 24 (page count, AI statement, two references to check by eye: the Tsangko byline, and MIME and Used Is Not READ read at abstract level).
+- **The Mac's free disk is 6.8 GiB, under the 8 GB floor.** Nothing large was downloaded this session.
+- **Next:** the author's answers to items 20 to 24; the cluster (CPU from 23 December, GPUs from 10 January).
+
+## Hand-off, 2026-12-13: an ICML 2027 track
+
+- **The author's instruction (2026-12-13):** make the study ready for submission, with ICML or NeurIPS in mind. Review the advice from another chat, improve on it, plan, and carry the plan out. Keep git up to date as `eddiebullock` with frequent commits.
+- **Branch `icml2027`**, cut from `p1-pipeline` at `96cec9e`. PR #136 (`p1-pipeline` into `main`) is still open and unchanged.
+- **The plan:** `research/paper/icml2027/PLAN.md`.
+  - Section 1 checks the pasted advice against the repository.
+  - Three changes from that advice: there is no frame-order null, there is no closed frontier model, and Molmo2 goes through the randomised-cue test.
+  - Recommended venue: ICML 2027 (abstract 14 January, paper 22 January, AoE), contribution type "Datasets, Evaluations and Benchmarks". Nature Human Behaviour can only follow the ICML answer, since parallel submission is barred.
+- **Records:**
+  - DECISIONS 2026-12-13, two entries: the track (row 106), and five exploratory analyses, E1 to E5 (row 107). The analyses were defined before any of them ran.
+  - NEEDS_INPUT items 20 to 23: venue and logistics; A10 (Molmo2 through A4 and A9, and a model panel); example renders in figures; a closed model.
+- **Nothing frozen changes.** No new model output exists. A10 is a draft and stays one until the author answers item 21.
+- **Next steps, in order:**
+  1. Run E1 to E5 on the Mac, with tests. Done (9f162b3, de9de88); plain reading in `research/paper/icml2027/EXPLORATORY_RESULTS.md`.
+  2. Build the ICML LaTeX draft. Done as a draft (6279f44): `research/paper/icml2027/latex/`, built by `build.sh`, main text ends on page 6 of 8. Every number checked against the registry; the figure and appendix tables are generated from locked outputs; citations recorded in `CITATIONS.md`. Author items in NEEDS_INPUT 24.
+  3. Draft A10's preregistration and its generic runner. Done: `research/PREREG_A10_DRAFT.md` (not frozen; waits on NEEDS_INPUT 21) and `cuealign/hf_runner.py`, tested on known logits and on a tiny checkpoint.
+  4. Package the toolkit. Done: `cuealign/`, with tests against the locked results (A3 exact; A4 point estimates; all ten decisions; spectra; opt-in, A4's inference to the bit).
+  5. Build the anonymised code supplement (plan item T7). Done: `research/paper/icml2027/make_code_supplement.py`; rebuild it on the submission commit.
+  6. Fixed on the way: the reproduction inventory now lists E1 to E5 as hash records (its test had failed since they were committed).
+  7. Still to do: recheck ICML's submission-process page on or after 15 December; then everything else waits on the author (NEEDS_INPUT 20 to 24) or on the cluster.
+- **PR #138** (`icml2027` into `main`) is open and carries this work.
+- **Cluster:** off until 23 December 00:00 UTC, with GPU nodes reserved until 10 January. Nothing of this project is queued.
+
+## Hand-off, 2026-11-24
+
+- **PR #135 is merged into `main`.** On your instruction I ran the merge, as `eddiebullock`, on 2026-11-23 at 13:16 (`773ddf0`, a true merge commit). The entry of 2026-11-23 below, which says it is open, is superseded.
+- **The cluster connection ended at 07:02 on 2026-11-24.** The watcher on job 41575304 (the 8B check) stopped on the lost connection, as designed. At its last check the job was still pending; its state since then is unknown. Nothing else of this project is queued or running. When you log in again, I check the job and restart the watcher. Under item 19's option (a), nothing follows from the check in this paper.
+- **Two Word documents for collaborators**, in `reports/`, built by `reports/build_collaborator_docs.js`:
+  - `VLM_face_cues_results_summary.docx`: the headline, a results table, one section per finding with Figures 1 to 6, what it means, the limits, where the paper stands and four questions to discuss.
+  - `VLM_face_cues_how_the_study_worked.docx`: the design, each test with its rule, the gates, the safeguards, a timeline and a glossary, in plain language.
+  - Every number is copied from the locked text, and the paper's wording rules are kept. Both files pass the Word schema check. Only their first pages could be previewed here, because LibreOffice is not installed.
+- **A reading copy of the paper** (title to references, with the figures) was built from `main` at `773ddf0` on 2026-11-23 and published as a private page for the author. It is not part of the repository.
+- **Submission check (2026-11-24).** The study is finished for this paper. The paper is not yet ready to submit:
+  - Author items: NEEDS_INPUT 9 (code DOI, preregistration record, authors, ethics confirmation, RMET) and 17 (review, title, noise ceiling). The end matter (author contributions, competing interests, acknowledgements, funding) is not written yet.
+  - Agent items, waiting on your go-ahead: build the reference list (four venues to confirm; nine cited sources were read below partial level, two of them, [65] and [66], behind an Introduction sentence); check Methods (6,884 words) and the Figure 1 legend against the journal's limits; relabel Figure 1, which still prints route identifiers; rerun the clean-checkout test on the submission commit.
+  - The presubmission enquiry needs only the title, the author's details, a sentence on fit and the co-authors' agreement.
 
 ## Hand-off, 2026-11-23
 

@@ -1,0 +1,171 @@
+"""The ICML draft's A10 tables (research/paper/icml2027/make_a10_tables.py).
+
+No A10 output exists, so the summaries here are built with A10's own analysis functions on
+made-up numbers, which keeps the tables' keys in step with what the analysis writes. Nothing is
+compiled; the checks are on the LaTeX text.
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+for p in (ROOT, ROOT / "src", ROOT / "research" / "scripts", ROOT / "research" / "paper" / "icml2027"):
+    sys.path.insert(0, str(p))
+
+import make_a10_tables as mat  # noqa: E402
+from scripts import a10_analyse as aa  # noqa: E402
+from scripts import a10_design as a10  # noqa: E402
+
+OK = {"stage_a": True, "v1_detector": True, "v2_image_dependence": True, "v3_config_carries": True, "v4_domain": True}
+
+
+def entry(p_cue, cfa, ci, r_s=0.9, p_signal=0.001):
+    return {"p_signal": p_signal, "lost_ok": True, "residual": {"p_cue": p_cue, "cfa": cfa, "ci": list(ci), "r_s": r_s}}
+
+
+def summaries():
+    stage_b = {"qwen3vl_2b": entry(0.001, 0.41, (0.33, 0.47)), "gemma4_e2b": entry(0.2, 0.05, (-0.1, 0.12)),
+               "pixtral_12b": entry(0.001, 0.35, (0.05, 0.25))}
+    aa.apply_a10_rule(stage_b, {m: dict(OK) for m in stage_b}, "residual")
+    locked = {"gemma4": dict(entry(0.001, 0.39, (0.37, 0.40)), gates=dict(OK, g2_g4=True)),
+              "qwen3vl": dict(entry(0.01, 0.26, (0.22, 0.30)), gates=dict(OK, g2_g4=True)),
+              "molmo2": dict(entry(0.03, 0.20, (0.10, 0.28)), gates=dict(OK, g2_g4=False))}
+    for e in locked.values():
+        e["gates"].pop("stage_a")
+    molmo = aa.rule_reading(locked, "molmo2", "residual")
+    import pandas as pd
+
+    manifest = pd.read_csv(ROOT / "results/a10/prototypes/manifest.csv").to_dict("records")
+    from scripts import a4_design as d
+
+    options = list(d.OPTIONS["basic"])
+    P = {}
+    for r in manifest:
+        p = np.full(len(options), 0.1)
+        p[options.index(r["target"])] = 0.4
+        P[r["stim_id"]] = p
+    readings = {m: aa.prototype_reading(P, manifest) for m in ("gemma4", "qwen3vl_2b")}
+    adjusted = aa.holm_fixed({m: readings[m]["p_binomial"] for m in readings}, (*a10.LOCKED_MODELS, *a10.PANEL_MODELS))
+    for m, e in readings.items():
+        e["p_holm"] = adjusted[m]
+        e["reads_prototypes"] = e["p_holm"] < 0.05 and e["emotions_read"] >= 4
+    classifier = dict(aa.prototype_reading(P, manifest), note="an anchor, outside the Holm family; its p is unadjusted")
+    table = {f"m{i}": {k: float(i * (j + 1)) for j, k in enumerate(a10.CROSS_MODEL["answer_measures"])} for i in range(8)}
+    for i, row in enumerate(table.values()):
+        row.update(basic_WC_residual_cea=0.1 * i, basic_EA_residual_cea=0.2 - 0.01 * i)
+    correlations = {ds: {m: aa.across_models(table, m, f"{ds}_residual_cea", 200, 1) for m in a10.CROSS_MODEL["answer_measures"]}
+                    for ds in a10.CROSS_MODEL["cea"]}
+    a3_entry = {"accuracy_real": 0.41, "accuracy_mismatch": 0.12, "delta_real_minus_mismatch": 0.29,
+                "delta_ci_actor_bootstrap": [0.22, 0.35], "p_delta_holm": 0.0005, "stage_a_pass": True}
+    est = {"cfa": 0.31, "ci": [0.25, 0.36], "r_s": 0.8, "p_cue": 0.001}
+    return {
+        "stage_a": {"models": {"qwen3vl_2b": a3_entry, "gemma4_e2b": dict(a3_entry, stage_a_pass=False)},
+                    "not_complete": ["qwen3vl_4b", "pixtral_12b", "internvl35_8b"]},
+        "stage_b_a4": {"datasets": {"basic_WC": stage_b}, "not_complete": ["qwen3vl_4b", "internvl35_8b"]},
+        "molmo2_a4": {"consistency": {"pass": True, "n_differences": 0},
+                      "molmo2": {"basic_WC": {"decision": "Descriptive", "rule_reading_descriptive": molmo}}},
+        "molmo2_a9": {"consistency": {"pass": False, "n_differences": 3}},
+        "prototypes": {"models": readings, "classifier": classifier},
+        "classifier": {"datasets": {"basic_WC": {"soft": {"residual": est}, "hard": {"residual": est}, "share_lost": 0.01}}},
+        "wording": {"wordings": {w: {"gemma4": {"delta": 0.2, "ci": [0.1, 0.3], "p_sign_flip": 0.001, "p_holm": 0.003,
+                                                 "face_dependent": True, "locked_a3": {"delta": 0.216, "face_dependent": True}}}
+                                 for w in ("W1", "W2")}, "robust_to_wording": None},
+        "cross_model": {"correlations": correlations},
+    }
+
+
+def test_no_summary_gives_an_empty_appendix_and_the_committed_file():
+    text = mat.render({})
+    assert text.endswith("\\newcommand{\\AtenAppendix}{%\n}\n") and "\\section" not in text
+    assert mat.load() == {}  # no A10 output exists before the freeze
+    assert (ROOT / "research/paper/icml2027/latex/tables_a10.tex").read_text(encoding="utf-8") == text
+
+
+def test_a_summary_must_carry_the_design_and_a10_must_be_frozen(tmp_path, monkeypatch):
+    (tmp_path / "stage_a.json").write_text(json.dumps({"design_sha256": "0" * 64}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="was not made on A10's design"):
+        mat.load(tmp_path)
+    (tmp_path / "stage_a.json").write_text(json.dumps({"design_sha256": a10.design_hash(), "models": {}}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="not frozen"):
+        mat.load(tmp_path)
+    monkeypatch.setattr(a10, "code_pins", lambda *a, **k: {"scripts/a10_run.py": "x"})
+    assert set(mat.load(tmp_path)) == {"stage_a"}
+
+
+def test_every_table_is_built_from_the_analysis_own_outputs():
+    s = summaries()
+    s["prototypes"]["models"]["qwen3vl_2b"]["per_emotion"]["fear"]["identities_correct"] = 3  # an emotion not read
+    body = mat.appendix(s)
+    for label in ("app:a10", "tab:a10-stage-a", "tab:a10-stage-b", "tab:a10-molmo2", "tab:a10-prototypes",
+                  "tab:a10-classifier", "tab:a10-wording", "tab:a10-cross-model"):
+        assert f"\\label{{{label}}}" in body, label
+    assert body.count("{") == body.count("}") and not re.search(r"\bnan\b", body.lower())
+    # Stage B: the ruled decide, Holm over the five panel models, A10's own labels
+    assert "Aligned (A10)" in body and "Not aligned on these renders (A10)" in body
+    assert "Pixtral-12B & 0.001 & 0.350 (0.050, 0.250)" in body and body.count("Inconclusive (A10)") >= 1
+    assert "Qwen3-VL-4B, InternVL3.5-8B" in body  # not complete, named in the caption
+    # Stage A: a missing model is shown as such, never silently dropped
+    assert body.count("not complete by the deadline") >= 3
+    # Molmo2: the rule reading, and a failed consistency check reported as such
+    assert "the rerun differed from the locked summary in 3 values" in body
+    assert "Where a rerun did not reproduce the locked entries" in body
+    assert "& Not aligned on these renders\\" in body  # the rule reading in the draft's words
+    # prototypes: 48 of 48 here, the classifier's p unadjusted; a binomial p near 1e-41 is not printed as "0."
+    assert "48/48" in body and "(unadjusted)" in body
+    rows = [line for line in body.splitlines() if " & " in line and not line.startswith("\\caption")]
+    assert not any(re.search(r"(^|[^0-9.])0\.([^0-9]|$)", r) for r in rows)
+    bold = r"\textbf{8}"
+    assert f"Gemma 4 & 48/48 & $<10^{{-5}}$ & {' & '.join([bold] * 6)} & yes & 1.000\\\\" in body
+    # per emotion, in the design's order (anger, disgust, fear, ...): fear on 3 of 8 identities is not read
+    assert f"Qwen3-VL-2B & 48/48 & $<10^{{-5}}$ & {bold} & {bold} & 3 & {bold} & {bold} & {bold} & yes" in body
+    assert "Model & Correct & Holm $P$ & Anger & Disgust & Fear & Happy & Sadness & Surprise & Reads the prototypes" in body
+    # cross-model: eight models, so every correlation is reported
+    assert "$n=8$" in body and "10{,}000 draws" in body
+
+
+def test_what_the_analysis_leaves_undefined_shows_as_a_dash():
+    s = summaries()
+    # too few models (across_models writes rho None) and a measure with no spread (rho NaN)
+    few = {f"m{i}": {"accuracy_real": 0.1 * i, "basic_WC_residual_cea": 0.1 * i} for i in range(3)}
+    flat = {f"m{i}": {"accuracy_real": 0.5, "basic_WC_residual_cea": 0.1 * i} for i in range(8)}
+    measures = a10.CROSS_MODEL["answer_measures"]
+    s["cross_model"]["correlations"]["basic_WC"]["accuracy_real"] = aa.across_models(few, "accuracy_real", "basic_WC_residual_cea", 50, 1)
+    s["cross_model"]["correlations"]["basic_EA"]["accuracy_real"] = aa.across_models(flat, "accuracy_real", "basic_WC_residual_cea", 50, 1)
+    assert s["cross_model"]["correlations"]["basic_WC"]["accuracy_real"]["rho"] is None
+    assert np.isnan(s["cross_model"]["correlations"]["basic_EA"]["accuracy_real"]["rho"])
+    # the classifier found no face on some prototype renders, and one model has no neutral share
+    s["prototypes"]["classifier"] = {"faces_not_found": ["p1", "p2"]}
+    s["prototypes"]["models"]["gemma4"]["neutral_abstain_share"] = None
+    body = mat.appendix(s)
+    assert not re.search(r"\bnan\b", body.lower()) and "None" not in body.replace("None of the above", "")
+    assert "Accuracy, own face & -- & --\\\\" in body and len(measures) == 8
+    assert "no face found on 2 renders, so not read" in body
+    assert "Gemma 4 & 48/48" in body and body.split("Gemma 4 & 48/48")[1].split("\\\\")[0].endswith("& --")
+
+
+def test_the_captions_take_their_numbers_from_the_design():
+    body = mat.appendix(summaries())
+    n_ids, n_aus = len(a10.PROTOTYPES["identities"]), len(a10.PROTOTYPES["aus"])
+    assert (n_ids, n_aus, len(a10.LOCKED_MODELS) + len(a10.PANEL_MODELS)) == (8, 6, 8)
+    assert "of six basic emotions" in body and "on eight identities" in body and "the eight vision-language models" in body
+    assert "at least four emotions read" in body and "the identities, of eight, on which it is correct" in body
+    assert "where the emotion is read (at least five)" in body
+    assert "at least six models" in body and a10.CROSS_MODEL["min_models"] == 6
+    assert "LibreFace " + a10.CLASSIFIER["package"].split("==")[1] in body
+    assert mat.mt.tex_text(a10.WORDINGS["W2"]) in body  # the wording as frozen, escaped for LaTeX
+    assert "Measure & Basic, WC & Basic, EA\\\\" in body  # the columns are the design's datasets
+
+
+def test_the_render_names_each_summary_with_its_hash(tmp_path, monkeypatch):
+    s = summaries()
+    for part, data in s.items():
+        (tmp_path / f"{part}.json").write_text(json.dumps(dict(data, design_sha256=a10.design_hash())), encoding="utf-8")
+    monkeypatch.setattr(a10, "code_pins", lambda *a, **k: {"scripts/a10_run.py": "x"})
+    loaded = mat.load(tmp_path)
+    text = mat.render(loaded, tmp_path)
+    assert set(loaded) == set(s) and f"% A10 design sha256 {a10.design_hash()}" in text
+    assert sum(line.startswith("% ") and " sha256 " in line for line in text.splitlines()) == len(s) + 1

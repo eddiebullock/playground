@@ -749,6 +749,37 @@ PINS: Dict[str, str] = {
         "7714672e89b509ec34049dbb7948dbeea4f145249fba2de7c414487ff020092c",
     "research/reproduction/a8/qwen3vl_32b/vision_gates_qwen3vl.json":
         "e289cdfcaa4314122633e5c5babd2a3de08d1fcf40efe450c6270a91f207367b",
+    # Added 2026-12-13: ICML track, exploratory E1 to E5 (DECISIONS 2026-12-13, row 107), made by
+    # research/scripts/icml_exploratory.py; pinned from the commits that added them (9f162b3, de9de88).
+    "research/reproduction/icml_e1_fixed_first.json":
+        "0bad2b4e951734daeef19c9d9129e554931126ead75bf247786092691eaf7176",
+    "research/reproduction/icml_e2_human_accuracy.json":
+        "eab0ab268aac38dc54e43bd570594dabd9d3fbd38301e0a85c9d2ede0afcd68d",
+    "research/reproduction/icml_e3_answer_ceiling.json":
+        "d434bee424680a58747e7393a1635727243a9ec8e4da5b51c9eb867f572c730f",
+    "research/reproduction/icml_e4_answer_metrics.json":
+        "f6eb02e4190e0eda2885755e3e10b8fef102ae9a5847dceb33c24e6c6b14d309",
+    "research/reproduction/icml_e5_rotation_cea.json":
+        "150c47b61b7e9b4a05ed1a5675febdb1173d856f5ce014bb192394a5431dfa52",
+    # Added 2026-12-13: exploratory E6 and E7 (DECISIONS 2026-12-13, row 108), made by
+    # research/scripts/icml_exploratory_e6_e7.py.
+    "research/reproduction/icml_e6_frame_order.json":
+        "b26ce4c92989700f0c5547a0d07b1ce5e297b4fa5e487ea4fd00b39a11e0da3d",
+    "research/reproduction/icml_e7_face_swap_sensitivity.json":
+        "c6592c07cd0983fe3044b9d6557592957063e099ac12b2adfd4a0c0d832eda79",
+    # Added 2026-12-13: compute accounting for the ICML version, by research/scripts/icml_compute.py from the
+    # mechanics fields (seconds, forwards) of the locked cells; no score is read.
+    "research/reproduction/icml_compute.json":
+        "5d0ebb3e2c7f4b85e3a6c4ca001d074dab1b726e98ba003fcad9d008d58f01dd",
+    # Added 2026-12-13: exploratory E8 to E11 (DECISIONS 2026-12-13, row 109), by research/scripts/icml_exploratory_e8_e11.py.
+    "research/reproduction/icml_e8_bound_sensitivity.json":
+        "dfee2ff12f49b2a8611fe2c37f611f7fb6ab7abfeabb73f921a8b4dfe4036f1e",
+    "research/reproduction/icml_e9_stage2_spectrum.json":
+        "f5956bf13bde8ede17ec7d836ffaeb4c5be23395895b9be63b8b7388347ef890",
+    "research/reproduction/icml_e10_stage2_residual.json":
+        "014276074e58b72770e1255a702af389a1abddc0aaffbf454f3e4055ce8c0515",
+    "research/reproduction/icml_e11_cea_anchors.json":
+        "2c44c9231e710cc17998b5d48f0b4ba890f306c86936e89887d135804662c680",
 }
 
 R = "research/reproduction/"
@@ -813,6 +844,28 @@ A7_RECORDS = [R + f for f in ("a7_pull_manifest.json", "a7_prerun.json", "a7_inp
 # A9, locked 2026-11-14: the same four records, made by post_phase3.py from 24 shard files kept on the cluster.
 A9_RECORDS = [R + f for f in ("a9_pull_manifest.json", "a9_prerun.json", "a9_run_note.json")] + [
     "results/a9/summary.json"]
+
+# ICML track, 2026-12-13: exploratory E1 to E5, defined in DECISIONS before they ran (row 107), made by
+# research/scripts/icml_exploratory.py from A1's rotation files, A3's cells and A4's and A9's shards, which stay
+# off git, and from committed locked summaries.
+ICML_EXPLORATORY = [R + f for f in (
+    "icml_e1_fixed_first.json",
+    "icml_e2_human_accuracy.json",
+    "icml_e3_answer_ceiling.json",
+    "icml_e4_answer_metrics.json",
+    "icml_e5_rotation_cea.json",
+    # E6 and E7, defined in DECISIONS row 108, by research/scripts/icml_exploratory_e6_e7.py from A2's cells
+    # and A1's and A3's files.
+    "icml_e6_frame_order.json",
+    "icml_e7_face_swap_sensitivity.json",
+    # Compute accounting (mechanics only), by research/scripts/icml_compute.py.
+    "icml_compute.json",
+    # Exploratory E8 to E11 (row 109), by research/scripts/icml_exploratory_e8_e11.py.
+    "icml_e8_bound_sensitivity.json",
+    "icml_e9_stage2_spectrum.json",
+    "icml_e10_stage2_residual.json",
+    "icml_e11_cea_anchors.json",
+)]
 
 # A8, ended for this paper after Phase A on 2026-11-23 (DECISIONS 2026-11-23, row 105): the single pull's manifest and every
 # file it copied (A3 summary and provenance, delivery, ladder, gate files without a verdict, launcher records, the final
@@ -904,6 +957,10 @@ HASH_STEPS: List[Step] = [
          _hash_outs(A9_RECORDS, "A9 locked 2026-11-14 by post_phase3.py (pull, frozen pre-run check, single "
                                 "frozen analysis) from shard files kept on the cluster; verified by hash, cannot be "
                                 "rerun from public inputs")),
+    Step("hash_icml_exploratory", None, minutes=0.0, outputs=
+         _hash_outs(ICML_EXPLORATORY, "ICML track exploratory E1 to E11 and compute accounting (2026-12-13) by research/scripts/icml_exploratory.py "
+                                      "research/scripts/icml_exploratory_e6_e7.py, research/scripts/icml_exploratory_e8_e11.py and research/scripts/icml_compute.py from locked model outputs kept off "
+                                      "git; verified by hash, rebuild with those scripts where those files are present")),
     Step("hash_cluster_checks", None, minutes=0.0, outputs=
          _hash_outs(CLUSTER_CHECKS, "cluster checks on videos, AU frames, model forwards or the cluster tree; "
                                     "verified by hash, cannot be rerun from public inputs")),
