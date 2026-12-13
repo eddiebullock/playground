@@ -4,6 +4,18 @@ Single source of truth for the paper-v2 agent. Update after every meaningful ste
 
 **Updated:** 2026-12-13 Australia/Sydney
 
+## Hand-off, 2026-12-13 (late night): A10's tables for the ICML draft
+
+- **`research/paper/icml2027/make_a10_tables.py`** (`65b8c83a`, `af3f631f`) writes `latex/tables_a10.tex`, which `main.tex` inputs; `appendix.tex` places `\AtenAppendix` before "The Eight Coded Studies"; `build.sh` runs it.
+  - Until A10's summaries exist, `\AtenAppendix` is empty. The PDF built from the old and the new sources is byte-identical with a fixed `SOURCE_DATE_EPOCH`.
+  - With summaries, it adds one table per summary, following PLAN 9.2: Stage A, Stage B, Molmo2's rule reading, prototypes with per-emotion counts and the classifier row, the classifier on the renders, wording, and the cross-model correlations.
+  - It refuses a summary not made on A10's frozen design, and any summary while the draft pins no A10 code.
+- **Checked:** every key it reads against what `scripts/a10_analyse.py` writes; caption facts against the design block (counts, LibreFace's version, the wordings) and A4's preregistration ("Molmo2 fails G2 to G4").
+  - The full appendix, built from test numbers, compiled in a scratch copy with no errors and no overfull boxes; the pages were checked by eye.
+  - One bug found: the draft's p format prints p below 0.000005 as "0.". A10.6's binomial p can be near 1e-41, so A10's tables use their own format (<10^-5). No locked table has such a value.
+- **Tests:** `tests/test_a10_tables.py`, 6 passed.
+- **January:** once A10's code supplement files are known, add them to `make_code_supplement.py`'s allowlist (runbook Phase 4).
+
 ## Hand-off, 2026-12-13 (night): the A10 code audit, answered
 
 - **Audit:** an independent, read-only audit of the A10 code found three bugs, five risks and four tests that passed for the wrong reason. Every finding held when checked against the code. All were fixed before any A10 output: commit `5038e452`, DECISIONS row 111, and the draft's section "Settled after the code audit".
