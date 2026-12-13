@@ -4,6 +4,25 @@ Single source of truth for the paper-v2 agent. Update after every meaningful ste
 
 **Updated:** 2026-12-13 Australia/Sydney
 
+## Hand-off, 2026-12-13 (night): the A10 code audit, answered
+
+- **Audit:** an independent, read-only audit of the A10 code found three bugs, five risks and four tests that passed for the wrong reason. Every finding held when checked against the code. All were fixed before any A10 output: commit `5038e452`, DECISIONS row 111, and the draft's section "Settled after the code audit".
+- **The bugs:**
+  - A3-clip steps without A3's cv2 4.11 overlay and decoder preflight;
+  - a pin on the Snoek archive that the cluster sync leaves out;
+  - an A10.7 analysis that did not require complete output.
+- **The main changes:**
+  - Equivalence records are kept per device, outside the block, and `check_scoring` enforces weights, transformers, torch, the CPU route and the device's records.
+  - Holm families are fixed in advance (p = 1 for a member that does not finish).
+  - A4's Stage B covers only the sets A10 analyses (64,552 cells a model, not 78,096).
+  - A10.1 can no longer pass vacuously.
+  - The generic runner gives no second BOS token (Gemma, Pixtral).
+  - The A10.6 manifest is pinned and its renders are checked against A4's twins.
+- **Tests:** `tests/test_a10.py` 52 passed; `tests/test_cuealign_runner.py` 6 passed, 1 skipped; `tests/test_reproduce.py` passed. Design block hash `ba427da7`. The sync list now has 59 files.
+- **Runbook** revised to match (`54528c79`). Cluster records now go under `research/reproduction/` and into `scripts/reproduce.py`.
+- **The Mac's free disk fell to 2.2 GiB** while other sessions' jobs pushed swap to 7 GB. Nothing large was written here, and only small test files were run.
+- **Next:** a second read of the fixes by the same auditor (under way); then, from 23 December with the author's login, Phase 1 of the runbook. NEEDS_INPUT 25 is still open.
+
 ## Hand-off, 2026-12-13 (evening): A10 goes ahead, freeze work on the Mac
 
 - **The author's go-ahead:** "please proceed with all jobs required to make this a paper likely to be accepted by icml", in reply to the question on option (a) of NEEDS_INPUT 21. Recorded in DECISIONS row 110; item 21 resolved.
@@ -14,7 +33,7 @@ Single source of truth for the paper-v2 agent. Update after every meaningful ste
   - `tests/test_a10.py`: 30 tests. Each scoring step refuses before the freeze. Stage A cells equal A3's for the same scores. The panel's Stage A analysis rebuilds the locked A3 summary from the locked cells (a binomial p differs in its 14th digit between scipy builds; all else exact).
   - Settled before any output: LibreFace 0.2.0's expression model (eight AffectNet classes; neutral and contempt into "other") is A10.7's classifier, read as the softmax of the scores before its final sigmoid; no prototype AU is dropped; Stage B leaves out A4's blind readouts; A10.4 is outside this freeze.
   - `research/A10_RUNBOOK.md`: the cluster steps from 23 December, with their checks and stop rules.
-- **Under way:** an independent audit of the A10 code (freeze checklist step 6, first round).
+- **Under way:** an independent audit of the A10 code (freeze checklist step 6, first round). Answered the same night (section above).
 - **Next:** answer the audit; then, from 23 December with the author's login, Phase 1 of the runbook.
 
 ## Hand-off, 2026-12-13 (later): the review response
