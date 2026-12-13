@@ -69,6 +69,38 @@ def test_unique_argmax_and_softmax():
     assert p.sum() == pytest.approx(1.0) and p[0] > p[1] > p[2]
 
 
+def test_a_template_that_starts_with_bos_gets_no_second_one():
+    """transformers' rule when a processor tokenizes its own template (processing_utils.py,
+    apply_chat_template, tokenize=True), which the study's Gemma 4 adapter uses. A10 audit, 2026-12-13."""
+    bos = SimpleNamespace(bos_token="<bos>")
+    assert hf_runner.special_token_kwargs(bos, "<bos><start_of_turn>user\n") == {"add_special_tokens": False}
+    assert hf_runner.special_token_kwargs(bos, "<|im_start|>user\n") == {}
+    assert hf_runner.special_token_kwargs(SimpleNamespace(bos_token=None), "<bos>user") == {}
+    assert hf_runner.special_token_kwargs(SimpleNamespace(), "<s>[INST]") == {}
+
+
+def test_encode_hands_the_rule_to_the_processor():
+    seen = {}
+
+    class Processor:
+        def apply_chat_template(self, messages, add_generation_prompt, tokenize):
+            assert add_generation_prompt and not tokenize
+            return "<s>[INST][IMG]hi[/INST]"
+
+        def __call__(self, text, images, return_tensors, **kwargs):
+            seen.update(kwargs, text=text)
+            return {"input_ids": torch.tensor([[1, 5, 6]])}
+
+    h = hf_runner.Handle(Model(), Processor(), SimpleNamespace(bos_token="<s>"), "cpu", torch.float32, [])
+    inputs = hf_runner.encode(h, None, "hi")
+    assert seen == {"add_special_tokens": False, "text": ["<s>[INST][IMG]hi[/INST]"]}
+    assert inputs["input_ids"].tolist() == [[1, 5, 6]]
+    seen.clear()
+    h = hf_runner.Handle(Model(), Processor(), SimpleNamespace(bos_token="<bos>"), "cpu", torch.float32, [])
+    hf_runner.encode(h, None, "hi")
+    assert "add_special_tokens" not in seen
+
+
 def test_loader_refuses_repository_code(tmp_path):
     (tmp_path / "modeling_custom.py").write_text("raise SystemExit('should never run')\n")
     with pytest.raises(RuntimeError):

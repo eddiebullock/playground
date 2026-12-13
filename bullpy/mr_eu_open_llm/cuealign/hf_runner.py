@@ -102,8 +102,18 @@ def chat_text(processor: Any, prompt: str) -> str:
     return processor.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
 
 
+def special_token_kwargs(tokenizer: Any, text: str) -> Dict[str, Any]:
+    """transformers' own rule when a processor tokenizes its chat template (processing_utils,
+    apply_chat_template with tokenize=True): a template that already starts with the BOS token gets
+    no second one. Without it, Gemma's and Pixtral's inputs would start with two."""
+    bos = getattr(tokenizer, "bos_token", None)
+    return {"add_special_tokens": False} if bos and text.startswith(bos) else {}
+
+
 def encode(handle: Handle, image: Any, prompt: str) -> Dict[str, Any]:
-    raw = handle.processor(text=[chat_text(handle.processor, prompt)], images=[image], return_tensors="pt")
+    text = chat_text(handle.processor, prompt)
+    raw = handle.processor(text=[text], images=[image], return_tensors="pt",
+                           **special_token_kwargs(handle.tokenizer, text))
     inputs = {}
     for key, value in dict(raw).items():
         if not hasattr(value, "to"):

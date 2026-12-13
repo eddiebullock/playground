@@ -7,19 +7,23 @@ the study's own adapters (scripts/run_stimulus_interventions.load_handle). Cells
 renders and options come from the frozen A3, A4 and A9 code, imported and never edited.
 
 Before the freeze, only steps that score no A10 cell may run:
-  equivalence  the generic runner on the first 12 A3 items of a locked model, against its locked cells
-  pixels       does strip_pixels run on a panel architecture? (one noise image, no stimulus)
-  manifest     the A10.6 prototype manifest (no model)
-  render       the A10.6 prototype renders, into one tar (CPU, no model)
-After it (each refuses unless --a10_frozen is given and scripts/a10_design.check_frozen passes):
+  equivalence  the generic runner on the first 12 A3 items of a locked model (the study's own copy),
+               against its locked cells; one record per model and device, in
+               research/reproduction/a10_equivalence (also usable after the freeze, for the GPU)
+  pixels       does strip_pixels run, and move the scores, on a panel architecture? (one noise image)
+  manifest     the A10.6 prototype manifest (no model); made once and pinned, later runs only compare
+  render       the A10.6 prototype renders, into one tar (CPU, no model), with A4's twins compared
+After it (each refuses unless --a10_frozen is given and scripts/a10_design.check_frozen passes;
+a panel model's step also refuses unless a10_design.check_scoring passes for it on this device):
   stage_a      A3's design on a panel model
-  stage_b      A4's or A9's manifest on a panel model that passed Stage A
+  stage_b      A4's or A9's manifest, in the block's sets, on a panel model
   wording      A10.5: A3 on a locked model under wording W1 or W2
   prototypes   A10.6: the prototype renders on a locked or panel model
   classifier   A10.7: LibreFace's expression model on the renders
 
-Every scored cell carries the A10 design hash and its model. Runs resume, and a shard is chosen
-by hashing the item or stimulus id, so a failed shard is rerun alone.
+Steps that read A3's clips (equivalence, stage_a, wording) refuse unless cv2 is 4.11, as for A3.
+Every scored cell carries the A10 design hash, its model, device and dtype. Runs resume, and a
+shard is chosen by hashing the item or stimulus id, so a failed shard is rerun alone.
 """
 
 from __future__ import annotations
@@ -55,6 +59,8 @@ A4_RENDERS = Path("results/a4/renders")
 A9_MANIFEST = Path("results/a9/manifest.csv")
 A9_RENDERS = Path("results/a9/renders")
 MODELS_DIR_ENV = "A10_MODELS_DIR"  # the folder that holds one subfolder per panel model
+DECODER_PREFIX = "4.11."  # A3's clips are read with cv2 4.11 (Amendment A1.1); 4.13 returns junk frames
+RENDER_RECORD = Path("research/reproduction/a10_renders.json")
 
 
 # --------------------------------------------------------------------------
@@ -93,16 +99,40 @@ def panel_folder(model: str, models_dir: Optional[Path] = None) -> Path:
     return Path(base) / model
 
 
-def load_panel(model: str, dtype: str, device: Optional[str], *, check_weights: bool, models_dir: Optional[Path] = None):
-    """The generic runner's handle for a panel model, with its weights checked against the block."""
+def load_panel(model: str, dtype: str, device: Optional[str], *, scoring: bool, models_dir: Optional[Path] = None):
+    """The generic runner's handle for a panel model. For scoring, a10.check_scoring refuses unless
+    the weights, transformers and torch are the pinned ones and the device is qualified for it."""
     from cuealign import hf_runner
 
     handle = hf_runner.load(panel_folder(model, models_dir), dtype=dtype, device=device)
-    digest = folder_digest(handle.source["folder_sha256"])
-    handle.source["weights_sha256"] = digest
-    if check_weights and digest != a10.PANEL[model]["weights_sha256"]:
-        raise SystemExit(f"{model} weights hash to {digest}, not the pinned {a10.PANEL[model]['weights_sha256']}.")
+    handle.source["weights_sha256"] = folder_digest(handle.source["folder_sha256"])
+    if scoring:
+        a10.check_scoring(model, handle.source)
     return handle
+
+
+def require_decoder() -> None:
+    """A3's clips must be read with cv2 4.11, as A3's job does (its overlay first on PYTHONPATH)."""
+    import cv2
+
+    if not cv2.__version__.startswith(DECODER_PREFIX):
+        raise SystemExit(f"cv2 {cv2.__version__} reads A3's clips; A3 used {DECODER_PREFIX}x (Amendment A1.1). "
+                         "Put the cv2 4.11 overlay first on PYTHONPATH and run research/scripts/decoder_preflight.py.")
+
+
+def input_head(handle: Any, n: int = 4) -> List[int]:
+    """The first input ids of one encoded prompt: shows whether a model's input starts with one BOS."""
+    from cuealign import hf_runner
+    from PIL import Image
+    from scripts.prompts import build_4afc_prompt
+
+    inputs = hf_runner.encode(handle, Image.new("RGB", (64, 64)), build_4afc_prompt(["A", "B"], condition="video_only"))
+    return [int(i) for i in inputs["input_ids"][0][:n].tolist()]
+
+
+def cell_context(handle: Any, dtype: str) -> Dict[str, str]:
+    """Where a cell was scored, so that CPU and GPU cells cannot mix unseen."""
+    return {"device": a10.device_class(str(getattr(handle, "device", "unknown"))), "dtype": dtype}
 
 
 def generic_score(handle: Any, image: np.ndarray, options: Sequence[str], *, image_free: Optional[str] = None,
@@ -211,38 +241,49 @@ def run_equivalence(args: argparse.Namespace) -> Dict[str, Any]:
 
     if args.model not in a10.EQUIVALENCE["models"]:
         raise SystemExit(f"The equivalence check runs on {a10.EQUIVALENCE['models']}, not {args.model}.")
-    a10.check_pins(local=True)
+    require_decoder()
+    a10.check_pins(cluster=True)
     items, by_id, partners, face = a3_inputs()
     chosen = items[: a10.EQUIVALENCE["n_items"]]
     locked = {a3_cell_key(r): r for r in read_cells(Path(A3_CELLS.format(m=args.model)))["rows"]}
-    if args.model_dir is None:
-        from scripts.evaluate import resolve_model_path  # the study's own copy of the locked model
+    from scripts.evaluate import resolve_model_path  # the study's own copy of the locked model, never another folder
 
-        args.model_dir = resolve_model_path(args.model)
-    handle = hf_runner.load(args.model_dir, dtype=args.dtype, device=args.device)
+    handle = hf_runner.load(resolve_model_path(args.model), dtype=args.dtype, device=args.device)
     rows = [score_a3_cell(handle, cell, face) for cell in stage_a_cells(chosen, by_id, partners)]
-    record = {"model": args.model, "device": handle.device, "dtype": args.dtype, "design_sha256": a10.design_hash(),
+    record = {"model": args.model, "device": a10.device_class(handle.device), "dtype": args.dtype,
+              "design_sha256": a10.design_hash(), "pins_sha256": a10.pins_digest(),
+              "a10_run_sha256": a10.file_sha256(ROOT / "scripts" / "a10_run.py"),
               "environment": {k: handle.source[k] for k in ("architecture", "transformers", "torch", "python")},
               "weights_sha256": folder_digest(handle.source["folder_sha256"]),
-              "runner_sha256": a10.file_sha256(ROOT / "cuealign" / "hf_runner.py"),
+              "runner_sha256": a10.file_sha256(ROOT / "cuealign" / "hf_runner.py"), "input_head": input_head(handle),
               "items": [i["trial_id"] for i in chosen], **compare_to_locked(rows, locked)}
-    out = a10.output_dir("equivalence") / f"equivalence_{args.model}_{handle.device}.json"
+    out = ROOT / a10.equivalence_record_name(args.model, handle.device)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
     print(out, "pass" if record["pass"] else "FAIL", record["max_gap_nats"])
     return record
 
 
+def v2_choice(record: Mapping[str, Any]) -> Optional[str]:
+    """strip_pixels where it runs and moves the option scores; otherwise grey where that runs and moves
+    them. None if neither does: the model cannot pass V2 and the freeze waits for an answer."""
+    for route in ("strip_pixels", "grey"):
+        entry = record.get(route, {})
+        if entry.get("runs") and (entry.get("max_change_nats") or 0.0) > 0.0:
+            return route
+    return None
+
+
 def run_pixels(args: argparse.Namespace) -> Dict[str, Any]:
     """Pre-freeze. Does strip_pixels run on this architecture? One noise image, no stimulus."""
     from scripts import a4_design as d
 
-    handle = load_panel(args.model, args.dtype, args.device, check_weights=False)
+    handle = load_panel(args.model, args.dtype, args.device, scoring=False)
     image = np.random.default_rng(a10.SEED).integers(0, 256, (768, 768, 3), dtype=np.uint8)
     options = d.rotated_options("basic", 0)
     with_image = generic_score(handle, image, options)
-    record: Dict[str, Any] = {"model": args.model, "device": handle.device, "design_sha256": a10.design_hash(),
-                              "weights_sha256": handle.source["weights_sha256"],
+    record: Dict[str, Any] = {"model": args.model, "device": a10.device_class(handle.device), "design_sha256": a10.design_hash(),
+                              "weights_sha256": handle.source["weights_sha256"], "input_head": input_head(handle),
                               "environment": {k: handle.source[k] for k in ("architecture", "transformers", "torch", "python")}}
     for route in ("strip_pixels", "grey"):
         try:
@@ -250,8 +291,8 @@ def run_pixels(args: argparse.Namespace) -> Dict[str, Any]:
             record[route] = {"runs": True, "max_change_nats": float(np.max(np.abs(np.subtract(values, with_image))))}
         except Exception as exc:  # recorded: the freeze reads it
             record[route] = {"runs": False, "error": f"{type(exc).__name__}: {exc}"[:300]}
-    record["v2_input"] = "strip_pixels" if record["strip_pixels"]["runs"] else "grey"
-    out = a10.output_dir("equivalence") / f"pixels_{args.model}_{handle.device}.json"
+    record["v2_input"] = v2_choice(record)
+    out = ROOT / a10.EQUIVALENCE["records_dir"] / f"pixels_{args.model}_{record['device']}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
     print(out, record["v2_input"])
@@ -262,17 +303,19 @@ def run_stage_a(args: argparse.Namespace) -> None:
     digest = a10.check_frozen(args.a10_frozen)
     if args.model not in a10.PANEL_MODELS:
         raise SystemExit(f"Stage A is for panel models, not {args.model}.")
+    require_decoder()
     items, by_id, partners, face = a3_inputs()
     out = a10.output_dir("stage_a") / f"cells_{args.model}_{args.shard}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     done = resume(out, a3_cell_key)
-    handle = load_panel(args.model, args.dtype, args.device, check_weights=True)
+    handle = load_panel(args.model, args.dtype, args.device, scoring=True)
+    where = cell_context(handle, args.dtype)
     started, written = time.time(), 0
     with out.open("a", encoding="utf-8") as sink:
         for cell in stage_a_cells(items, by_id, partners, args.shard, args.n_shards):
             if a3_cell_key(cell) in done:
                 continue
-            cell.update(model=args.model, design_sha256=digest)
+            cell.update(model=args.model, design_sha256=digest, **where)
             sink.write(json.dumps(score_a3_cell(handle, cell, face)) + "\n")
             sink.flush()
             written += 1
@@ -295,7 +338,8 @@ def stage_b_cells(amendment: str, manifest: Sequence[Mapping[str, Any]], shard: 
     from scripts import a4_run, a9_run
 
     planned = a4_run.planned_cells if amendment == "a4" else a9_run.planned_cells
-    for cell in planned(manifest, shard, n_shards):
+    sets = set(a10.STAGE_B["sets"][amendment])
+    for cell in planned([r for r in manifest if r["set"] in sets], shard, n_shards):
         if cell["readout"] in a10.STAGE_B["readouts"]:
             yield cell
 
@@ -338,14 +382,15 @@ def run_stage_b(args: argparse.Namespace) -> None:
     out = a10.output_dir(f"stage_b_{args.amendment}") / f"cells_{args.model}_{args.shard}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     done = resume(out, stage_b_key)
-    handle = load_panel(args.model, args.dtype, args.device, check_weights=True)
+    handle = load_panel(args.model, args.dtype, args.device, scoring=True)
     v2_input = a10.PANEL[args.model]["v2_input"]
+    where = cell_context(handle, args.dtype)
     written = 0
     with out.open("a", encoding="utf-8") as sink:
         for cell in stage_b_cells(args.amendment, manifest, args.shard, args.n_shards):
             if stage_b_key(cell) in done:
                 continue
-            cell.update(model=args.model, design_sha256=digest)
+            cell.update(model=args.model, design_sha256=digest, **where)
             sink.write(json.dumps(score_render_cell(handle, cell, store.image(cell["stim_id"]), v2_input)) + "\n")
             sink.flush()
             written += 1
@@ -386,17 +431,19 @@ def run_wording(args: argparse.Namespace) -> None:
     digest = a10.check_frozen(args.a10_frozen)
     if args.model not in a10.WORDINGS["models"]:
         raise SystemExit(f"A10.5 runs on {a10.WORDINGS['models']}, not {args.model}.")
+    require_decoder()
     items, by_id, partners, face = a3_inputs()
     out = a10.output_dir("wording") / f"cells_{args.model}_{args.wording}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     done = resume(out, a3_cell_key)
     handle = run.load_handle(args.model, args.dtype)
+    where = cell_context(handle, args.dtype)
     with wording_prompt(args.wording), out.open("a", encoding="utf-8") as sink:
         for count, item in enumerate(items):
             for cell in fiv.trial_cells(item, by_id[partners[item["trial_id"]]]):
                 if a3_cell_key(cell) in done:
                     continue
-                cell.update(model=args.model, wording=args.wording, design_sha256=digest)
+                cell.update(model=args.model, wording=args.wording, design_sha256=digest, **where)
                 sink.write(json.dumps(fiv.score_cell(handle, cell, face)) + "\n")
             sink.flush()
             print(f"{count + 1}/{len(items)}", flush=True)
@@ -420,6 +467,12 @@ def run_manifest(args: argparse.Namespace) -> Path:
 
     rows = prototype_manifest()
     out = a10.output_dir("prototypes") / "manifest.csv"
+    if out.exists():  # pinned in the block: never rewritten, only compared with the code's rows
+        on_disk = pd.read_csv(out, keep_default_na=False).astype(str).to_dict("records")
+        if on_disk != pd.DataFrame(rows).astype(str).to_dict("records"):
+            raise SystemExit(f"{out} differs from the rows the code makes.")
+        print(out, "matches the code's rows", a10.file_sha256(out))
+        return out
     out.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(out, index=False)
     print(out, len(rows), a10.file_sha256(out))
@@ -432,6 +485,7 @@ def run_render(args: argparse.Namespace) -> Path:
     import render_au_faces as raf
     from PIL import Image
 
+    a10.check_pins(groups=("a4", "a10"), cluster=True)
     manifest = pd.read_csv(a10.output_dir("prototypes") / "manifest.csv")
     out = a10.output_dir("prototypes") / "renders.tar"
     if out.exists():
@@ -448,8 +502,28 @@ def run_render(args: argparse.Namespace) -> Path:
             buffer.seek(0)
             tar.addfile(info, buffer)
     os.replace(partial, out)
-    print(out, a10.file_sha256(out))
+    record = render_record(out, manifest.to_dict("records"))
+    print(out, record["renders_sha256"], "A4 twins equal:", record["a4_twins"]["equal"])
+    if not record["a4_twins"]["equal"]:
+        raise SystemExit("The renders shared with A4 differ from A4's: the renders are not used.")
     return out
+
+
+def render_record(tar_path: Path, manifest: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
+    """The renders' hash, and the renders whose stim_id A4 also rendered, compared pixel for pixel."""
+    import pandas as pd
+
+    from scripts import a4_run
+
+    a4_ids = set(pd.read_csv(A4_MANIFEST)["stim_id"])
+    twins = sorted({r["stim_id"] for r in manifest} & a4_ids)
+    ours, theirs = TarImages(tar_path), a4_run.RenderStore(A4_RENDERS)
+    differing = [s for s in twins if not np.array_equal(ours.image(s), theirs.image(s))]
+    record = {"renders": tar_path.as_posix(), "renders_sha256": a10.file_sha256(tar_path),
+              "n_renders": len({r["stim_id"] for r in manifest}), "threads": os.environ.get("OMP_NUM_THREADS"),
+              "a4_twins": {"stim_ids": twins, "differing": differing, "equal": bool(twins) and not differing}}
+    (ROOT / RENDER_RECORD).write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+    return record
 
 
 class TarImages:
@@ -465,6 +539,14 @@ class TarImages:
         return np.asarray(Image.open(io.BytesIO(member.read())).convert("RGB"))
 
 
+def pinned_renders() -> Path:
+    """The prototype renders' tar, refused unless it is the one the block pins."""
+    path = a10.output_dir("prototypes") / "renders.tar"
+    if not path.exists() or a10.file_sha256(path) != a10.PROTOTYPES["renders_sha256"]:
+        raise SystemExit(f"{path} is missing or is not the pinned renders.")
+    return path
+
+
 def prototype_cells(manifest: Sequence[Mapping[str, Any]]) -> Iterator[Dict[str, Any]]:
     from scripts import a4_design as d
 
@@ -478,7 +560,7 @@ def run_prototypes(args: argparse.Namespace) -> None:
 
     digest = a10.check_frozen(args.a10_frozen)
     manifest = pd.read_csv(a10.output_dir("prototypes") / "manifest.csv").to_dict("records")
-    store = TarImages(a10.output_dir("prototypes") / "renders.tar")
+    store = TarImages(pinned_renders())
     out = a10.output_dir("prototypes") / f"cells_{args.model}.jsonl"
     done = resume(out, stage_b_key)
     if args.model in a10.LOCKED_MODELS:
@@ -488,15 +570,16 @@ def run_prototypes(args: argparse.Namespace) -> None:
         handle = run.load_handle(args.model, args.dtype)
         score = lambda cell, image: a4_run.score(handle, cell, image)  # noqa: E731  A4's own scoring
     elif args.model in a10.PANEL_MODELS:
-        handle = load_panel(args.model, args.dtype, args.device, check_weights=True)
+        handle = load_panel(args.model, args.dtype, args.device, scoring=True)
         score = lambda cell, image: score_render_cell(handle, cell, image, a10.PANEL[args.model]["v2_input"])  # noqa: E731
     else:
         raise SystemExit(f"Unknown model {args.model}.")
+    where = cell_context(handle, args.dtype)
     with out.open("a", encoding="utf-8") as sink:
         for cell in prototype_cells(manifest):
             if stage_b_key(cell) in done:
                 continue
-            cell.update(model=args.model, design_sha256=digest)
+            cell.update(model=args.model, design_sha256=digest, **where)
             sink.write(json.dumps(score(cell, store.image(cell["stim_id"]))) + "\n")
             sink.flush()
     print("Done:", out, digest)
@@ -554,18 +637,20 @@ class ExpressionClassifier:
         return {"class_scores": [round(float(v), 6) for v in z], "probabilities": (p / p.sum()).tolist()}
 
 
-def classifier_targets() -> Iterator[Tuple[str, str, Any]]:
-    """(source, stim_id, store) for every render A10.7 reads: A4's basic main renders, A9's renders, the prototypes."""
+def classifier_targets(stores: bool = True) -> Iterator[Tuple[str, str, Any]]:
+    """(source, stim_id, store) for every render A10.7 reads: A4's basic main renders, A9's renders, the prototypes.
+
+    stores=False gives the plan alone (store None), for the analysis's completeness check, where no render is read."""
     import pandas as pd
 
     a4_rows, a4_store = render_inputs("a4")
     for stim in sorted({r["stim_id"] for r in a4_rows if r["set"] == "main" and r["dataset"] in ("basic_WC", "basic_EA")}):
-        yield "a4", stim, a4_store
+        yield "a4", stim, a4_store if stores else None
     a9_rows, a9_store = render_inputs("a9")
     for stim in sorted({r["stim_id"] for r in a9_rows if r["set"] in ("main", "all_identities")}):
-        yield "a9", stim, a9_store
+        yield "a9", stim, a9_store if stores else None
     proto = pd.read_csv(a10.output_dir("prototypes") / "manifest.csv").to_dict("records")
-    store = TarImages(a10.output_dir("prototypes") / "renders.tar")
+    store = TarImages(pinned_renders()) if stores else None
     for stim in sorted({r["stim_id"] for r in proto}):
         yield "prototype", stim, store
 
@@ -611,8 +696,7 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
             p.add_argument("--a10_frozen", action="store_true", help="Required. Set only after A10 is frozen.")
         return p
 
-    p = common(sub.add_parser("equivalence"), frozen=False)
-    p.add_argument("--model_dir", type=Path, default=None, help="default: the study's own copy of the locked model")
+    common(sub.add_parser("equivalence"), frozen=False)  # the study's own copy of the locked model, nothing else
     common(sub.add_parser("pixels"), frozen=False)
     sub.add_parser("manifest")
     sub.add_parser("render")

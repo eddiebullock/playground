@@ -13,11 +13,12 @@
 # never written here: sbatch -A "$SLURM_CPU_ACCOUNT" ... (the variable holding the group's CPU account).
 #
 # Before the freeze (no A10 cell is scored by these):
-#   STEP=manifest                        the A10.6 prototype manifest
-#   STEP=render                          the 56 prototype renders, into one tar (A4's renderer)
+#   STEP=manifest                        checks the pinned A10.6 manifest (made on the Mac) against the code
+#   STEP=render                          the 56 prototype renders, into one tar (A4's renderer, one thread),
+#                                        with the six renders shared with A4 compared pixel for pixel
 #   STEP=equivalence MODEL=qwen3vl       the generic runner against 120 locked A3 cells, on CPU (also gemma4)
-#   STEP=pixels MODEL=qwen3vl_2b         does strip_pixels run on this architecture? (one noise image)
-# After the freeze (each passes --a10_frozen):
+#   STEP=pixels MODEL=qwen3vl_2b         does strip_pixels run, and move the scores? (one noise image)
+# After the freeze (each passes --a10_frozen; a panel model's step refuses unless its device is qualified):
 #   STEP=classifier N_SHARDS=8           A10.7, LibreFace's expression model, as an array 0-7
 #   STEP=stage_a MODEL=qwen3vl_2b N_SHARDS=12   Stage A on the CPU route, for models with cpu_route true
 #
@@ -60,11 +61,20 @@ export HF_HOME="${PROJECT_ROOT}/hf_cache" HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELIS
 export MR_EU_HPC_MODELS_DIR="${ENV_ROOT}/models"
 export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-8}"
 
+# A3's clips are read as A3's job reads them (slurm_jobs/study3_face_input_validity.sh, Amendment A1.1):
+# the cv2 4.11 overlay first on the path, and the decoder preflight before any cell.
+a3_decoder() {
+  export PYTHONPATH="${PROJECT_ROOT}/venvs/molmo2_cv411:${PYTHONPATH}"
+  python research/scripts/decoder_preflight.py
+}
+
 case "${STEP}" in
   manifest)
     python -m scripts.a10_run manifest
     ;;
   render)
+    # one thread, as A4's render jobs (one CPU each), so that A4's twins can match pixel for pixel
+    export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
     LOCAL_ASSETS="$(mktemp -d -p "${TMPDIR:-/tmp}" au_assets.XXXXXX)"
     trap 'rm -rf "${LOCAL_ASSETS}"' EXIT
     tar -xzf "${PROJECT_ROOT}/data/au_render_assets.tgz" -C "${LOCAL_ASSETS}" 2>/dev/null
@@ -72,6 +82,7 @@ case "${STEP}" in
     python -m scripts.a10_run render
     ;;
   equivalence)
+    a3_decoder
     python -m scripts.a10_run equivalence --model "${MODEL:?set MODEL}" --dtype "${DTYPE}" --device cpu
     ;;
   pixels)
@@ -83,6 +94,7 @@ case "${STEP}" in
       --shard "${SHARD}" --n_shards "${N_SHARDS}" --a10_frozen
     ;;
   stage_a)
+    a3_decoder
     python -m scripts.a10_run stage_a --model "${MODEL:?set MODEL}" --dtype "${DTYPE}" --device cpu \
       --shard "${SHARD}" --n_shards "${N_SHARDS}" --a10_frozen
     ;;

@@ -1200,3 +1200,26 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   2. whether this project may use the `intr` queue. The author's yes for `intr` on 2026-12-10 covers the social world model programme only.
 - **Unchanged.** A1 to A9, their frozen code and every locked result. The deadline rule of the draft stands: anything not analysed by 19 January 2027 goes to the rebuttal and to the NeurIPS or TMLR version.
 - **Disclosure.** Decisions table row 110; `research/PREREG_A10_DRAFT.md` itself, frozen in place at the tag `a10-freeze`. (Corrected the same day: this line first said that a separate PREREG_A10 would be written from the draft at the freeze. As for A9, the draft file stays the amendment's one place, because `scripts/a10_design.py` reads its block and checks its hash; a second copy could drift from it. `research/A10_RUNBOOK.md`, step 9.)
+
+## 2026-12-13: A10 draft revised after an independent audit of its code (before any A10 output)
+
+- **What happened.** A read-only audit of the A10 code (`scripts/a10_*.py`, the job scripts, the tests and `cuealign/hf_runner.py`) was checked against A3's, A4's and A9's frozen code. It reported three bugs, five risks and four tests that would pass for the wrong reason. Each finding was checked against the code before any change; all held.
+- **Bugs fixed.**
+  1. The A10 job scripts read A3's clips without A3's cv2 4.11 overlay and decoder preflight (Amendment A1.1). About 50 of the 243 clips would have failed their frame-hash check, each also costing its partner item.
+  2. The runners required the Snoek archive, which only the Mac's analysis reads and the cluster sync leaves out.
+  3. The A10.7 analysis did not check that the classifier's output was complete, so a missing shard would have read as faces not found.
+- **Risks closed.**
+  - A10.1's consistency check could pass vacuously: a rerun that overwrote a locked summary would compare it with itself, and Molmo2's cells were not checked to be complete.
+  - The generic runner likely gave Gemma and Pixtral two BOS tokens. It now follows transformers' own rule, which the study's Gemma 4 adapter uses.
+  - A panel model could be scored before the freeze through the equivalence step's folder option, which is removed, or on an unqualified device or environment.
+  - The prototype renders were not pinned or compared with A4's.
+  - Holm families depended on which models had finished.
+- **Design changes, all before any A10 output.**
+  - Equivalence records are kept per device, outside the block, with a device rule.
+  - Holm families are fixed in advance, with p = 1 for a member that does not finish.
+  - A4's Stage B is limited to the sets A10 analyses: `main` and `replicate`, 64,552 cells per model instead of 78,096.
+  - The A10.6 manifest is pinned and its renders are checked against A4's twins.
+  - V2's input is chosen only where it moves the scores.
+  - Each step is detailed in `research/PREREG_A10_DRAFT.md`, section "Settled after the code audit". The design block's hash changed accordingly.
+- **Unchanged.** A1 to A9, their frozen code, every locked result, and every A10 estimand, threshold and decision rule. The generic runner's change touches only special tokens, and the equivalence check on the cluster tests it before any panel model is scored.
+- **Disclosure.** Decisions table row 111; `research/PREREG_A10_DRAFT.md`.

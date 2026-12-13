@@ -41,4 +41,4 @@ mkdir -p logs results/a10/downloads
 export PYTHONPATH="${PROJECT_ROOT}/src:${PROJECT_ROOT}${PYTHONPATH:+:$PYTHONPATH}"
 export HF_HUB_OFFLINE=0 HF_HUB_DISABLE_TELEMETRY=1
 python -m scripts.a10_fetch "${MODEL}" --libreface_weights "${TOOLS}/weights/libreface" \
-  --record "results/a10/downloads/${MODEL}.json"
+  --record "research/reproduction/a10_downloads/${MODEL}.json"

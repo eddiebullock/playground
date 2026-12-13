@@ -1,6 +1,6 @@
 # DRAFT amendment A10: Molmo2 through the randomised-cue tests, and a model panel
 
-**Status: DRAFT, 2026-12-13. Not frozen.** The author chose option (a) of NEEDS_INPUT 21 on 2026-12-13 (DECISIONS row 110). A10 freezes at the tag `a10-freeze`, after the cluster steps of the freeze checklist (downloads, hashes and the equivalence record). No A10 model output exists. The A10 code is `scripts/a10_design.py` (the block below), `scripts/a10_run.py`, `scripts/a10_analyse.py`, the job scripts `slurm_jobs/a10_*.sh` and `tests/test_a10.py`, with the generic runner `cuealign/hf_runner.py`. Nothing here changes A1 to A9, their frozen code, or any locked result.
+**Status: DRAFT, 2026-12-13. Not frozen.** The author chose option (a) of NEEDS_INPUT 21 on 2026-12-13 (DECISIONS row 110). A10 freezes at the tag `a10-freeze`, after the cluster steps of the freeze checklist (downloads, hashes, renders and the CPU equivalence records). An independent audit of the A10 code on 2026-12-13 found three bugs and five risks; all were fixed before any A10 output (DECISIONS row 111, and the section "Settled after the code audit" below). No A10 model output exists. The A10 code is `scripts/a10_design.py` (the block below), `scripts/a10_run.py`, `scripts/a10_analyse.py`, the job scripts `slurm_jobs/a10_*.sh` and `tests/test_a10.py`, with the generic runner `cuealign/hf_runner.py`. Nothing here changes A1 to A9, their frozen code, or any locked result.
 
 **Written:** 2026-12-13, on the `icml2027` branch.
 **Known at writing:** every locked result of A1 to A9, the A8 face-swap results for Qwen3-VL-32B and Gemma 4 31B, and the exploratory analyses E1 to E5 (DECISIONS 2026-12-13, row 107), E6 and E7 (row 108) and E8 to E11 (row 109). A10.6 and A10.7 were added after E8 and E11 showed that the bound of 0.30 sits near a textbook prototype matrix and below most individual observers, and after an internal review of the draft asked for a positive control. The panel below was chosen knowing that both large models passed the face-swap test. No result exists for any panel model.
@@ -105,7 +105,8 @@ Qwen3-VL-32B and Gemma 4 31B through Stage B, with the panel's gates. A8's gated
 - **Cells:** the first 12 items by sorted trial id, five rotations, both conditions: 120 cells per model.
 - **Pass:** the same `correct` value in every cell, and every joint log probability within 0.25 nats of the locked value. 0.25 nats is the study's bf16 tolerance (`CACHE_TOLERANCE`, DECISIONS 2026-11-04).
 - **If it fails for one model,** the panel models of that family are not scored with the runner until the reason is found and recorded.
-- **The same job** runs `strip_pixels` once per panel architecture, on a noise image, to settle V2's input (above).
+- **One record per locked model and device** (CPU, GPU), in `research/reproduction/a10_equivalence/`, listed with its sha256 in the section "Equivalence records" below, outside the design block. The GPU records can only be made after 10 January, after the freeze, so they are added there by a dated note before the first GPU-scored panel cell. A panel model is scored on a device only with passing records for that device (its family's, or both without a family), made with the pinned files, the frozen `scripts/a10_run.py` and the model's pinned transformers and torch (`a10_design.check_scoring`).
+- **A separate job** runs `strip_pixels` once per panel architecture, on a noise image, to settle V2's input (above).
 
 ## Relation to A1 to A9
 
@@ -134,10 +135,10 @@ Results not analysed by 19 January 2027 go to the rebuttal and to the NeurIPS or
 1. The author answers NEEDS_INPUT 21: which parts, which models, and the priority against the social world model runs.
 2. Pin each chosen model: download to RDS, hash the full weights, and record the revision, licence and transformers version. For A10.7, pin the classifier the same way and fix its class mapping. For A10.6, fix the list of prototype AUs the renderer supports.
 3. Write `scripts/a10_design.py` (a design block with its hash, and pins of the frozen files it reuses), `scripts/a10_run.py` (the Stage A and Stage B drivers, built from A3's and A4's frozen inputs with the generic runner), `scripts/a10_analyse.py` (the frozen functions only) and the Slurm scripts, with tests.
-4. Run the equivalence job on the cluster and commit its record.
-5. Fix V2's image-free input per panel model, from that record.
-6. Audit the amendment against A3, A4 and A9; answer the audit; tag `a10-freeze`.
-7. Run A10.1, then A10.2 Stage A, then Stage B for the models that pass. Analyse each part once, after its shards are complete.
+4. Run the equivalence jobs on CPU and commit their records; list them under "Equivalence records". Render the prototypes and commit the render record (the twins check).
+5. Fix V2's image-free input per panel model from its pixel record. Fill the block's open fields from the download, pixel and render records, and list every A10 file under "Code hashes".
+6. Audit the amendment against A3, A4 and A9 and answer the audit (the code audit was done and answered on 2026-12-13; the filled block is checked again at the freeze). Record that no `cells_molmo2_*` file exists in `results/a4` or `results/a9`. Tag `a10-freeze`.
+7. Run A10.1, then A10.2 Stage A for every panel model, then Stage B in the GPU order. Before the first GPU-scored panel cell, add the GPU equivalence records. Analyse each part once, after its shards are complete. (Updated 2026-12-13, after the code audit; `research/A10_RUNBOOK.md` gives the commands.)
 
 **No new recovery study is planned.** Stage B uses A4's estimator, design sizes and decision rule unchanged, and A4's and A9's recoveries validated them. If the freeze changes anything that recovery covered, this point is reopened before the tag.
 
@@ -156,9 +157,56 @@ None yet.
 - **GPU order for the panel,** if the queue allows only some: Pixtral-12B, InternVL3.5-8B, Gemma 4 E2B, Qwen3-VL-4B, Qwen3-VL-2B. The two families come first, as the draft says.
 - **The CPU route.** Qwen3-VL-2B, Qwen3-VL-4B and Gemma 4 E2B may run on CPU nodes, but only if the equivalence job, run on CPU as well, passes for their family.
 
+## Settled after the code audit (2026-12-13, before any A10 output)
+
+An independent read-only audit of the A10 code, against A3's, A4's and A9's frozen code, reported three bugs, five risks and some gaps in the tests. Each was checked against the code and all are dealt with below. None changes an estimand, a threshold or a rule of A1 to A9.
+
+- **A3's decoder.** Steps that read A3's clips (equivalence, Stage A, A10.5) now run as A3's job does: the cv2 4.11 overlay first on the path and the decoder preflight before any cell (Amendment A1.1). They refuse under another cv2. Without this, about 50 of the 243 clips fail their frame-hash check under cv2 4.13, and each failure also costs the item it is partnered with.
+- **One BOS token.** The generic runner rendered the chat template to text and let the tokenizer add special tokens, so a template that starts with BOS (Gemma, Pixtral) would have had two. It now follows transformers' own rule for processors that tokenize their template, which the study's Gemma 4 adapter uses. Each equivalence and pixel record shows the first input ids.
+- **Pins by where they are read.** The design block's `cluster_pins` hold the files kept off git that cluster runs read. Its `analysis_pins` hold the Snoek archive, which only the Mac's analysis reads. Every analysis checks all pins first. The A10.6 manifest was made on the Mac, is tracked, and is pinned. The cluster step only compares it with the code's rows.
+- **The equivalence check binds the device and the environment** (section above). A panel model is refused at load if its weights, transformers or torch differ from the block's, or if it is put on CPU without a CPU route. The check runs only on the study's own copy of a locked model.
+- **V2's input.** `strip_pixels` is chosen only where it runs and moves the option scores; otherwise a mid-grey image. If neither moves them, the freeze waits for an answer.
+- **Holm families are fixed in advance.** They are the five panel models for Stage A and for each Stage B dataset, the three locked models for each A10.5 wording, and the eight vision-language models for A10.6. A member without complete cells enters at p = 1. Holm is monotone, so a pass cannot be undone as further models complete. A Stage B model with complete cells is analysed whatever its Stage A outcome; Stage A enters as a gate.
+- **Stage B scores only what A10 analyses.** For A4 these are the `main` and `replicate` sets, with the image-free cells V2 needs: 64,552 cells per model instead of 78,096. A4's `one_au`, `neutral` and scale sets feed only A4's descriptive direct-effect and scale summaries, which A10 does not compute. All of A9's sets are kept, because A9's analysis reads all of them.
+- **A10.1 cannot pass vacuously.**
+  - The locked A4 and A9 summaries are checked against their pins.
+  - The rerun summary must be a new file.
+  - Molmo2's cells must cover the frozen planner's cells.
+  - A10.3 uses only the rerun summary that A10.1 checked.
+  - The frozen A4 and A9 runners take only their own flags, so the freeze records that no `cells_molmo2_*` file exists yet.
+- **A10.7 needs complete output.** A render counts as lost only where no face is found; a shard that never ran stops the analysis.
+- **A10.6 renders.** One thread, as A4's render jobs. The six renders that share a stim_id with A4's neutral faces must equal A4's renders pixel for pixel, or the renders are not used. The renders' sha256 is pinned at the freeze, and every step that reads them checks it.
+- **Smaller points.**
+  - A10.5 reports the sign-flip p before and after Holm.
+  - Every cell records its device and dtype, and each summary lists them.
+  - The rule reading's Holm treatment of Molmo2 (a third member beside the two locked models) is now stated in the block.
+- **Tests.** `tests/test_a10.py` has 52 tests. The new ones cover:
+  - the device rule;
+  - the decoder lines of every job script;
+  - the case where Aligned and Not aligned both hold, which the ruled `decide` reports as Inconclusive and the unruled one as Aligned;
+  - Holm's monotonicity over a fixed family;
+  - LibreFace's own class order, read from its wheel;
+  - classifier completeness;
+  - the Molmo2 refusals;
+  - A4's 64,552 cells.
+
+## Equivalence records
+
+One line per record, `<sha256>  <path>`, added once the record is committed. Empty until the CPU records exist. A GPU record is added with a dated note, before the first GPU-scored panel cell.
+
+```text
+```
+
+## Code hashes
+
+At the freeze, one line per A10 file (`a10_design.A10_FILES`), `<path> <sha256>`. Empty before the freeze.
+
+```text
+```
+
 ## Design block
 
-Current `design_sha256` of the block below: `f44be614c22f59c9efaa8ec26dbe8839f2c5eb385ff82be33c4233c743a66e06`.
+Current `design_sha256` of the block below: `ba427da7c56615274d8c50cb5219c33b92578b9baeffc2ef04b130d46df4a8da`.
 
 The fields set to null are filled at the freeze from the cluster records (weight hashes, environments, the image-free input for V2, the classifier's weight hash and the equivalence record). Filling them changes the block's hash, which `scripts/a10_design.py` and this sentence then restate.
 
@@ -213,7 +261,7 @@ The fields set to null are filled at the freeze from the cluster records (weight
    "research/scripts/icml_exploratory_e8_e11.py": "6e430b421bbb6e801884afeba65eee6f012ef4aa01d1c8782d4c511044ef5b9d",
    "cuealign/_frozen.py": "f13d9241a0664799dce62abd42496ad00a37be999a9e1ff1891b355adc788aa2",
    "cuealign/cea.py": "0da57235c3f49614e4eac10a0dfecc67f0ea7ecd4d1a0a68c6c32f9946a223f7",
-   "cuealign/hf_runner.py": "a5deef20e3f06c56f2468e1b5cacfba687936024d8217053cf027d779224e2bb",
+   "cuealign/hf_runner.py": "4e1f36e425f08608c95b4c35ab99a2da8dd6c8c44dd708f3d63de2296308f413",
    "config.py": "75d4a11128aad7d026cbc66331ed9cfd0c51acee1b64a986c2b2138cd1ba77e8",
    "scripts/evaluate.py": "cc672f9438fe0b165dc2d620f5fad0e0c3a8845857a91e68871e0dad669a2481",
    "scripts/multi_frame.py": "2cdc5c454f0fe9ecccbd167d7b145d29b7a9d602bbb7a6e5cf61c28cbe4e1b35",
@@ -223,13 +271,18 @@ The fields set to null are filled at the freeze from the cluster records (weight
    "research/reproduction/eu_au_measures.csv": "a148351851e4487ca83d0e5719dad25a99acd7a8d3ce8e00f8a77e4fa47db655",
    "research/reproduction/icml_e4_answer_metrics.json": "f6eb02e4190e0eda2885755e3e10b8fef102ae9a5847dceb33c24e6c6b14d309",
    "research/reproduction/icml_e10_stage2_residual.json": "014276074e58b72770e1255a702af389a1abddc0aaffbf454f3e4055ce8c0515"
+  },
+  "a10": {
+   "results/a10/prototypes/manifest.csv": "a8a12a5bb87db6fbbce5e07af18946bb51b96a1e78f43a3800f14279c4190c62"
   }
  },
- "local_pins": {
+ "cluster_pins": {
   "results/stimulus_interventions/geometry.json": "2bc76dd60be233ee6072ba5b2049721899c5febcd953ec49bff1dcc2f2c72383",
   "results/a4/manifest.csv": "2ef1161e895224d499b360144690a07c5440bb018105e9c2ffc762f68badd2d1",
-  "data/external/snoek_au/au_emotion_data.zip": "6542ef31530545135f9572609a194d34c80566078b82fea0490266e6f015d706",
   "results/a9/manifest.csv": "4b2f04aee90a46723227429751bf7a068d36499bbd419279856113acb547250a"
+ },
+ "analysis_pins": {
+  "data/external/snoek_au/au_emotion_data.zip": "6542ef31530545135f9572609a194d34c80566078b82fea0490266e6f015d706"
  },
  "outputs": {
   "equivalence": "results/a10/equivalence",
@@ -251,10 +304,14 @@ The fields set to null are filled at the freeze from the cluster records (weight
   "a4_gates": "research/reproduction/a4_gates.json",
   "a4_detector": "research/reproduction/a4_v1_pilot.csv",
   "consistency": "the locked models' entries of the new A4 and A9 summaries equal the locked summaries value for value, or nothing else is read",
-  "rule_reading": "rule reading without the white-box gates, descriptive"
+  "rule_reading": "rule reading without the white-box gates, descriptive",
+  "holm": "in the rule reading, Molmo2's p_cue is Holm-adjusted with the dataset's two locked models as a third member, the family A4 would have had with Molmo2 eligible; the locked decisions are untouched",
+  "complete": "Molmo2's cells cover the frozen planner's cells (planned_cells(manifest, 0, 1)) and the locked summaries still match their pins, or nothing is read",
+  "before_freeze": "the frozen A4 and A9 runners take only their own flags, so the freeze records that no cells_molmo2_* file exists in results/a4 or results/a9"
  },
  "panel": {
   "qwen3vl_2b": {
+   "family": "qwen3vl",
    "repo": "Qwen/Qwen3-VL-2B-Instruct",
    "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
    "licence": "Apache-2.0",
@@ -267,6 +324,7 @@ The fields set to null are filled at the freeze from the cluster records (weight
    "v2_input": null
   },
   "qwen3vl_4b": {
+   "family": "qwen3vl",
    "repo": "Qwen/Qwen3-VL-4B-Instruct",
    "revision": "ebb281ec70b05090aa6165b016eac8ec08e71b17",
    "licence": "Apache-2.0",
@@ -279,6 +337,7 @@ The fields set to null are filled at the freeze from the cluster records (weight
    "v2_input": null
   },
   "gemma4_e2b": {
+   "family": "gemma4",
    "repo": "google/gemma-4-E2B-it",
    "revision": "4adf15748de9e1a0097b6274cee9c15836c41c37",
    "licence": "Apache-2.0",
@@ -291,6 +350,7 @@ The fields set to null are filled at the freeze from the cluster records (weight
    "v2_input": null
   },
   "pixtral_12b": {
+   "family": null,
    "repo": "mistral-experimental/pixtral-12b",
    "revision": "c2756cbbb9422eba9f6c5c439a214b0392dfc998",
    "licence": "Apache-2.0",
@@ -303,6 +363,7 @@ The fields set to null are filled at the freeze from the cluster records (weight
    "v2_input": null
   },
   "internvl35_8b": {
+   "family": null,
    "repo": "OpenGVLab/InternVL3_5-8B-HF",
    "revision": "741a7d03020411e666c6109218ab71e08151ef86",
    "licence": "Apache-2.0",
@@ -341,9 +402,14 @@ The fields set to null are filled at the freeze from the cluster records (weight
   ],
   "tolerance_nats": 0.25,
   "rule": "the same correct value in every cell and every joint log probability within the tolerance of the locked A3 cell",
-  "pixel_check": "strip_pixels once per panel architecture on a noise image; where the forward fails, the panel model's V2 input is a mid-grey image of the same size",
-  "record": "research/reproduction/a10_equivalence.json",
-  "record_sha256": null
+  "pixel_check": "strip_pixels once per panel architecture on a noise image; the panel model's V2 input is strip_pixels where that forward runs and moves the option scores, otherwise a mid-grey image of the same size",
+  "devices": [
+   "cpu",
+   "cuda"
+  ],
+  "records_dir": "research/reproduction/a10_equivalence",
+  "records": "listed with their sha256 in the draft's Equivalence records section, outside this block, so that the GPU records can be added after the freeze",
+  "device_rule": "a panel model is scored on a device only if that device's records pass for its family's locked model, or for both locked models when it has no family, made with the pinned files, the frozen scripts/a10_run.py and the panel model's pinned transformers and torch; on CPU only where cpu_route is true. The freeze does not need the records; each panel scoring step does"
  },
  "stage_a": {
   "design": "A3 without change",
@@ -363,7 +429,7 @@ The fields set to null are filled at the freeze from the cluster records (weight
   "geometry_sha256": "2bc76dd60be233ee6072ba5b2049721899c5febcd953ec49bff1dcc2f2c72383",
   "max_lost_share": 0.05,
   "alpha": 0.05,
-  "family": "the panel models scored at Stage A",
+  "family": "the five panel models; a model without complete Stage A cells enters Holm at p = 1, so a pass, once shown, stands when more models complete (Holm-adjusted p values can only fall as p = 1 entries are replaced)",
   "rule": "Holm p below alpha and the actor-bootstrap interval's lower end above 0 (A1's rule)"
  },
  "stage_b": {
@@ -375,7 +441,19 @@ The fields set to null are filled at the freeze from the cluster records (weight
    "mcq",
    "image_free"
   ],
-  "left_out": "A4's blind readouts (its secondary route, outside every decision)",
+  "sets": {
+   "a4": [
+    "main",
+    "replicate"
+   ],
+   "a9": [
+    "main",
+    "all_identities",
+    "frame_max",
+    "replicate"
+   ]
+  },
+  "left_out": "A4's blind readouts (its secondary route, outside every decision), and A4's one_au, neutral and scale sets, which feed only A4's descriptive direct-effect and scale summaries; A10 analyses neither. The frozen planners run on the manifest rows of the listed sets",
   "required_gates": [
    "stage_a",
    "v1_detector",
@@ -388,7 +466,7 @@ The fields set to null are filled at the freeze from the cluster records (weight
    "rq0",
    "g2_g4"
   ],
-  "family": "per dataset, the panel models with complete cells",
+  "family": "per dataset, the five panel models; a model without complete Stage B cells enters Holm at p = 1. Every model with complete cells is analysed; Stage A enters as a gate",
   "statistic": "residual",
   "a9_design": "as A9's recovery chose"
  },
@@ -405,6 +483,7 @@ The fields set to null are filled at the freeze from the cluster records (weight
   "W1": "Which of the options below best describes what the person in this image is feeling? Choose exactly one option.",
   "W2": "Look at this person's face. Pick the one label that best matches their state of mind.",
   "family": "Holm across the three models within a wording",
+  "reported": "delta, its actor-bootstrap interval, the sign-flip p before and after Holm, and the locked A3 values",
   "robust": "every model that passed A3 passes under both wordings"
  },
  "prototypes": {
@@ -505,7 +584,11 @@ The fields set to null are filled at the freeze from the cluster records (weight
    "molmo2",
    "panel",
    "classifier"
-  ]
+  ],
+  "family": "the eight vision-language models (three locked, five panel); a model without complete prototype cells enters Holm at p = 1; the classifier is an anchor, reported apart and unadjusted",
+  "render": "A4's renderer and settings on one thread, as A4's render jobs, into one tar",
+  "renders_sha256": null,
+  "a4_twins": "the renders whose stim_id is also in A4's manifest (the six A4 identities' neutral faces) must equal A4's renders pixel for pixel, or the renders are not used"
  },
  "classifier": {
   "name": "LibreFace 0.2.0 facial expression recognition (AffectNet, eight classes)",
@@ -543,7 +626,8 @@ The fields set to null are filled at the freeze from the cluster records (weight
    "basic_EA",
    "liu_WC"
   ],
-  "max_lost_share": 0.05
+  "max_lost_share": 0.05,
+  "complete": "every planned render (A4's basic main stimuli, A9's main and all_identities stimuli, the prototypes) has a row; a render is lost only where no face is found"
  },
  "cross_model": {
   "min_models": 6,

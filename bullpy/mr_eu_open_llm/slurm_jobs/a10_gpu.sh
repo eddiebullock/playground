@@ -17,8 +17,9 @@
 #
 # Before the freeze:
 #   STEP=equivalence MODEL=qwen3vl       the generic runner against 120 locked A3 cells (also gemma4)
-#   STEP=pixels MODEL=pixtral_12b        does strip_pixels run on this architecture? (one noise image)
-# After the freeze (each passes --a10_frozen):
+#   STEP=pixels MODEL=pixtral_12b        does strip_pixels run, and move the scores? (one noise image)
+# The GPU equivalence records may also be made after the freeze, before the first GPU-scored panel cell.
+# After the freeze (each passes --a10_frozen; a panel model's step refuses unless its device is qualified):
 #   STEP=stage_a MODEL=pixtral_12b N_SHARDS=4                     A3's design, as an array 0-3
 #   STEP=stage_b MODEL=pixtral_12b AMENDMENT=a4 N_SHARDS=12       A4's renders, as an array 0-11 (a9: A9's)
 #   STEP=wording MODEL=gemma4 WORDING=W1                           A10.5 (molmo2 runs in its own venv)
@@ -61,15 +62,27 @@ export HF_HOME="${PROJECT_ROOT}/hf_cache" HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELIS
 export MR_EU_HPC_MODELS_DIR="${ENV_ROOT}/models"
 export PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True"
 
+# A3's clips are read as A3's job reads them (slurm_jobs/study3_face_input_validity.sh, Amendment A1.1):
+# the cv2 4.11 overlay first on the path, and the decoder preflight before any cell.
+a3_decoder() {
+  export PYTHONPATH="${PROJECT_ROOT}/venvs/molmo2_cv411:${PYTHONPATH}"
+  python research/scripts/decoder_preflight.py
+}
+
 SHARDS=(--shard "${SHARD}" --n_shards "${N_SHARDS}")
 if [ -n "${MAX_CELLS}" ]; then
   SHARDS+=(--max_cells "${MAX_CELLS}")
 fi
 case "${STEP}" in
-  equivalence|pixels)
-    python -m scripts.a10_run "${STEP}" --model "${MODEL}" --dtype "${DTYPE}"
+  equivalence)
+    a3_decoder
+    python -m scripts.a10_run equivalence --model "${MODEL}" --dtype "${DTYPE}"
+    ;;
+  pixels)
+    python -m scripts.a10_run pixels --model "${MODEL}" --dtype "${DTYPE}"
     ;;
   stage_a)
+    a3_decoder
     python -m scripts.a10_run stage_a --model "${MODEL}" --dtype "${DTYPE}" "${SHARDS[@]}" --a10_frozen
     ;;
   stage_b)
@@ -77,6 +90,7 @@ case "${STEP}" in
       --dtype "${DTYPE}" "${SHARDS[@]}" --a10_frozen
     ;;
   wording)
+    a3_decoder
     python -m scripts.a10_run wording --model "${MODEL}" --wording "${WORDING:?set WORDING}" --dtype "${DTYPE}" --a10_frozen
     ;;
   prototypes)

@@ -118,6 +118,24 @@ def require_complete(rows: Sequence[Mapping[str, Any]], planned: Iterable[tuple]
         raise SystemExit(f"{what}: {len(missing)} planned cells are missing (first {missing[0]}). Analyse once, when complete.")
 
 
+def holm_fixed(pvalues: Mapping[str, float], family: Sequence[str]) -> Dict[str, float]:
+    """The frozen Holm adjustment over a family named in advance: a member without a p value enters
+    at p = 1. Holm is monotone, so replacing a p = 1 entry can only lower the others' adjusted values."""
+    from cuealign import cea
+
+    unknown = sorted(set(pvalues) - set(family))
+    if unknown:
+        raise SystemExit(f"{unknown} are not in the family {list(family)}.")
+    names = list(family)
+    adjusted = cea.holm([float(pvalues.get(m, 1.0)) for m in names])
+    return {m: float(a) for m, a in zip(names, adjusted) if m in pvalues}
+
+
+def devices_of(rows: Sequence[Mapping[str, Any]]) -> List[str]:
+    """Where a model's cells were scored (device and dtype), so that a mix is reported, not hidden."""
+    return sorted({f"{r.get('device', 'unrecorded')}/{r.get('dtype', 'unrecorded')}" for r in rows})
+
+
 def a3_key(r: Mapping[str, Any]) -> tuple:
     return (r["trial_id"], r["rotation"], r["condition"])
 
@@ -193,11 +211,38 @@ def rule_reading(entries: Mapping[str, Mapping[str, Any]], model: str, statistic
             "upper_over_sqrt_r_s": (block["ci"][1] / np.sqrt(block["r_s"])) if block["r_s"] > 0 else None}
 
 
+def molmo2_cells_complete(amendment: str, cells_dir: Path) -> Dict[str, Any]:
+    """Molmo2's cells in the frozen runner's folder against the frozen planner's cells (one shard of one)."""
+    import pandas as pd
+
+    from scripts import a4_analyse as an
+    from scripts import a4_design, a4_run, a9_design, a9_run
+
+    if amendment == "a4":
+        manifest, planner, digest = A4_MANIFEST, a4_run.planned_cells, a4_design.design_hash()
+    else:
+        manifest, planner, digest = A9_MANIFEST, a9_run.planned_cells, a9_design.design_hash()
+    paths = an.shard_files(cells_dir, "molmo2")
+    if not paths:
+        raise SystemExit(f"No Molmo2 cells in {cells_dir}.")
+    rows = read_rows(paths, render_key, digest)
+    planned = [render_key(c) for c in planner(pd.read_csv(manifest).to_dict("records"), 0, 1)]
+    require_complete(rows, planned, render_key, f"Molmo2 {amendment}")
+    return {"n_cells": len(rows), "n_planned": len(planned), "shards": [p.name for p in paths],
+            "shards_sha256": {p.name: sha256(p) for p in paths}}
+
+
 def run_molmo2(args: argparse.Namespace) -> Dict[str, Any]:
-    locked = load_json(A4_SUMMARY if args.amendment == "a4" else A9_SUMMARY)
+    locked_path = A4_SUMMARY if args.amendment == "a4" else A9_SUMMARY
+    if Path(args.summary).resolve() in (A4_SUMMARY.resolve(), A9_SUMMARY.resolve()):
+        raise SystemExit(f"{args.summary} is a locked summary. Rerun the frozen analysis with --output under results/a10/molmo2.")
+    a10.check_pins(groups=("a4", "a9"))  # the locked summaries are unchanged
+    cells = molmo2_cells_complete(args.amendment, args.cells_dir or locked_path.parent)
+    locked = load_json(locked_path)
     new = load_json(args.summary)
     diffs = consistency(new, locked, args.amendment)
     payload = header("molmo2", [args.summary, A4_SUMMARY, A9_SUMMARY])
+    payload.update(rerun_summary_sha256=sha256(args.summary), molmo2_cells=cells)
     payload.update(amendment=args.amendment, consistency={"n_differences": len(diffs), "differences": diffs[:50],
                                                           "pass": not diffs})
     if diffs:
@@ -228,11 +273,22 @@ def a3_planned(items: Sequence[str]) -> List[tuple]:
     return [(t, r, c) for t in items for r in a10.STAGE_A["rotations"] for c in a10.STAGE_A["conditions"]]
 
 
-def a3_family(cells: Mapping[str, Sequence[Mapping[str, Any]]], human: Mapping[str, Any]) -> Dict[str, Dict[str, Any]]:
-    """A3's summary of each model, then A3's rule with Holm over the models given."""
+def a3_family(cells: Mapping[str, Sequence[Mapping[str, Any]]], human: Mapping[str, Any],
+              family: Optional[Sequence[str]] = None) -> Dict[str, Dict[str, Any]]:
+    """A3's summary of each model, then A3's rule (fiv.decide, Holm inside it) over the family.
+
+    family: the members named in advance (default: the models given). A member without cells
+    enters fiv.decide at p = 1 with no interval, so it cannot pass, and is left out of the result."""
     from scripts import face_input_validity as fiv
 
-    return fiv.decide({m: fiv.summarise_model(rows, human) for m, rows in cells.items()})
+    summaries = {m: fiv.summarise_model(rows, human) for m, rows in cells.items()}
+    family = list(cells) if family is None else list(family)
+    unknown = sorted(set(cells) - set(family))
+    if unknown:
+        raise SystemExit(f"{unknown} are not in the family {family}.")
+    placeholder = {"p_delta_actor_sign_flip": 1.0, "delta_ci_actor_bootstrap": [float("nan"), float("nan")]}
+    decided = fiv.decide({m: summaries.get(m, placeholder) for m in family})
+    return {m: decided[m] for m in family if m in summaries}
 
 
 def a3_items() -> List[str]:
@@ -259,10 +315,12 @@ def run_stage_a(args: argparse.Namespace) -> Dict[str, Any]:
             raise SystemExit(f"Stage A {model}: items differ from A3's.")
         cells[model] = rows
         inputs += paths
-    decided = a3_family(cells, human)
+    decided = a3_family(cells, human, a10.PANEL_MODELS)
     payload = header("stage_a", inputs)
-    payload.update(family=sorted(cells), rule=a10.STAGE_A["rule"],
-                   models={m: {**entry, "stage_a_pass": entry["vision_dependent"]} for m, entry in decided.items()})
+    payload.update(family=list(a10.PANEL_MODELS), family_rule=a10.STAGE_A["family"], rule=a10.STAGE_A["rule"],
+                   not_complete=[m for m in a10.PANEL_MODELS if m not in cells],
+                   models={m: {**entry, "stage_a_pass": entry["vision_dependent"], "devices": devices_of(cells[m])}
+                           for m, entry in decided.items()})
     write("stage_a", payload, args.output)
     return payload
 
@@ -282,8 +340,9 @@ def run_wording(args: argparse.Namespace) -> Dict[str, Any]:
                 require_complete(rows, a3_planned(a3_items()), a3_key, f"{model} {wording}")
                 cells[model] = rows
                 payload["input_sha256"][path.name] = sha256(path)
-        decided = a3_family(cells, human) if cells else {}
+        decided = a3_family(cells, human, a10.WORDINGS["models"]) if cells else {}
         by_wording[wording] = {m: {"delta": e["delta_real_minus_mismatch"], "ci": e["delta_ci_actor_bootstrap"],
+                                   "p_sign_flip": e["p_delta_actor_sign_flip"],
                                    "p_holm": e["p_delta_holm"], "face_dependent": e["vision_dependent"],
                                    "accuracy_real": e["accuracy_real"],
                                    "locked_a3": {"delta": locked[m]["delta_real_minus_mismatch"],
@@ -303,12 +362,13 @@ def run_wording(args: argparse.Namespace) -> Dict[str, Any]:
 # --------------------------------------------------------------------------
 
 
-def apply_a10_rule(results: Dict[str, Dict[str, Any]], gates: Mapping[str, Mapping[str, Any]], statistic: str) -> None:
-    """Holm across the panel models given, then A4's rule (with the 2026-11-12 ruling) under A10's labels."""
+def apply_a10_rule(results: Dict[str, Dict[str, Any]], gates: Mapping[str, Mapping[str, Any]], statistic: str,
+                   family: Sequence[str] = a10.PANEL_MODELS) -> None:
+    """Holm across the family named in advance (p = 1 for a member without results), then A4's rule
+    (with the 2026-11-12 ruling) under A10's labels."""
     from cuealign import cea
 
-    names = sorted(results)
-    adjusted = dict(zip(names, cea.holm([results[m][statistic]["p_cue"] for m in names]))) if names else {}
+    adjusted = holm_fixed({m: results[m][statistic]["p_cue"] for m in results}, family)
     for model, entry in results.items():
         block = entry[statistic]
         entry["statistic"] = statistic
@@ -355,7 +415,7 @@ def run_stage_b(args: argparse.Namespace) -> Dict[str, Any]:
         frames, _ = hae.load_zip(SNOEK_ZIP)
         cells = {}
         for model in a10.PANEL_MODELS:
-            if passes.get(model) and shard_paths(a10.output_dir("stage_b_a4"), model):
+            if shard_paths(a10.output_dir("stage_b_a4"), model):
                 cells[model], paths = stage_b_rows("a4", model, manifest)
                 payload["input_sha256"].update({p.name: sha256(p) for p in paths})
         for dataset in d.DATASETS:
@@ -369,11 +429,13 @@ def run_stage_b(args: argparse.Namespace) -> Dict[str, Any]:
                 chosen = [r for r in manifest if r["set"] == "main" and r["dataset"] == dataset and r["stim_id"] in responses]
                 P = np.vstack([responses[r["stim_id"]] for r in chosen])
                 entry["behaviour"] = an.behaviour_metrics(P, np.vstack([human_table[r["cfg"]] for r in chosen]))
-                gates[model] = {"stage_a": passes[model],
+                gates[model] = {"stage_a": passes.get(model, False),
                                 **an.validity_gate(P, entry["replicate"], an.image_rms(cells[model], task), detector)}
+                entry["devices"] = devices_of(cells[model])
             apply_a10_rule(results, gates, statistic)
             results_by[dataset] = results
-        payload.update(statistic=statistic, detector=detector, datasets=results_by)
+        payload.update(statistic=statistic, detector=detector, datasets=results_by, family=list(a10.PANEL_MODELS),
+                       not_complete=[m for m in a10.PANEL_MODELS if m not in cells])
     else:
         from scripts import a9_analyse as a9an
         from scripts import a9_design as a9
@@ -385,17 +447,19 @@ def run_stage_b(args: argparse.Namespace) -> Dict[str, Any]:
         human_table, status = a9an.human_configuration_table()
         results, gates = {}, {}
         for model in a10.PANEL_MODELS:
-            if not (passes.get(model) and shard_paths(a10.output_dir("stage_b_a9"), model)):
+            if not shard_paths(a10.output_dir("stage_b_a9"), model):
                 continue
             rows, paths = stage_b_rows("a9", model, manifest)
             payload["input_sha256"].update({p.name: sha256(p) for p in paths})
             entry, P = a9an.analyse_model(rows, manifest, store, ceiling, human_table if human_table is not None else status, design)
-            gates[model] = {"stage_a": passes[model],
+            gates[model] = {"stage_a": passes.get(model, False),
                             **an.validity_gate(P, entry["replicate"], an.image_rms(rows, a9.TASK), detector)}
+            entry["devices"] = devices_of(rows)
             results[model] = entry
         apply_a10_rule(results, gates, statistic)
         payload.update(statistic=statistic, design=design, behaviour_status=status, detector=detector,
-                       datasets={a9.DATASET: results})
+                       datasets={a9.DATASET: results}, family=list(a10.PANEL_MODELS),
+                       not_complete=[m for m in a10.PANEL_MODELS if m not in results])
     write(f"stage_b_{args.amendment}", payload, args.output)
     return payload
 
@@ -440,7 +504,7 @@ def prototype_reading(P: Mapping[str, np.ndarray], manifest: Sequence[Mapping[st
 def run_prototypes(args: argparse.Namespace) -> Dict[str, Any]:
     import pandas as pd
 
-    from cuealign import cea
+    from scripts import a10_run
     from scripts import a4_analyse as an
     from scripts import a4_design as d
 
@@ -453,10 +517,12 @@ def run_prototypes(args: argparse.Namespace) -> Dict[str, Any]:
         if not path.exists():
             continue
         rows = read_rows([path], render_key, a10.design_hash())
+        require_complete(rows, [render_key(c) for c in a10_run.prototype_cells(manifest)], render_key, f"Prototypes {model}")
         payload["input_sha256"][path.name] = sha256(path)
         readings[model] = prototype_reading(an.stimulus_responses(rows, a10.PROTOTYPES["task"]), manifest)
-    names = sorted(readings)
-    adjusted = dict(zip(names, cea.holm([readings[m]["p_binomial"] for m in names]))) if names else {}
+        readings[model]["devices"] = devices_of(rows)
+    family = (*a10.LOCKED_MODELS, *a10.PANEL_MODELS)
+    adjusted = holm_fixed({m: readings[m]["p_binomial"] for m in readings}, family)
     rule = a10.PROTOTYPES["rule"]
     for model, entry in readings.items():
         entry["p_holm"] = adjusted[model]
@@ -472,7 +538,8 @@ def run_prototypes(args: argparse.Namespace) -> Dict[str, Any]:
             entry.update(prototype_reading(P, manifest))
             entry["note"] = "an anchor, outside the Holm family; its p is unadjusted"
         payload["classifier"] = entry
-    payload.update(models=readings, family="the vision-language models scored; the classifier is reported apart")
+    payload.update(models=readings, family=list(family), family_rule=a10.PROTOTYPES["family"],
+                   not_complete=[m for m in family if m not in readings])
     write("prototypes", payload, args.output)
     return payload
 
@@ -483,11 +550,19 @@ def run_prototypes(args: argparse.Namespace) -> Dict[str, Any]:
 
 
 def classifier_rows() -> Optional[List[Dict[str, Any]]]:
+    """Every shard's rows, refused unless every planned render has one (a shard that never ran, or
+    stopped between rows, would otherwise read as faces not found)."""
+    from scripts import a10_run
+
     folder = a10.output_dir("classifier")
     paths = sorted(p for p in folder.glob("scores_*.jsonl") if p.stem[len("scores_"):].isdigit()) if folder.exists() else []
     if not paths:
         return None
-    return read_rows(paths, lambda r: (r["source"], r["stim_id"]), a10.design_hash())
+    key = lambda r: (r["source"], r["stim_id"])  # noqa: E731
+    rows = read_rows(paths, key, a10.design_hash())
+    planned = [(source, stim) for source, stim, _store in a10_run.classifier_targets(stores=False)]
+    require_complete(rows, planned, key, "A10.7 classifier")
+    return rows
 
 
 def anchor_estimate(P: np.ndarray, X_au: np.ndarray, gender: np.ndarray, lam: float, human: np.ndarray, seed: int) -> Dict[str, Any]:
@@ -660,6 +735,8 @@ def run_cross_model(args: argparse.Namespace) -> Dict[str, Any]:
         table[model] = row
     molmo = a10.output_dir("summary") / "molmo2_a4.json"
     if molmo.exists() and load_json(molmo)["consistency"]["pass"]:
+        if sha256(args.molmo2_a4_summary) != load_json(molmo)["rerun_summary_sha256"]:
+            raise SystemExit(f"{args.molmo2_a4_summary} is not the rerun summary that A10.1 checked.")
         rerun = load_json(args.molmo2_a4_summary)
         for dataset in a10.CROSS_MODEL["cea"]:
             table["molmo2"][f"{dataset}_residual_cea"] = rerun["datasets"][dataset]["molmo2"]["residual"]["cfa"]
@@ -699,6 +776,7 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     p = sub.add_parser("molmo2")
     p.add_argument("--amendment", choices=("a4", "a9"), required=True)
     p.add_argument("--summary", type=Path, required=True, help="the frozen analysis rerun with Molmo2's cells")
+    p.add_argument("--cells_dir", type=Path, default=None, help="Molmo2's cells (default: the frozen runner's folder)")
     p = sub.add_parser("stage_b")
     p.add_argument("--amendment", choices=("a4", "a9"), required=True)
     for name in ("stage_a", "wording", "prototypes", "classifier"):
@@ -708,6 +786,7 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     for p in sub.choices.values():
         p.add_argument("--output", type=Path, default=None)
     args = parser.parse_args(argv)
+    a10.check_pins(cluster=True, analysis=True)
     {"molmo2": run_molmo2, "stage_a": run_stage_a, "stage_b": run_stage_b, "wording": run_wording,
      "prototypes": run_prototypes, "classifier": run_classifier, "cross_model": run_cross_model}[args.part](args)
 

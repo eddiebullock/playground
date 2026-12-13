@@ -8,8 +8,15 @@ prompt, the scoring helpers and the generic runner), so a changed file stops eve
 
 Some values can only be set from records made on the cluster before the freeze: each panel
 model's weight hash, environment and image-free input for V2, the classifier's weight hash and
-the equivalence record. They are null in the draft. check_frozen() refuses while any is null or
-while the draft pins no A10 code, so no A10 cell can be scored before the tag a10-freeze.
+the prototype renders' hash. They are null in the draft. check_frozen() refuses while any is null
+or while the draft does not pin all of A10's code, so no A10 cell can be scored before the tag
+a10-freeze.
+
+The equivalence records (the generic runner against the locked A3 cells, one per locked model
+and device) are listed outside the block, in the draft's "Equivalence records" section, because
+the GPU records can only be made after the freeze. check_scoring() lets a panel model be scored
+on a device only with passing records for that device, made with the frozen code and the model's
+pinned environment.
 """
 
 from __future__ import annotations
@@ -27,10 +34,11 @@ if str(ROOT) not in sys.path:
 
 DRAFT = ROOT / "research" / "PREREG_A10_DRAFT.md"
 # Restated in the draft. Any edit to the block must change both, on purpose.
-DESIGN_SHA256 = "f44be614c22f59c9efaa8ec26dbe8839f2c5eb385ff82be33c4233c743a66e06"
+DESIGN_SHA256 = "ba427da7c56615274d8c50cb5219c33b92578b9baeffc2ef04b130d46df4a8da"
 
 _BLOCK = re.compile(r"^## Design block$.*?^```json\n(.*?)^```$", re.M | re.S)
 _CODE = re.compile(r"^## Code hashes$.*?^```text\n(.*?)^```$", re.M | re.S)
+_EQUIV = re.compile(r"^## Equivalence records$.*?^```text\n(.*?)^```$", re.M | re.S)
 _STATED = re.compile(r"Current `design_sha256` of the block below: `([0-9a-f]{64})`")
 
 A10_FILES = (
@@ -88,14 +96,18 @@ def design_hash() -> str:
 # --------------------------------------------------------------------------
 
 
-def check_pins(root: Path = ROOT, groups: Sequence[str] = ("a3", "a4", "a9", "shared"), *,
-               local: bool = False) -> None:
-    """Refuses any changed file that A10 reuses. local=True also checks the files kept off git."""
+def check_pins(root: Path = ROOT, groups: Optional[Sequence[str]] = None, *, cluster: bool = False,
+               analysis: bool = False) -> None:
+    """Refuses any changed file that A10 reuses: the tracked groups (all by default); with cluster=True
+    also the files kept off git that a cluster run reads, with analysis=True those only the Mac's
+    analysis reads."""
     wanted: Dict[str, str] = {}
-    for group in groups:
+    for group in (DESIGN["pins"] if groups is None else groups):
         wanted.update(DESIGN["pins"][group])
-    if local:
-        wanted.update(DESIGN["local_pins"])
+    if cluster:
+        wanted.update(DESIGN["cluster_pins"])
+    if analysis:
+        wanted.update(DESIGN["analysis_pins"])
     for name, pinned in wanted.items():
         path = root / name
         if not path.exists():
@@ -120,8 +132,12 @@ def code_pins(path: Path = DRAFT) -> Dict[str, str]:
 
 def check_code_pins(root: Path = ROOT, path: Path = DRAFT, *, require: bool = True) -> Dict[str, str]:
     pins = code_pins(path)
-    if not pins and require:
-        raise SystemExit(f"{path} pins no A10 code. A10 is not frozen.")
+    if require:
+        if not pins:
+            raise SystemExit(f"{path} pins no A10 code. A10 is not frozen.")
+        unpinned = [name for name in A10_FILES if name not in pins]
+        if unpinned:
+            raise SystemExit(f"{path} does not pin {', '.join(unpinned)}. A10 is not frozen.")
     for name, pinned in pins.items():
         digest = file_sha256(root / name)
         if digest != pinned:
@@ -141,24 +157,99 @@ def open_fields(design: Mapping[str, Any] = None) -> List[str]:
             missing.append(f"panel.{key}.v2_input (must be strip_pixels or grey)")
     if design["classifier"].get("weights_sha256") is None:
         missing.append("classifier.weights_sha256")
-    if design["equivalence"].get("record_sha256") is None:
-        missing.append("equivalence.record_sha256")
+    if design["prototypes"].get("renders_sha256") is None:
+        missing.append("prototypes.renders_sha256")
     return missing
 
 
-def check_frozen(frozen_flag: bool, root: Path = ROOT, *, local: bool = True) -> str:
-    """Everything that must hold before an A10 cell is scored. Returns the design hash."""
+def check_frozen(frozen_flag: bool, root: Path = ROOT, *, cluster: bool = True) -> str:
+    """Everything that must hold before an A10 cell is scored. Returns the design hash.
+
+    A panel model's scoring step also calls check_scoring() once the model is loaded."""
     if not frozen_flag:
         raise SystemExit("A10 is not frozen. No A10 cell may be scored until it is.")
     missing = open_fields()
     if missing:
         raise SystemExit("A10's block still has open fields: " + ", ".join(missing))
     check_code_pins(root, require=True)
-    check_pins(root, local=local)
-    record = root / DESIGN["equivalence"]["record"]
-    if not record.exists() or file_sha256(record) != DESIGN["equivalence"]["record_sha256"]:
-        raise SystemExit(f"{record} is missing or is not the pinned equivalence record.")
+    check_pins(root, cluster=cluster)
     return design_hash()
+
+
+def pins_digest(design: Mapping[str, Any] = None) -> str:
+    """One hash for every file the block pins: an equivalence record is tied to these."""
+    design = DESIGN if design is None else design
+    return hashlib.sha256(json.dumps(design["pins"], sort_keys=True).encode()).hexdigest()
+
+
+def device_class(device: str) -> str:
+    """cuda:0 and cuda are one device class; so are cpu and cpu:0."""
+    return str(device).split(":")[0]
+
+
+def equivalence_record_name(model: str, device: str) -> str:
+    return f"{EQUIVALENCE['records_dir']}/equivalence_{model}_{device_class(device)}.json"
+
+
+def equivalence_records(path: Path = DRAFT) -> Dict[str, str]:
+    """The equivalence records listed in the draft outside the block, name to sha256. Empty before any."""
+    found = _EQUIV.search(path.read_text(encoding="utf-8"))
+    records: Dict[str, str] = {}
+    if found is None:
+        return records
+    for line in found.group(1).splitlines():
+        if line.strip():
+            digest, name = line.split()
+            records[name] = digest
+    return records
+
+
+def equivalence_families(model: str) -> List[str]:
+    """The locked models whose records qualify a panel model: its family's, or both without one."""
+    family = PANEL[model].get("family")
+    return [family] if family else list(EQUIVALENCE["models"])
+
+
+def check_scoring(model: str, source: Mapping[str, Any], root: Path = ROOT, path: Path = DRAFT) -> str:
+    """May this loaded panel model be scored here? Weights, environment, route and equivalence.
+
+    source is the generic runner's record of the load (cuealign.hf_runner.load) with weights_sha256
+    added. Returns the device class."""
+    entry = PANEL[model]
+    device = device_class(source["device"])
+    if device not in EQUIVALENCE["devices"]:
+        raise SystemExit(f"{model}: device {device} is not one the block allows.")
+    if device == "cpu" and not entry["cpu_route"]:
+        raise SystemExit(f"{model} has no CPU route in the block.")
+    if source.get("weights_sha256") != entry["weights_sha256"]:
+        raise SystemExit(f"{model} weights hash to {source.get('weights_sha256')}, not the pinned {entry['weights_sha256']}.")
+    for name in ("transformers", "torch"):
+        if source.get(name) != entry[name]:
+            raise SystemExit(f"{model} runs with {name} {source.get(name)}, not the pinned {entry[name]}.")
+    listed = equivalence_records(path)
+    code = code_pins(path)
+    for locked in equivalence_families(model):
+        name = equivalence_record_name(locked, device)
+        if name not in listed:
+            raise SystemExit(f"{model} on {device}: no {name} in the draft's Equivalence records.")
+        if not (root / name).exists() or file_sha256(root / name) != listed[name]:
+            raise SystemExit(f"{name} is missing or is not the listed record.")
+        record = json.loads((root / name).read_text(encoding="utf-8"))
+        problems = []
+        if record.get("pass") is not True:
+            problems.append("it did not pass")
+        if record.get("model") != locked or device_class(record.get("device", "")) != device:
+            problems.append("it is for another model or device")
+        if record.get("pins_sha256") != pins_digest():
+            problems.append("it was made with other pinned files")
+        if record.get("a10_run_sha256") != code.get("scripts/a10_run.py"):
+            problems.append("it was made with another scripts/a10_run.py")
+        env = record.get("environment", {})
+        if (env.get("transformers"), env.get("torch")) != (entry["transformers"], entry["torch"]):
+            problems.append("it was made in another environment")
+        if problems:
+            raise SystemExit(f"{name} does not qualify {model} on {device}: " + "; ".join(problems) + ".")
+    return device
 
 
 def own_code_sha256(root: Path = ROOT) -> Dict[str, str]:

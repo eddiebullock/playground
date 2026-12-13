@@ -21,6 +21,7 @@ from scripts import a10_run as ar  # noqa: E402
 
 A3_QWEN = ROOT / "results/face_input_validity/cells_qwen3vl.jsonl"
 A4_MANIFEST = ROOT / "results/a4/manifest.csv"
+A9_MANIFEST = ROOT / "results/a9/manifest.csv"
 
 
 # ---------------------------------------------------------------- the design block
@@ -32,6 +33,24 @@ def test_block_hash_is_pinned_and_stated():
 
 def test_every_reused_file_matches_its_pin():
     a10.check_pins()
+
+
+@pytest.mark.skipif(not A4_MANIFEST.exists(), reason="the files kept off git are absent")
+def test_the_cluster_and_analysis_pins_match_here():
+    a10.check_pins(cluster=True, analysis=True)
+
+
+def test_cluster_runs_need_no_file_that_only_the_analysis_reads():
+    """The audit's finding 2: the sync leaves the Snoek zip out, so no cluster step may ask for it."""
+    assert "data/external/snoek_au/au_emotion_data.zip" in a10.DESIGN["analysis_pins"]
+    assert "data/external/snoek_au/au_emotion_data.zip" not in a10.DESIGN["cluster_pins"]
+    sys.path.insert(0, str(ROOT / "research" / "scripts"))
+    import a10_sync_list
+
+    listed = a10_sync_list.wanted()
+    assert "data/external/snoek_au/au_emotion_data.zip" not in listed
+    assert all(name in listed for name in a10.DESIGN["cluster_pins"])
+    assert "results/a10/prototypes/manifest.csv" in listed and "cuealign/hf_runner.py" in listed
 
 
 def test_the_block_pins_every_frozen_module_the_runners_import():
@@ -56,7 +75,7 @@ def test_a10_constants_agree_with_the_frozen_code():
     assert a10.STAGE_A["input_route"] == fiv.INPUT_ROUTE
     assert a10.STAGE_A["geometry_sha256"] == fiv.GEOMETRY_SHA256
     assert a10.STAGE_A["max_lost_share"] == fiv.MAX_LOST_SHARE
-    assert a10.DESIGN["local_pins"]["results/a4/manifest.csv"] == d.MANIFEST_SHA256
+    assert a10.DESIGN["cluster_pins"]["results/a4/manifest.csv"] == d.MANIFEST_SHA256
     assert a10.EQUIVALENCE["tolerance_nats"] == 0.25
     from scripts.run_stimulus_interventions import CACHE_TOLERANCE
 
@@ -66,18 +85,18 @@ def test_a10_constants_agree_with_the_frozen_code():
 def test_the_a9_manifest_pin_is_a9s_own():
     from scripts import a9_design
 
-    assert a10.DESIGN["local_pins"]["results/a9/manifest.csv"] == a9_design.MANIFEST_SHA256
+    assert a10.DESIGN["cluster_pins"]["results/a9/manifest.csv"] == a9_design.MANIFEST_SHA256
 
 
 def test_open_fields_are_the_cluster_records_only():
     missing = a10.open_fields()
-    assert "classifier.weights_sha256" in missing and "equivalence.record_sha256" in missing
-    assert all(m.startswith(("panel.", "classifier.", "equivalence.")) for m in missing)
+    assert "classifier.weights_sha256" in missing and "prototypes.renders_sha256" in missing
+    assert all(m.startswith(("panel.", "classifier.", "prototypes.")) for m in missing)
     filled = json.loads(json.dumps(a10.DESIGN))
     for entry in filled["panel"].values():
         entry.update(weights_sha256="x", transformers="x", torch="x", environment="x", v2_input="grey")
     filled["classifier"]["weights_sha256"] = "x"
-    filled["equivalence"]["record_sha256"] = "x"
+    filled["prototypes"]["renders_sha256"] = "x"
     assert a10.open_fields(filled) == []
     filled["panel"]["qwen3vl_2b"]["v2_input"] = "black"
     assert a10.open_fields(filled)
@@ -101,6 +120,112 @@ def test_the_code_pins_are_empty_before_the_freeze():
     assert a10.code_pins() == {}
     with pytest.raises(SystemExit, match="pins no A10 code"):
         a10.check_code_pins(require=True)
+
+
+def test_the_code_pins_must_cover_every_a10_file(tmp_path):
+    lines = [f"{name} {a10.file_sha256(ROOT / name)}" for name in a10.A10_FILES]
+    draft = tmp_path / "draft.md"
+    draft.write_text("## Code hashes\n\n```text\n" + "\n".join(lines[1:]) + "\n```\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="does not pin scripts/a10_design.py"):
+        a10.check_code_pins(ROOT, draft)
+    draft.write_text("## Code hashes\n\n```text\n" + "\n".join(lines) + "\n```\n", encoding="utf-8")
+    assert set(a10.check_code_pins(ROOT, draft)) == set(a10.A10_FILES)
+
+
+# ---------------------------------------------------------------- devices and the equivalence records
+
+
+def filled_panel(monkeypatch, transformers="4.57.3", torch="2.9.1"):
+    panel = json.loads(json.dumps(a10.PANEL))
+    for key, entry in panel.items():
+        entry.update(weights_sha256=f"w_{key}", transformers=transformers, torch=torch, environment="env",
+                     v2_input="strip_pixels")
+    monkeypatch.setattr(a10, "PANEL", panel)
+    return panel
+
+
+def write_record(root, model, on, **changes):
+    """A passing record of the locked model on device `on`; changes override its fields, not its name."""
+    record = {"model": model, "device": on, "pass": True, "pins_sha256": a10.pins_digest(),
+              "a10_run_sha256": a10.file_sha256(ROOT / "scripts/a10_run.py"),
+              "environment": {"transformers": "4.57.3", "torch": "2.9.1"}}
+    record.update(changes)
+    path = root / a10.equivalence_record_name(model, on)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(record), encoding="utf-8")
+    return a10.equivalence_record_name(model, on), a10.file_sha256(path)
+
+
+def draft_with(tmp_path, records):
+    code = "\n".join(f"{name} {a10.file_sha256(ROOT / name)}" for name in a10.A10_FILES)
+    listed = "\n".join(f"{digest}  {name}" for name, digest in records)
+    draft = tmp_path / "draft.md"
+    draft.write_text(f"## Code hashes\n\n```text\n{code}\n```\n\n## Equivalence records\n\n```text\n{listed}\n```\n",
+                     encoding="utf-8")
+    return draft
+
+
+def test_a_panel_model_is_scored_only_on_a_qualified_device(monkeypatch, tmp_path):
+    filled_panel(monkeypatch)
+    source = {"device": "cpu", "weights_sha256": "w_qwen3vl_2b", "transformers": "4.57.3", "torch": "2.9.1"}
+    root = tmp_path / "root"
+    with pytest.raises(SystemExit, match="no research/reproduction/a10_equivalence/equivalence_qwen3vl_cpu.json"):
+        a10.check_scoring("qwen3vl_2b", source, root, draft_with(tmp_path, []))
+    good = write_record(root, "qwen3vl", "cpu")
+    draft = draft_with(tmp_path, [good])
+    assert a10.check_scoring("qwen3vl_2b", source, root, draft) == "cpu"
+    assert a10.check_scoring("qwen3vl_4b", dict(source, weights_sha256="w_qwen3vl_4b"), root, draft) == "cpu"
+    with pytest.raises(SystemExit, match="equivalence_gemma4_cpu"):  # another family needs its own record
+        a10.check_scoring("gemma4_e2b", dict(source, weights_sha256="w_gemma4_e2b"), root, draft)
+    with pytest.raises(SystemExit, match="equivalence_qwen3vl_cuda"):  # another device needs its own record
+        a10.check_scoring("qwen3vl_2b", dict(source, device="cuda:0"), root, draft)
+    with pytest.raises(SystemExit, match="no CPU route"):
+        a10.check_scoring("pixtral_12b", dict(source, weights_sha256="w_pixtral_12b"), root, draft)
+    with pytest.raises(SystemExit, match="weights hash"):
+        a10.check_scoring("qwen3vl_2b", dict(source, weights_sha256="other"), root, draft)
+    with pytest.raises(SystemExit, match="runs with transformers"):
+        a10.check_scoring("qwen3vl_2b", dict(source, transformers="5.0.0"), root, draft)
+
+
+def test_a_model_without_a_family_needs_both_locked_records(monkeypatch, tmp_path):
+    filled_panel(monkeypatch)
+    root = tmp_path / "root"
+    source = {"device": "cuda", "weights_sha256": "w_pixtral_12b", "transformers": "4.57.3", "torch": "2.9.1"}
+    qwen = write_record(root, "qwen3vl", "cuda")
+    with pytest.raises(SystemExit, match="equivalence_gemma4_cuda"):
+        a10.check_scoring("pixtral_12b", source, root, draft_with(tmp_path, [qwen]))
+    gemma = write_record(root, "gemma4", "cuda")
+    assert a10.check_scoring("pixtral_12b", source, root, draft_with(tmp_path, [qwen, gemma])) == "cuda"
+
+
+@pytest.mark.parametrize("changes, reason", [
+    ({"pass": False}, "did not pass"),
+    ({"pins_sha256": "0" * 64}, "other pinned files"),
+    ({"a10_run_sha256": "0" * 64}, "another scripts/a10_run.py"),
+    ({"environment": {"transformers": "4.56.0", "torch": "2.9.1"}}, "another environment"),
+    ({"device": "cuda"}, "another model or device"),
+])
+def test_a_record_that_does_not_qualify_is_refused(monkeypatch, tmp_path, changes, reason):
+    filled_panel(monkeypatch)
+    root = tmp_path / "root"
+    record = write_record(root, "qwen3vl", "cpu", **changes)
+    source = {"device": "cpu", "weights_sha256": "w_qwen3vl_2b", "transformers": "4.57.3", "torch": "2.9.1"}
+    with pytest.raises(SystemExit, match=reason):
+        a10.check_scoring("qwen3vl_2b", source, root, draft_with(tmp_path, [record]))
+
+
+def test_a_listed_record_must_be_the_file_on_disk(monkeypatch, tmp_path):
+    filled_panel(monkeypatch)
+    root = tmp_path / "root"
+    name, _digest = write_record(root, "qwen3vl", "cpu")
+    source = {"device": "cpu", "weights_sha256": "w_qwen3vl_2b", "transformers": "4.57.3", "torch": "2.9.1"}
+    with pytest.raises(SystemExit, match="not the listed record"):
+        a10.check_scoring("qwen3vl_2b", source, root, draft_with(tmp_path, [(name, "0" * 64)]))
+
+
+def test_the_draft_lists_no_equivalence_record_yet():
+    assert a10.equivalence_records() == {}
+    assert a10.device_class("cuda:0") == "cuda" and a10.device_class("cpu") == "cpu"
 
 
 # ---------------------------------------------------------------- A10.5 wording
@@ -205,6 +330,16 @@ def test_prototype_reading_rule():
 # ---------------------------------------------------------------- A10.7 classifier
 
 
+# LibreFace 0.2.0, libreface/Facial_Expression_Recognition/inference.py, facial_expr_idx_to_class
+# (read from the wheel whose sha256 the block pins, 2026-12-13): the head's output order.
+LIBREFACE_IDX_TO_CLASS = {0: "Neutral", 1: "Happiness", 2: "Sadness", 3: "Surprise", 4: "Fear", 5: "Disgust",
+                          6: "Anger", 7: "Contempt"}
+
+
+def test_the_class_order_is_libreface_own():
+    assert a10.CLASSIFIER["classes"] == [LIBREFACE_IDX_TO_CLASS[i] for i in range(8)]
+
+
 def test_classifier_classes_map_onto_the_basic_options():
     from scripts import a4_design as d
 
@@ -306,16 +441,31 @@ def test_render_cells_use_a4s_options_and_the_models_v2_input(monkeypatch):
 
 
 @pytest.mark.skipif(not A4_MANIFEST.exists(), reason="the A4 manifest is kept off git")
-def test_stage_b_cells_are_a4s_less_the_blind_readouts():
+def test_stage_b_cells_are_a4s_in_the_blocks_sets_less_the_blind_readouts():
     import pandas as pd
 
     from scripts import a4_run
 
     manifest = pd.read_csv(A4_MANIFEST).to_dict("records")
-    frozen = [c for c in a4_run.planned_cells(manifest, 3, 12)]
+    kept = [r for r in manifest if r["set"] in ("main", "replicate")]
+    frozen = [c for c in a4_run.planned_cells(kept, 3, 12)]
     mine = list(ar.stage_b_cells("a4", manifest, 3, 12))
     assert mine == [c for c in frozen if c["readout"] in ("mcq", "image_free")]
-    assert {c["readout"] for c in frozen} - {c["readout"] for c in mine} == {"blind", "blind_image_free"}
+    every = list(ar.stage_b_cells("a4", manifest, 0, 1))
+    full = {(c["stim_id"], c["task"], c["rotation"], c["readout"]) for c in a4_run.planned_cells(manifest, 0, 1)}
+    assert len(every) == 64552 and {(c["stim_id"], c["task"], c["rotation"], c["readout"]) for c in every} <= full
+    assert sum(c["readout"] == "image_free" for c in every) == 100  # V2's baseline cells are all kept
+
+
+@pytest.mark.skipif(not A9_MANIFEST.exists(), reason="the A9 manifest is kept off git")
+def test_stage_b_cells_are_all_of_a9s_less_the_blind_readouts():
+    import pandas as pd
+
+    from scripts import a9_run
+
+    manifest = pd.read_csv(A9_MANIFEST).to_dict("records")
+    frozen = [c for c in a9_run.planned_cells(manifest, 0, 1) if c["readout"] in ("mcq", "image_free")]
+    assert list(ar.stage_b_cells("a9", manifest, 0, 1)) == frozen and len(frozen) == 36002
 
 
 # ---------------------------------------------------------------- the equivalence rule
@@ -373,6 +523,12 @@ def test_stage_a_analysis_is_a3s_and_reproduces_the_locked_a3_summary():
             assert entry[key] == locked[model][key], (model, key)
         # The pooled binomial p (about 6e-24) differs in the 14th digit between scipy builds; all else is exact.
         assert close(entry["secondary"], locked[model]["secondary"]), model
+    from cuealign import cea
+
+    two = aa.a3_family({m: cells[m] for m in ("qwen3vl", "gemma4")}, human, ("qwen3vl", "gemma4", "molmo2"))
+    assert set(two) == {"qwen3vl", "gemma4"}
+    want = cea.holm([locked["qwen3vl"]["p_delta_actor_sign_flip"], locked["gemma4"]["p_delta_actor_sign_flip"], 1.0])
+    assert [two["qwen3vl"]["p_delta_holm"], two["gemma4"]["p_delta_holm"]] == pytest.approx(want[:2])
 
 
 def close(a, b, rel=1e-9):
@@ -389,18 +545,52 @@ def entry(p_cue, cfa, ci, r_s=0.9, p_signal=0.001, lost_ok=True):
     return {"p_signal": p_signal, "lost_ok": lost_ok, "residual": {"p_cue": p_cue, "cfa": cfa, "ci": ci, "r_s": r_s}}
 
 
-def test_a10_rule_holm_across_the_panel_and_its_own_labels():
-    ok = {"stage_a": True, "v1_detector": True, "v2_image_dependence": True, "v3_config_carries": True, "v4_domain": True}
-    results = {"a": entry(0.001, 0.5, (0.3, 0.6)), "b": entry(0.04, 0.4, (0.1, 0.5)),
-               "c": entry(0.5, 0.05, (-0.1, 0.2)), "d": entry(0.001, 0.6, (0.4, 0.7))}
-    gates = {m: dict(ok) for m in results}
-    gates["d"]["stage_a"] = False
+OK_GATES = {"stage_a": True, "v1_detector": True, "v2_image_dependence": True, "v3_config_carries": True,
+            "v4_domain": True}
+
+
+def test_a10_rule_holm_across_the_five_panel_models_and_its_own_labels():
+    results = {"qwen3vl_2b": entry(0.001, 0.5, (0.3, 0.6)), "qwen3vl_4b": entry(0.04, 0.4, (0.1, 0.5)),
+               "gemma4_e2b": entry(0.5, 0.05, (-0.1, 0.2)), "pixtral_12b": entry(0.001, 0.6, (0.4, 0.7))}
+    gates = {m: dict(OK_GATES) for m in results}
+    gates["pixtral_12b"]["stage_a"] = False
     aa.apply_a10_rule(results, gates, "residual")
-    assert results["a"]["decision"] == "Aligned (A10)"
-    assert results["b"]["p_holm"] == pytest.approx(0.08) and results["b"]["decision"] == "Inconclusive (A10)"
-    assert results["c"]["decision"] == "Not aligned on these renders (A10)"
-    assert results["d"]["decision"] == "Inconclusive (A10)"
-    assert results["a"]["gates"]["clips_kept"] is True
+    assert results["qwen3vl_2b"]["decision"] == "Aligned (A10)"
+    # internvl35_8b has no results, so it enters at p = 1: 0.04 is third of five, 3 x 0.04
+    assert results["qwen3vl_4b"]["p_holm"] == pytest.approx(0.12)
+    assert results["qwen3vl_4b"]["decision"] == "Inconclusive (A10)"
+    assert results["gemma4_e2b"]["decision"] == "Not aligned on these renders (A10)"
+    assert results["pixtral_12b"]["decision"] == "Inconclusive (A10)"
+    assert results["qwen3vl_2b"]["gates"]["clips_kept"] is True
+    with pytest.raises(SystemExit, match="not in the family"):
+        aa.apply_a10_rule({"other": entry(0.001, 0.5, (0.3, 0.6))}, {"other": dict(OK_GATES)}, "residual")
+
+
+def test_a10_rule_uses_the_ruled_decide_where_both_conditions_hold():
+    """The audit's test gap: CEA .35 with interval (.05, .25) and R_S .9 meets Aligned and Not aligned at
+    once. The frozen A4 rule says Aligned; the 2026-11-12 ruling (cuealign.cea.decide) says Inconclusive."""
+    from scripts import a4_analyse as an
+
+    gates = dict(OK_GATES, clips_kept=True)
+    assert an.decide(gates, 0.001, 0.001, 0.35, (0.05, 0.25), 0.9) == "Aligned"
+    results = {"qwen3vl_2b": entry(0.0001, 0.35, (0.05, 0.25))}
+    aa.apply_a10_rule(results, {"qwen3vl_2b": dict(OK_GATES)}, "residual")
+    assert results["qwen3vl_2b"]["p_holm"] < 0.05
+    assert results["qwen3vl_2b"]["decision"] == "Inconclusive (A10)"
+
+
+def test_holm_over_a_fixed_family_only_falls_as_members_arrive():
+    family = ("m1", "m2", "m3", "m4", "m5")
+    rng = np.random.default_rng(3)
+    for _ in range(200):
+        p = dict(zip(family, rng.uniform(0, 0.2, 5)))
+        some = {m: p[m] for m in family[:3]}
+        partial = aa.holm_fixed(some, family)
+        full = aa.holm_fixed(p, family)
+        assert set(partial) == set(some)
+        assert all(full[m] <= partial[m] + 1e-12 for m in some)
+    with pytest.raises(SystemExit, match="not in the family"):
+        aa.holm_fixed({"x": 0.01}, family)
 
 
 def test_consistency_finds_every_difference():
@@ -432,7 +622,7 @@ def test_cross_model_correlation_needs_six_models():
     assert aa.across_models(table, "x", "cea", 50, 1)["n"] == 8
 
 
-def test_shard_paths_skip_smoke_and_other_models(tmp_path):
+def test_shard_paths_take_only_the_models_numbered_shards(tmp_path):
     for name in ("cells_qwen3vl_2b_0.jsonl", "cells_qwen3vl_2b_11.jsonl", "cells_qwen3vl_2b_smoke_0.jsonl",
                  "cells_qwen3vl_4b_0.jsonl"):
         (tmp_path / name).write_text("")
@@ -465,13 +655,95 @@ def test_fetch_takes_only_the_files_the_runner_reads():
     assert "*.safetensors" in got and "*.json" in got and not any(g.endswith(".py") for g in got)
 
 
+def step_block(text, step):
+    """The lines of one case branch of a job script, from its label to its ;;."""
+    start = text.index(f"\n  {step})")
+    return text[start:].split(";;")[0]
+
+
 def test_job_scripts_carry_no_account_and_pass_the_freeze_flag():
-    for name in ("a10_cpu.sh", "a10_gpu.sh", "a10_download.sh"):
-        text = (ROOT / "slurm_jobs" / name).read_text(encoding="utf-8")
+    scripts = {name: (ROOT / "slurm_jobs" / name).read_text(encoding="utf-8")
+               for name in ("a10_cpu.sh", "a10_gpu.sh", "a10_download.sh")}
+    for name, text in scripts.items():
         assert "#SBATCH -A" not in text and "SL3" not in text, name
-    gpu = (ROOT / "slurm_jobs" / "a10_gpu.sh").read_text(encoding="utf-8")
-    for step in ("stage_a", "stage_b", "wording", "prototypes"):
-        line = next(l for l in gpu.splitlines() if l.strip().startswith(f"python -m scripts.a10_run {step}"))
-        block = gpu[gpu.index(line):].split(";;")[0]
-        assert "--a10_frozen" in block, step
+    frozen = {"a10_gpu.sh": ("stage_a", "stage_b", "wording", "prototypes"), "a10_cpu.sh": ("classifier", "stage_a")}
+    for name, steps in frozen.items():
+        for step in steps:
+            assert "--a10_frozen" in step_block(scripts[name], step), (name, step)
+    for name in ("a10_cpu.sh", "a10_gpu.sh"):
+        for step in ("equivalence", "pixels", "manifest", "render"):
+            if f"\n  {step})" in scripts[name]:
+                assert "--a10_frozen" not in step_block(scripts[name], step), (name, step)
+    assert 'research/reproduction/a10_downloads/${MODEL}.json' in scripts["a10_download.sh"]
+
+
+def test_steps_that_read_a3s_clips_use_a3s_decoder():
+    """The audit's finding 1: A3's job puts the cv2 4.11 overlay first and runs the decoder preflight."""
+    a3 = (ROOT / "slurm_jobs" / "study3_face_input_validity.sh").read_text(encoding="utf-8")
+    assert "venvs/molmo2_cv411:" in a3 and "decoder_preflight.py" in a3
+    for name, steps in (("a10_cpu.sh", ("equivalence", "stage_a")), ("a10_gpu.sh", ("equivalence", "stage_a", "wording"))):
+        text = (ROOT / "slurm_jobs" / name).read_text(encoding="utf-8")
+        function = text[text.index("a3_decoder() {"):].split("\n}")[0]
+        assert 'PYTHONPATH="${PROJECT_ROOT}/venvs/molmo2_cv411:' in function
+        assert "python research/scripts/decoder_preflight.py" in function
+        for step in steps:
+            block = step_block(text, step)
+            assert block.index("a3_decoder") < block.index("python -m scripts.a10_run"), (name, step)
+        for step in ("pixels", "stage_b", "prototypes", "classifier", "render"):  # renders only: A4's environment
+            if f"\n  {step})" in text:
+                assert "a3_decoder" not in step_block(text, step), (name, step)
+    cpu = (ROOT / "slurm_jobs" / "a10_cpu.sh").read_text(encoding="utf-8")
+    assert "export OMP_NUM_THREADS=1" in step_block(cpu, "render")
+
+
+def test_a3_steps_refuse_another_decoder(monkeypatch):
+    import cv2
+
+    monkeypatch.setattr(cv2, "__version__", "4.13.0")
+    with pytest.raises(SystemExit, match="cv2 4.13.0"):
+        ar.require_decoder()
+    monkeypatch.setattr(cv2, "__version__", "4.11.0")
+    ar.require_decoder()
+
+
+def test_the_v2_input_is_stripped_pixels_only_where_they_move_the_scores():
+    runs = lambda change: {"runs": True, "max_change_nats": change}  # noqa: E731
+    fails = {"runs": False, "error": "x"}
+    assert ar.v2_choice({"strip_pixels": runs(0.4), "grey": runs(0.3)}) == "strip_pixels"
+    assert ar.v2_choice({"strip_pixels": runs(0.0), "grey": runs(0.3)}) == "grey"
+    assert ar.v2_choice({"strip_pixels": fails, "grey": runs(0.3)}) == "grey"
+    assert ar.v2_choice({"strip_pixels": runs(0.0), "grey": runs(0.0)}) is None
+    assert ar.v2_choice({"strip_pixels": fails, "grey": fails}) is None
+
+
+def test_the_pinned_prototype_manifest_is_the_codes_and_is_never_rewritten():
+    path = ROOT / "results/a10/prototypes/manifest.csv"
+    before = a10.file_sha256(path)
+    assert ar.run_manifest(None) == a10.output_dir("prototypes") / "manifest.csv"
+    assert a10.file_sha256(path) == before == a10.DESIGN["pins"]["a10"]["results/a10/prototypes/manifest.csv"]
+
+
+def test_the_molmo2_check_refuses_the_locked_summary_and_missing_cells(tmp_path):
+    with pytest.raises(SystemExit, match="is a locked summary"):
+        aa.main(["molmo2", "--amendment", "a4", "--summary", str(ROOT / "results/a4/summary.json")])
+    rerun = tmp_path / "a4_summary.json"
+    rerun.write_text("{}", encoding="utf-8")
+    with pytest.raises(SystemExit, match="No Molmo2 cells"):
+        aa.main(["molmo2", "--amendment", "a4", "--summary", str(rerun), "--cells_dir", str(tmp_path)])
+
+
+@pytest.mark.skipif(not (A4_MANIFEST.exists() and A9_MANIFEST.exists()), reason="the manifests are kept off git")
+def test_classifier_output_must_cover_every_planned_render(monkeypatch, tmp_path):
+    """The audit's finding 3: a shard that never ran must not read as faces not found."""
+    planned = [(s, stim) for s, stim, _ in ar.classifier_targets(stores=False)]
+    assert len(planned) == len(set(planned)) and {s for s, _ in planned} == {"a4", "a9", "prototype"}
+    folder = tmp_path / "classifier"
+    folder.mkdir()
+    monkeypatch.setitem(a10.OUTPUTS, "classifier", str(folder))
+    rows = [{"source": s, "stim_id": stim, "face_found": True, "design_sha256": a10.design_hash()} for s, stim in planned]
+    (folder / "scores_0.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows[:-1]), encoding="utf-8")
+    with pytest.raises(SystemExit, match="1 planned cells are missing"):
+        aa.classifier_rows()
+    (folder / "scores_1.jsonl").write_text(json.dumps(rows[-1]) + "\n", encoding="utf-8")
+    assert len(aa.classifier_rows()) == len(planned)
     assert all(f in a10.A10_FILES for f in ("slurm_jobs/a10_cpu.sh", "slurm_jobs/a10_gpu.sh", "scripts/a10_fetch.py"))

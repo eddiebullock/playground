@@ -3,12 +3,12 @@ Amendment A10, freeze checklist step 2: fetch a panel model at its pinned revisi
 expression checkpoint, and record what was fetched with every file's sha256.
 
 Only the files the generic runner reads are fetched (cuealign.hf_runner.WEIGHT_SUFFIXES): never a
-Python file, so no repository code reaches the cluster. The record goes to results/a10/downloads;
+Python file, so no repository code reaches the cluster. The record goes to research/reproduction/a10_downloads;
 its weights_sha256 is what the design block pins at the freeze. Runs in a batch job, with
 HF_HUB_DISABLE_TELEMETRY set.
 
-    python -m scripts.a10_fetch qwen3vl_2b --record results/a10/downloads/qwen3vl_2b.json
-    python -m scripts.a10_fetch classifier --libreface_weights <folder> --record results/a10/downloads/classifier.json
+    python -m scripts.a10_fetch qwen3vl_2b --record research/reproduction/a10_downloads/qwen3vl_2b.json
+    python -m scripts.a10_fetch classifier --libreface_weights <folder> --record research/reproduction/a10_downloads/classifier.json
 """
 
 from __future__ import annotations
