@@ -243,6 +243,19 @@ export function hitTest(spots, x, y, tx = 0.2, ty = 0.2) {
   return null;
 }
 
+/**
+ * The tolerances for hitTest on a screen with pxX pixels per board unit along x
+ * and pxY along y. A tap counts as on a line or corner within about 6 px across
+ * a number's short side (x on a phone) and 10 px across its long side, and never
+ * more than a sixth or a fifth of the cell, so most of each number bets the number.
+ */
+export function tapTolerance(pxX, pxY) {
+  return {
+    tx: Math.min(0.17, Math.max(0.1, 6 / pxX)),
+    ty: Math.min(0.2, Math.max(0.1, 10 / pxY)),
+  };
+}
+
 /** Chips returned for a winning bet of `amount` (stake included). */
 export function winnings(spot, amount, result) {
   return spot.numbers.includes(result) ? amount * (spot.payout + 1) : 0;
