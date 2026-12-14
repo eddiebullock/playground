@@ -79,7 +79,7 @@ function listen(port, token = '') {
   };
 }
 
-test('a night at the table over HTTP', async (t) => {
+test('a night at the table over HTTP', { timeout: 20_000 }, async (t) => {
   const running = await startServer({
     port: 0,
     host: '127.0.0.1',
@@ -162,6 +162,10 @@ test('a night at the table over HTTP', async (t) => {
     assert.equal(stranger.json.code, 'not-joined');
     const broken = await request(port, 'POST', '/api/action', null, '{"token": ');
     assert.equal(broken.status, 400);
+    const huge = await request(port, 'POST', '/api/action', null, JSON.stringify({ token: alex.token, pad: 'x'.repeat(40_000) }));
+    assert.equal(huge.status, 413);
+    // Megabytes of junk are not read to the end: the connection is dropped.
+    await assert.rejects(request(port, 'POST', '/api/action', null, 'x'.repeat(2_000_000)));
     const unknown = await api({ token: alex.token, type: 'teleport' });
     assert.equal(unknown.status, 400);
     assert.match(unknown.json.error, /Unknown action/);
@@ -220,7 +224,7 @@ test('a night at the table over HTTP', async (t) => {
   });
 });
 
-test('the table is saved and restored between runs', async () => {
+test('the table is saved and restored between runs', { timeout: 20_000 }, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'roulette-test-'));
   try {
     const first = await startServer({ port: 0, host: '127.0.0.1', dataDir: dir, quiet: true });
