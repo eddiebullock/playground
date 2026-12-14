@@ -1,0 +1,17 @@
+{
+  "name": "party-roulette",
+  "version": "1.0.0",
+  "description": "Roulette for a party: the wheel on the TV, everyone bets from their phone, a croupier mode anyone can switch on.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "fresh": "node server.js --fresh",
+    "demo": "node server.js --demo --data data/demo",
+    "test": "node --test test/*.test.js"
+  }
+}
