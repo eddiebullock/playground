@@ -77,18 +77,22 @@ function sendText(res, status, text, type = 'text/plain; charset=utf-8') {
 
 function readJson(req, limit = 32 * 1024) {
   return new Promise((resolve, reject) => {
+    const tooLarge = () => Object.assign(new Error('Request too large'), { status: 413 });
     let size = 0;
     const chunks = [];
     req.on('data', (chunk) => {
       size += chunk.length;
-      if (size > limit) {
-        reject(Object.assign(new Error('Request too large'), { status: 413 }));
+      if (size > limit * 32) {
+        // Not a phone: someone is streaming junk. Drop the connection.
+        reject(tooLarge());
         req.destroy();
         return;
       }
-      chunks.push(chunk);
+      // Past the limit, keep reading (and discarding) so the answer can be sent.
+      if (size <= limit) chunks.push(chunk);
     });
     req.on('end', () => {
+      if (size > limit) return reject(tooLarge());
       if (!chunks.length) return resolve({});
       try {
         const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
@@ -251,6 +255,8 @@ export async function startServer(options = {}) {
       try {
         body = await readJson(req);
       } catch (err) {
+        if (!req.socket || req.socket.destroyed) return undefined; // dropped as junk
+        if (err.status === 413) res.setHeader('Connection', 'close');
         return sendJson(res, err.status || 400, { ok: false, error: err.message });
       }
       if (p === '/api/join') {

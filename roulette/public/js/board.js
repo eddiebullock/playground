@@ -1,7 +1,7 @@
 // The betting layout. The TV draws it lying down with everyone's chips; phones
 // draw it standing up (zero at the top) and turn taps into bets.
 
-import { buildSpots, BOARD, hitTest, colorOf, labelOf } from '/shared/rules.js';
+import { buildSpots, BOARD, hitTest, tapTolerance, colorOf, labelOf } from '/shared/rules.js';
 import { compact, chipClass } from './ui.js';
 
 const COLS = BOARD.x1 - BOARD.x0; // 14 board units across
@@ -206,8 +206,7 @@ export class Board {
       const { x, y } = this.fromPx(e.clientX - box.left, e.clientY - box.top);
       const pxX = this.vertical ? this.uh : this.uw; // pixels per board unit along x
       const pxY = this.vertical ? this.uw : this.uh;
-      const tx = Math.min(0.3, Math.max(0.14, 12 / pxX));
-      const ty = Math.min(0.3, Math.max(0.14, 14 / pxY));
+      const { tx, ty } = tapTolerance(pxX, pxY);
       const spot = hitTest(this.spots, x, y, tx, ty);
       if (spot) {
         this.flash(spot);

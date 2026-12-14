@@ -936,6 +936,11 @@ button.c-row {
   text-align: center;
 }
 
+.toast.top {
+  top: calc(14px + env(safe-area-inset-top));
+  bottom: auto;
+}
+
 .toast.bad {
   background: #ffdada;
   color: #4a0a0a;

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   WHEELS, DOUBLE_ZERO, PAYOUTS, colorOf, labelOf, spokenResult, cellOf,
-  buildSpots, hitTest, winnings, winningKeys,
+  buildSpots, hitTest, tapTolerance, winnings, winningKeys,
 } from '../shared/rules.js';
 
 const countKinds = (spots) => {
@@ -121,5 +121,28 @@ test('every chip position hits its own bet', () => {
     for (const s of spots.list) {
       assert.equal(hitTest(spots, s.x, s.y)?.key, s.key, `${wheel} ${s.key}`);
     }
+  }
+});
+
+test('on a phone, most of a number bets the number and lines stay easy to hit', () => {
+  const spots = buildSpots('european');
+  // Number cells on phones: about 72-74 px wide (board y) and 25-42 px tall (board x).
+  for (const [pxX, pxY] of [[25, 72], [32, 74], [42, 74]]) {
+    const { tx, ty } = tapTolerance(pxX, pxY);
+    let straight = 0;
+    let total = 0;
+    for (let i = 0; i < 40; i++) {
+      for (let j = 0; j < 40; j++) {
+        total++;
+        if (hitTest(spots, 5 + (i + 0.5) / 40, 1 + (j + 0.5) / 40, tx, ty)?.key === 'straight:17') straight++;
+      }
+    }
+    assert.ok(straight / total >= 0.45, `${pxX}x${pxY}: ${Math.round((100 * straight) / total)}% of 17 bets 17`);
+    // A tap 6 px off the centre of 17 towards a line is still 17.
+    assert.equal(hitTest(spots, 5.5 + 6 / pxX, 1.5, tx, ty).key, 'straight:17');
+    // Taps 3 px from a line or 4 px from a corner bet the line or corner.
+    assert.equal(hitTest(spots, 6 - 3 / pxX, 1.5, tx, ty).key, 'split:17-20');
+    assert.equal(hitTest(spots, 5.5, 1 + 3 / pxY, tx, ty).key, 'split:17-18');
+    assert.equal(hitTest(spots, 6 - 4 / pxX, 1 + 4 / pxY, tx, ty).key, 'corner:17-18-20-21');
   }
 });

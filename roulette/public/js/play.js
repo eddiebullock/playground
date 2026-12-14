@@ -6,28 +6,67 @@ import { Board } from './board.js';
 import { $, $$, esc, fmt, signed, money, chipClass, compact, clockText, setText } from './ui.js';
 import { CHIP_VALUES, WHEELS, colorOf, labelOf } from '/shared/rules.js';
 
+// Remembered between visits when the browser allows it; for this visit only otherwise.
+const saved = {
+  get(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Storage is off: the phone forgets on reload, nothing else changes.
+    }
+  },
+  remove(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // As above.
+    }
+  },
+};
+
 const TOKEN_KEY = 'party-roulette.token';
 const CHIP_KEY = 'party-roulette.chip';
 const NAME_KEY = 'party-roulette.name';
 
 const app = {
-  token: localStorage.getItem(TOKEN_KEY) || null,
+  token: saved.get(TOKEN_KEY) || null,
   conn: null,
   state: null,
   you: null,
   me: null,
   tab: 'table',
-  chip: Number(localStorage.getItem(CHIP_KEY)) || 5,
+  chip: Number(saved.get(CHIP_KEY)) || 5,
   actingFor: null,
   joinColor: null,
   shown: { phase: null, round: null },
   popped: null,
   seenRequests: null,
   sheet: null,
+  sheetHtml: null,
 };
 
 const board = new Board($('#pBoard'), { vertical: true, onPick: pickSpot });
 const safeColor = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#cccccc');
+
+// Ignore repeat taps on a button while its first tap is still on the way, so
+// a double tap on slow Wi-Fi cannot buy chips twice or double a bet twice.
+const busy = new Set();
+async function once(key, fn) {
+  if (busy.has(key)) return undefined;
+  busy.add(key);
+  try {
+    return await fn();
+  } finally {
+    busy.delete(key);
+  }
+}
 const sum = (values) => values.reduce((a, b) => a + b, 0);
 
 // ------------------------------------------------------------ connection
@@ -44,7 +83,7 @@ function start() {
 
 function setToken(token) {
   app.token = token;
-  localStorage.setItem(TOKEN_KEY, token);
+  saved.set(TOKEN_KEY, token);
 }
 
 function forgetToken() {
@@ -53,7 +92,7 @@ function forgetToken() {
   app.you = null;
   app.actingFor = null;
   app.tab = 'table';
-  localStorage.removeItem(TOKEN_KEY);
+  saved.remove(TOKEN_KEY);
 }
 
 function onMessage(msg) {
@@ -88,8 +127,10 @@ async function act(type, params = {}, { quiet = false } = {}) {
     return await post('/api/action', { ...params, token: app.token, type });
   } catch (err) {
     if (err.data && err.data.code === 'not-joined') {
-      forgetToken();
+      // Cashed out by the croupier, or a new night: the live feed says which.
+      closeSheet();
       start();
+      return null;
     }
     if (!quiet) toast(err.message, 'bad');
     return null;
@@ -160,7 +201,8 @@ let toastTimer = null;
 function toast(text, tone = '') {
   const t = $('#toast');
   t.textContent = text;
-  t.className = `toast ${tone}`;
+  // With a sheet open, show it at the top so it never covers the sheet.
+  t.className = `toast ${tone}${app.sheet ? ' top' : ''}`;
   t.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
@@ -194,11 +236,11 @@ $('#joinColors').addEventListener('click', (e) => {
   renderJoin();
 });
 
-$('#joinName').value = localStorage.getItem(NAME_KEY) || '';
+$('#joinName').value = saved.get(NAME_KEY) || '';
 
 $('#joinForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  join(false);
+  once('join', () => join(false));
 });
 
 async function join(rejoin) {
@@ -216,7 +258,7 @@ async function join(rejoin) {
       openSheet('rejoin', res.existing);
       return;
     }
-    localStorage.setItem(NAME_KEY, name);
+    saved.set(NAME_KEY, name);
     setToken(res.token);
     closeSheet();
     app.tab = 'table';
@@ -344,15 +386,17 @@ $('#tray').addEventListener('click', (e) => {
   const b = e.target.closest('[data-chip]');
   if (!b || b.disabled) return;
   app.chip = Number(b.dataset.chip);
-  localStorage.setItem(CHIP_KEY, String(app.chip));
+  saved.set(CHIP_KEY, String(app.chip));
   renderTable();
 });
 
-$('.actions').addEventListener('click', async (e) => {
+$('.actions').addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]');
   if (!b || b.disabled) return;
-  const res = await act(b.dataset.act, { for: app.actingFor || undefined });
-  if (res) buzz(8);
+  once(`act:${b.dataset.act}`, async () => {
+    const res = await act(b.dataset.act, { for: app.actingFor || undefined });
+    if (res) buzz(8);
+  });
 });
 
 function describe(spot, amount) {
@@ -526,7 +570,7 @@ function renderCroupier() {
     const text = q.type === 'buy'
       ? `<b>${esc(p.name)}</b> wants <b>${fmt(q.amount)}</b> chips${moneyNote(q.amount)}`
       : `<b>${esc(p.name)}</b> wants to cash out <b>${fmt(p.chips + p.bet)}</b> chips${moneyNote(p.chips + p.bet)}`;
-    const yes = q.type === 'buy' ? 'Paid: give chips' : 'Paid out';
+    const yes = q.type === 'buy' ? 'Paid: give chips' : 'Cash out';
     return `<div class="c-request"><div>${text}</div><div class="btns">
       <button class="btn ok" type="button" data-c="approve" data-id="${esc(q.id)}">${yes}</button>
       <button class="btn" type="button" data-c="decline" data-id="${esc(q.id)}">Decline</button></div></div>`;
@@ -599,9 +643,13 @@ function updateCroupierClock(phase, now) {
   }
 }
 
-$('#croupierPane').addEventListener('click', async (e) => {
+$('#croupierPane').addEventListener('click', (e) => {
   const b = e.target.closest('[data-c]');
   if (!b) return;
+  once(`c:${b.dataset.c}:${b.dataset.id || ''}`, () => consoleClick(b));
+});
+
+async function consoleClick(b) {
   const id = b.dataset.id;
   switch (b.dataset.c) {
     case 'spin':
@@ -618,9 +666,13 @@ $('#croupierPane').addEventListener('click', async (e) => {
         run: () => act('refundAll'),
       });
       break;
-    case 'approve':
-      await act('approve', { id });
+    case 'approve': {
+      const q = app.state.requests.find((x) => x.id === id);
+      const who = q && player(q.playerId);
+      const res = await act('approve', { id });
+      if (res && res.summary) openSheet('payout', { name: who ? who.name : 'them', summary: res.summary });
       break;
+    }
     case 'decline':
       await act('decline', { id });
       break;
@@ -652,7 +704,7 @@ $('#croupierPane').addEventListener('click', async (e) => {
     default:
       break;
   }
-});
+}
 
 // ---------------------------------------------------------------- sheets
 
@@ -664,6 +716,7 @@ function openSheet(name, arg) {
   const html = SHEETS[name](arg);
   const sheet = $('#sheet');
   sheet.innerHTML = html;
+  app.sheetHtml = html;
   sheet.hidden = false;
   $('#sheetBack').hidden = false;
   sheet.scrollTop = 0;
@@ -673,6 +726,7 @@ function openSheet(name, arg) {
 
 function closeSheet() {
   app.sheet = null;
+  app.sheetHtml = null;
   $('#sheet').hidden = true;
   $('#sheetBack').hidden = true;
   $('#sheet').innerHTML = '';
@@ -688,8 +742,8 @@ function refreshSheet() {
   if (LIVE_SHEETS.has(open.name)) {
     const html = SHEETS[open.name](open.arg);
     const sheet = $('#sheet');
-    if (sheet.dataset.html !== html) {
-      sheet.dataset.html = html;
+    if (app.sheetHtml !== html) {
+      app.sheetHtml = html;
       const top = sheet.scrollTop;
       sheet.innerHTML = html;
       sheet.scrollTop = top;
@@ -702,6 +756,9 @@ function refreshSheet() {
   } else if (open.name === 'buy') {
     const el = $('#sheet [data-live="buystatus"]');
     if (el) setHtml(el, buyStatus());
+  } else if (open.name === 'me') {
+    const el = $('#sheet [data-live="swatches"]');
+    if (el && app.me) setHtml(el, swatches(app.me.color, 'color'));
   }
 }
 
@@ -813,7 +870,7 @@ const SHEETS = {
         <input name="name" maxlength="16" value="${esc(app.me.name)}" autocapitalize="words" autocorrect="off" spellcheck="false">
         <button class="btn gold" type="submit">Rename</button>
       </form>
-      <div class="field"><span>Colour</span><div class="swatches">${swatches(app.me.color, 'color')}</div></div>
+      <div class="field"><span>Colour</span><div class="swatches" data-live="swatches">${swatches(app.me.color, 'color')}</div></div>
       <button class="btn close" type="button" data-s="close">Done</button>`;
   },
 
@@ -846,6 +903,16 @@ const SHEETS = {
       </div>`;
   },
 
+  payout({ name, summary }) {
+    return `<h2>Pay ${esc(name)}</h2>
+      <p class="lead">${esc(name)} cashed out <b>${fmt(summary.chips)}</b> chips${moneyNote(summary.chips)}.</p>
+      <dl class="kv">
+        <dt>Bought in tonight</dt><dd>${fmt(summary.boughtIn)}</dd>
+        <dt>Their night</dt><dd class="${summary.net >= 0 ? 'pos' : 'neg'}">${signed(summary.net)}${moneyNote(summary.net)}</dd>
+      </dl>
+      <button class="btn close" type="button" data-s="close">Done</button>`;
+  },
+
   confirm(opts) {
     return `<h2>${esc(opts.title)}</h2><p class="lead">${esc(opts.text)}</p>
       <div class="stack">
@@ -876,8 +943,8 @@ const SHEETS = {
         <h3>Fix a mistake</h3>
         <form data-form="adjust" class="inline">
           <input name="amount" type="number" min="1" inputmode="numeric" placeholder="Chips">
-          <button class="btn" type="submit" name="dir" value="add">Add</button>
-          <button class="btn" type="submit" name="dir" value="take">Take</button>
+          <button class="btn" type="button" data-s="adjust" data-dir="add">Add</button>
+          <button class="btn" type="button" data-s="adjust" data-dir="take">Take</button>
         </form>
       </div>
       <div class="section">
@@ -988,9 +1055,13 @@ const SHEETS = {
   },
 };
 
-$('#sheet').addEventListener('click', async (e) => {
+$('#sheet').addEventListener('click', (e) => {
   const b = e.target.closest('[data-s]');
   if (!b) return;
+  once(`s:${b.dataset.s}`, () => sheetClick(b));
+});
+
+async function sheetClick(b) {
   const open = app.sheet;
   const what = b.dataset.s;
   switch (what) {
@@ -1037,7 +1108,13 @@ $('#sheet').addEventListener('click', async (e) => {
       break;
     }
     case 'color':
-      if (await act('color', { color: b.dataset.color })) openSheet('me');
+      // Show the choice at once; the next update from the table confirms it.
+      for (const el of $$('#sheet .swatch')) el.classList.toggle('on', el === b);
+      if (!(await act('color', { color: b.dataset.color }))) {
+        const el = $('#sheet [data-live="swatches"]');
+        if (el) delete el.dataset.html; // redraw from the table's state
+        refreshSheet();
+      }
       break;
     case 'rejoin':
       await join(true);
@@ -1077,10 +1154,18 @@ $('#sheet').addEventListener('click', async (e) => {
       if (!p) break;
       openSheet('confirm', {
         title: `Cash out ${p.name}?`,
-        text: `${p.name} leaves the table with ${fmt(p.chips + p.bet)} chips${moneyNote(p.chips + p.bet)}. Pay them out.`,
+        text: `${p.name} leaves the table with all their chips. The next screen shows exactly what to pay them.`,
         label: `Cash out ${p.name}`,
-        run: () => act('removePlayer', { playerId: p.id }),
+        run: async () => {
+          const res = await act('removePlayer', { playerId: p.id });
+          if (res && res.summary) openSheet('payout', { name: p.name, summary: res.summary });
+        },
       });
+      break;
+    }
+    case 'adjust': {
+      const amount = Number(new FormData(b.closest('form')).get('amount'));
+      if (amount) await adjust(open.arg, amount, b.dataset.dir === 'take', b.closest('form'));
       break;
     }
     case 'clearpin':
@@ -1095,11 +1180,22 @@ $('#sheet').addEventListener('click', async (e) => {
     default:
       break;
   }
-});
+}
 
-$('#sheet').addEventListener('submit', async (e) => {
+async function adjust(playerId, amount, take, form) {
+  if (await act('adjust', { playerId, delta: take ? -amount : amount })) {
+    form.reset();
+    toast(take ? `Took ${fmt(amount)} chips` : `Added ${fmt(amount)} chips`);
+  }
+}
+
+$('#sheet').addEventListener('submit', (e) => {
   e.preventDefault();
   const form = e.target;
+  once(`f:${form.dataset.form}`, () => sheetSubmit(form));
+});
+
+async function sheetSubmit(form) {
   const data = new FormData(form);
   const kind = form.dataset.form;
   const open = app.sheet;
@@ -1131,13 +1227,9 @@ $('#sheet').addEventListener('submit', async (e) => {
       toast(`Gave ${fmt(amount)} chips`, 'good');
     }
   } else if (kind === 'adjust') {
+    // Enter in the amount box adds, like the first button.
     const amount = Number(data.get('amount'));
-    if (!amount) return;
-    const take = e.submitter && e.submitter.value === 'take';
-    if (await act('adjust', { playerId: open.arg, delta: take ? -amount : amount })) {
-      form.reset();
-      toast(take ? `Took ${fmt(amount)} chips` : `Added ${fmt(amount)} chips`);
-    }
+    if (amount) await adjust(open.arg, amount, false, form);
   } else if (kind === 'add') {
     const name = String(data.get('name') || '').trim();
     if (!name) return;
@@ -1181,7 +1273,7 @@ $('#sheet').addEventListener('submit', async (e) => {
       toast('PIN saved. Remember it.', 'good');
     }
   }
-});
+}
 
 // ------------------------------------------------------------------ boot
 
