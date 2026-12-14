@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06281a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Party Roulette</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/play.css">
+  <script type="module" src="/js/play.js"></script>
+</head>
+<body class="phone">
+  <div id="app">
+    <section id="loading" class="screen center">
+      <p class="muted">Connecting to the table&hellip;</p>
+    </section>
+
+    <section id="join" class="screen join" hidden>
+      <div class="join-head">
+        <p class="eyebrow">Welcome to</p>
+        <h1 class="title" id="joinTitle">Party Roulette</h1>
+        <p class="lede">Pick a name and a colour to sit down. Your colour marks your chips on the TV.</p>
+      </div>
+      <form id="joinForm" class="card" autocomplete="off" novalidate>
+        <label class="field">
+          <span>Your name</span>
+          <input id="joinName" maxlength="16" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="e.g. Sam">
+        </label>
+        <div class="field">
+          <span>Your colour</span>
+          <div class="swatches" id="joinColors"></div>
+        </div>
+        <p class="error" id="joinError" hidden></p>
+        <button class="btn primary big" type="submit">Sit down</button>
+      </form>
+      <p class="hint" id="joinHint"></p>
+    </section>
+
+    <section id="left" class="screen center" hidden>
+      <div class="card left-card" id="leftCard"></div>
+      <button class="btn primary big" id="againBtn" type="button">Join again</button>
+    </section>
+
+    <section id="play" class="screen play" hidden>
+      <header class="top">
+        <button class="who" id="whoBtn" type="button">
+          <span class="dot" id="meDot"></span>
+          <span class="who-name" id="meName"></span>
+        </button>
+        <div class="bal">
+          <strong id="meChips">0</strong>
+          <small id="meChipsSub">chips</small>
+        </div>
+        <button class="btn gold" id="buyBtn" type="button">Buy chips</button>
+        <button class="icon-btn" id="menuBtn" type="button" aria-label="Menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+
+      <nav class="tabs" id="tabs" hidden>
+        <button type="button" data-tab="table" class="on">Table</button>
+        <button type="button" data-tab="croupier">Croupier <span class="badge" id="reqBadge" hidden></span></button>
+      </nav>
+
+      <div class="strip" id="strip" data-tone="open">
+        <span id="stripMain">Place your bets</span>
+        <span id="stripSide"></span>
+      </div>
+
+      <div class="banner" id="banner" hidden></div>
+
+      <div class="pane table-pane" id="tablePane">
+        <div class="board-wrap"><div id="pBoard"></div></div>
+        <p class="bet-note" id="betNote">Tap a number, a line between numbers, or an outside box.</p>
+        <div class="tray" id="tray"></div>
+        <div class="actions">
+          <button class="btn" type="button" data-act="undo">Undo</button>
+          <button class="btn" type="button" data-act="clear">Clear</button>
+          <button class="btn" type="button" data-act="repeat">Repeat</button>
+          <button class="btn" type="button" data-act="double">Double</button>
+        </div>
+      </div>
+
+      <div class="pane croupier-pane" id="croupierPane" hidden></div>
+    </section>
+
+    <div class="result-pop" id="resultPop" hidden></div>
+    <div class="sheet-back" id="sheetBack" hidden></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></div>
+    <div class="toast" id="toast" hidden></div>
+    <div class="offline" id="offline" hidden>Reconnecting&hellip;</div>
+  </div>
+</body>
+</html>

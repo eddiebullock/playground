@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Party Roulette</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/tv.css">
+  <script type="module" src="/js/tv.js"></script>
+</head>
+<body class="tv">
+  <main id="stage" class="stage">
+    <header class="tv-head">
+      <div class="brand">
+        <h1 id="tableName">Party Roulette</h1>
+        <p id="wheelKind">European wheel</p>
+      </div>
+      <div class="status" id="status" data-tone="open">
+        <span class="status-main" id="statusMain">Place your bets</span>
+        <span class="status-timer" id="statusTimer" hidden></span>
+      </div>
+      <div class="dealer" id="dealer"></div>
+    </header>
+    <p class="status-sub" id="statusSub"></p>
+
+    <section class="wheel-zone">
+      <canvas id="wheel" aria-label="Roulette wheel"></canvas>
+      <div class="result-badge" id="resultBadge" hidden>
+        <span id="resultNum"></span>
+        <small id="resultCol"></small>
+      </div>
+    </section>
+
+    <section class="history-zone">
+      <h2>Last numbers</h2>
+      <div class="history" id="history"></div>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <section class="board-zone">
+      <div id="board"></div>
+    </section>
+
+    <section class="roster-zone" id="rosterZone">
+      <div class="roster" id="roster"></div>
+      <div class="winners" id="winners" hidden></div>
+    </section>
+
+    <footer class="foot-zone">
+      <div class="ticker" id="ticker"></div>
+      <div class="join-card">
+        <img src="/qr.svg" alt="QR code to join the table">
+        <div class="join-text">
+          <strong>Scan to play</strong>
+          <span id="joinUrl"></span>
+          <em>Phone camera, same Wi-Fi</em>
+        </div>
+      </div>
+    </footer>
+
+    <div class="attract" id="attract" hidden>
+      <div class="attract-card">
+        <img src="/qr.svg" alt="QR code to join the table">
+        <div class="attract-text">
+          <h2>Join the table</h2>
+          <ol>
+            <li>Point your phone camera at this code</li>
+            <li>Pick a name and a colour</li>
+            <li>Buy chips from the croupier</li>
+            <li>Tap the board to bet and watch the wheel</li>
+          </ol>
+          <p class="attract-url">No camera? Type this into your browser:<b id="attractUrl"></b></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="gate" id="gate">
+      <div>
+        <strong>Click anywhere to turn on the sound</strong>
+        <span>F: full screen &middot; S: sound on or off</span>
+      </div>
+    </div>
+    <div class="offline" id="offline" hidden>Reconnecting to the table&hellip;</div>
+  </main>
+</body>
+</html>
