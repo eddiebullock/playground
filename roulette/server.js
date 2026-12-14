@@ -3,6 +3,7 @@
 // state, and pushes every change to all screens with server-sent events.
 // No packages to install: Node 18 or newer is all it needs.
 
+import crypto from 'node:crypto';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -139,6 +140,7 @@ export async function startServer(options = {}) {
     host: '0.0.0.0',
     dataDir: path.join(ROOT, 'data'),
     pin: null,
+    secret: null,
     url: null,
     demo: false,
     fresh: false,
@@ -152,6 +154,8 @@ export async function startServer(options = {}) {
 
   const store = opts.persist ? new Store(opts.dataDir) : null;
   let saved = store ? store.load() : null;
+  // The secret panel password survives a fresh start, so Joe does not have to learn a new one.
+  const keptSecret = saved && typeof saved.secret === 'string' ? saved.secret : null;
   if (saved && opts.fresh) {
     const file = store.archive(saved);
     say(`Started a new night. The last one is saved in ${shortPath(file)}`);
@@ -159,6 +163,13 @@ export async function startServer(options = {}) {
   }
   const table = new Table({ state: saved, timing: opts.timing });
   if (opts.pin) table.setPin(String(opts.pin));
+  if (opts.secret) table.setSecret(String(opts.secret));
+  else if (!table.s.secret) table.setSecret(keptSecret || String(crypto.randomInt(1000, 10000)));
+  if (store) {
+    // Save straight away so a made-up password is the same after a restart.
+    store.save(() => table.toJSON(), 0);
+    store.flush();
+  }
 
   const clients = new Set();
   let joinUrl = '';
@@ -200,6 +211,13 @@ export async function startServer(options = {}) {
     if (store) store.save(() => table.toJSON());
     reschedule();
   });
+  // Pop-ups from the secret panel go to one phone, the TV, or everyone.
+  table.on('popup', (popup) => {
+    const data = `event: popup\ndata: ${JSON.stringify({ text: popup.text, from: popup.from, style: popup.style })}\n\n`;
+    for (const client of clients) {
+      if (popup.to === 'all' || (popup.to === 'tv' ? client.tv : client.playerId === popup.to)) client.res.write(data);
+    }
+  });
   table.on('reset', (old) => {
     if (store) say(`New night started. The last one is saved in ${shortPath(store.archive(old))}`);
   });
@@ -216,7 +234,7 @@ export async function startServer(options = {}) {
     req.socket.setNoDelay(true);
     req.socket.setKeepAlive(true, 10_000);
     const player = token ? table.playerByToken(token) : null;
-    const client = { res, token, playerId: player ? player.id : null };
+    const client = { res, token, playerId: player ? player.id : null, tv: url.searchParams.get('tv') === '1' };
     clients.add(client);
     if (client.playerId && table.setOnline(client.playerId, true)) scheduleBroadcast();
     sendTo(client, JSON.stringify(snapshot()));
@@ -319,6 +337,7 @@ export async function startServer(options = {}) {
   }
   if (!lan.length && !opts.url) say('  No Wi-Fi address found: phones will not be able to join until the laptop is on a network.');
   say(`  Croupier PIN: ${table.s.pin ? 'set' : 'none (anyone can take the croupier role; set a PIN in the croupier menu or start with --pin 1234)'}`);
+  say(`  Secret panel password: ${table.s.secret}  (on a phone: open the menu and tap the word Menu five times)`);
   if (opts.demo) say('  Demo mode: four practice players (Ava, Ben, Cleo, Dev) bet every round.');
   if (store) say(`  The table is saved to ${shortPath(store.file)} and survives restarts.`);
   say('  Press Ctrl+C to stop.');
@@ -379,6 +398,7 @@ function parseArgs(argv) {
     if (arg === '--port') out.port = Number(next());
     else if (arg === '--host') out.host = next();
     else if (arg === '--pin') out.pin = next();
+    else if (arg === '--secret') out.secret = next();
     else if (arg === '--url') out.url = next();
     else if (arg === '--data') out.dataDir = path.resolve(next());
     else if (arg === '--demo') out.demo = true;
@@ -387,6 +407,10 @@ function parseArgs(argv) {
     else throw new Error(`Unknown option: ${arg}`);
   }
   if (out.pin && !/^\d{4,6}$/.test(out.pin)) throw new Error('--pin must be 4 to 6 digits');
+  if (out.secret !== undefined && !(out.secret.trim().length >= 4 && out.secret.trim().length <= 32)) {
+    throw new Error('--secret must be 4 to 32 characters');
+  }
+  if (out.secret !== undefined) out.secret = out.secret.trim();
   if (out.port !== undefined && !(Number.isInteger(out.port) && out.port >= 0 && out.port < 65536)) {
     throw new Error('--port must be a port number');
   }
@@ -402,6 +426,7 @@ const HELP = `Party Roulette
 Options:
   --port 8080     port to listen on (the next free one is used if it is taken)
   --pin 1234      croupier PIN (4-6 digits) needed to take the croupier role
+  --secret WORD   password for the secret panel (4-32 characters; one is made up if you leave it out)
   --url URL       the address phones should use, if the QR code shows the wrong one
   --data DIR      where the table is saved (default: ./data)
   --fresh         archive the saved table and start a new night

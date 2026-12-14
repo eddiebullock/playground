@@ -617,7 +617,8 @@ body.tv {
   margin: 0 0 22px;
   font-family: var(--display);
   font-weight: 400;
-  font-size: 64px;
+  font-size: 56px;
+  line-height: 1.12;
   color: var(--gold-hi);
 }
 
@@ -626,20 +627,6 @@ body.tv {
   padding-left: 34px;
   font-size: 27px;
   line-height: 1.65;
-}
-
-.attract-url {
-  margin: 26px 0 0;
-  font-size: 22px;
-  color: var(--muted);
-}
-
-.attract-url b {
-  display: block;
-  margin-top: 4px;
-  font-size: 30px;
-  color: var(--ink);
-  overflow-wrap: anywhere;
 }
 
 /* ------------------------------------------------------- overlays, notes */
@@ -669,6 +656,64 @@ body.tv {
 .gate span {
   color: var(--muted);
   font-size: 18px;
+}
+
+/* A pop-up sent from the secret panel. */
+.tv-pop {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1180px;
+  padding: 46px 64px 54px;
+  border-radius: 34px;
+  text-align: center;
+  background: rgba(4, 24, 14, 0.97);
+  border: 3px solid var(--gold);
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.75);
+  transform: translate(-50%, -50%);
+  z-index: 15;
+  animation: tv-pop-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.tv-pop .from {
+  font-size: 26px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.tv-pop p {
+  margin: 14px 0 0;
+  font-family: var(--display);
+  font-size: 76px;
+  line-height: 1.15;
+  color: var(--gold-hi);
+  overflow-wrap: anywhere;
+}
+
+.tv-pop.alarm {
+  border-color: #ff5a5a;
+  animation: tv-pop-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1), tv-alarm 0.9s ease-in-out 0.45s 6;
+}
+
+.tv-pop.alarm .from,
+.tv-pop.alarm p {
+  color: #ffd0d0;
+}
+
+.tv-pop.party {
+  border-color: var(--gold-hi);
+  background: radial-gradient(ellipse at 50% 0%, rgba(246, 227, 161, 0.28), transparent 70%), rgba(4, 24, 14, 0.97);
+  box-shadow: 0 0 0 12px rgba(217, 180, 90, 0.25), 0 40px 120px rgba(0, 0, 0, 0.75);
+}
+
+@keyframes tv-pop-in {
+  from { transform: translate(-50%, -50%) scale(0.6); opacity: 0; }
+  to { transform: translate(-50%, -50%); opacity: 1; }
+}
+
+@keyframes tv-alarm {
+  50% { background: rgba(120, 12, 12, 0.97); }
 }
 
 .offline {
