@@ -29,6 +29,8 @@ addEventListener('resize', fit);
 fit();
 
 connect(null, {
+  tv: true,
+  onPopup: (popup) => showPopup(popup),
   onMessage(msg) {
     state = msg.state;
     wheel.setType(state.settings.wheel);
@@ -82,11 +84,12 @@ function renderHeader() {
     html = `<div class="label">Croupier</div>
       <div class="name"><span class="dot" style="--pc:${safeColor(c.color)}"></span>${esc(c.name)}</div>
       ${away ? '<div class="away">away from their phone</div>' : ''}
-      ${waiting ? `<div class="requests">${waiting} waiting for the croupier</div>` : ''}`;
+      ${waiting ? `<div class="requests">${waiting} waiting for ${esc(c.name)}</div>` : ''}`;
   } else {
+    const named = st.croupierName;
     html = `<div class="label">Croupier</div>
       <div class="name">Auto dealer</div>
-      <div class="away" style="color:var(--muted)">Croupier mode is in the phone menu</div>`;
+      <div class="away" style="color:var(--muted)">${named ? `${esc(named)} can take over in the phone menu` : 'Croupier mode is in the phone menu'}</div>`;
   }
   const dealer = $('#dealer');
   if (dealer.dataset.html !== html) {
@@ -236,7 +239,7 @@ function renderTicker() {
 function renderJoin() {
   const url = state.joinUrl.replace(/^https?:\/\//, '');
   setText($('#joinUrl'), url);
-  setText($('#attractUrl'), url);
+  setText($('#attractCroupier'), croupier()?.name || state.settings.croupierName || 'the croupier');
   $('#attract').hidden = state.players.length > 0;
 }
 
@@ -256,7 +259,7 @@ function updateStatus(phase, now) {
       timer = r.autoSpinAt - now;
       sub = 'Auto dealer: the wheel spins when the timer runs out';
     } else sub = `Auto dealer: spins ${st.autoSpinSeconds} seconds after the first bet`;
-    if (!state.players.length) sub = 'Scan the code to join the table';
+    if (!state.players.length) sub = 'Scan the code to hop on the table';
   } else if (phase === 'last') {
     main = 'Last bets';
     timer = r.betsCloseAt - now;
@@ -355,6 +358,32 @@ async function keepAwake() {
 }
 document.addEventListener('visibilitychange', keepAwake);
 keepAwake();
+
+// Pop-ups from the secret panel: one at a time, each on screen long enough to read.
+const popQueue = [];
+let popTimer = null;
+
+function showPopup(popup) {
+  popQueue.push(popup);
+  if (!popTimer) nextPopup();
+}
+
+function nextPopup() {
+  const el = $('#tvPop');
+  const popup = popQueue.shift();
+  if (!popup) {
+    el.hidden = true;
+    popTimer = null;
+    return;
+  }
+  const style = ['alarm', 'party'].includes(popup.style) ? popup.style : 'note';
+  el.className = `tv-pop ${style}`;
+  el.innerHTML = `${popup.from ? `<div class="from">From ${esc(popup.from)}</div>` : ''}<p>${esc(popup.text)}</p>`;
+  el.hidden = false;
+  if (soundOn && state && state.settings.sounds) sound.chime();
+  if (soundOn && state && state.settings.voice) sound.say(popup.text);
+  popTimer = setTimeout(nextPopup, Math.min(14_000, 5000 + popup.text.length * 70));
+}
 
 function enableSound() {
   soundOn = sound.unlock();

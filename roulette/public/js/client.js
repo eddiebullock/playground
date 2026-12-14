@@ -17,18 +17,31 @@ export const serverNow = () => Date.now() + offset;
 
 /**
  * Open the live feed. onMessage gets { you, left, state } on every change;
- * onStatus gets true or false as the connection comes and goes.
+ * onStatus gets true or false as the connection comes and goes; onPopup gets
+ * { text, from, style } when the secret panel sends this screen a pop-up.
+ * The TV passes tv: true so pop-ups meant for the TV find it.
  */
-export function connect(token, { onMessage, onStatus }) {
+export function connect(token, { onMessage, onStatus, onPopup, tv = false }) {
   let source = null;
   let stopped = false;
   let quiet = null;
 
   const open = () => {
     if (source) source.close();
-    source = new EventSource(`/events${token ? `?token=${encodeURIComponent(token)}` : ''}`);
+    const query = token ? `?token=${encodeURIComponent(token)}` : tv ? '?tv=1' : '';
+    source = new EventSource(`/events${query}`);
     source.onopen = () => onStatus && onStatus(true);
     source.addEventListener('ping', watchdog);
+    source.addEventListener('popup', (ev) => {
+      watchdog();
+      let popup;
+      try {
+        popup = JSON.parse(ev.data);
+      } catch {
+        return;
+      }
+      if (onPopup && popup && typeof popup.text === 'string') onPopup(popup);
+    });
     source.onerror = () => onStatus && onStatus(false);
     source.onmessage = (ev) => {
       watchdog();

@@ -50,7 +50,7 @@
     <footer class="foot-zone">
       <div class="ticker" id="ticker"></div>
       <div class="join-card">
-        <img src="/qr.svg" alt="QR code to join the table">
+        <img src="/qr.svg" alt="QR code to hop on the table">
         <div class="join-text">
           <strong>Scan to play</strong>
           <span id="joinUrl"></span>
@@ -61,16 +61,15 @@
 
     <div class="attract" id="attract" hidden>
       <div class="attract-card">
-        <img src="/qr.svg" alt="QR code to join the table">
+        <img src="/qr.svg" alt="QR code to hop on the table">
         <div class="attract-text">
-          <h2>Join the table</h2>
+          <h2>Hop on the table<br>if you&rsquo;re a badman</h2>
           <ol>
             <li>Point your phone camera at this code</li>
             <li>Pick a name and a colour</li>
-            <li>Buy chips from the croupier</li>
+            <li>Buy chips from <span id="attractCroupier">the croupier</span></li>
             <li>Tap the board to bet and watch the wheel</li>
           </ol>
-          <p class="attract-url">No camera? Type this into your browser:<b id="attractUrl"></b></p>
         </div>
       </div>
     </div>
@@ -81,6 +80,8 @@
         <span>F: full screen &middot; S: sound on or off</span>
       </div>
     </div>
+    <div class="tv-pop" id="tvPop" hidden></div>
+
     <div class="offline" id="offline" hidden>Reconnecting to the table&hellip;</div>
   </main>
 </body>

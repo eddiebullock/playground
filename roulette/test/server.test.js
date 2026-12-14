@@ -31,12 +31,14 @@ function request(port, method, urlPath, body = null, rawBody = null) {
   });
 }
 
-// A live event stream, like a phone or the TV keeps open.
-function listen(port, token = '') {
+// A live event stream, like a phone or the TV keeps open. Pop-ups arrive as
+// { popup: { text, from, style } }.
+function listen(port, token = '', { tv = false } = {}) {
   const messages = [];
   const waiters = [];
   let buffer = '';
-  const req = http.get({ host: '127.0.0.1', port, path: `/events${token ? `?token=${encodeURIComponent(token)}` : ''}` }, (res) => {
+  const query = token ? `?token=${encodeURIComponent(token)}` : tv ? '?tv=1' : '';
+  const req = http.get({ host: '127.0.0.1', port, path: `/events${query}` }, (res) => {
     res.setEncoding('utf8');
     res.on('data', (chunk) => {
       buffer += chunk;
@@ -46,7 +48,8 @@ function listen(port, token = '') {
         buffer = buffer.slice(cut + 2);
         const line = block.split('\n').find((l) => l.startsWith('data: '));
         if (!line || block.includes('event: ping')) continue;
-        const msg = JSON.parse(line.slice(6));
+        const data = JSON.parse(line.slice(6));
+        const msg = block.includes('event: popup') ? { popup: data } : data;
         messages.push(msg);
         for (const w of [...waiters]) {
           if (w.test(msg)) {
@@ -265,6 +268,69 @@ test('the table is saved and restored between runs', { timeout: 20_000 }, async 
       console.warn = warn;
     }
     assert.ok(fs.readdirSync(dir).some((f) => f.startsWith('table.damaged-')));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('pop-ups from the secret panel reach the right screens', { timeout: 20_000 }, async (t) => {
+  const running = await startServer({ port: 0, host: '127.0.0.1', persist: false, quiet: true, secret: 'badman' });
+  const { port } = running;
+  const streams = [];
+  t.after(async () => {
+    for (const s of streams) s.close();
+    await running.close();
+  });
+  const joe = (await request(port, 'POST', '/api/join', { name: 'Joe' })).json;
+  const sam = (await request(port, 'POST', '/api/join', { name: 'Sam' })).json;
+  const kim = (await request(port, 'POST', '/api/join', { name: 'Kim' })).json;
+  const tv = listen(port, '', { tv: true });
+  const samPhone = listen(port, sam.token);
+  const kimPhone = listen(port, kim.token);
+  const lobby = listen(port);
+  streams.push(tv, samPhone, kimPhone, lobby);
+  for (const s of [tv, samPhone, kimPhone, lobby]) await s.next((m) => m.state);
+
+  const secret = (body) => request(port, 'POST', '/api/action', { token: joe.token, type: 'secret', password: 'badman', ...body });
+  const wrong = await request(port, 'POST', '/api/action', { token: joe.token, type: 'secret', op: 'status', password: 'nope' });
+  assert.equal(wrong.status, 400);
+  assert.match(wrong.json.error, /Wrong password/);
+
+  assert.equal((await secret({ op: 'popup', to: sam.playerId, text: 'Your round, Sam', style: 'party' })).status, 200);
+  const toSam = await samPhone.next((m) => m.popup);
+  assert.deepEqual(toSam.popup, { text: 'Your round, Sam', from: 'Joe', style: 'party' });
+
+  await secret({ op: 'popup', to: 'tv', text: 'On the big screen', anon: true });
+  assert.deepEqual((await tv.next((m) => m.popup)).popup, { text: 'On the big screen', from: null, style: 'note' });
+
+  await secret({ op: 'popup', to: 'all', text: 'Everyone drink', style: 'alarm' });
+  for (const s of [tv, samPhone, kimPhone, lobby]) await s.next((m) => m.popup && m.popup.text === 'Everyone drink');
+  assert.ok(!kimPhone.messages.some((m) => m.popup && m.popup.text !== 'Everyone drink'), 'Kim only saw the one for everyone');
+  assert.ok(!lobby.messages.some((m) => m.popup && m.popup.text === 'On the big screen'), 'a phone on the join screen is not the TV');
+  assert.ok(!samPhone.messages.some((m) => m.popup && m.popup.text === 'On the big screen'));
+
+  const state = await request(port, 'GET', '/api/state');
+  assert.ok(!state.text.includes('badman'), 'the password stays on the server');
+});
+
+test('the secret password is made up once, saved, and can be set', { timeout: 20_000 }, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'roulette-test-'));
+  const saved = () => JSON.parse(fs.readFileSync(path.join(dir, 'table.json'), 'utf8')).secret;
+  try {
+    const first = await startServer({ port: 0, host: '127.0.0.1', dataDir: dir, quiet: true });
+    const made = first.table.s.secret;
+    assert.match(made, /^\d{4}$/);
+    assert.equal(saved(), made, 'saved straight away');
+    await first.close();
+
+    const second = await startServer({ port: 0, host: '127.0.0.1', dataDir: dir, quiet: true, fresh: true });
+    assert.equal(second.table.s.secret, made, 'a fresh night keeps the password');
+    await second.close();
+
+    const third = await startServer({ port: 0, host: '127.0.0.1', dataDir: dir, quiet: true, secret: 'badman' });
+    assert.equal(third.table.s.secret, 'badman');
+    await third.close();
+    assert.equal(saved(), 'badman');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

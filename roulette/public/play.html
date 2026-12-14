@@ -22,7 +22,7 @@
       <div class="join-head">
         <p class="eyebrow">Welcome to</p>
         <h1 class="title" id="joinTitle">Party Roulette</h1>
-        <p class="lede">Pick a name and a colour to sit down. Your colour marks your chips on the TV.</p>
+        <p class="lede">Hop on the table if you&rsquo;re a badman. Pick a name and a colour: your colour marks your chips on the TV.</p>
       </div>
       <form id="joinForm" class="card" autocomplete="off" novalidate>
         <label class="field">
@@ -34,14 +34,15 @@
           <div class="swatches" id="joinColors"></div>
         </div>
         <p class="error" id="joinError" hidden></p>
-        <button class="btn primary big" type="submit">Sit down</button>
+        <button class="btn primary big" type="submit">Hop on</button>
       </form>
       <p class="hint" id="joinHint"></p>
+      <button class="btn rules-link" id="rulesJoin" type="button">New to roulette? <b>Rules</b></button>
     </section>
 
     <section id="left" class="screen center" hidden>
       <div class="card left-card" id="leftCard"></div>
-      <button class="btn primary big" id="againBtn" type="button">Join again</button>
+      <button class="btn primary big" id="againBtn" type="button">Hop back on</button>
     </section>
 
     <section id="play" class="screen play" hidden>
@@ -74,7 +75,10 @@
 
       <div class="pane table-pane" id="tablePane">
         <div class="board-wrap"><div id="pBoard"></div></div>
-        <p class="bet-note" id="betNote">Tap a number, a line between numbers, or an outside box.</p>
+        <div class="note-row">
+          <p class="bet-note" id="betNote">Tap a number, a line or a box to bet.</p>
+          <button class="btn small rules-btn" id="rulesBtn" type="button">Rules</button>
+        </div>
         <div class="tray" id="tray"></div>
         <div class="actions">
           <button class="btn" type="button" data-act="undo">Undo</button>
@@ -91,6 +95,7 @@
     <div class="sheet-back" id="sheetBack" hidden></div>
     <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></div>
     <div class="toast" id="toast" hidden></div>
+    <div class="pop-back" id="pop" hidden><div class="pop" id="popCard" role="alertdialog" aria-modal="true"></div></div>
     <div class="offline" id="offline" hidden>Reconnecting&hellip;</div>
   </div>
 </body>

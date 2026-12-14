@@ -265,3 +265,14 @@ export function winnings(spot, amount, result) {
 export function winningKeys(spots, result) {
   return spots.list.filter((s) => s.numbers.includes(result)).map((s) => s.key);
 }
+
+/**
+ * What the secret panel's rigged spins did to one player, in words: to the
+ * player themselves (who omitted) or to whoever pays them out (who = name).
+ */
+export function riggedNote(spins, net, who = null) {
+  const they = who || 'you';
+  const what = net > 0 ? `${they} won ${net} chips` : net < 0 ? `${they} lost ${-net} chips` : `${they} broke even`;
+  const bet = who ? `${who} bet on` : 'you bet on';
+  return `${spins === 1 ? `1 spin ${bet} was` : `${spins} spins ${bet} were`} rigged tonight. On ${spins === 1 ? 'it' : 'them'} ${what}.`;
+}

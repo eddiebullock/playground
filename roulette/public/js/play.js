@@ -4,7 +4,7 @@
 import { connect, post, serverNow } from './client.js';
 import { Board } from './board.js';
 import { $, $$, esc, fmt, signed, money, chipClass, compact, clockText, setText } from './ui.js';
-import { CHIP_VALUES, WHEELS, colorOf, labelOf } from '/shared/rules.js';
+import { CHIP_VALUES, WHEELS, colorOf, labelOf, riggedNote } from '/shared/rules.js';
 
 // Remembered between visits when the browser allows it; for this visit only otherwise.
 const saved = {
@@ -31,7 +31,33 @@ const saved = {
   },
 };
 
+// The secret panel password is kept for this browser tab only.
+const tabSaved = {
+  get(key) {
+    try {
+      return sessionStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  set(key, value) {
+    try {
+      sessionStorage.setItem(key, value);
+    } catch {
+      // As above.
+    }
+  },
+  remove(key) {
+    try {
+      sessionStorage.removeItem(key);
+    } catch {
+      // As above.
+    }
+  },
+};
+
 const TOKEN_KEY = 'party-roulette.token';
+const SECRET_KEY = 'party-roulette.secret';
 const CHIP_KEY = 'party-roulette.chip';
 const NAME_KEY = 'party-roulette.name';
 
@@ -50,6 +76,9 @@ const app = {
   seenRequests: null,
   sheet: null,
   sheetHtml: null,
+  secret: tabSaved.get(SECRET_KEY) || null,
+  secretStatus: null,
+  secretKey: null,
 };
 
 const board = new Board($('#pBoard'), { vertical: true, onPick: pickSpot });
@@ -75,6 +104,7 @@ function start() {
   if (app.conn) app.conn.close();
   app.conn = connect(app.token, {
     onMessage,
+    onPopup: showPop,
     onStatus(ok) {
       $('#offline').hidden = ok;
     },
@@ -120,6 +150,14 @@ function onMessage(msg) {
   if (app.actingFor && !player(app.actingFor)) app.actingFor = null;
   showScreen('play');
   render();
+  if (app.sheet && app.sheet.name === 'secret') {
+    // A spin can use up the rig, so look again when the round moves on.
+    const key = `${app.state.round.id}:${app.state.round.phase}`;
+    if (key !== app.secretKey) {
+      app.secretKey = key;
+      secretAct('status');
+    }
+  }
 }
 
 async function act(type, params = {}, { quiet = false } = {}) {
@@ -141,6 +179,8 @@ async function act(type, params = {}, { quiet = false } = {}) {
 
 function showScreen(id) {
   for (const s of ['loading', 'join', 'left', 'play']) $(`#${s}`).hidden = s !== id;
+  // A result card left over from the last spin only belongs on the table.
+  if (id !== 'play') $('#resultPop').hidden = true;
 }
 
 function player(id) {
@@ -154,6 +194,13 @@ function croupier() {
 function isCroupier() {
   return Boolean(app.me && app.state.croupierId === app.me.id);
 }
+
+/** Who to pay or ask: the croupier on duty, or else the croupier's usual name. */
+function dealer() {
+  return croupier()?.name || app.state.settings.croupierName || 'the croupier';
+}
+
+const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 function displayPhase(now) {
   const r = app.state.round;
@@ -281,7 +328,8 @@ function showLeft(rec) {
       <dt>Bought in</dt><dd>${fmt(rec.boughtIn)}</dd>
       <dt>Cashed out</dt><dd>${fmt(rec.cashedOut)}</dd>
       <dt>Your night</dt><dd class="${net >= 0 ? 'pos' : 'neg'}">${signed(net)}${moneyNote(net)}</dd>
-    </dl>`);
+    </dl>
+    ${rec.riggedSpins ? `<p class="reveal">Confession: ${esc(riggedNote(rec.riggedSpins, rec.riggedNet || 0))}</p>` : ''}`);
 }
 
 $('#againBtn').addEventListener('click', () => {
@@ -327,7 +375,7 @@ function renderBanner() {
   } else {
     const mine = s.requests.find((q) => q.playerId === me.id);
     if (mine) {
-      html = `<p>${mine.type === 'buy' ? `Waiting for the croupier to give you <b>${fmt(mine.amount)}</b> chips` : 'Waiting for the croupier to cash you out'}</p>
+      html = `<p>${mine.type === 'buy' ? `Waiting for ${esc(dealer())} to give you <b>${fmt(mine.amount)}</b> chips` : `Waiting for ${esc(dealer())} to cash you out`}</p>
         <button class="btn small" type="button" data-banner="cancel" data-id="${esc(mine.id)}">Cancel</button>`;
     } else if (isCroupier() && s.requests.length && app.tab === 'table') {
       html = `<p>${s.requests.length} ${s.requests.length === 1 ? 'request is' : 'requests are'} waiting for you</p>
@@ -434,6 +482,8 @@ $('#tabs').addEventListener('click', (e) => {
 });
 
 $('#buyBtn').addEventListener('click', () => openSheet('buy'));
+$('#rulesBtn').addEventListener('click', () => openSheet('rules'));
+$('#rulesJoin').addEventListener('click', () => openSheet('rules'));
 $('#menuBtn').addEventListener('click', () => openSheet('menu'));
 $('#whoBtn').addEventListener('click', () => openSheet('me'));
 
@@ -480,7 +530,7 @@ function tickUi() {
     if (before.phase === null && phase === 'landed') app.popped = s.round.id;
     if (phase === 'open' && before.round !== s.round.id) {
       $('#resultPop').hidden = true;
-      setText($('#betNote'), 'Tap a number, a line between numbers, or an outside box.');
+      setText($('#betNote'), 'Tap a number, a line or a box to bet.');
     }
     if (app.tab === 'table') renderTable();
     else renderCroupier();
@@ -759,8 +809,121 @@ function refreshSheet() {
   } else if (open.name === 'me') {
     const el = $('#sheet [data-live="swatches"]');
     if (el && app.me) setHtml(el, swatches(app.me.color, 'color'));
+  } else if (open.name === 'secret') {
+    const el = $('#sheet [data-live="rig"]');
+    if (el) setHtml(el, rigStatus());
+    for (const sel of $$('#sheet select[data-players]')) fillPlayers(sel);
   }
 }
+
+// ------------------------------------------------------- the secret panel
+
+function rigStatus() {
+  const st = app.secretStatus;
+  if (!st) return 'Checking&hellip;';
+  const rig = st.rig;
+  const name = rig && esc(rig.name || 'A player who has left');
+  let line;
+  if (!rig) line = 'The next spin is <b>fair</b>.';
+  else if (rig.mode === 'number') line = `The next spin lands on <b>${esc(rig.label)}</b>.`;
+  else if (rig.mode === 'house') line = '<b>The house wins</b> the next spin with bets on it.';
+  else line = `<b>${name} ${rig.mode === 'win' ? 'wins' : 'loses'}</b> the next spin they bet on.`;
+  return `${line}${st.riggedSpins ? ` Rigged so far tonight: ${st.riggedSpins}.` : ''}`;
+}
+
+/** Fill a player picker, keeping the current choice while people come and go. */
+function fillPlayers(sel) {
+  const people = app.state.players
+    .slice()
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`)
+    .join('');
+  const html = (sel.dataset.players === 'targets' ? '<option value="all">Everyone: phones and the TV</option><option value="tv">Just the TV</option>' : '') + people;
+  if (sel.dataset.html === html) return;
+  const keep = sel.value;
+  sel.dataset.html = html;
+  sel.innerHTML = html;
+  if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
+}
+
+let secretTaps = [];
+function secretTap() {
+  const now = Date.now();
+  secretTaps = secretTaps.filter((t) => now - t < 3000);
+  secretTaps.push(now);
+  if (secretTaps.length < 5) return;
+  secretTaps = [];
+  if (app.secret) openSecret();
+  else openSheet('secretLogin');
+}
+
+function openSecret({ fetch = true } = {}) {
+  app.secretKey = `${app.state.round.id}:${app.state.round.phase}`;
+  openSheet('secret');
+  refreshSheet();
+  if (fetch) secretAct('status');
+}
+
+function lockSecret() {
+  app.secret = null;
+  app.secretStatus = null;
+  tabSaved.remove(SECRET_KEY);
+}
+
+async function secretAct(op, params = {}) {
+  try {
+    const res = await post('/api/action', { ...params, op, password: app.secret || '', token: app.token, type: 'secret' });
+    app.secretStatus = { rig: res.rig, riggedSpins: res.riggedSpins };
+    refreshSheet();
+    return res;
+  } catch (err) {
+    if (err.data && err.data.code === 'not-joined') {
+      closeSheet();
+      start();
+      return null;
+    }
+    const msg = err.message || '';
+    if (msg === 'Wrong password.' || msg.startsWith('Too many wrong passwords') || msg.startsWith('The secret panel is switched off')) {
+      lockSecret();
+      if (app.sheet && (app.sheet.name === 'secret' || app.sheet.name === 'secretLogin')) openSheet('secretLogin');
+    }
+    toast(msg, 'bad');
+    return null;
+  }
+}
+
+// Pop-ups sent from the secret panel: one at a time, each until OK is tapped.
+const popQueue = [];
+
+function showPop(popup) {
+  popQueue.push(popup);
+  if ($('#pop').hidden) nextPop();
+}
+
+function nextPop() {
+  const back = $('#pop');
+  const popup = popQueue.shift();
+  if (!popup) {
+    back.hidden = true;
+    return;
+  }
+  const style = ['alarm', 'party'].includes(popup.style) ? popup.style : 'note';
+  const card = $('#popCard');
+  back.className = `pop-back ${style}`;
+  card.className = `pop ${style}`;
+  card.innerHTML = `${popup.from ? `<div class="from">From ${esc(popup.from)}</div>` : ''}<p>${esc(popup.text)}</p>
+    <button class="btn primary big" type="button" data-pop="ok">OK</button>`;
+  back.hidden = false;
+  // Start the entrance again for a pop-up that follows straight on.
+  card.style.animation = 'none';
+  void card.offsetWidth;
+  card.style.animation = '';
+  buzz(style === 'alarm' ? [300, 120, 300, 120, 500] : style === 'party' ? [60, 50, 60, 50, 160] : 120);
+}
+
+$('#pop').addEventListener('click', (e) => {
+  if (e.target.closest('[data-pop]')) nextPop();
+});
 
 $('#sheetBack').addEventListener('click', closeSheet);
 
@@ -774,7 +937,7 @@ function buyStatus() {
   const s = app.state;
   const mine = s.requests.find((q) => q.playerId === app.me.id && q.type === 'buy');
   if (!mine) return '';
-  return `<div class="banner"><p>Waiting for the croupier to give you <b>${fmt(mine.amount)}</b> chips.</p>
+  return `<div class="banner"><p>Waiting for ${esc(dealer())} to give you <b>${fmt(mine.amount)}</b> chips.</p>
     <button class="btn small" type="button" data-s="cancelbuy" data-id="${esc(mine.id)}">Cancel</button></div>`;
 }
 
@@ -802,13 +965,14 @@ const SHEETS = {
       : c
         ? `${esc(c.name)} is the croupier. Tap to take over.`
         : `Nobody is. The auto dealer spins ${s.settings.autoSpinSeconds} seconds after the first bet.`;
-    return `<h2>Menu</h2>
+    return `<h2 class="quiet-tap" data-tap="secret">Menu</h2>
       <div class="stack">
         <button class="btn menu-item" type="button" data-s="croupier">
           <span>Croupier mode<small>${what}</small></span><span class="toggle${mine ? ' on' : ''}"></span>
         </button>
         <button class="btn menu-item" type="button" data-s="open" data-name="buy"><span>Buy chips<small>${c && s.settings.croupierApproves && c.id !== app.me.id ? `Pay ${esc(c.name)} for chips` : 'Chips go straight onto your stack'}</small></span></button>
-        <button class="btn menu-item" type="button" data-s="open" data-name="help"><span>How to play<small>Where to tap and what each bet pays</small></span></button>
+        <button class="btn menu-item" type="button" data-s="open" data-name="rules"><span>Rules<small>Never played? The quick version</small></span></button>
+        <button class="btn menu-item" type="button" data-s="open" data-name="help"><span>How to play<small>Every bet: where to tap and what it pays</small></span></button>
         <button class="btn menu-item" type="button" data-s="open" data-name="me"><span>Name and colour<small>${esc(app.me.name)}</small></span></button>
         <button class="btn menu-item" type="button" data-s="open" data-name="cashout"><span>Cash out and leave<small>${fmt(app.me.chips + app.me.bet)} chips${moneyNote(app.me.chips + app.me.bet)}</small></span></button>
       </div>
@@ -817,7 +981,7 @@ const SHEETS = {
 
   croupierPin() {
     return `<h2>Croupier PIN</h2>
-      <p class="lead">This table has a croupier PIN. Ask the host for it.</p>
+      <p class="lead">This table has a croupier PIN. Ask ${esc(dealer())} for it.</p>
       <form data-form="become" class="inline">
         <input name="pin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="PIN" autofocus>
         <button class="btn primary" type="submit">Take over</button>
@@ -832,7 +996,7 @@ const SHEETS = {
     const approves = c && st.croupierApproves && c.id !== app.me.id;
     const lead = approves
       ? `Pay ${esc(c.name)}, the croupier. They tap OK and the chips land on your phone.`
-      : 'Chips are added straight away. Settle up with the host at the end of the night.';
+      : `Chips are added straight away. Settle up with ${esc(st.croupierName || 'the host')} at the end of the night.`;
     return `<h2>Buy chips</h2>
       <p class="lead">${lead}${st.chipValue ? ` One chip is ${esc(money(1, st))}.` : ''}</p>
       <div data-live="buystatus">${buyStatus()}</div>
@@ -894,6 +1058,113 @@ const SHEETS = {
       <button class="btn close" type="button" data-s="close">Got it</button>`;
   },
 
+  rules() {
+    const s = app.state;
+    const st = s.settings;
+    const c = croupier();
+    const american = st.wheel === 'american';
+    const name = esc(st.croupierName || 'the croupier');
+    const pays = c && st.croupierApproves
+      ? `Tap <b>Buy chips</b> and pay ${esc(c.name)}. The chips land on your phone.`
+      : `Tap <b>Buy chips</b>. Settle up with ${name} at the end of the night.`;
+    const spins = c
+      ? `${esc(c.name)} spins the wheel. The ball lands on one number.`
+      : `The wheel spins itself ${st.autoSpinSeconds} seconds after the first bet, until ${name} takes over. The ball lands on one number.`;
+    return `<h2>Rules</h2>
+      <p class="lead rules-intro">Yea, I literally had no idea how to play roulette&hellip;</p>
+      <ol class="rules-steps">
+        <li><b>Get chips.</b> ${pays}</li>
+        <li><b>Bet.</b> Pick a chip at the bottom of the screen, then tap the board. Tap as many spots as you like.</li>
+        <li><b>Spin.</b> ${spins}</li>
+        <li><b>Win.</b> If your chips cover that number, you get paid and keep your bet. If not, the table keeps them.</li>
+      </ol>
+      <table class="payouts">
+        <tr><td><b>One number</b><br><span class="muted">tap the number</span></td><td>35 to 1</td></tr>
+        <tr><td><b>Red or black, odd or even, <span class="nowrap">1-18</span> or <span class="nowrap">19-36</span></b></td><td>1 to 1</td></tr>
+        <tr><td><b>A dozen or a column</b><br><span class="muted">1st, 2nd, 3rd 12 or 2 to 1</span></td><td>2 to 1</td></tr>
+      </table>
+      <p class="lead" style="margin-top:14px">35 to 1 means a 10-chip bet on one number wins 350, and you get your 10 back too. Green ${american ? '0 and 00 are' : '0 is'} not red, black, odd or even: that is how the house wins.</p>
+      <div class="stack">
+        <button class="btn" type="button" data-s="open" data-name="help">Every bet and where to tap</button>
+        <button class="btn primary" type="button" data-s="close">Got it</button>
+      </div>`;
+  },
+
+  secretLogin() {
+    return `<h2>Password</h2>
+      <form data-form="unlock" class="inline">
+        <input name="password" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Password" autofocus>
+        <button class="btn primary" type="submit">Unlock</button>
+      </form>
+      <button class="btn close" type="button" data-s="close">Cancel</button>`;
+  },
+
+  secret() {
+    const st = app.state.settings;
+    const who = st.croupierName;
+    const presets = ['Feeling lucky?', 'Double or nothing?', 'Your round', 'Take a sip', `${who || 'The croupier'} is watching you`, 'Last chance to bet'];
+    return `<h2>${who ? `${esc(who)}&rsquo;s secret panel` : 'Secret panel'}</h2>
+      <p class="lead">Only this phone sees this. Lock it before anyone else gets hold of your phone.</p>
+
+      <div class="section">
+        <h3>Rig the next spin</h3>
+        <p class="rig-now" data-live="rig">${rigStatus()}</p>
+        <form data-form="rignum" class="inline">
+          <input name="number" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="${st.wheel === 'american' ? 'Number: 0-36 or 00' : 'Number: 0-36'}">
+          <button class="btn gold" type="submit">Land on it</button>
+        </form>
+        <label class="field tight"><span>Player</span><select name="rigPlayer" data-players="players"></select></label>
+        <div class="grid2">
+          <button class="btn" type="button" data-s="rig" data-mode="win">Make them win</button>
+          <button class="btn" type="button" data-s="rig" data-mode="lose">Make them lose</button>
+          <button class="btn" type="button" data-s="rig" data-mode="house">House wins</button>
+          <button class="btn" type="button" data-s="rig" data-mode="off">Back to fair</button>
+        </div>
+        <p class="fine">A rig works once, then switches itself off. Win, lose and house rigs wait for a spin with bets on it. Rigged spins look normal, but anyone who bet on one is told at cash-out what it did to them.</p>
+      </div>
+
+      <div class="section">
+        <h3>Pop up on screens</h3>
+        <form data-form="popup">
+          <label class="field tight"><span>Who sees it</span><select name="to" data-players="targets"></select></label>
+          <input name="text" maxlength="140" autocomplete="off" placeholder="Type a message">
+          <div class="presets">${presets.map((t) => `<button class="btn small" type="button" data-s="preset" data-text="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+          <div class="seg">
+            <label><input type="radio" name="style" value="note" checked><span>Message</span></label>
+            <label><input type="radio" name="style" value="alarm"><span>Alarm</span></label>
+            <label><input type="radio" name="style" value="party"><span>Party</span></label>
+          </div>
+          <label class="check"><input type="checkbox" name="anon"> Leave my name off it</label>
+          <button class="btn primary" type="submit" style="width:100%">Send pop-up</button>
+        </form>
+      </div>
+
+      <div class="section">
+        <h3>Slip someone chips</h3>
+        <form data-form="gift">
+          <label class="field tight"><span>Who gets them</span><select name="playerId" data-players="players"></select></label>
+          <div class="inline">
+            <input name="amount" type="number" min="1" max="100000" inputmode="numeric" placeholder="Chips">
+            <button class="btn gold" type="submit">Give</button>
+          </div>
+          <p class="fine">They get a pop-up saying so. The bank counts it as a croupier correction.</p>
+        </form>
+      </div>
+
+      <div class="section">
+        <h3>Password</h3>
+        <form data-form="secretpw" class="inline">
+          <input name="next" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="New password">
+          <button class="btn" type="submit">Change</button>
+        </form>
+      </div>
+
+      <div class="stack">
+        <button class="btn" type="button" data-s="lock">Lock the panel</button>
+        <button class="btn" type="button" data-s="close">Close</button>
+      </div>`;
+  },
+
   rejoin(existing) {
     return `<h2>Welcome back?</h2>
       <p class="lead"><b>${esc(existing.name)}</b> is already at the table with <b>${fmt(existing.chips)}</b> chips, but not on a phone right now. Is that you?</p>
@@ -910,6 +1181,7 @@ const SHEETS = {
         <dt>Bought in tonight</dt><dd>${fmt(summary.boughtIn)}</dd>
         <dt>Their night</dt><dd class="${summary.net >= 0 ? 'pos' : 'neg'}">${signed(summary.net)}${moneyNote(summary.net)}</dd>
       </dl>
+      ${summary.riggedSpins ? `<p class="reveal">Heads up: ${esc(riggedNote(summary.riggedSpins, summary.riggedNet || 0, name))}</p>` : ''}
       <button class="btn close" type="button" data-s="close">Done</button>`;
   },
 
@@ -1003,6 +1275,7 @@ const SHEETS = {
     return `<h2>Settings</h2>
       <form data-form="settings">
         <label class="field"><span>Table name</span><input name="tableName" maxlength="24" value="${esc(st.tableName)}"></label>
+        <label class="field"><span>Croupier&rsquo;s name, for the TV and the rules</span><input name="croupierName" maxlength="16" value="${esc(st.croupierName)}"></label>
         <label class="field"><span>Wheel</span><select name="wheel">
           <option value="european" ${sel('european')}>European: single zero</option>
           <option value="american" ${sel('american')}>American: double zero</option></select></label>
@@ -1056,6 +1329,7 @@ const SHEETS = {
 };
 
 $('#sheet').addEventListener('click', (e) => {
+  if (e.target.closest('[data-tap="secret"]')) secretTap();
   const b = e.target.closest('[data-s]');
   if (!b) return;
   once(`s:${b.dataset.s}`, () => sheetClick(b));
@@ -1092,7 +1366,7 @@ async function sheetClick(b) {
       const res = await act('buy', { amount: Number(b.dataset.amount) });
       if (res) {
         closeSheet();
-        toast(res.pending ? 'Asked the croupier. Pay them and they will send the chips.' : `+${fmt(Number(b.dataset.amount))} chips`, 'good');
+        toast(res.pending ? `Asked ${dealer()}. Pay them and they will send the chips.` : `+${fmt(Number(b.dataset.amount))} chips`, 'good');
       }
       break;
     }
@@ -1103,7 +1377,7 @@ async function sheetClick(b) {
       const res = await act('cashout');
       if (res) {
         closeSheet();
-        if (res.pending) toast('The croupier will cash you out');
+        if (res.pending) toast(`${cap(dealer())} will cash you out`);
       }
       break;
     }
@@ -1177,6 +1451,26 @@ async function sheetClick(b) {
     case 'resetnight':
       if (await act('resetNight')) closeSheet();
       break;
+    case 'rig': {
+      const mode = b.dataset.mode;
+      const playerId = $('#sheet [name="rigPlayer"]')?.value || '';
+      if ((mode === 'win' || mode === 'lose') && !playerId) {
+        toast('Nobody to rig for yet', 'bad');
+        break;
+      }
+      if (await secretAct('rig', { mode, playerId })) toast(mode === 'off' ? 'Back to fair' : 'Rigged. Act natural.', 'good');
+      break;
+    }
+    case 'preset': {
+      const input = $('#sheet [name="text"]');
+      if (input) input.value = b.dataset.text;
+      break;
+    }
+    case 'lock':
+      lockSecret();
+      closeSheet();
+      toast('Locked');
+      break;
     default:
       break;
   }
@@ -1212,7 +1506,7 @@ async function sheetSubmit(form) {
     const res = await act('buy', { amount });
     if (res) {
       closeSheet();
-      toast(res.pending ? 'Asked the croupier. Pay them and they will send the chips.' : `+${fmt(amount)} chips`, 'good');
+      toast(res.pending ? `Asked ${dealer()}. Pay them and they will send the chips.` : `+${fmt(amount)} chips`, 'good');
     }
   } else if (kind === 'rename') {
     if (await act('rename', { name: String(data.get('name') || '') })) {
@@ -1245,6 +1539,7 @@ async function sheetSubmit(form) {
       .map(Number);
     const settings = {
       tableName: data.get('tableName'),
+      croupierName: data.get('croupierName'),
       wheel: data.get('wheel'),
       autoSpinSeconds: Number(data.get('autoSpinSeconds')),
       lastBetsSeconds: Number(data.get('lastBetsSeconds')),
@@ -1261,6 +1556,53 @@ async function sheetSubmit(form) {
     if (await act('settings', { settings })) {
       closeSheet();
       toast('Settings saved', 'good');
+    }
+  } else if (kind === 'unlock') {
+    const password = String(data.get('password') || '').trim();
+    if (!password) return;
+    app.secret = password;
+    if (await secretAct('status')) {
+      tabSaved.set(SECRET_KEY, password);
+      openSecret({ fetch: false });
+    }
+  } else if (kind === 'rignum') {
+    const number = String(data.get('number') || '').trim();
+    if (!number) return;
+    if (await secretAct('rig', { mode: 'number', number })) {
+      form.reset();
+      toast(`Next spin lands on ${number}. Act natural.`, 'good');
+    }
+  } else if (kind === 'popup') {
+    const text = String(data.get('text') || '').trim();
+    if (!text) {
+      toast('Type a message first', 'bad');
+      return;
+    }
+    const to = String(data.get('to') || 'all');
+    const sent = await secretAct('popup', { to, text, style: String(data.get('style') || 'note'), anon: data.get('anon') === 'on' });
+    if (sent) {
+      form.elements.text.value = '';
+      toast(to === 'all' ? 'Sent to everyone' : to === 'tv' ? 'Sent to the TV' : `Sent to ${player(to)?.name ?? 'them'}`, 'good');
+    }
+  } else if (kind === 'gift') {
+    const amount = Number(data.get('amount'));
+    const playerId = String(data.get('playerId') || '');
+    if (!amount || !playerId) return;
+    if (await secretAct('gift', { playerId, amount })) {
+      form.elements.amount.value = '';
+      toast(`Gave ${player(playerId)?.name ?? 'them'} ${fmt(amount)} chips`, 'good');
+    }
+  } else if (kind === 'secretpw') {
+    const next = String(data.get('next') || '').trim();
+    if (next.length < 4 || next.length > 32) {
+      toast('Use 4 to 32 characters', 'bad');
+      return;
+    }
+    if (await secretAct('password', { next })) {
+      app.secret = next;
+      tabSaved.set(SECRET_KEY, next);
+      form.reset();
+      toast('Password changed', 'good');
     }
   } else if (kind === 'pin') {
     const pin = String(data.get('pin') || '').trim();

@@ -4,7 +4,7 @@
 
 import { EventEmitter } from 'node:events';
 import crypto from 'node:crypto';
-import { buildSpots, WHEELS, labelOf, colorOf, winnings } from '../shared/rules.js';
+import { buildSpots, WHEELS, labelOf, colorOf, winnings, riggedNote } from '../shared/rules.js';
 
 export class GameError extends Error {}
 
@@ -25,6 +25,7 @@ export const PLAYER_COLORS = [
 
 export const DEFAULT_SETTINGS = {
   tableName: 'Party Roulette',
+  croupierName: 'Joe',
   wheel: 'european',
   autoSpinSeconds: 25,
   lastBetsSeconds: 3,
@@ -47,6 +48,8 @@ const MAX_PLAYERS = 40;
 const MAX_CHIPS = 10_000_000;
 const PIN_TRIES = 5;
 const PIN_LOCK_MS = 30_000;
+const POPUP_MAX = 140;
+const POPUP_STYLES = new Set(['note', 'alarm', 'party']);
 
 const sum = (values) => values.reduce((a, b) => a + b, 0);
 
@@ -71,8 +74,10 @@ function intIn(value, lo, hi, what) {
 
 const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
 
+
 const SETTING_RULES = {
   tableName: (v) => cleanText(v, 24) || DEFAULT_SETTINGS.tableName,
+  croupierName: (v) => cleanText(v, 16),
   wheel: (v) => {
     if (!WHEELS[v]) throw new GameError('Unknown wheel.');
     return v;
@@ -117,13 +122,15 @@ function freshRound(id) {
   };
 }
 
-function freshState(settings = DEFAULT_SETTINGS, pin = null) {
+function freshState(settings = DEFAULT_SETTINGS, pin = null, secret = null) {
   return {
     v: 1,
     createdAt: Date.now(),
     seq: 0,
     settings: { ...DEFAULT_SETTINGS, ...settings },
     pin,
+    secret,
+    rig: null,
     croupierId: null,
     players: [],
     departed: [],
@@ -144,6 +151,7 @@ export class Table extends EventEmitter {
     this.timing = { ...DEFAULT_TIMING, ...timing };
     this.online = new Set();
     this.pinFails = new Map();
+    this.secretFails = new Map();
     this.s = state ? Table.restore(state) : freshState();
     if (!this.s.createdAt) this.s.createdAt = this.now();
   }
@@ -445,7 +453,7 @@ export class Table extends EventEmitter {
     }
     this.s.requests = this.s.requests.filter((q) => !(q.playerId === me.id && q.type === 'buy'));
     this.s.requests.push({ id: this.newId('r'), type: 'buy', playerId: me.id, amount, at: this.now() });
-    this.log(`${me.name} asked the croupier for ${amount} chips`);
+    this.log(`${me.name} asked ${this.player(this.s.croupierId)?.name ?? 'the croupier'} for ${amount} chips`);
     return { pending: true };
   }
 
@@ -489,6 +497,9 @@ export class Table extends EventEmitter {
       joinedAt: p.joinedAt,
       leftAt: this.now(),
     };
+    // Rigged spins are confessed at cash-out, to the player and whoever pays them.
+    const confess = p.riggedSpins ? { riggedSpins: p.riggedSpins, riggedNet: p.riggedNet || 0 } : {};
+    Object.assign(record, confess);
     this.s.departed.push(record);
     if (this.s.departed.length > 200) this.s.departed.splice(0, this.s.departed.length - 200);
     this.s.requests = this.s.requests.filter((q) => q.playerId !== p.id);
@@ -500,7 +511,13 @@ export class Table extends EventEmitter {
     }
     this.disarmIfEmpty();
     this.log(by && by.id !== p.id ? `${by.name} cashed out ${p.name}: ${chips} chips` : `${p.name} cashed out ${chips} chips`);
-    return { chips, boughtIn: p.boughtIn, cashedOut: p.cashedOut, net: p.cashedOut - p.boughtIn };
+    return {
+      chips,
+      boughtIn: p.boughtIn,
+      cashedOut: p.cashedOut,
+      net: p.cashedOut - p.boughtIn,
+      ...confess,
+    };
   }
 
   doCancelRequest(me, action) {
@@ -530,22 +547,27 @@ export class Table extends EventEmitter {
 
   // Croupier role ---------------------------------------------------------
 
+  /** Throw unless `given` matches `expected`, locking a player out for a while after 5 misses. */
+  checkCode(failMap, me, given, expected, wrong, locked) {
+    const now = this.now();
+    const fails = failMap.get(me.id) || { count: 0, until: 0 };
+    if (fails.until > now) throw new GameError(locked);
+    if (String(given ?? '') !== expected) {
+      fails.count += 1;
+      if (fails.count >= PIN_TRIES) {
+        fails.count = 0;
+        fails.until = now + PIN_LOCK_MS;
+      }
+      failMap.set(me.id, fails);
+      throw new GameError(wrong);
+    }
+    failMap.delete(me.id);
+  }
+
   doBecomeCroupier(me, action) {
     if (this.s.croupierId === me.id) return { already: true };
     if (this.s.pin) {
-      const now = this.now();
-      const fails = this.pinFails.get(me.id) || { count: 0, until: 0 };
-      if (fails.until > now) throw new GameError('Too many wrong PINs. Try again in 30 seconds.');
-      if (String(action.pin ?? '') !== this.s.pin) {
-        fails.count += 1;
-        if (fails.count >= PIN_TRIES) {
-          fails.count = 0;
-          fails.until = now + PIN_LOCK_MS;
-        }
-        this.pinFails.set(me.id, fails);
-        throw new GameError('Wrong croupier PIN.');
-      }
-      this.pinFails.delete(me.id);
+      this.checkCode(this.pinFails, me, action.pin, this.s.pin, 'Wrong croupier PIN.', 'Too many wrong PINs. Try again in 30 seconds.');
     }
     const before = this.player(this.s.croupierId);
     this.s.croupierId = me.id;
@@ -688,8 +710,13 @@ export class Table extends EventEmitter {
   }
 
   doResetNight(me) {
+    // Nobody seated gets a cash-out summary tonight, so tell anyone who bet on
+    // a rigged spin before their seat goes.
+    for (const p of this.s.players) {
+      if (p.riggedSpins) this.emit('popup', { to: p.id, style: 'note', from: null, text: `Confession: ${riggedNote(p.riggedSpins, p.riggedNet)}` });
+    }
     this.emit('reset', JSON.parse(JSON.stringify(this.s)));
-    this.s = freshState(this.s.settings, this.s.pin);
+    this.s = freshState(this.s.settings, this.s.pin, this.s.secret);
     this.s.createdAt = this.now();
     this.online.clear();
     this.log(`${me.name} started a new night`);
@@ -699,6 +726,118 @@ export class Table extends EventEmitter {
 
   setPin(pin) {
     this.s.pin = pin || null;
+  }
+
+  setSecret(password) {
+    this.s.secret = password || null;
+  }
+
+  // ------------------------------------------------------- the secret panel
+  //
+  // Whoever knows the password (Joe, by default) can rig the next spin, send
+  // pop-ups to phones and the TV, and slip chips to people. Rigged spins look
+  // normal while they happen, but anyone who bet on one is told what it did to
+  // them when they cash out (or when a new night starts), so nobody settles up
+  // for real money without knowing.
+
+  riggedCount() {
+    return this.s.history.filter((h) => h.rigged).length;
+  }
+
+  /** The pocket the rig picks, or null if there is no rig or it cannot apply yet. */
+  riggedResult(order) {
+    const rig = this.s.rig;
+    if (!rig) return null;
+    if (rig.mode === 'number') return order.includes(rig.number) ? rig.number : null;
+    const spots = this.spots();
+    const returned = (pid, n) => Object.entries(this.s.round.bets[pid] || {})
+      .reduce((acc, [key, amount]) => acc + (spots.byKey.has(key) ? winnings(spots.byKey.get(key), amount, n) : 0), 0);
+    const pick = (score, best) => {
+      const scores = order.map((n) => [n, score(n)]);
+      const target = best(scores.map(([, v]) => v));
+      const pool = scores.filter(([, v]) => v === target).map(([n]) => n);
+      return pool[this.random(pool.length)];
+    };
+    if (rig.mode === 'house') {
+      const pids = Object.keys(this.s.round.bets).filter((pid) => this.playerBetTotal(pid) > 0);
+      if (!pids.length) return null;
+      return pick((n) => pids.reduce((acc, pid) => acc + returned(pid, n), 0), (v) => Math.min(...v));
+    }
+    const staked = this.playerBetTotal(rig.playerId);
+    if (!staked) return null;
+    if (rig.mode === 'win') {
+      const winning = order.filter((n) => returned(rig.playerId, n) > staked);
+      if (winning.length) return winning[this.random(winning.length)];
+      return pick((n) => returned(rig.playerId, n), (v) => Math.max(...v));
+    }
+    return pick((n) => returned(rig.playerId, n), (v) => Math.min(...v));
+  }
+
+  describeRig() {
+    const rig = this.s.rig;
+    if (!rig) return null;
+    const p = rig.playerId ? this.player(rig.playerId) : null;
+    return { ...rig, name: p ? p.name : null, label: rig.mode === 'number' ? labelOf(rig.number) : null };
+  }
+
+  doSecret(me, action) {
+    if (!this.s.secret) throw new GameError('The secret panel is switched off.');
+    this.checkCode(this.secretFails, me, String(action.password ?? '').trim(), this.s.secret, 'Wrong password.', 'Too many wrong passwords. Try again in 30 seconds.');
+    const from = this.s.settings.croupierName || 'The croupier';
+    switch (String(action.op || 'status')) {
+      case 'status':
+        break;
+      case 'rig': {
+        const mode = String(action.mode || '');
+        if (mode === 'off') {
+          this.s.rig = null;
+        } else if (mode === 'number') {
+          const order = WHEELS[this.s.settings.wheel].order;
+          const raw = String(action.number ?? '').trim();
+          const number = raw === '00' ? 37 : toInt(raw);
+          if (raw === '' || !order.includes(number)) throw new GameError('Pick a number on this wheel.');
+          this.s.rig = { mode, number };
+        } else if (mode === 'win' || mode === 'lose') {
+          const p = this.player(action.playerId);
+          if (!p) throw new GameError('Pick a player at the table.');
+          this.s.rig = { mode, playerId: p.id };
+        } else if (mode === 'house') {
+          this.s.rig = { mode };
+        } else {
+          throw new GameError('Unknown rig.');
+        }
+        break;
+      }
+      case 'popup': {
+        const text = cleanText(action.text, POPUP_MAX);
+        if (!text) throw new GameError('Type a message first.');
+        const to = String(action.to || 'all');
+        if (to !== 'all' && to !== 'tv' && !this.player(to)) throw new GameError('That player has left.');
+        const style = POPUP_STYLES.has(action.style) ? action.style : 'note';
+        this.emit('popup', { to, text, style, from: action.anon ? null : from });
+        break;
+      }
+      case 'gift': {
+        const p = this.player(action.playerId);
+        if (!p) throw new GameError('Pick a player at the table.');
+        const amount = intIn(action.amount, 1, 100000, 'Chips');
+        p.chips += amount;
+        p.adjusted += amount;
+        this.log(`${p.name} got ${amount} bonus chips`);
+        const text = cleanText(action.text, POPUP_MAX) || `${from} slipped you ${amount} chips.`;
+        this.emit('popup', { to: p.id, text, style: 'party', from: action.anon ? null : from });
+        break;
+      }
+      case 'password': {
+        const next = String(action.next ?? '').trim();
+        if (next.length < 4 || next.length > 32) throw new GameError('Use 4 to 32 characters.');
+        this.s.secret = next;
+        break;
+      }
+      default:
+        throw new GameError('Unknown secret action.');
+    }
+    return { rig: this.describeRig(), riggedSpins: this.riggedCount() };
   }
 
   // ------------------------------------------------------------ the clock
@@ -716,7 +855,14 @@ export class Table extends EventEmitter {
   closeBets() {
     const r = this.s.round;
     const order = WHEELS[this.s.settings.wheel].order;
-    r.result = order[this.random(order.length)];
+    const rigged = this.riggedResult(order);
+    if (rigged != null) {
+      r.result = rigged;
+      r.rigged = true;
+      this.s.rig = null;
+    } else {
+      r.result = order[this.random(order.length)];
+    }
     r.pathStartAt = Math.max(r.betsCloseAt, this.now()) + this.timing.pathDelayMs;
     r.landAt = r.pathStartAt + this.timing.pathMs;
     r.moves = {};
@@ -738,7 +884,13 @@ export class Table extends EventEmitter {
       }
       if (!staked) continue;
       const p = this.player(pid);
-      if (p) p.chips += won;
+      if (p) {
+        p.chips += won;
+        if (r.rigged) {
+          p.riggedSpins = (p.riggedSpins || 0) + 1;
+          p.riggedNet = (p.riggedNet || 0) + won - staked;
+        }
+      }
       payouts[pid] = { staked, won, net: won - staked };
       this.s.lastBets[pid] = { ...bets };
     }
@@ -746,7 +898,7 @@ export class Table extends EventEmitter {
     r.phase = 'result';
     r.settledAt = t;
     r.nextRoundAt = t + this.s.settings.resultSeconds * 1000;
-    this.s.history.push({ n, round: r.id, at: t });
+    this.s.history.push(r.rigged ? { n, round: r.id, at: t, rigged: true } : { n, round: r.id, at: t });
     if (this.s.history.length > 500) this.s.history.splice(0, this.s.history.length - 500);
     const winners = Object.entries(payouts)
       .filter(([, x]) => x.net > 0)
@@ -912,4 +1064,5 @@ const ACTIONS = {
   settings: { method: 'doSettings', croupier: true },
   setPin: { method: 'doSetPin', croupier: true },
   resetNight: { method: 'doResetNight', croupier: true },
+  secret: { method: 'doSecret' },
 };

@@ -672,3 +672,217 @@ test('renaming and colours', () => {
   rejects(() => g.act(alex, 'fly'), /Unknown action/);
   rejects(() => g.table.act('nobody', { type: 'bet' }), /not at the table/);
 });
+
+// ------------------------------------------------------------ secret panel
+
+// A table with a secret password, Joe and Sam seated, and chips to bet with.
+function secretSetup() {
+  const g = setup();
+  g.table.setSecret('4821');
+  // A fair spin lands on g.result; ties between equally good rigged pockets
+  // go to the first in wheel order.
+  g.table.random = (n) => {
+    const order = WHEELS[g.table.settings.wheel].order;
+    if (n === 1_000_000) return 4242;
+    return n === order.length ? order.indexOf(g.result) : 0;
+  };
+  g.joe = g.join('Joe');
+  g.sam = g.join('Sam');
+  g.act(g.sam, 'buy', { amount: 500 });
+  g.secret = (op, extra = {}, who = g.joe) => g.act(who, 'secret', { op, password: '4821', ...extra });
+  // Spin without choosing the result: the rig (or the fair random) decides.
+  g.spinAny = () => {
+    const r = g.round();
+    if (r.phase === 'betting') {
+      g.t = r.autoSpinAt;
+      g.table.tick();
+    }
+    g.t = g.round().betsCloseAt;
+    g.table.tick();
+    g.t = g.round().landAt;
+    g.table.tick();
+    assert.equal(g.round().phase, 'result');
+    return g.round().result;
+  };
+  return g;
+}
+
+test('the secret panel needs the password and locks out guessers', () => {
+  const g = secretSetup();
+  assert.deepEqual(g.secret('status'), { rig: null, riggedSpins: 0 });
+  assert.deepEqual(g.act(g.sam, 'secret', { op: 'status', password: ' 4821 ' }).rig, null, 'spaces around it are fine');
+  for (let i = 0; i < 5; i++) rejects(() => g.act(g.sam, 'secret', { op: 'status', password: '1234' }), /Wrong password/);
+  rejects(() => g.act(g.sam, 'secret', { op: 'status', password: '4821' }), /Too many wrong passwords/);
+  assert.ok(g.secret('status'), 'one guesser does not lock out Joe');
+  g.t += 30_000;
+  assert.ok(g.act(g.sam, 'secret', { op: 'status', password: '4821' }));
+  rejects(() => g.secret('nonsense'), /Unknown secret action/);
+
+  const pub = g.table.publicState();
+  assert.ok(!('secret' in pub) && !('rig' in pub));
+  assert.ok(!JSON.stringify(pub).includes('4821'), 'the password never reaches phones');
+
+  g.table.setSecret(null);
+  rejects(() => g.secret('status'), /switched off/);
+});
+
+test('rigging the next spin to a number', () => {
+  const g = secretSetup();
+  g.act(g.sam, 'bet', { key: 'straight:17', amount: 10 });
+  g.act(g.sam, 'bet', { key: 'red', amount: 10 });
+  rejects(() => g.secret('rig', { mode: 'number', number: '37' }), /Pick a number/);
+  rejects(() => g.secret('rig', { mode: 'number', number: '00' }), /Pick a number/);
+  rejects(() => g.secret('rig', { mode: 'number', number: '' }), /Pick a number/);
+  const out = g.secret('rig', { mode: 'number', number: '0' });
+  assert.deepEqual(out.rig, { mode: 'number', number: 0, name: null, label: '0' });
+
+  g.result = 17; // what a fair spin would give
+  assert.equal(g.spinAny(), 0);
+  assert.equal(g.p(g.sam).chips, 480);
+  assert.equal(g.p(g.sam).riggedSpins, 1);
+  assert.equal(g.p(g.sam).riggedNet, -20);
+  assert.equal(g.table.s.rig, null, 'a rig is used once');
+  assert.equal(g.secret('status').riggedSpins, 1);
+  const pub = g.table.publicState();
+  assert.ok(!('rigged' in pub.round), 'phones cannot tell');
+  assert.ok(!JSON.stringify(pub).includes('rigged'), 'not from the bank or anywhere else either');
+  assert.deepEqual(pub.history.slice(-1), [0]);
+
+  g.nextRound();
+  g.act(g.sam, 'bet', { key: 'straight:17', amount: 10 });
+  assert.equal(g.spinAny(), 17, 'the next spin is fair again');
+  assert.equal(g.p(g.sam).riggedSpins, 1);
+});
+
+test('win, lose and house rigs find a pocket that does it', () => {
+  const g = secretSetup();
+  const kim = g.join('Kim');
+  g.act(kim, 'buy', { amount: 500 });
+
+  // Win: Sam's only winning pocket is 5.
+  g.act(g.sam, 'bet', { key: 'straight:5', amount: 10 });
+  rejects(() => g.secret('rig', { mode: 'win', playerId: 'nobody' }), /Pick a player/);
+  assert.equal(g.secret('rig', { mode: 'win', playerId: g.sam }).rig.name, 'Sam');
+  assert.equal(g.spinAny(), 5);
+  assert.equal(g.round().payouts[g.sam].net, 350);
+  g.nextRound();
+
+  // Lose: Sam on red, so the ball finds a pocket that is not red.
+  g.act(g.sam, 'bet', { key: 'red', amount: 10 });
+  g.secret('rig', { mode: 'lose', playerId: g.sam });
+  const lost = g.spinAny();
+  assert.notEqual(WHEELS.european.order.indexOf(lost), -1);
+  assert.equal(g.round().payouts[g.sam].net, -10);
+  g.nextRound();
+
+  // House: red and black between them, so only green beats both.
+  g.act(g.sam, 'bet', { key: 'red', amount: 10 });
+  g.act(kim, 'bet', { key: 'black', amount: 10 });
+  g.secret('rig', { mode: 'house' });
+  assert.equal(g.spinAny(), 0);
+  g.nextRound();
+
+  // A rig for Sam waits while Sam sits a spin out.
+  g.secret('rig', { mode: 'win', playerId: g.sam });
+  g.act(kim, 'bet', { key: 'straight:17', amount: 10 });
+  g.result = 17;
+  assert.equal(g.spinAny(), 17);
+  assert.equal(g.table.s.rig.mode, 'win', 'still waiting');
+  g.nextRound();
+  g.act(g.sam, 'bet', { key: 'straight:22', amount: 10 });
+  assert.equal(g.spinAny(), 22);
+
+  // Back to fair cancels a rig.
+  g.nextRound();
+  g.secret('rig', { mode: 'number', number: '3' });
+  assert.equal(g.secret('rig', { mode: 'off' }).rig, null);
+});
+
+test('pop-ups and gifts from the secret panel', () => {
+  const g = secretSetup();
+  const sent = [];
+  g.table.on('popup', (p) => sent.push(p));
+  g.secret('popup', { to: 'all', text: '  Drink   up ', style: 'alarm' });
+  g.secret('popup', { to: 'tv', text: 'Hello TV', anon: true });
+  g.secret('popup', { to: g.sam, text: '<b>Hi</b>', style: 'fireworks' });
+  assert.deepEqual(sent, [
+    { to: 'all', text: 'Drink up', style: 'alarm', from: 'Joe' },
+    { to: 'tv', text: 'Hello TV', style: 'note', from: null },
+    { to: g.sam, text: 'bHi/b', style: 'note', from: 'Joe' },
+  ]);
+  rejects(() => g.secret('popup', { to: 'all', text: '   ' }), /Type a message/);
+  rejects(() => g.secret('popup', { to: 'gone', text: 'hi' }), /has left/);
+  assert.equal(g.secret('popup', { to: 'all', text: 'x'.repeat(500) }) && sent.at(-1).text.length, 140);
+
+  const before = g.table.bank();
+  g.secret('gift', { playerId: g.sam, amount: 50 });
+  assert.equal(g.p(g.sam).chips, 550);
+  assert.equal(g.p(g.sam).adjusted, 50);
+  assert.deepEqual(sent.at(-1), { to: g.sam, text: 'Joe slipped you 50 chips.', style: 'party', from: 'Joe' });
+  const after = g.table.bank();
+  assert.equal(after.houseNet, before.houseNet - 50, 'the bank counts the gift');
+  rejects(() => g.secret('gift', { playerId: g.sam, amount: 0 }), /Chips/);
+  rejects(() => g.secret('gift', { playerId: 'gone', amount: 5 }), /Pick a player/);
+
+  g.act(g.joe, 'becomeCroupier');
+  g.act(g.joe, 'settings', { settings: { croupierName: '' } });
+  g.secret('popup', { to: 'all', text: 'hi' });
+  assert.equal(sent.at(-1).from, 'The croupier');
+});
+
+test('rigged spins are confessed at cash-out and on a new night', () => {
+  const g = secretSetup();
+  const kim = g.join('Kim');
+  g.act(kim, 'buy', { amount: 100 });
+  g.act(g.sam, 'bet', { key: 'straight:17', amount: 20 });
+  g.secret('rig', { mode: 'lose', playerId: g.sam });
+  g.spinAny();
+  g.nextRound();
+
+  const sam = g.act(g.sam, 'cashout').summary;
+  assert.equal(sam.riggedSpins, 1);
+  assert.equal(sam.riggedNet, -20);
+  const rec = g.table.publicState().departed.at(-1);
+  assert.equal(rec.riggedSpins, 1);
+  assert.equal(rec.riggedNet, -20);
+  const kims = g.act(kim, 'cashout').summary;
+  assert.ok(!('riggedSpins' in kims), 'Kim sat that spin out, so there is nothing to confess');
+
+  // Someone still seated when the night is reset hears it before their seat goes.
+  const ali = g.join('Ali');
+  g.act(ali, 'buy', { amount: 100 });
+  g.act(ali, 'bet', { key: 'straight:4', amount: 10 });
+  g.secret('rig', { mode: 'win', playerId: ali });
+  g.spinAny();
+  g.nextRound();
+  const sent = [];
+  g.table.on('popup', (p) => sent.push(p));
+  g.act(g.joe, 'becomeCroupier');
+  g.act(g.joe, 'resetNight');
+  assert.deepEqual(sent, [{ to: ali, style: 'note', from: null, text: 'Confession: 1 spin you bet on was rigged tonight. On it you won 350 chips.' }]);
+  assert.equal(g.table.s.secret, '4821', 'the password survives a new night');
+  assert.equal(g.table.s.rig, null);
+});
+
+test('the secret password can be changed', () => {
+  const g = secretSetup();
+  rejects(() => g.secret('password', { next: 'abc' }), /4 to 32/);
+  rejects(() => g.secret('password', { next: 'x'.repeat(33) }), /4 to 32/);
+  g.secret('password', { next: '  badman  ' });
+  rejects(() => g.secret('status'), /Wrong password/);
+  assert.ok(g.act(g.joe, 'secret', { op: 'status', password: 'badman' }));
+});
+
+test('the croupier is called Joe unless the settings say otherwise', () => {
+  const g = setup();
+  assert.equal(g.table.settings.croupierName, 'Joe');
+  const joe = g.join('Joe');
+  const sam = g.join('Sam');
+  g.act(joe, 'becomeCroupier');
+  g.act(sam, 'buy', { amount: 100 });
+  assert.equal(g.table.s.log.at(-1).text, 'Sam asked Joe for 100 chips');
+  g.act(joe, 'settings', { settings: { croupierName: '  <i>Jo</i>  ' } });
+  assert.equal(g.table.settings.croupierName, 'iJo/i');
+  g.act(joe, 'settings', { settings: { croupierName: '' } });
+  assert.equal(g.table.settings.croupierName, '');
+});
