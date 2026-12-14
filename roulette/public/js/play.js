@@ -1,0 +1,1188 @@
+// The phone app: sit down, buy chips, bet on the layout, cash out, and, for
+// whoever switches croupier mode on, the croupier console.
+
+import { connect, post, serverNow } from './client.js';
+import { Board } from './board.js';
+import { $, $$, esc, fmt, signed, money, chipClass, compact, clockText, setText } from './ui.js';
+import { CHIP_VALUES, WHEELS, colorOf, labelOf } from '/shared/rules.js';
+
+const TOKEN_KEY = 'party-roulette.token';
+const CHIP_KEY = 'party-roulette.chip';
+const NAME_KEY = 'party-roulette.name';
+
+const app = {
+  token: localStorage.getItem(TOKEN_KEY) || null,
+  conn: null,
+  state: null,
+  you: null,
+  me: null,
+  tab: 'table',
+  chip: Number(localStorage.getItem(CHIP_KEY)) || 5,
+  actingFor: null,
+  joinColor: null,
+  shown: { phase: null, round: null },
+  popped: null,
+  seenRequests: null,
+  sheet: null,
+};
+
+const board = new Board($('#pBoard'), { vertical: true, onPick: pickSpot });
+const safeColor = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#cccccc');
+const sum = (values) => values.reduce((a, b) => a + b, 0);
+
+// ------------------------------------------------------------ connection
+
+function start() {
+  if (app.conn) app.conn.close();
+  app.conn = connect(app.token, {
+    onMessage,
+    onStatus(ok) {
+      $('#offline').hidden = ok;
+    },
+  });
+}
+
+function setToken(token) {
+  app.token = token;
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
+function forgetToken() {
+  app.token = null;
+  app.me = null;
+  app.you = null;
+  app.actingFor = null;
+  app.tab = 'table';
+  localStorage.removeItem(TOKEN_KEY);
+}
+
+function onMessage(msg) {
+  app.state = msg.state;
+  app.you = msg.you;
+  if (app.token && !msg.you) {
+    if (msg.left) {
+      showLeft(msg.left);
+      return;
+    }
+    // The night was reset, so this seat no longer exists.
+    forgetToken();
+    closeSheet();
+  }
+  if (!app.token) {
+    renderJoin();
+    return;
+  }
+  app.me = app.state.players.find((p) => p.id === app.you) || null;
+  if (!app.me) return;
+  if (app.state.croupierId !== app.me.id) {
+    app.tab = 'table';
+    app.actingFor = null;
+  }
+  if (app.actingFor && !player(app.actingFor)) app.actingFor = null;
+  showScreen('play');
+  render();
+}
+
+async function act(type, params = {}, { quiet = false } = {}) {
+  try {
+    return await post('/api/action', { ...params, token: app.token, type });
+  } catch (err) {
+    if (err.data && err.data.code === 'not-joined') {
+      forgetToken();
+      start();
+    }
+    if (!quiet) toast(err.message, 'bad');
+    return null;
+  }
+}
+
+// --------------------------------------------------------------- helpers
+
+function showScreen(id) {
+  for (const s of ['loading', 'join', 'left', 'play']) $(`#${s}`).hidden = s !== id;
+}
+
+function player(id) {
+  return app.state.players.find((p) => p.id === id) || null;
+}
+
+function croupier() {
+  return player(app.state.croupierId);
+}
+
+function isCroupier() {
+  return Boolean(app.me && app.state.croupierId === app.me.id);
+}
+
+function displayPhase(now) {
+  const r = app.state.round;
+  if (r.phase === 'betting') return 'open';
+  if (r.phase === 'spinning') {
+    if (r.result != null && r.landAt && now >= r.landAt) return 'landed';
+    return now < r.betsCloseAt ? 'last' : 'closed';
+  }
+  return 'landed';
+}
+
+function betsOpen(now) {
+  const r = app.state.round;
+  return r.phase === 'betting' || (r.phase === 'spinning' && r.result == null && now < r.betsCloseAt);
+}
+
+function target() {
+  return (app.actingFor && player(app.actingFor)) || app.me;
+}
+
+function betTotal(pid) {
+  return sum(Object.values(app.state.round.bets[pid] || {}));
+}
+
+function moneyNote(chips) {
+  const m = money(chips, app.state.settings);
+  return m ? ` (${m})` : '';
+}
+
+/** The chip value a tap will bet: the chosen chip, or the biggest one still affordable. */
+function effectiveChip(t) {
+  if (app.chip <= t.chips) return app.chip;
+  const affordable = CHIP_VALUES.filter((v) => v <= t.chips);
+  return affordable.length ? affordable[affordable.length - 1] : 0;
+}
+
+function setHtml(el, html) {
+  if (el.dataset.html !== html) {
+    el.dataset.html = html;
+    el.innerHTML = html;
+  }
+}
+
+let toastTimer = null;
+function toast(text, tone = '') {
+  const t = $('#toast');
+  t.textContent = text;
+  t.className = `toast ${tone}`;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    t.hidden = true;
+  }, 2800);
+}
+
+function buzz(pattern) {
+  if (navigator.vibrate) navigator.vibrate(pattern);
+}
+
+// ------------------------------------------------------------------ join
+
+function renderJoin() {
+  showScreen('join');
+  const s = app.state;
+  setText($('#joinTitle'), s.settings.tableName);
+  const used = new Set(s.players.map((p) => p.color));
+  if (!app.joinColor) app.joinColor = (s.colors.find((c) => !used.has(c.hex)) || s.colors[0]).hex;
+  setHtml($('#joinColors'), s.colors.map((c) => `<button type="button" class="swatch${c.hex === app.joinColor ? ' on' : ''}${used.has(c.hex) ? ' taken' : ''}"
+    style="--pc:${safeColor(c.hex)}" data-color="${c.hex}" aria-label="${esc(c.name)}"></button>`).join(''));
+  const c = croupier();
+  const n = s.players.length;
+  setText($('#joinHint'), `${n ? `${n} playing now` : 'Nobody playing yet'} · ${c ? `croupier: ${c.name}` : 'auto dealer'}`);
+}
+
+$('#joinColors').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-color]');
+  if (!b) return;
+  app.joinColor = b.dataset.color;
+  renderJoin();
+});
+
+$('#joinName').value = localStorage.getItem(NAME_KEY) || '';
+
+$('#joinForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  join(false);
+});
+
+async function join(rejoin) {
+  const name = $('#joinName').value.trim();
+  const err = $('#joinError');
+  err.hidden = true;
+  if (!name) {
+    err.textContent = 'Type your name first.';
+    err.hidden = false;
+    return;
+  }
+  try {
+    const res = await post('/api/join', { name, color: app.joinColor, rejoin });
+    if (res.needsConfirm) {
+      openSheet('rejoin', res.existing);
+      return;
+    }
+    localStorage.setItem(NAME_KEY, name);
+    setToken(res.token);
+    closeSheet();
+    app.tab = 'table';
+    app.shown = { phase: null, round: null };
+    start();
+  } catch (e) {
+    closeSheet();
+    err.textContent = e.message;
+    err.hidden = false;
+  }
+}
+
+function showLeft(rec) {
+  showScreen('left');
+  closeSheet();
+  const net = rec.cashedOut - rec.boughtIn;
+  setHtml($('#leftCard'), `<h2>Thanks for playing, ${esc(rec.name)}</h2>
+    <p class="muted">You cashed out ${fmt(rec.cashedOut)} chips${moneyNote(rec.cashedOut)}.</p>
+    <dl class="kv">
+      <dt>Bought in</dt><dd>${fmt(rec.boughtIn)}</dd>
+      <dt>Cashed out</dt><dd>${fmt(rec.cashedOut)}</dd>
+      <dt>Your night</dt><dd class="${net >= 0 ? 'pos' : 'neg'}">${signed(net)}${moneyNote(net)}</dd>
+    </dl>`);
+}
+
+$('#againBtn').addEventListener('click', () => {
+  forgetToken();
+  app.joinColor = null;
+  start();
+});
+
+// ------------------------------------------------------------- play view
+
+function render() {
+  const s = app.state;
+  const me = app.me;
+  $('#meDot').style.setProperty('--pc', safeColor(me.color));
+  setText($('#meName'), me.name);
+  setText($('#meChips'), fmt(me.chips));
+  setText($('#meChipsSub'), s.settings.chipValue ? `chips · ${money(me.chips, s.settings)}` : 'chips');
+  const croupierNow = isCroupier();
+  $('#tabs').hidden = !croupierNow;
+  for (const b of $$('#tabs button')) b.classList.toggle('on', b.dataset.tab === app.tab);
+  const badge = $('#reqBadge');
+  badge.hidden = !(croupierNow && s.requests.length);
+  setText(badge, String(s.requests.length));
+  $('#tablePane').hidden = app.tab !== 'table';
+  $('#croupierPane').hidden = app.tab !== 'croupier';
+  renderBanner();
+  if (app.tab === 'table') renderTable();
+  else renderCroupier();
+  notifyRequests(croupierNow);
+  refreshSheet();
+  tickUi();
+}
+
+function renderBanner() {
+  const s = app.state;
+  const me = app.me;
+  let html = '';
+  let cls = '';
+  const t = target();
+  if (app.actingFor && t !== me) {
+    cls = 'for';
+    html = `<p>Betting for <b>${esc(t.name)}</b>: ${fmt(t.chips)} chips</p><button class="btn small" type="button" data-banner="done">Done</button>`;
+  } else {
+    const mine = s.requests.find((q) => q.playerId === me.id);
+    if (mine) {
+      html = `<p>${mine.type === 'buy' ? `Waiting for the croupier to give you <b>${fmt(mine.amount)}</b> chips` : 'Waiting for the croupier to cash you out'}</p>
+        <button class="btn small" type="button" data-banner="cancel" data-id="${esc(mine.id)}">Cancel</button>`;
+    } else if (isCroupier() && s.requests.length && app.tab === 'table') {
+      html = `<p>${s.requests.length} ${s.requests.length === 1 ? 'request is' : 'requests are'} waiting for you</p>
+        <button class="btn small gold" type="button" data-banner="requests">Open</button>`;
+    } else if (!me.chips && !betTotal(me.id) && app.tab === 'table') {
+      html = '<p>You have no chips yet.</p><button class="btn small gold" type="button" data-banner="buy">Buy chips</button>';
+    }
+  }
+  const banner = $('#banner');
+  banner.className = `banner ${cls}`;
+  banner.hidden = !html;
+  setHtml(banner, html);
+}
+
+$('#banner').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-banner]');
+  if (!b) return;
+  const what = b.dataset.banner;
+  if (what === 'done') {
+    app.actingFor = null;
+    app.tab = 'croupier';
+    render();
+  } else if (what === 'cancel') {
+    if (await act('cancelRequest', { id: b.dataset.id })) toast('Request cancelled');
+  } else if (what === 'requests') {
+    app.tab = 'croupier';
+    render();
+  } else if (what === 'buy') {
+    openSheet('buy');
+  }
+});
+
+function renderTable() {
+  const s = app.state;
+  const t = target();
+  board.setWheel(s.settings.wheel);
+  const bets = s.round.bets[t.id] || {};
+  board.setChips(new Map(Object.entries(bets).map(([key, total]) => [key, { total }])));
+  const now = serverNow();
+  board.markResult(displayPhase(now) === 'landed' ? s.round.result : null);
+  const chip = effectiveChip(t);
+  setHtml($('#tray'), CHIP_VALUES.map((v) => `<button type="button" class="chip ${chipClass(v)}${v === chip ? ' on' : ''}"
+    data-chip="${v}" ${v > t.chips ? 'disabled' : ''} aria-label="${v} chip">${compact(v)}</button>`).join(''));
+  const open = betsOpen(now);
+  const total = betTotal(t.id);
+  const buttons = {
+    undo: open && Boolean(s.round.undo[t.id]),
+    clear: open && total > 0,
+    repeat: open && Boolean(s.repeat[t.id]),
+    double: open && total > 0 && total <= t.chips,
+  };
+  for (const b of $$('.actions [data-act]')) b.disabled = !buttons[b.dataset.act];
+}
+
+$('#tray').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-chip]');
+  if (!b || b.disabled) return;
+  app.chip = Number(b.dataset.chip);
+  localStorage.setItem(CHIP_KEY, String(app.chip));
+  renderTable();
+});
+
+$('.actions').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  const res = await act(b.dataset.act, { for: app.actingFor || undefined });
+  if (res) buzz(8);
+});
+
+function describe(spot, amount) {
+  let name;
+  if (spot.kind === 'straight') name = `number ${spot.label}`;
+  else if (['even', 'dozen', 'column'].includes(spot.kind)) name = spot.name;
+  else name = `${spot.name.toLowerCase()} ${spot.label}`;
+  return `${fmt(amount)} on ${name}, pays ${spot.payout} to 1`;
+}
+
+async function pickSpot(spot) {
+  if (!app.state || !app.me) return;
+  if (!betsOpen(serverNow())) {
+    toast('Bets are closed. Wait for the next round.', 'bad');
+    return;
+  }
+  const t = target();
+  const amount = effectiveChip(t);
+  if (!amount) {
+    if (t === app.me) openSheet('buy');
+    else toast(`${t.name} has no chips. Sell them some first.`, 'bad');
+    return;
+  }
+  setText($('#betNote'), describe(spot, amount));
+  buzz(8);
+  await act('bet', { key: spot.key, amount, for: app.actingFor || undefined });
+}
+
+$('#tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-tab]');
+  if (!b) return;
+  app.tab = b.dataset.tab;
+  if (app.tab === 'croupier') app.actingFor = null;
+  render();
+});
+
+$('#buyBtn').addEventListener('click', () => openSheet('buy'));
+$('#menuBtn').addEventListener('click', () => openSheet('menu'));
+$('#whoBtn').addEventListener('click', () => openSheet('me'));
+
+// ------------------------------------------------- the clock and results
+
+function updateStrip(phase, now) {
+  const s = app.state;
+  const r = s.round;
+  const t = target();
+  const total = betTotal(t.id);
+  const strip = $('#strip');
+  let tone = phase;
+  let main;
+  let side = total ? `${t === app.me ? 'Your bets' : `${t.name}'s bets`}: ${fmt(total)}` : '';
+  if (phase === 'open') {
+    if (!s.croupierId && r.autoSpinAt) main = `Spinning in ${clockText(r.autoSpinAt - now)}s`;
+    else main = 'Place your bets';
+    if (!side) side = s.croupierId ? `Croupier: ${croupier()?.name ?? ''}` : 'Auto dealer';
+  } else if (phase === 'last') {
+    main = `Last bets: ${clockText(r.betsCloseAt - now)}s`;
+  } else if (phase === 'closed') {
+    main = 'No more bets';
+  } else {
+    tone = colorOf(r.result);
+    const col = colorOf(r.result);
+    main = `${labelOf(r.result)} ${col.charAt(0).toUpperCase()}${col.slice(1)}`;
+    const pay = r.payouts && r.payouts[t.id];
+    side = pay ? `${pay.net > 0 ? 'Won' : 'Net'} ${signed(pay.net)}` : '';
+  }
+  if (strip.dataset.tone !== tone) strip.dataset.tone = tone;
+  setText($('#stripMain'), main.charAt(0).toUpperCase() + main.slice(1));
+  setText($('#stripSide'), side);
+}
+
+function tickUi() {
+  const s = app.state;
+  if (!s || !app.me || $('#play').hidden) return;
+  const now = serverNow();
+  const phase = displayPhase(now);
+  updateStrip(phase, now);
+  if (phase !== app.shown.phase || s.round.id !== app.shown.round) {
+    const before = app.shown;
+    app.shown = { phase, round: s.round.id };
+    if (before.phase === null && phase === 'landed') app.popped = s.round.id;
+    if (phase === 'open' && before.round !== s.round.id) {
+      $('#resultPop').hidden = true;
+      setText($('#betNote'), 'Tap a number, a line between numbers, or an outside box.');
+    }
+    if (app.tab === 'table') renderTable();
+    else renderCroupier();
+  }
+  maybePop(phase);
+  if (app.tab === 'croupier') updateCroupierClock(phase, now);
+}
+setInterval(tickUi, 200);
+
+let popTimer = null;
+function maybePop(phase) {
+  const r = app.state.round;
+  if (phase !== 'landed' || app.popped === r.id) return;
+  if (!r.bets[app.me.id]) {
+    app.popped = r.id;
+    return;
+  }
+  if (r.phase !== 'result' || !r.payouts) return; // wait for the payout
+  app.popped = r.id;
+  const pay = r.payouts[app.me.id];
+  if (!pay) return;
+  const n = r.result;
+  const won = pay.net > 0;
+  let head;
+  let line;
+  if (won) {
+    head = `You won ${fmt(pay.net)}`;
+    line = `${fmt(pay.won)} chips back from a ${fmt(pay.staked)} chip bet`;
+  } else if (pay.net === 0) {
+    head = 'You broke even';
+    line = `Your ${fmt(pay.staked)} chips came back`;
+  } else {
+    head = 'No win this time';
+    line = pay.won ? `${fmt(pay.won)} back from ${fmt(pay.staked)} chips` : `${fmt(pay.staked)} chips go to the house`;
+  }
+  const pop = $('#resultPop');
+  pop.className = `result-pop${won ? ' won' : ''}`;
+  pop.innerHTML = `<span class="num-ball ${colorOf(n)}">${labelOf(n)}</span><h2>${esc(head)}</h2><p>${esc(line)}</p>`;
+  pop.hidden = false;
+  if (won) buzz([40, 60, 40, 60, 80]);
+  clearTimeout(popTimer);
+  popTimer = setTimeout(() => {
+    pop.hidden = true;
+  }, 4500);
+}
+
+$('#resultPop').addEventListener('click', () => {
+  $('#resultPop').hidden = true;
+});
+
+function notifyRequests(croupierNow) {
+  const ids = new Set(app.state.requests.map((q) => q.id));
+  if (app.seenRequests && croupierNow) {
+    const fresh = app.state.requests.find((q) => !app.seenRequests.has(q.id));
+    if (fresh) {
+      const p = player(fresh.playerId);
+      const who = p ? p.name : 'Someone';
+      toast(fresh.type === 'buy' ? `${who} wants ${fmt(fresh.amount)} chips` : `${who} wants to cash out`, 'good');
+      buzz([50, 40, 50]);
+    }
+  }
+  app.seenRequests = ids;
+}
+
+// ------------------------------------------------------- croupier console
+
+function renderCroupier() {
+  const s = app.state;
+  const r = s.round;
+  const st = s.settings;
+  const phase = displayPhase(serverNow());
+  const bettors = Object.keys(r.bets).length;
+  let control;
+  if (phase === 'open') {
+    control = `<button class="btn primary huge" type="button" data-c="spin">Spin the wheel</button>
+      <p class="phase" data-live="ctl">${bettors ? `${bettors} ${bettors === 1 ? 'player has' : 'players have'} ${fmt(s.bank.onTable)} chips on the table` : 'No bets yet. You can still spin.'}</p>
+      ${bettors ? '<button class="btn small" type="button" data-c="refund">Return all bets</button>' : ''}`;
+  } else if (phase === 'last' || phase === 'closed') {
+    control = '<button class="btn huge" type="button" disabled>Ball rolling</button><p class="phase" data-live="ctl"></p>';
+  } else {
+    control = `<button class="btn primary huge" type="button" data-c="next">Next round</button><p class="phase" data-live="ctl"></p>`;
+  }
+
+  const requests = s.requests.map((q) => {
+    const p = player(q.playerId);
+    if (!p) return '';
+    const text = q.type === 'buy'
+      ? `<b>${esc(p.name)}</b> wants <b>${fmt(q.amount)}</b> chips${moneyNote(q.amount)}`
+      : `<b>${esc(p.name)}</b> wants to cash out <b>${fmt(p.chips + p.bet)}</b> chips${moneyNote(p.chips + p.bet)}`;
+    const yes = q.type === 'buy' ? 'Paid: give chips' : 'Paid out';
+    return `<div class="c-request"><div>${text}</div><div class="btns">
+      <button class="btn ok" type="button" data-c="approve" data-id="${esc(q.id)}">${yes}</button>
+      <button class="btn" type="button" data-c="decline" data-id="${esc(q.id)}">Decline</button></div></div>`;
+  }).join('');
+
+  const players = s.players.map((p) => {
+    const tags = [
+      p.id === app.me.id ? '<span class="tag gold">You</span>' : '',
+      p.bot ? '<span class="tag">Bot</span>' : '',
+      p.managed && !p.bot ? '<span class="tag">No phone</span>' : '',
+      !p.online && !p.managed ? '<span class="tag">Away</span>' : '',
+    ].join('');
+    const net = p.chips + p.bet + p.cashedOut - p.boughtIn;
+    const sub = `${p.bet ? `${fmt(p.bet)} on the table · ` : ''}net ${signed(net)}`;
+    return `<button class="c-row" type="button" data-c="player" data-id="${esc(p.id)}">
+      <span class="dot" style="--pc:${safeColor(p.color)}"></span>
+      <span class="grow"><span class="name">${esc(p.name)}${tags}</span><span class="sub">${sub}</span></span>
+      <span class="amt">${fmt(p.chips)}</span></button>`;
+  }).join('');
+
+  const b = s.bank;
+  const html = `
+    <div class="c-card c-control">
+      <h3>Round ${r.id}<small>${WHEELS[st.wheel].name} wheel</small></h3>
+      ${control}
+    </div>
+    ${requests ? `<div class="c-card"><h3>Waiting for you<small>${s.requests.length}</small></h3>${requests}</div>` : ''}
+    ${s.pinSet ? '' : `<div class="c-card"><p>Set a croupier PIN so nobody else can take over the table.</p>
+      <button class="btn small" type="button" data-c="pin">Set a PIN</button></div>`}
+    <div class="c-card">
+      <h3>Players<small>${s.players.length} at the table</small></h3>
+      ${players || '<p class="muted">Nobody yet.</p>'}
+      <div class="c-grid" style="margin-top:10px">
+        <button class="btn" type="button" data-c="add">Add a player without a phone</button>
+        <button class="btn" type="button" data-c="bank">Bank and settle up</button>
+      </div>
+    </div>
+    <div class="c-card">
+      <h3>House</h3>
+      <dl class="kv">
+        <dt>Chips sold</dt><dd>${fmt(b.boughtIn)}${moneyNote(b.boughtIn)}</dd>
+        <dt>Cashed out</dt><dd>${fmt(b.cashedOut)}${moneyNote(b.cashedOut)}</dd>
+        <dt>With players now</dt><dd>${fmt(b.inStacks + b.onTable)}</dd>
+        <dt>House result</dt><dd class="${b.houseNet >= 0 ? 'pos' : 'neg'}">${signed(b.houseNet)}${moneyNote(b.houseNet)}</dd>
+      </dl>
+    </div>
+    <div class="c-card">
+      <h3>Table</h3>
+      <div class="stack" style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn" type="button" data-c="settings">Settings</button>
+        <button class="btn" type="button" data-c="pin">Croupier PIN${s.pinSet ? ' (set)' : ''}</button>
+        <button class="btn" type="button" data-c="stepdown">Step down and let the auto dealer run</button>
+        <button class="btn danger" type="button" data-c="newnight">New night</button>
+      </div>
+    </div>`;
+  setHtml($('#croupierPane'), html);
+  updateCroupierClock(phase, serverNow());
+}
+
+function updateCroupierClock(phase, now) {
+  const el = $('#croupierPane [data-live="ctl"]');
+  if (!el) return;
+  const r = app.state.round;
+  if (phase === 'last') setText(el, `Last bets for ${clockText(r.betsCloseAt - now)}s`);
+  else if (phase === 'closed') setText(el, r.landAt ? `Lands in ${clockText(r.landAt - now)}s` : 'No more bets');
+  else if (phase === 'landed') {
+    setText(el, r.nextRoundAt && now < r.nextRoundAt
+      ? `${labelOf(r.result)} ${colorOf(r.result)}. Opens by itself in ${clockText(r.nextRoundAt - now)}s`
+      : `${labelOf(r.result)} ${colorOf(r.result)}`);
+  }
+}
+
+$('#croupierPane').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-c]');
+  if (!b) return;
+  const id = b.dataset.id;
+  switch (b.dataset.c) {
+    case 'spin':
+      if (await act('spin')) buzz(20);
+      break;
+    case 'next':
+      await act('nextRound');
+      break;
+    case 'refund':
+      openSheet('confirm', {
+        title: 'Return all bets?',
+        text: 'Every chip on the table goes back to whoever bet it.',
+        label: 'Return all bets',
+        run: () => act('refundAll'),
+      });
+      break;
+    case 'approve':
+      await act('approve', { id });
+      break;
+    case 'decline':
+      await act('decline', { id });
+      break;
+    case 'player':
+      openSheet('player', id);
+      break;
+    case 'add':
+      openSheet('add');
+      break;
+    case 'bank':
+      openSheet('bank');
+      break;
+    case 'settings':
+      openSheet('settings');
+      break;
+    case 'pin':
+      openSheet('pin');
+      break;
+    case 'stepdown':
+      if (await act('stepDown')) {
+        app.tab = 'table';
+        toast('The auto dealer is running the table');
+        render();
+      }
+      break;
+    case 'newnight':
+      openSheet('newnight');
+      break;
+    default:
+      break;
+  }
+});
+
+// ---------------------------------------------------------------- sheets
+
+const CROUPIER_SHEETS = new Set(['player', 'add', 'bank', 'settings', 'pin', 'newnight']);
+const LIVE_SHEETS = new Set(['menu', 'bank', 'cashout', 'help']);
+
+function openSheet(name, arg) {
+  app.sheet = { name, arg };
+  const html = SHEETS[name](arg);
+  const sheet = $('#sheet');
+  sheet.innerHTML = html;
+  sheet.hidden = false;
+  $('#sheetBack').hidden = false;
+  sheet.scrollTop = 0;
+  const first = sheet.querySelector('input[autofocus]');
+  if (first) first.focus();
+}
+
+function closeSheet() {
+  app.sheet = null;
+  $('#sheet').hidden = true;
+  $('#sheetBack').hidden = true;
+  $('#sheet').innerHTML = '';
+}
+
+function refreshSheet() {
+  const open = app.sheet;
+  if (!open) return;
+  if (CROUPIER_SHEETS.has(open.name) && !isCroupier()) {
+    closeSheet();
+    return;
+  }
+  if (LIVE_SHEETS.has(open.name)) {
+    const html = SHEETS[open.name](open.arg);
+    const sheet = $('#sheet');
+    if (sheet.dataset.html !== html) {
+      sheet.dataset.html = html;
+      const top = sheet.scrollTop;
+      sheet.innerHTML = html;
+      sheet.scrollTop = top;
+    }
+  } else if (open.name === 'player') {
+    const p = player(open.arg);
+    const el = $('#sheet [data-live="pstats"]');
+    if (!p) closeSheet();
+    else if (el) setHtml(el, playerStats(p));
+  } else if (open.name === 'buy') {
+    const el = $('#sheet [data-live="buystatus"]');
+    if (el) setHtml(el, buyStatus());
+  }
+}
+
+$('#sheetBack').addEventListener('click', closeSheet);
+
+function chipButtons(amounts, action) {
+  const st = app.state.settings;
+  return amounts.map((v) => `<button class="btn pack" type="button" data-s="${action}" data-amount="${v}">
+    ${action === 'sell' ? '+' : ''}${fmt(v)}<small>${esc(money(v, st) || 'chips')}</small></button>`).join('');
+}
+
+function buyStatus() {
+  const s = app.state;
+  const mine = s.requests.find((q) => q.playerId === app.me.id && q.type === 'buy');
+  if (!mine) return '';
+  return `<div class="banner"><p>Waiting for the croupier to give you <b>${fmt(mine.amount)}</b> chips.</p>
+    <button class="btn small" type="button" data-s="cancelbuy" data-id="${esc(mine.id)}">Cancel</button></div>`;
+}
+
+function playerStats(p) {
+  const net = p.chips + p.bet + p.cashedOut - p.boughtIn;
+  return `<dt>Chips</dt><dd>${fmt(p.chips)}${moneyNote(p.chips)}</dd>
+    ${p.bet ? `<dt>On the table</dt><dd>${fmt(p.bet)}</dd>` : ''}
+    <dt>Bought in tonight</dt><dd>${fmt(p.boughtIn)}</dd>
+    <dt>Their night</dt><dd class="${net >= 0 ? 'pos' : 'neg'}">${signed(net)}${moneyNote(net)}</dd>`;
+}
+
+function swatches(selected, action) {
+  const used = new Set(app.state.players.map((p) => p.color));
+  return app.state.colors.map((c) => `<button type="button" class="swatch${c.hex === selected ? ' on' : ''}${used.has(c.hex) && c.hex !== selected ? ' taken' : ''}"
+    style="--pc:${safeColor(c.hex)}" data-s="${action}" data-color="${c.hex}" aria-label="${esc(c.name)}"></button>`).join('');
+}
+
+const SHEETS = {
+  menu() {
+    const s = app.state;
+    const c = croupier();
+    const mine = isCroupier();
+    const what = mine
+      ? 'You are running the table. Tap to step down.'
+      : c
+        ? `${esc(c.name)} is the croupier. Tap to take over.`
+        : `Nobody is. The auto dealer spins ${s.settings.autoSpinSeconds} seconds after the first bet.`;
+    return `<h2>Menu</h2>
+      <div class="stack">
+        <button class="btn menu-item" type="button" data-s="croupier">
+          <span>Croupier mode<small>${what}</small></span><span class="toggle${mine ? ' on' : ''}"></span>
+        </button>
+        <button class="btn menu-item" type="button" data-s="open" data-name="buy"><span>Buy chips<small>${c && s.settings.croupierApproves && c.id !== app.me.id ? `Pay ${esc(c.name)} for chips` : 'Chips go straight onto your stack'}</small></span></button>
+        <button class="btn menu-item" type="button" data-s="open" data-name="help"><span>How to play<small>Where to tap and what each bet pays</small></span></button>
+        <button class="btn menu-item" type="button" data-s="open" data-name="me"><span>Name and colour<small>${esc(app.me.name)}</small></span></button>
+        <button class="btn menu-item" type="button" data-s="open" data-name="cashout"><span>Cash out and leave<small>${fmt(app.me.chips + app.me.bet)} chips${moneyNote(app.me.chips + app.me.bet)}</small></span></button>
+      </div>
+      <button class="btn close" type="button" data-s="close">Close</button>`;
+  },
+
+  croupierPin() {
+    return `<h2>Croupier PIN</h2>
+      <p class="lead">This table has a croupier PIN. Ask the host for it.</p>
+      <form data-form="become" class="inline">
+        <input name="pin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="PIN" autofocus>
+        <button class="btn primary" type="submit">Take over</button>
+      </form>
+      <button class="btn close" type="button" data-s="close">Cancel</button>`;
+  },
+
+  buy() {
+    const s = app.state;
+    const st = s.settings;
+    const c = croupier();
+    const approves = c && st.croupierApproves && c.id !== app.me.id;
+    const lead = approves
+      ? `Pay ${esc(c.name)}, the croupier. They tap OK and the chips land on your phone.`
+      : 'Chips are added straight away. Settle up with the host at the end of the night.';
+    return `<h2>Buy chips</h2>
+      <p class="lead">${lead}${st.chipValue ? ` One chip is ${esc(money(1, st))}.` : ''}</p>
+      <div data-live="buystatus">${buyStatus()}</div>
+      <div class="packs">${chipButtons(st.buyInPacks, 'buy')}</div>
+      <form data-form="buy" class="inline">
+        <input name="amount" type="number" min="1" max="100000" inputmode="numeric" placeholder="Other amount">
+        <button class="btn gold" type="submit">${approves ? 'Ask' : 'Add'}</button>
+      </form>
+      <button class="btn close" type="button" data-s="close">Close</button>`;
+  },
+
+  cashout() {
+    const me = app.me;
+    const c = croupier();
+    const approves = c && app.state.settings.croupierApproves && c.id !== me.id;
+    const total = me.chips + me.bet;
+    const net = total + me.cashedOut - me.boughtIn;
+    return `<h2>Cash out</h2>
+      <p class="lead">You have <b>${fmt(total)}</b> chips${moneyNote(total)}.
+        ${me.bet ? 'Your bets on the table come back to you first. ' : ''}
+        ${approves ? `${esc(c.name)} will check and pay you out.` : 'You leave the table straight away.'}</p>
+      <dl class="kv">
+        <dt>Bought in tonight</dt><dd>${fmt(me.boughtIn)}</dd>
+        <dt>Your night so far</dt><dd class="${net >= 0 ? 'pos' : 'neg'}">${signed(net)}${moneyNote(net)}</dd>
+      </dl>
+      <div class="stack" style="margin-top:16px">
+        <button class="btn danger big" type="button" data-s="docashout">Cash out and leave</button>
+        <button class="btn" type="button" data-s="close">Stay at the table</button>
+      </div>`;
+  },
+
+  me() {
+    return `<h2>Name and colour</h2>
+      <form data-form="rename" class="inline">
+        <input name="name" maxlength="16" value="${esc(app.me.name)}" autocapitalize="words" autocorrect="off" spellcheck="false">
+        <button class="btn gold" type="submit">Rename</button>
+      </form>
+      <div class="field"><span>Colour</span><div class="swatches">${swatches(app.me.color, 'color')}</div></div>
+      <button class="btn close" type="button" data-s="close">Done</button>`;
+  },
+
+  help() {
+    const american = app.state.settings.wheel === 'american';
+    const rows = [
+      ['Straight up', 'tap a number', '35 to 1'],
+      ['Split', 'tap the line between two numbers', '17 to 1'],
+      ['Street', 'tap the left edge of a row of three', '11 to 1'],
+      ['Corner', 'tap where four numbers meet', '8 to 1'],
+      ['Six line', 'tap the left edge where two rows meet', '5 to 1'],
+      american ? ['Top line', 'tap the left corner of 0 and 1', '6 to 1'] : ['First four', 'tap the left corner of 0 and 1', '8 to 1'],
+      ['Column', 'tap 2 to 1 under a column', '2 to 1'],
+      ['Dozen', 'tap 1st, 2nd or 3rd 12', '2 to 1'],
+      ['Red, black, odd, even, 1-18, 19-36', 'tap the box', '1 to 1'],
+    ];
+    return `<h2>How to play</h2>
+      <p class="lead">Pick a chip value at the bottom, then tap the board. Every tap adds one chip. Undo takes back your last tap, Repeat puts last round's bets down again, Double doubles everything you have on the table.</p>
+      <table class="payouts">${rows.map(([name, how, pays]) => `<tr><td><b>${name}</b><br><span class="muted">${how}</span></td><td>${pays}</td></tr>`).join('')}</table>
+      <p class="lead" style="margin-top:14px">A ${american ? 'double zero' : 'single zero'} wheel: the house keeps ${american ? '5.3' : '2.7'}% over time. The TV shows everyone's chips in their colour.</p>
+      <button class="btn close" type="button" data-s="close">Got it</button>`;
+  },
+
+  rejoin(existing) {
+    return `<h2>Welcome back?</h2>
+      <p class="lead"><b>${esc(existing.name)}</b> is already at the table with <b>${fmt(existing.chips)}</b> chips, but not on a phone right now. Is that you?</p>
+      <div class="stack">
+        <button class="btn primary big" type="button" data-s="rejoin">Yes, that's me</button>
+        <button class="btn" type="button" data-s="close">No, I'll pick another name</button>
+      </div>`;
+  },
+
+  confirm(opts) {
+    return `<h2>${esc(opts.title)}</h2><p class="lead">${esc(opts.text)}</p>
+      <div class="stack">
+        <button class="btn danger big" type="button" data-s="confirm">${esc(opts.label)}</button>
+        <button class="btn" type="button" data-s="close">Cancel</button>
+      </div>`;
+  },
+
+  player(id) {
+    const p = player(id);
+    if (!p) return '<h2>That player has left</h2><button class="btn close" type="button" data-s="close">Close</button>';
+    const st = app.state.settings;
+    return `<h2><span class="dot" style="--pc:${safeColor(p.color)}"></span> ${esc(p.name)}</h2>
+      <dl class="kv" data-live="pstats">${playerStats(p)}</dl>
+      <div class="section">
+        <h3>Sell chips</h3>
+        <div class="packs">${chipButtons(st.buyInPacks, 'sell')}</div>
+        <form data-form="sell" class="inline">
+          <input name="amount" type="number" min="1" inputmode="numeric" placeholder="Other amount">
+          <button class="btn gold" type="submit">Give</button>
+        </form>
+      </div>
+      <div class="section">
+        <h3>Bets</h3>
+        <button class="btn big" type="button" data-s="betfor">Place bets for ${esc(p.name)}</button>
+      </div>
+      <div class="section">
+        <h3>Fix a mistake</h3>
+        <form data-form="adjust" class="inline">
+          <input name="amount" type="number" min="1" inputmode="numeric" placeholder="Chips">
+          <button class="btn" type="submit" name="dir" value="add">Add</button>
+          <button class="btn" type="submit" name="dir" value="take">Take</button>
+        </form>
+      </div>
+      <div class="section">
+        ${p.id === app.me.id || p.managed || p.bot ? '' : '<button class="btn" type="button" data-s="handover" style="width:100%;margin-bottom:10px">Hand the table to them</button>'}
+        <button class="btn danger big" type="button" data-s="kick">Cash out ${esc(p.name)}</button>
+      </div>
+      <button class="btn close" type="button" data-s="close">Close</button>`;
+  },
+
+  add() {
+    return `<h2>Add a player</h2>
+      <p class="lead">For someone without a phone. You place their bets from their name in the player list.</p>
+      <form data-form="add">
+        <label class="field"><span>Name</span><input name="name" maxlength="16" autocapitalize="words" autocorrect="off" spellcheck="false" autofocus></label>
+        <label class="field"><span>Chips to start with (optional)</span><input name="chips" type="number" min="0" inputmode="numeric"></label>
+        <button class="btn primary big" type="submit">Add to the table</button>
+      </form>
+      <button class="btn close" type="button" data-s="close">Cancel</button>`;
+  },
+
+  bank() {
+    const s = app.state;
+    const st = s.settings;
+    const b = s.bank;
+    const rows = [
+      ...s.players.map((p) => ({ name: p.name, color: p.color, in: p.boughtIn, out: p.cashedOut, now: p.chips + p.bet, gone: false })),
+      ...s.departed.map((p) => ({ name: p.name, color: p.color, in: p.boughtIn, out: p.cashedOut, now: 0, gone: true })),
+    ].map((r) => ({ ...r, net: r.now + r.out - r.in }))
+      .sort((a, b2) => b2.net - a.net);
+    const body = rows.map((r) => `<tr class="${r.gone ? 'gone' : ''}">
+      <td><span class="dot" style="--pc:${safeColor(r.color)}"></span> ${esc(r.name)}</td>
+      <td>${fmt(r.in)}</td><td>${fmt(r.out)}</td><td>${r.gone ? 'left' : fmt(r.now)}</td>
+      <td class="${r.net >= 0 ? 'pos' : 'neg'}">${signed(r.net)}</td></tr>`).join('');
+    return `<h2>Bank and settle up</h2>
+      <p class="lead">Net is how far each player is up or down tonight. ${st.chipValue
+        ? `One chip is ${esc(money(1, st))}.`
+        : 'Set a money value per chip in Settings to see cash amounts.'}</p>
+      <table class="ledger">
+        <thead><tr><th>Player</th><th>In</th><th>Out</th><th>Now</th><th>Net</th></tr></thead>
+        <tbody>${body || '<tr><td colspan="5" class="muted">Nobody has played yet.</td></tr>'}</tbody>
+      </table>
+      <dl class="kv" style="margin-top:16px">
+        <dt>Chips sold</dt><dd>${fmt(b.boughtIn)}${moneyNote(b.boughtIn)}</dd>
+        <dt>Cashed out</dt><dd>${fmt(b.cashedOut)}${moneyNote(b.cashedOut)}</dd>
+        <dt>With players now</dt><dd>${fmt(b.inStacks + b.onTable)}${moneyNote(b.inStacks + b.onTable)}</dd>
+        ${b.adjusted ? `<dt>Corrections by the croupier</dt><dd>${signed(b.adjusted)}${moneyNote(b.adjusted)}</dd>` : ''}
+        <dt>House result</dt><dd class="${b.houseNet >= 0 ? 'pos' : 'neg'}">${signed(b.houseNet)}${moneyNote(b.houseNet)}</dd>
+      </dl>
+      <button class="btn close" type="button" data-s="close">Close</button>`;
+  },
+
+  settings() {
+    const st = app.state.settings;
+    const sel = (v) => (st.wheel === v ? 'selected' : '');
+    const chk = (v) => (v ? 'checked' : '');
+    return `<h2>Settings</h2>
+      <form data-form="settings">
+        <label class="field"><span>Table name</span><input name="tableName" maxlength="24" value="${esc(st.tableName)}"></label>
+        <label class="field"><span>Wheel</span><select name="wheel">
+          <option value="european" ${sel('european')}>European: single zero</option>
+          <option value="american" ${sel('american')}>American: double zero</option></select></label>
+        <label class="field"><span>Auto dealer spins this many seconds after the first bet</span>
+          <input name="autoSpinSeconds" type="number" min="5" max="120" inputmode="numeric" value="${st.autoSpinSeconds}"></label>
+        <label class="field"><span>Last-bets seconds after Spin</span>
+          <input name="lastBetsSeconds" type="number" min="0" max="10" inputmode="numeric" value="${st.lastBetsSeconds}"></label>
+        <label class="field"><span>Show each result for (seconds)</span>
+          <input name="resultSeconds" type="number" min="3" max="60" inputmode="numeric" value="${st.resultSeconds}"></label>
+        <label class="field"><span>Buy-in amounts in chips (comma separated)</span>
+          <input name="buyInPacks" value="${esc(st.buyInPacks.join(', '))}"></label>
+        <label class="field"><span>Free chips for each new player</span>
+          <input name="starterChips" type="number" min="0" inputmode="numeric" value="${st.starterChips}"></label>
+        <label class="field"><span>Table limit per spot (0 for no limit)</span>
+          <input name="maxBet" type="number" min="0" inputmode="numeric" value="${st.maxBet}"></label>
+        <div class="field"><span>Money per chip (0 to play for fun)</span>
+          <div class="inline" style="margin:0">
+            <input name="currency" maxlength="3" value="${esc(st.currency)}" style="max-width:76px" aria-label="Currency symbol">
+            <input name="chipValue" type="number" min="0" step="0.01" inputmode="decimal" value="${st.chipValue}" aria-label="Money per chip">
+          </div></div>
+        <label class="check"><input type="checkbox" name="croupierApproves" ${chk(st.croupierApproves)}> The croupier approves buy-ins and cash-outs (turn off for play money)</label>
+        <label class="check"><input type="checkbox" name="voice" ${chk(st.voice)}> The TV calls out bets and numbers</label>
+        <label class="check"><input type="checkbox" name="sounds" ${chk(st.sounds)}> The TV plays wheel sounds</label>
+        <button class="btn primary big" type="submit">Save settings</button>
+      </form>
+      <button class="btn close" type="button" data-s="close">Cancel</button>`;
+  },
+
+  pin() {
+    const set = app.state.pinSet;
+    return `<h2>Croupier PIN</h2>
+      <p class="lead">${set
+        ? 'A PIN is set. Anyone who wants to take over as croupier needs it.'
+        : 'No PIN yet, so anyone can take over as croupier from their phone menu.'}</p>
+      <form data-form="pin" class="inline">
+        <input name="pin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="4 to 6 digits" autofocus>
+        <button class="btn primary" type="submit">${set ? 'Change' : 'Set PIN'}</button>
+      </form>
+      ${set ? '<button class="btn danger" type="button" data-s="clearpin" style="width:100%">Remove the PIN</button>' : ''}
+      <button class="btn close" type="button" data-s="close">Close</button>`;
+  },
+
+  newnight() {
+    return `<h2>Start a new night?</h2>
+      <p class="lead">Every seat, chip count and tonight's history is cleared, and everyone joins again. A copy of tonight is saved on the laptop in the data/nights folder. Settings and the PIN stay.</p>
+      <div class="stack">
+        <button class="btn danger big" type="button" data-s="resetnight">Yes, start a new night</button>
+        <button class="btn" type="button" data-s="close">Cancel</button>
+      </div>`;
+  },
+};
+
+$('#sheet').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-s]');
+  if (!b) return;
+  const open = app.sheet;
+  const what = b.dataset.s;
+  switch (what) {
+    case 'close':
+      closeSheet();
+      break;
+    case 'open':
+      openSheet(b.dataset.name);
+      break;
+    case 'croupier':
+      if (isCroupier()) {
+        if (await act('stepDown')) {
+          closeSheet();
+          app.tab = 'table';
+          toast('You stepped down. The auto dealer is running the table.');
+          render();
+        }
+      } else if (app.state.pinSet) {
+        openSheet('croupierPin');
+      } else if (await act('becomeCroupier')) {
+        closeSheet();
+        app.tab = 'croupier';
+        toast('You are the croupier', 'good');
+        render();
+      }
+      break;
+    case 'buy': {
+      const res = await act('buy', { amount: Number(b.dataset.amount) });
+      if (res) {
+        closeSheet();
+        toast(res.pending ? 'Asked the croupier. Pay them and they will send the chips.' : `+${fmt(Number(b.dataset.amount))} chips`, 'good');
+      }
+      break;
+    }
+    case 'cancelbuy':
+      await act('cancelRequest', { id: b.dataset.id });
+      break;
+    case 'docashout': {
+      const res = await act('cashout');
+      if (res) {
+        closeSheet();
+        if (res.pending) toast('The croupier will cash you out');
+      }
+      break;
+    }
+    case 'color':
+      if (await act('color', { color: b.dataset.color })) openSheet('me');
+      break;
+    case 'rejoin':
+      await join(true);
+      break;
+    case 'confirm': {
+      const run = open && open.arg && open.arg.run;
+      closeSheet();
+      if (run) await run();
+      break;
+    }
+    case 'sell': {
+      const res = await act('sell', { playerId: open.arg, amount: Number(b.dataset.amount) });
+      if (res) toast(`Gave ${fmt(Number(b.dataset.amount))} chips`, 'good');
+      break;
+    }
+    case 'betfor':
+      app.actingFor = open.arg;
+      app.tab = 'table';
+      closeSheet();
+      render();
+      break;
+    case 'handover': {
+      const p = player(open.arg);
+      if (!p) break;
+      openSheet('confirm', {
+        title: `Make ${p.name} the croupier?`,
+        text: `${p.name} gets the croupier controls on their phone and you go back to being a player.`,
+        label: `Hand the table to ${p.name}`,
+        run: async () => {
+          if (await act('handOver', { playerId: p.id })) toast(`${p.name} is the croupier now`, 'good');
+        },
+      });
+      break;
+    }
+    case 'kick': {
+      const p = player(open.arg);
+      if (!p) break;
+      openSheet('confirm', {
+        title: `Cash out ${p.name}?`,
+        text: `${p.name} leaves the table with ${fmt(p.chips + p.bet)} chips${moneyNote(p.chips + p.bet)}. Pay them out.`,
+        label: `Cash out ${p.name}`,
+        run: () => act('removePlayer', { playerId: p.id }),
+      });
+      break;
+    }
+    case 'clearpin':
+      if (await act('setPin', { pin: '' })) {
+        closeSheet();
+        toast('PIN removed');
+      }
+      break;
+    case 'resetnight':
+      if (await act('resetNight')) closeSheet();
+      break;
+    default:
+      break;
+  }
+});
+
+$('#sheet').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const data = new FormData(form);
+  const kind = form.dataset.form;
+  const open = app.sheet;
+  if (kind === 'become') {
+    if (await act('becomeCroupier', { pin: String(data.get('pin') || '') })) {
+      closeSheet();
+      app.tab = 'croupier';
+      toast('You are the croupier', 'good');
+      render();
+    }
+  } else if (kind === 'buy') {
+    const amount = Number(data.get('amount'));
+    if (!amount) return;
+    const res = await act('buy', { amount });
+    if (res) {
+      closeSheet();
+      toast(res.pending ? 'Asked the croupier. Pay them and they will send the chips.' : `+${fmt(amount)} chips`, 'good');
+    }
+  } else if (kind === 'rename') {
+    if (await act('rename', { name: String(data.get('name') || '') })) {
+      closeSheet();
+      toast('Name changed');
+    }
+  } else if (kind === 'sell') {
+    const amount = Number(data.get('amount'));
+    if (!amount) return;
+    if (await act('sell', { playerId: open.arg, amount })) {
+      form.reset();
+      toast(`Gave ${fmt(amount)} chips`, 'good');
+    }
+  } else if (kind === 'adjust') {
+    const amount = Number(data.get('amount'));
+    if (!amount) return;
+    const take = e.submitter && e.submitter.value === 'take';
+    if (await act('adjust', { playerId: open.arg, delta: take ? -amount : amount })) {
+      form.reset();
+      toast(take ? `Took ${fmt(amount)} chips` : `Added ${fmt(amount)} chips`);
+    }
+  } else if (kind === 'add') {
+    const name = String(data.get('name') || '').trim();
+    if (!name) return;
+    const res = await act('addPlayer', { name, chips: Number(data.get('chips')) || 0 });
+    if (res) {
+      closeSheet();
+      toast(`${name} is at the table`, 'good');
+    }
+  } else if (kind === 'settings') {
+    const packs = String(data.get('buyInPacks') || '')
+      .split(/[\s,]+/)
+      .filter(Boolean)
+      .map(Number);
+    const settings = {
+      tableName: data.get('tableName'),
+      wheel: data.get('wheel'),
+      autoSpinSeconds: Number(data.get('autoSpinSeconds')),
+      lastBetsSeconds: Number(data.get('lastBetsSeconds')),
+      resultSeconds: Number(data.get('resultSeconds')),
+      buyInPacks: packs,
+      starterChips: Number(data.get('starterChips')),
+      maxBet: Number(data.get('maxBet')),
+      currency: data.get('currency'),
+      chipValue: Number(data.get('chipValue')),
+      croupierApproves: data.get('croupierApproves') === 'on',
+      voice: data.get('voice') === 'on',
+      sounds: data.get('sounds') === 'on',
+    };
+    if (await act('settings', { settings })) {
+      closeSheet();
+      toast('Settings saved', 'good');
+    }
+  } else if (kind === 'pin') {
+    const pin = String(data.get('pin') || '').trim();
+    if (!/^\d{4,6}$/.test(pin)) {
+      toast('Use 4 to 6 digits', 'bad');
+      return;
+    }
+    if (await act('setPin', { pin })) {
+      closeSheet();
+      toast('PIN saved. Remember it.', 'good');
+    }
+  }
+});
+
+// ------------------------------------------------------------------ boot
+
+start();
