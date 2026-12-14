@@ -924,6 +924,7 @@ button.c-row {
   left: 50%;
   bottom: calc(150px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
+  width: max-content;
   max-width: 90vw;
   padding: 12px 18px;
   border-radius: 14px;
