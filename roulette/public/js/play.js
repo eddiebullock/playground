@@ -864,6 +864,7 @@ const LIVE_SHEETS = new Set(['menu', 'bank', 'cashout', 'help', 'winnings', 'bjH
 
 function openSheet(name, arg) {
   app.sheet = { name, arg };
+  $('#toast').classList.add('top');
   const html = SHEETS[name](arg);
   const sheet = $('#sheet');
   sheet.innerHTML = html;

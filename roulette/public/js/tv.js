@@ -151,6 +151,7 @@ function renderRoster(phase) {
     else if (buying.has(p.id)) line = `asking for ${fmt(buying.get(p.id))} chips`;
     else if (p.bet > p.blackjackBet) line = `${fmt(p.bet - p.blackjackBet)} on the table`;
     else if (p.blackjackBet) line = `${fmt(p.blackjackBet)} at blackjack`;
+    else if (p.id === state.blackjack.dealerId) line = 'dealing blackjack';
     else if (!p.chips) line = 'needs chips';
     else if (!p.online && !p.managed) line = 'away';
     else line = 'watching';
