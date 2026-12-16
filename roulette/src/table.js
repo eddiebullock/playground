@@ -1,12 +1,20 @@
-// The roulette table: players, chips, bets, the croupier, buy-ins and cash-outs,
-// and the round clock. Pure game logic: the server feeds it a clock, a random
-// source and player actions, and broadcasts whatever publicState() returns.
+// The party: players, chips, buy-ins and cash-outs, winnings, and the roulette
+// table with its croupier and round clock. Blackjack and the slots live in
+// their own files and share the same players and chips. Pure game logic: the
+// server feeds it a clock, a random source and player actions, and broadcasts
+// whatever publicState() returns.
 
 import { EventEmitter } from 'node:events';
 import crypto from 'node:crypto';
 import { buildSpots, WHEELS, labelOf, colorOf, winnings, riggedNote } from '../shared/rules.js';
+import { Blackjack, freshBlackjack } from './blackjack.js';
+import { Slots } from './slots.js';
+import { GameError, MAX_CHIPS, cleanText, intIn, sum, toInt } from './util.js';
 
-export class GameError extends Error {}
+export { GameError };
+
+/** The games that share the players' chips, in the order screens list them. */
+export const GAMES = ['roulette', 'blackjack', 'slots'];
 
 export const PLAYER_COLORS = [
   { hex: '#FFD166', name: 'Sun' },
@@ -34,6 +42,7 @@ export const DEFAULT_SETTINGS = {
   starterChips: 0,
   croupierApproves: true,
   maxBet: 0,
+  slotMaxBet: 100,
   chipValue: 0,
   currency: '£',
   voice: true,
@@ -45,35 +54,15 @@ export const DEFAULT_SETTINGS = {
 export const DEFAULT_TIMING = { pathDelayMs: 600, pathMs: 6500 };
 
 const MAX_PLAYERS = 40;
-const MAX_CHIPS = 10_000_000;
 const PIN_TRIES = 5;
 const PIN_LOCK_MS = 30_000;
 const POPUP_MAX = 140;
 const POPUP_STYLES = new Set(['note', 'alarm', 'party']);
 
-const sum = (values) => values.reduce((a, b) => a + b, 0);
-
-function cleanText(value, max) {
-  return String(value ?? '')
-    .replace(/[\u0000-\u001f\u007f<>]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, max);
-}
-
-function toInt(value) {
-  const n = Number(value);
-  return Number.isFinite(n) ? Math.trunc(n) : NaN;
-}
-
-function intIn(value, lo, hi, what) {
-  const n = toInt(value);
-  if (!(n >= lo && n <= hi)) throw new GameError(`${what} must be between ${lo} and ${hi}.`);
-  return n;
-}
-
 const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
 
+const freshGames = () => Object.fromEntries(GAMES.map((g) => [g, { plays: 0, staked: 0, net: 0 }]));
+const winningsOf = (p) => sum(GAMES.map((g) => p.games[g].net));
 
 const SETTING_RULES = {
   tableName: (v) => cleanText(v, 24) || DEFAULT_SETTINGS.tableName,
@@ -93,6 +82,7 @@ const SETTING_RULES = {
   starterChips: (v) => intIn(v, 0, 100000, 'Free starting chips'),
   croupierApproves: (v) => Boolean(v),
   maxBet: (v) => intIn(v, 0, 1000000, 'Table limit'),
+  slotMaxBet: (v) => intIn(v, 0, 1000000, 'Slots limit'),
   chipValue: (v) => {
     const n = Number(v);
     if (!(n >= 0 && n <= 1000)) throw new GameError('Chip value must be between 0 and 1000.');
@@ -137,6 +127,7 @@ function freshState(settings = DEFAULT_SETTINGS, pin = null, secret = null) {
     tokens: {},
     round: freshRound(1),
     lastBets: {},
+    blackjack: freshBlackjack(),
     history: [],
     requests: [],
     log: [],
@@ -152,6 +143,8 @@ export class Table extends EventEmitter {
     this.online = new Set();
     this.pinFails = new Map();
     this.secretFails = new Map();
+    this.blackjack = new Blackjack(this);
+    this.slots = new Slots(this);
     this.s = state ? Table.restore(state) : freshState();
     if (!this.s.createdAt) this.s.createdAt = this.now();
   }
@@ -168,9 +161,20 @@ export class Table extends EventEmitter {
     for (const key of ['tokens', 'lastBets']) {
       if (!s[key] || typeof s[key] !== 'object') s[key] = {};
     }
-    for (const p of s.players) {
-      p.chips ??= 0; p.boughtIn ??= 0; p.cashedOut ??= 0; p.adjusted ??= 0;
+    s.blackjack = { ...freshBlackjack(), ...(raw.blackjack || {}) };
+    for (const p of [...s.players, ...s.departed]) {
+      p.boughtIn ??= 0; p.cashedOut ??= 0; p.adjusted ??= 0;
     }
+    for (const p of s.players) p.chips ??= 0;
+    for (const p of [...s.players, ...s.departed]) {
+      p.profile ??= p.id;
+      if (p.games) continue;
+      // Saved before there were other games: all they are up or down is roulette.
+      const out = s.round.phase === 'result' ? 0 : sum(Object.values(s.round.bets[p.id] || {}));
+      p.games = freshGames();
+      p.games.roulette.net = (p.chips || 0) + out + p.cashedOut - p.boughtIn - p.adjusted;
+    }
+    if (s.blackjack.dealerId && !s.players.some((p) => p.id === s.blackjack.dealerId)) s.blackjack.dealerId = null;
     if (s.croupierId && !s.players.some((p) => p.id === s.croupierId)) s.croupierId = null;
     return s;
   }
@@ -222,8 +226,29 @@ export class Table extends EventEmitter {
     if (this.s.log.length > 300) this.s.log.splice(0, this.s.log.length - 300);
   }
 
-  changed() {
-    this.emit('change');
+  /** Pass lazy when nobody else is waiting to see the change, so screens can hear about it a little later. */
+  changed({ lazy = false } = {}) {
+    this.emit('change', { lazy });
+  }
+
+  /** The seated player with this id, or a refusal. */
+  seated(id) {
+    const p = this.player(id);
+    if (!p) throw new GameError('That player has left.');
+    return p;
+  }
+
+  needChips(p, amount) {
+    if (amount <= p.chips) return;
+    throw new GameError(p.chips > 0 ? `You only have ${p.chips} chips.` : 'You need chips first. Tap Buy chips.');
+  }
+
+  /** Add a finished bet to a player's winnings. Pass plays -1 to take one back. */
+  record(p, game, staked, returned, plays = 1) {
+    const g = p.games[game];
+    g.plays += plays;
+    g.staked += staked * plays;
+    g.net += (returned - staked) * plays;
   }
 
   setOnline(playerId, isOnline) {
@@ -238,7 +263,12 @@ export class Table extends EventEmitter {
   }
 
   autoApproval(p = null) {
-    return !this.s.croupierId || !this.s.settings.croupierApproves || (p != null && p.id === this.s.croupierId);
+    return !this.s.croupierId || !this.s.settings.croupierApproves || this.isBanker(p);
+  }
+
+  /** The croupier and the blackjack dealer both sell chips and cash people out. */
+  isBanker(p) {
+    return p != null && (p.id === this.s.croupierId || this.blackjack.isDealer(p));
   }
 
   betsOpen() {
@@ -292,14 +322,19 @@ export class Table extends EventEmitter {
   }
 
   createPlayer(name, color, { managed = false, bot = false } = {}) {
+    const id = this.newId('p');
+    // Coming back after a cash-out under the same name carries on the same winnings.
+    const before = this.s.departed.findLast((d) => sameName(d.name, name));
     const player = {
-      id: this.newId('p'),
+      id,
+      profile: before ? before.profile : id,
       name,
       color: this.pickColor(color),
       chips: 0,
       boughtIn: 0,
       cashedOut: 0,
       adjusted: 0,
+      games: freshGames(),
       joinedAt: this.now(),
       managed,
     };
@@ -320,11 +355,14 @@ export class Table extends EventEmitter {
     const me = this.player(playerId);
     if (!me) throw new GameError('You are not at the table any more.');
     const type = String(action.type || '');
-    const entry = ACTIONS[type];
+    const entry = Object.hasOwn(ACTIONS, type) ? ACTIONS[type] : null;
     if (!entry) throw new GameError('Unknown action.');
     if (entry.croupier && this.s.croupierId !== me.id) throw new GameError('Only the croupier can do that.');
-    const result = this[entry.method](me, action) || {};
-    this.changed();
+    if (entry.dealer && !this.blackjack.isDealer(me)) throw new GameError('Only the blackjack dealer can do that.');
+    if (entry.banker && !this.isBanker(me)) throw new GameError('Only the croupier or the blackjack dealer can do that.');
+    const owner = entry.game ? this[entry.game] : this;
+    const result = owner[entry.method](me, action) || {};
+    this.changed({ lazy: entry.lazy });
     return result;
   }
 
@@ -332,9 +370,7 @@ export class Table extends EventEmitter {
   target(me, action) {
     if (!action.for || action.for === me.id) return me;
     if (this.s.croupierId !== me.id) throw new GameError('Only the croupier can bet for someone else.');
-    const p = this.player(action.for);
-    if (!p) throw new GameError('That player has left.');
-    return p;
+    return this.seated(action.for);
   }
 
   // Betting ---------------------------------------------------------------
@@ -358,9 +394,7 @@ export class Table extends EventEmitter {
       merged.set(key, (merged.get(key) || 0) + amount);
       total += amount;
     }
-    if (total > p.chips) {
-      throw new GameError(p.chips > 0 ? `You only have ${p.chips} chips.` : 'You need chips first. Tap Buy chips.');
-    }
+    this.needChips(p, total);
     if (max) {
       for (const [key, amount] of merged) {
         if ((mine[key] || 0) + amount > max) throw new GameError(`The table limit is ${max} chips per spot.`);
@@ -478,22 +512,26 @@ export class Table extends EventEmitter {
     if (!this.betsOpen() && this.s.round.phase === 'spinning' && this.playerBetTotal(p.id) > 0) {
       throw new GameError('Wait until the ball lands.');
     }
+    this.blackjack.checkCanLeave(p);
   }
 
   cashOut(p, by = null) {
     this.checkCanLeave(p);
     if (this.betsOpen()) this.refundBets(p.id);
+    this.blackjack.removePlayer(p);
     const chips = p.chips;
     p.cashedOut += chips;
     p.chips = 0;
     this.s.players = this.s.players.filter((x) => x.id !== p.id);
     const record = {
       id: p.id,
+      profile: p.profile,
       name: p.name,
       color: p.color,
       boughtIn: p.boughtIn,
       cashedOut: p.cashedOut,
       adjusted: p.adjusted,
+      games: p.games,
       joinedAt: p.joinedAt,
       leftAt: this.now(),
     };
@@ -564,11 +602,15 @@ export class Table extends EventEmitter {
     failMap.delete(me.id);
   }
 
+  /** Running a table, roulette or blackjack, takes the PIN when there is one. */
+  checkPin(me, pin) {
+    if (!this.s.pin) return;
+    this.checkCode(this.pinFails, me, pin, this.s.pin, 'Wrong croupier PIN.', 'Too many wrong PINs. Try again in 30 seconds.');
+  }
+
   doBecomeCroupier(me, action) {
     if (this.s.croupierId === me.id) return { already: true };
-    if (this.s.pin) {
-      this.checkCode(this.pinFails, me, action.pin, this.s.pin, 'Wrong croupier PIN.', 'Too many wrong PINs. Try again in 30 seconds.');
-    }
+    this.checkPin(me, action.pin);
     const before = this.player(this.s.croupierId);
     this.s.croupierId = me.id;
     if (this.s.round.phase === 'betting') this.s.round.autoSpinAt = null;
@@ -886,6 +928,7 @@ export class Table extends EventEmitter {
       const p = this.player(pid);
       if (p) {
         p.chips += won;
+        this.record(p, 'roulette', staked, won);
         if (r.rigged) {
           p.riggedSpins = (p.riggedSpins || 0) + 1;
           p.riggedNet = (p.riggedNet || 0) + won - staked;
@@ -979,8 +1022,41 @@ export class Table extends EventEmitter {
     const cashedOut = sum(everyone.map((p) => p.cashedOut));
     const adjusted = sum(everyone.map((p) => p.adjusted || 0));
     const inStacks = sum(s.players.map((p) => p.chips));
-    const onTable = s.round.phase === 'result' ? 0 : this.tableBetTotal();
+    const onTable = (s.round.phase === 'result' ? 0 : this.tableBetTotal()) + this.blackjack.total();
     return { boughtIn, cashedOut, adjusted, inStacks, onTable, houseNet: boughtIn - cashedOut - inStacks - onTable };
+  }
+
+  /**
+   * Everyone's winnings tonight, best first: what they won minus what they lost,
+   * game by game. Chips bought, given or corrected do not count, and bets count
+   * once they are settled. People who cashed out stay on the list.
+   */
+  leaderboard() {
+    const rows = new Map();
+    // Seated players come last so their current name and colour are the ones shown.
+    for (const p of [...this.s.departed, ...this.s.players]) {
+      const row = rows.get(p.profile) || { id: p.profile, plays: 0, total: 0, ...Object.fromEntries(GAMES.map((g) => [g, 0])) };
+      row.name = p.name;
+      row.color = p.color;
+      row.here = 'chips' in p;
+      for (const g of GAMES) {
+        row[g] += p.games[g].net;
+        row.plays += p.games[g].plays;
+      }
+      row.total += winningsOf(p);
+      rows.set(p.profile, row);
+    }
+    const played = (row) => row.plays > 0 || row.total !== 0;
+    const list = [...rows.values()]
+      .filter((row) => row.here || played(row))
+      .sort((a, b) => played(b) - played(a) || b.total - a.total || a.name.localeCompare(b.name));
+    // Level scores share a place; nobody is placed before their first bet settles.
+    list.forEach((row, i) => {
+      const above = list[i - 1];
+      if (!played(row)) row.rank = null;
+      else row.rank = above && above.total === row.total ? above.rank : i + 1;
+    });
+    return list;
   }
 
   publicState() {
@@ -1001,6 +1077,7 @@ export class Table extends EventEmitter {
       colors: PLAYER_COLORS,
       players: s.players.map((p) => ({
         id: p.id,
+        profile: p.profile,
         name: p.name,
         color: p.color,
         chips: p.chips,
@@ -1010,10 +1087,15 @@ export class Table extends EventEmitter {
         managed: Boolean(p.managed),
         bot: Boolean(p.bot),
         online: this.online.has(p.id),
-        bet: live ? this.playerBetTotal(p.id) : 0,
+        // Chips out on any table; blackjackBet is the part on a blackjack hand.
+        bet: (live ? this.playerBetTotal(p.id) : 0) + this.blackjack.staked(p.id),
+        blackjackBet: this.blackjack.staked(p.id),
+        slotPlays: p.games.slots.plays,
         joinedAt: p.joinedAt,
       })),
       departed: s.departed.slice(-60),
+      leaderboard: this.leaderboard(),
+      blackjack: this.blackjack.publicState(),
       round: {
         id: r.id,
         phase: r.phase,
@@ -1054,15 +1136,33 @@ const ACTIONS = {
   handOver: { method: 'doHandOver', croupier: true },
   spin: { method: 'doSpin', croupier: true },
   nextRound: { method: 'doNextRound', croupier: true },
-  approve: { method: 'doApprove', croupier: true },
-  decline: { method: 'doDecline', croupier: true },
-  sell: { method: 'doSell', croupier: true },
-  adjust: { method: 'doAdjust', croupier: true },
-  addPlayer: { method: 'doAddPlayer', croupier: true },
-  removePlayer: { method: 'doRemovePlayer', croupier: true },
+  approve: { method: 'doApprove', banker: true },
+  decline: { method: 'doDecline', banker: true },
+  sell: { method: 'doSell', banker: true },
+  adjust: { method: 'doAdjust', banker: true },
+  addPlayer: { method: 'doAddPlayer', banker: true },
+  removePlayer: { method: 'doRemovePlayer', banker: true },
   refundAll: { method: 'doRefundAll', croupier: true },
   settings: { method: 'doSettings', croupier: true },
   setPin: { method: 'doSetPin', croupier: true },
   resetNight: { method: 'doResetNight', croupier: true },
   secret: { method: 'doSecret' },
+
+  bjBet: { game: 'blackjack', method: 'bet' },
+  bjClear: { game: 'blackjack', method: 'clear' },
+  bjRepeat: { game: 'blackjack', method: 'repeat' },
+  bjDouble: { game: 'blackjack', method: 'double' },
+  bjSplit: { game: 'blackjack', method: 'split' },
+  bjTakeSeat: { game: 'blackjack', method: 'takeSeat' },
+  bjLeaveSeat: { game: 'blackjack', method: 'leaveSeat', dealer: true },
+  bjDeal: { game: 'blackjack', method: 'deal', dealer: true },
+  bjUndeal: { game: 'blackjack', method: 'undeal', dealer: true },
+  bjTakeBack: { game: 'blackjack', method: 'takeBack', dealer: true },
+  bjOutcome: { game: 'blackjack', method: 'outcome', dealer: true },
+  bjRest: { game: 'blackjack', method: 'rest', dealer: true },
+  bjSettle: { game: 'blackjack', method: 'settle', dealer: true },
+  bjReopen: { game: 'blackjack', method: 'reopen', dealer: true },
+  bjRefundAll: { game: 'blackjack', method: 'refundAll', dealer: true },
+
+  slotSpin: { game: 'slots', method: 'spin', lazy: true },
 };

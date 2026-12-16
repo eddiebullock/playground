@@ -114,6 +114,13 @@ test('a night at the table over HTTP', { timeout: 20_000 }, async (t) => {
     const qr = await request(port, 'GET', '/qr.svg');
     assert.match(qr.headers['content-type'], /image\/svg\+xml/);
     assert.match(qr.text, /^<svg /);
+    for (const page of ['/blackjack', '/slots']) assert.match((await request(port, 'GET', page)).text, /play\.js/);
+    assert.match((await request(port, 'GET', '/leaderboard')).text, /leaderboard\.js/);
+    assert.match((await request(port, 'GET', '/codes')).text, /codes\.js/);
+    const codes = await Promise.all(['roulette', 'blackjack', 'slots'].map((g) => request(port, 'GET', `/qr.svg?game=${g}`)));
+    assert.equal(codes[0].text, qr.text);
+    assert.equal(new Set(codes.map((c) => c.text)).size, 3);
+    for (const g of ['poker', 'constructor']) assert.equal((await request(port, 'GET', `/qr.svg?game=${g}`)).status, 404);
     assert.equal((await request(port, 'GET', '/favicon.ico')).status, 204);
     assert.equal((await request(port, 'GET', '/nope.js')).status, 404);
     assert.equal((await request(port, 'DELETE', '/api/action')).status, 405);
@@ -130,6 +137,12 @@ test('a night at the table over HTTP', { timeout: 20_000 }, async (t) => {
   await t.test('state carries the join link', async () => {
     const res = await request(port, 'GET', '/api/state');
     assert.equal(res.json.joinUrl, 'http://party.test:8080/play');
+    assert.deepEqual(res.json.joinUrls, {
+      roulette: 'http://party.test:8080/play',
+      blackjack: 'http://party.test:8080/blackjack',
+      slots: 'http://party.test:8080/slots',
+    });
+    assert.equal(res.json.leaderboardUrl, 'http://party.test:8080/leaderboard');
     assert.deepEqual(res.json.players, []);
     assert.equal(res.json.round.phase, 'betting');
   });
@@ -334,4 +347,45 @@ test('the secret password is made up once, saved, and can be set', { timeout: 20
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('one phone, three games, one leaderboard over HTTP', { timeout: 20_000 }, async (t) => {
+  const running = await startServer({
+    port: 0, host: '127.0.0.1', persist: false, quiet: true, url: 'http://party.test:8080/play/',
+  });
+  const { port } = running;
+  const streams = [];
+  t.after(async () => {
+    for (const s of streams) s.close();
+    await running.close();
+  });
+  const join = async (name) => (await request(port, 'POST', '/api/join', { name })).json.token;
+  const act = async (token, type, extra = {}) => (await request(port, 'POST', '/api/action', { token, type, ...extra })).json;
+
+  const ann = await join('Ann');
+  const dee = await join('Dee');
+  const board = listen(port);
+  streams.push(board);
+  await act(ann, 'buy', { amount: 500 });
+  assert.equal((await act(ann, 'bjDeal')).error, 'Only the blackjack dealer can do that.');
+  await act(dee, 'bjTakeSeat');
+  await act(ann, 'bjBet', { amount: 100 });
+  await act(dee, 'bjDeal');
+  await act(dee, 'bjRest', { outcome: 'win' });
+  await act(dee, 'bjSettle');
+  const paid = await board.next((m) => m.state.leaderboard.some((r) => r.name === 'Ann' && r.blackjack === 100));
+  assert.equal(paid.state.leaderboard[0].name, 'Ann');
+  assert.equal(paid.state.joinUrl, 'http://party.test:8080/play', 'a join link given as --url still works');
+
+  // The phone gets its spin at once; the other screens wait for the reels.
+  const before = board.messages.length;
+  const spin = await act(ann, 'slotSpin', { bet: 10 });
+  assert.equal(spin.ok, true);
+  assert.equal(spin.stops.length, 3);
+  assert.equal(spin.chips, 600 - 10 + spin.won);
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  assert.equal(board.messages.length, before);
+  const seen = await board.next((m) => m.state.leaderboard.some((r) => r.name === 'Ann' && r.plays === 2));
+  assert.equal(seen.state.leaderboard.find((r) => r.name === 'Ann').slots, spin.won - 10);
+  assert.equal((await act(ann, 'constructor')).error, 'Unknown action.');
 });

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR codes</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/codes.css">
+  <script type="module" src="/js/codes.js"></script>
+</head>
+<body>
+  <header class="codes-head">
+    <div>
+      <h1>QR codes</h1>
+      <p>One for each game. Print them (one to a page) and stand each one at its table, or leave this page open on a screen.</p>
+    </div>
+    <button type="button" id="print">Print</button>
+  </header>
+
+  <main class="codes">
+    <section class="code">
+      <h2>Roulette</h2>
+      <img src="/qr.svg?game=roulette" alt="QR code for roulette">
+      <p>Scan to bet on the wheel</p>
+      <small data-url="roulette"></small>
+    </section>
+    <section class="code">
+      <h2>Blackjack</h2>
+      <img src="/qr.svg?game=blackjack" alt="QR code for blackjack">
+      <p>Scan to bet on your hand</p>
+      <small data-url="blackjack"></small>
+    </section>
+    <section class="code">
+      <h2>Slots</h2>
+      <img src="/qr.svg?game=slots" alt="QR code for the slots">
+      <p>Scan to play the slots</p>
+      <small data-url="slots"></small>
+    </section>
+  </main>
+
+  <p class="codes-foot">Phones need to be on the same Wi-Fi as the laptop. The leaderboard, for a spare screen: <b id="leaderboard"></b>. If the laptop joins another network, the codes change: print them again.</p>
+</body>
+</html>

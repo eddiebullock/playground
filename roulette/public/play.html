@@ -20,9 +20,9 @@
 
     <section id="join" class="screen join" hidden>
       <div class="join-head">
-        <p class="eyebrow">Welcome to</p>
+        <p class="eyebrow" id="joinEyebrow">Welcome to</p>
         <h1 class="title" id="joinTitle">Party Roulette</h1>
-        <p class="lede">Hop on the table if you&rsquo;re a badman. Pick a name and a colour: your colour marks your chips on the TV.</p>
+        <p class="lede">Hop on the table if you&rsquo;re a badman. Pick a name and a colour. <span id="joinLede">Your colour marks your chips on the TV.</span></p>
       </div>
       <form id="joinForm" class="card" autocomplete="off" novalidate>
         <label class="field">
@@ -37,7 +37,7 @@
         <button class="btn primary big" type="submit">Hop on</button>
       </form>
       <p class="hint" id="joinHint"></p>
-      <button class="btn rules-link" id="rulesJoin" type="button">New to roulette? <b>Rules</b></button>
+      <button class="btn rules-link" id="rulesJoin" type="button">New to <span id="joinGame">roulette</span>? <b>Rules</b></button>
     </section>
 
     <section id="left" class="screen center" hidden>
@@ -51,19 +51,25 @@
           <span class="dot" id="meDot"></span>
           <span class="who-name" id="meName"></span>
         </button>
-        <div class="bal">
+        <button class="bal" id="balBtn" type="button" aria-label="Your chips and winnings">
           <strong id="meChips">0</strong>
           <small id="meChipsSub">chips</small>
-        </div>
+        </button>
         <button class="btn gold" id="buyBtn" type="button">Buy chips</button>
         <button class="icon-btn" id="menuBtn" type="button" aria-label="Menu">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
         </button>
       </header>
 
+      <nav class="games" id="games" aria-label="Games">
+        <button type="button" data-game="roulette">Roulette</button>
+        <button type="button" data-game="blackjack">Blackjack</button>
+        <button type="button" data-game="slots">Slots</button>
+      </nav>
+
       <nav class="tabs" id="tabs" hidden>
         <button type="button" data-tab="table" class="on">Table</button>
-        <button type="button" data-tab="croupier">Croupier <span class="badge" id="reqBadge" hidden></span></button>
+        <button type="button" data-tab="croupier"><span id="dutyTab">Croupier</span> <span class="badge" id="reqBadge" hidden></span></button>
       </nav>
 
       <div class="strip" id="strip" data-tone="open">
@@ -89,6 +95,47 @@
       </div>
 
       <div class="pane croupier-pane" id="croupierPane" hidden></div>
+
+      <div class="pane bj-pane" id="bjPane" hidden>
+        <div class="bj-felt">
+          <svg class="bj-arc" viewBox="0 0 320 74" aria-label="Blackjack pays 3 to 2">
+            <path id="bjArc" d="M14 18 Q160 84 306 18" fill="none"/>
+            <text><textPath href="#bjArc" startOffset="50%" text-anchor="middle">Blackjack pays 3 to 2</textPath></text>
+          </svg>
+          <div class="bj-middle" id="bjMiddle"></div>
+        </div>
+        <div class="bj-seats" id="bjSeats"></div>
+        <div class="tray" id="bjTray"></div>
+        <div class="actions bj-actions">
+          <button class="btn" type="button" id="bjClear" data-bj="clear">Take it back</button>
+          <button class="btn" type="button" id="bjRepeat" data-bj="repeat">Same again</button>
+          <button class="btn rules-btn" type="button" data-bj="rules">Rules</button>
+        </div>
+      </div>
+
+      <div class="pane dealer-pane" id="dealerPane" hidden>
+        <div class="croupier-pane" id="dealScroll">
+          <div class="c-card" id="dealHands"></div>
+          <div class="c-card" id="dealRequests" hidden></div>
+          <div class="c-card" id="dealPlayers"></div>
+          <div class="c-card"><button class="btn" type="button" data-c="bjstepdown" style="width:100%">Stop dealing</button></div>
+        </div>
+        <div class="deal-foot" id="dealFoot"></div>
+      </div>
+
+      <div class="pane slots-pane" id="slotsPane" hidden>
+        <div class="machine-wrap">
+          <div class="machine">
+            <div class="reels" id="reels"><div class="reel"></div><div class="reel"></div><div class="reel"></div></div>
+          </div>
+        </div>
+        <div class="pay-table" id="payTable"></div>
+        <div class="tray" id="slotTray"></div>
+        <div class="spin-row">
+          <button class="btn primary huge" type="button" id="spinBtn">Spin</button>
+          <button class="btn rules-btn" type="button" id="slotRules">Rules</button>
+        </div>
+      </div>
     </section>
 
     <div class="result-pop" id="resultPop" hidden></div>

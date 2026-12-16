@@ -1,7 +1,7 @@
 {
   "name": "party-roulette",
-  "version": "1.0.0",
-  "description": "Roulette for a party: the wheel on the TV, everyone bets from their phone, a croupier mode anyone can switch on.",
+  "version": "1.1.0",
+  "description": "Roulette, blackjack and slots for a party: the wheel on the TV, real cards on the table, everyone bets from their phone, and one leaderboard.",
   "private": true,
   "type": "module",
   "license": "MIT",

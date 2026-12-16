@@ -1,9 +1,16 @@
 # Party Roulette
 
-Roulette for a party. The wheel spins on the TV and everyone bets from their own
-phone. The croupier is Joe: anyone can switch on croupier mode to run the table,
-and switch it off again to hand back to the auto dealer. Joe also has a secret
-panel.
+Roulette, blackjack and slots for a party, all played with one stack of chips.
+
+- **Roulette**: the wheel spins on the TV and everyone bets from their own phone.
+- **Blackjack**: the cards are real and dealt at a real table. Phones hold the
+  bets, and the dealer pays out from theirs.
+- **Slots**: a machine on everyone's phone.
+- **Leaderboard**: everyone's winnings across all three, on any spare screen.
+
+The croupier is Joe: anyone can switch on croupier mode to run the roulette
+table, and switch it off again to hand back to the auto dealer. Joe also has a
+secret panel.
 
 It runs on your own laptop. There is nothing to install apart from Node.js: no
 packages, no accounts, and no internet connection.
@@ -21,12 +28,21 @@ cd roulette
 npm start
 ```
 
-The terminal shows two addresses:
+The terminal shows these addresses:
 
 - **TV**: open `http://localhost:8080` in a browser on the laptop. Press `F` for
   full screen, then click once to turn the sound on.
-- **Phones**: point the camera at the QR code on the TV, or type the address
-  shown under it.
+- **QR codes**: open `http://localhost:8080/codes`. There is one for each game.
+  Press **Print** to get one to a page, and stand each at its table. The codes
+  hold the laptop's address on your Wi-Fi, so print them on the night, at the
+  venue. The roulette code is on the TV too.
+- **Leaderboard**: open the address ending in `/leaderboard` on any other
+  screen: a second TV, a tablet or a laptop. `F` is full screen here too. It
+  also shows the three QR codes.
+
+People join once. Scanning another game's code on the same phone opens that game
+with the same name and chips, and the **Roulette**, **Blackjack** and **Slots**
+links at the top of the phone page do the same.
 
 The first time, macOS asks whether `node` may accept incoming connections.
 Click **Allow**, or the phones cannot reach the laptop.
@@ -58,9 +74,64 @@ Click **Allow**, or the phones cannot reach the laptop.
    pay you out. To come back later, join with the same name and tap
    **Yes, that's me**.
 
+## Blackjack
+
+**Players** scan the blackjack code and tap their chips to bet. **Same again**
+repeats the last bet. Once the cards are out, **Double** and **Split** put the
+extra chips down (tell the dealer too). Winnings land on the phone when the
+dealer pays out.
+
+**The dealer** opens the menu on the blackjack page and switches on **Dealer
+mode**. The button at the bottom of their screen is always the next step:
+
+1. **Deal** closes the bets. Deal the cards.
+2. Tap how each hand finished: **Lose**, **Push**, **Win** or **Blackjack**.
+   Mark someone as soon as they go over 21. At the end, **Dealer bust** or
+   **Dealer wins** marks everyone who is left.
+3. **Pay out** pays everyone and opens the next bets.
+
+For slips: **Open the bets again** if you dealt too early, **Misdeal** to return
+every bet, and **Fix the last payout** to take a payout back and change it, until
+the next deal. Tap a hand's name to double or split for someone without a phone,
+or to undo one.
+
+The dealer is the bank, so they do not bet. They can sell chips, approve buy-ins
+and cash-outs, and add players without a phone, just like the croupier, and need
+the same PIN if there is one. Blackjack pays 3 to 2, rounded down to a whole
+chip; after a split, an ace and a 10 pays 1 to 1. There is no insurance and no
+surrender.
+
+## Slots
+
+Pick a chip, then **Spin**. Only the middle line counts:
+
+| Line | Pays (times your bet) |
+| --- | --- |
+| Three sevens | 200 |
+| Three diamonds | 60 |
+| Three bells | 40 |
+| Three bars | 15 |
+| Three lemons | 10 |
+| Three cherries | 5 |
+| Two cherries, anywhere on the line | 2 |
+
+The machine pays back 95.7% over time, and 22% of spins pay something. The most
+you can bet on a spin is 100 chips; the croupier can change that in Settings.
+
+## The leaderboard
+
+Winnings are what someone has won minus what they have lost tonight, in
+roulette, blackjack and slots together. Chips they buy, are given or have
+corrected do not count, and a bet counts once it is settled. (Roulette spins
+rigged from Joe's secret panel do count.)
+
+People who cash out stay on the board, and carry on from the same total if they
+join again with the same name. On a phone, tap your chips to see your winnings
+game by game and the whole leaderboard. **New night** clears it.
+
 ## Croupier mode
 
-Croupier mode is a switch in every phone's menu.
+Croupier mode is a switch in the menu on the roulette page.
 
 - **Switch it on** and you are the croupier. You get a **Croupier** tab next to
   the table. Whoever switches it on next takes over, unless the table has a PIN.
@@ -79,11 +150,12 @@ The Croupier tab has:
 - **Bank and settle up**: what everyone bought, cashed out and still holds, and
   how the house stands.
 - **Settings**: table name, the croupier's name (Joe, shown on the TV and in
-  the rules), European (single zero) or American (double zero) wheel, timings, buy-in packs, free starting chips, a table limit, money per
-  chip, whether the croupier approves buy-ins (turn this off for play money),
-  and the TV's voice and sounds.
-- **PIN**: set one so nobody else can take over. You can also start the table
-  with `npm start -- --pin 1234`.
+  the rules), European (single zero) or American (double zero) wheel, timings,
+  buy-in packs, free starting chips, a table limit (for a roulette spot or a
+  blackjack hand), a slots limit, money per chip, whether the croupier approves
+  buy-ins (turn this off for play money), and the TV's voice and sounds.
+- **PIN**: set one so nobody else can take over, here or as blackjack dealer.
+  You can also start the table with `npm start -- --pin 1234`.
 - **New night**: clears the table and keeps a copy of the old one.
 
 ## Joe's secret panel
@@ -132,12 +204,15 @@ Start a new night with **New night** in the Croupier tab, or with
 
 ```sh
 npm start -- --port 9000                    # another port
-npm start -- --pin 1234                     # croupier PIN
+npm start -- --pin 1234                     # PIN for the croupier and the
+blackjack dealer
 npm start -- --secret YOUR-PASSWORD         # password for Joe's secret panel
-npm start -- --url http://192.168.1.20:8080 # the address the QR code should show
+npm start -- --url http://192.168.1.20:8080 # the address the QR codes should use
 npm start -- --data /some/folder            # save the table somewhere else
-npm run fresh                               # archive the saved table, start a new night
-npm run demo                                # four practice players bet every round
+npm run fresh                               # archive the saved table, start a
+new night
+npm run demo                                # four practice players bet on every
+game
 ```
 
 `npm run demo` keeps its table in `roulette/data/demo`, apart from the real one.
@@ -159,9 +234,11 @@ npm run demo                                # four practice players bet every ro
 
 ## Fair play
 
-The server picks every number with Node's cryptographic random generator,
-unless Joe's secret panel rigs a spin (see above). The TV and phones only
-animate the ball to the number the server picked. Payouts
+The server picks every roulette number and slot stop with Node's cryptographic
+random generator, unless Joe's secret panel rigs a roulette spin (see above). The
+panel cannot touch the slots or blackjack. The TV and phones only animate to what
+the server picked, and the symbols around the line on the slots are the real
+neighbours on the reel. Roulette payouts
 follow standard roulette: 35 to 1 for a straight bet down to even money for
 red, black, odd, even, 1-18 and 19-36.
 
@@ -172,9 +249,13 @@ npm test
 ```
 
 - `server.js`: the web server, live updates (Server-Sent Events) and actions.
-- `src/table.js`: the game: players, chips, bets, the croupier and the round
-  clock.
+- `src/table.js`: players, chips, winnings, the croupier, and the roulette table
+  with its round clock.
+- `src/blackjack.js` and `src/slots.js`: the other two games, on the same players
+  and chips.
 - `shared/rules.js`: wheels, every bet on the table and its payout, and tap
   hit-testing. Used by the server and the browser.
-- `src/qr.js`: the QR code encoder for the join link.
-- `public/`: the TV page and the phone page.
+- `shared/blackjack.js` and `shared/slots.js`: what they pay, and the reels.
+- `src/qr.js`: the QR code encoder for the join links.
+- `public/`: the TV page, the phone page for all three games, the leaderboard and
+  the QR codes page.

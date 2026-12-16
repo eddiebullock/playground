@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Party Roulette server: serves the TV table and the phone app, keeps the game
-// state, and pushes every change to all screens with server-sent events.
+// Party Roulette server: serves the TV table, the phone app for roulette,
+// blackjack and the slots, and the leaderboard, keeps the game state, and
+// pushes every change to all screens with server-sent events.
 // No packages to install: Node 18 or newer is all it needs.
 
 import crypto from 'node:crypto';
@@ -36,7 +37,15 @@ const PAGES = {
   '/play': 'play.html',
   '/join': 'play.html',
   '/p': 'play.html',
+  '/blackjack': 'play.html',
+  '/slots': 'play.html',
+  '/leaderboard': 'leaderboard.html',
+  '/codes': 'codes.html',
 };
+
+// Slot wins reach the other screens once the reels have had time to stop, so
+// the leaderboard does not give a spin away.
+const LAZY_BROADCAST_MS = 2500;
 
 const CSP = [
   "default-src 'self'",
@@ -172,11 +181,13 @@ export async function startServer(options = {}) {
   }
 
   const clients = new Set();
-  let joinUrl = '';
+  let joinUrls = {};
+  let leaderboardUrl = '';
   let broadcastTimer = null;
+  let broadcastAt = 0;
   let tickTimer = null;
 
-  const snapshot = () => ({ ...table.publicState(), joinUrl });
+  const snapshot = () => ({ ...table.publicState(), joinUrl: joinUrls.roulette, joinUrls, leaderboardUrl });
 
   function sendTo(client, stateJson) {
     const p = client.token ? table.playerByToken(client.token) : null;
@@ -190,8 +201,14 @@ export async function startServer(options = {}) {
     for (const client of clients) sendTo(client, stateJson);
   }
 
-  function scheduleBroadcast() {
-    if (!broadcastTimer) broadcastTimer = setTimeout(broadcast, 15);
+  function scheduleBroadcast(delayMs = 15) {
+    const at = Date.now() + delayMs;
+    if (broadcastTimer) {
+      if (broadcastAt <= at) return;
+      clearTimeout(broadcastTimer);
+    }
+    broadcastAt = at;
+    broadcastTimer = setTimeout(broadcast, delayMs);
   }
 
   function reschedule() {
@@ -206,8 +223,8 @@ export async function startServer(options = {}) {
     }, Math.max(0, due - Date.now()) + 5);
   }
 
-  table.on('change', () => {
-    scheduleBroadcast();
+  table.on('change', ({ lazy }) => {
+    scheduleBroadcast(lazy ? LAZY_BROADCAST_MS : undefined);
     if (store) store.save(() => table.toJSON());
     reschedule();
   });
@@ -257,7 +274,11 @@ export async function startServer(options = {}) {
     if (req.method === 'GET' || req.method === 'HEAD') {
       if (PAGES[p]) return sendFile(req, res, path.join(ROOT, 'public', PAGES[p]));
       if (p === '/events') return events(req, res, url);
-      if (p === '/qr.svg') return sendText(res, 200, qrSvg(joinUrl), 'image/svg+xml');
+      if (p === '/qr.svg') {
+        const game = url.searchParams.get('game') || 'roulette';
+        if (!Object.hasOwn(joinUrls, game)) return sendText(res, 404, 'Not found');
+        return sendText(res, 200, qrSvg(joinUrls[game]), 'image/svg+xml');
+      }
       if (p === '/api/state') return sendJson(res, 200, snapshot());
       if (p === '/health') return sendJson(res, 200, { ok: true });
       if (p === '/favicon.ico') {
@@ -316,8 +337,12 @@ export async function startServer(options = {}) {
 
   const port = await listen(server, opts.port, opts.host, opts.port === 0 ? 1 : opts.portTries);
   const lan = lanAddresses();
-  if (opts.url) joinUrl = /\/(play|join|p)\/?$/.test(opts.url) ? opts.url : opts.url.replace(/\/+$/, '') + '/play';
-  else joinUrl = `http://${lan[0] ? lan[0].address : 'localhost'}:${port}/play`;
+  // --url may be the bare address or the join link itself.
+  const base = opts.url
+    ? opts.url.replace(/\/+$/, '').replace(/\/(play|join|p)$/, '')
+    : `http://${lan[0] ? lan[0].address : 'localhost'}:${port}`;
+  joinUrls = { roulette: `${base}/play`, blackjack: `${base}/blackjack`, slots: `${base}/slots` };
+  leaderboardUrl = `${base}/leaderboard`;
 
   let stopBots = null;
   if (opts.demo) stopBots = startBots(table);
@@ -329,16 +354,21 @@ export async function startServer(options = {}) {
   say('  Party Roulette is running.');
   say('');
   say(`  TV (open this on the laptop that is on the TV):  http://localhost:${port}`);
-  say(`  Phones join at:                                  ${joinUrl}`);
-  say('                                                   (or scan the QR code on the TV)');
+  say(`  Leaderboard (open on any other screen):          ${leaderboardUrl}`);
+  say(`  QR codes to print or show, one for each game:    http://localhost:${port}/codes`);
+  say('');
+  say(`  Phones: roulette   ${joinUrls.roulette}`);
+  say(`          blackjack  ${joinUrls.blackjack}`);
+  say(`          slots      ${joinUrls.slots}`);
+  say('');
   if (!opts.url && lan.length > 1) {
     say(`  Other addresses for this laptop: ${lan.slice(1).map((a) => `${a.address} (${a.name})`).join(', ')}`);
     say('  If phones cannot connect, restart with --url http://<the right address>:' + port);
   }
   if (!lan.length && !opts.url) say('  No Wi-Fi address found: phones will not be able to join until the laptop is on a network.');
-  say(`  Croupier PIN: ${table.s.pin ? 'set' : 'none (anyone can take the croupier role; set a PIN in the croupier menu or start with --pin 1234)'}`);
+  say(`  Croupier PIN: ${table.s.pin ? 'set' : 'none (anyone can be the croupier or the blackjack dealer; set a PIN in the croupier menu or start with --pin 1234)'}`);
   say(`  Secret panel password: ${table.s.secret}  (on a phone: open the menu and tap the word Menu five times)`);
-  if (opts.demo) say('  Demo mode: four practice players (Ava, Ben, Cleo, Dev) bet every round.');
+  if (opts.demo) say('  Demo mode: four practice players (Ava, Ben, Cleo, Dev) bet on every game. Deal them some blackjack.');
   if (store) say(`  The table is saved to ${shortPath(store.file)} and survives restarts.`);
   say('  Press Ctrl+C to stop.');
   say('');
@@ -357,7 +387,7 @@ export async function startServer(options = {}) {
     await new Promise((resolve) => server.close(resolve));
   }
 
-  return { server, table, port, joinUrl, close };
+  return { server, table, port, joinUrl: joinUrls.roulette, close };
 }
 
 function listen(server, port, host, tries) {
@@ -425,12 +455,12 @@ const HELP = `Party Roulette
 
 Options:
   --port 8080     port to listen on (the next free one is used if it is taken)
-  --pin 1234      croupier PIN (4-6 digits) needed to take the croupier role
+  --pin 1234      PIN (4-6 digits) needed to be the croupier or the blackjack dealer
   --secret WORD   password for the secret panel (4-32 characters; one is made up if you leave it out)
-  --url URL       the address phones should use, if the QR code shows the wrong one
+  --url URL       the address phones should use, if the QR codes show the wrong one
   --data DIR      where the table is saved (default: ./data)
   --fresh         archive the saved table and start a new night
-  --demo          add four practice players who bet every round
+  --demo          add four practice players who bet on every game
 `;
 
 const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
