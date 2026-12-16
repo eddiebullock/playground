@@ -229,6 +229,7 @@ export class Blackjack {
     this.s.round += 1;
     this.s.phase = 'betting';
     this.s.hands = {};
+    this.table.emit('hand', this.s.round);
     return {};
   }
 
