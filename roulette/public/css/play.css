@@ -291,9 +291,15 @@ button {
 }
 
 .bal {
+  appearance: none;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
   line-height: 1;
 }
 
@@ -310,6 +316,31 @@ button {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/* Which game is on screen: plain words, so the tabs below stay the loud ones. */
+.games {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--faint);
+}
+
+.games button {
+  appearance: none;
+  padding: 7px 4px 8px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.games button.on {
+  border-bottom-color: var(--gold);
+  color: var(--gold-hi);
 }
 
 .tabs {
@@ -695,6 +726,468 @@ button.c-row {
 .tag.gold {
   color: #1f1600;
   background: var(--gold-hi);
+}
+
+/* ------------------------------------------------------------- blackjack */
+
+.bj-pane,
+.slots-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bj-felt {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+}
+
+.bj-arc {
+  flex: none;
+  width: min(100%, 400px);
+}
+
+.bj-arc text {
+  font-family: var(--display);
+  font-size: 26px;
+  letter-spacing: 0.02em;
+  fill: var(--gold);
+}
+
+.bj-middle {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 10px;
+}
+
+.bj-spot {
+  --spot: clamp(96px, 22vh, 170px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--spot);
+  height: var(--spot);
+  border-radius: 50%;
+  border: 3px solid var(--line);
+}
+
+.bj-spot.on {
+  border-color: var(--gold-hi);
+}
+
+.bj-spot .chip {
+  --chip: calc(var(--spot) * 0.68);
+  position: static;
+  margin: 0;
+  font-size: calc(var(--chip) * 0.27);
+}
+
+.bj-hint {
+  text-align: center;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.bj-note,
+.bj-wait {
+  margin: 0;
+  min-height: 1.4em;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.bj-note {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.bj-wait {
+  max-width: 32ch;
+  font-size: 18px;
+}
+
+.bj-hands {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bj-hand {
+  padding: 12px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+}
+
+.bj-hand p {
+  margin: 0;
+  font-size: 20px;
+}
+
+.bj-hand .grid2 {
+  margin-top: 10px;
+}
+
+.bj-hand .btn {
+  padding: 14px;
+  font-size: 17px;
+}
+
+.bj-seats {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  max-height: 68px;
+  overflow-y: auto;
+  font-size: 15px;
+}
+
+.bj-seat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bj-seat b {
+  color: var(--gold-hi);
+}
+
+.bj-actions {
+  grid-template-columns: 1fr 1.3fr auto;
+}
+
+.bj-actions .rules-btn {
+  padding: 12px 16px;
+}
+
+.tag.res-lose { background: #8e2231; color: #fff; }
+.tag.res-push { background: #cfd6da; color: #14191c; }
+.tag.res-win { background: var(--ok); color: #06351b; }
+.tag.res-blackjack { background: var(--gold-hi); color: #1f1600; }
+
+/* The dealer's list of hands: one tap per hand, in good light or bad. */
+.bj-row {
+  padding: 10px 0;
+  border-top: 1px solid var(--faint);
+}
+
+.bj-row:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.bj-who {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 18px;
+  text-align: left;
+}
+
+.bj-who .grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.bj-who .amt {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-hi);
+}
+
+.bj-more {
+  font-size: 14px;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bj-marks {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1.35fr;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.mark {
+  appearance: none;
+  min-height: 46px;
+  padding: 8px 2px;
+  border-radius: 11px;
+  border: 1px solid var(--faint);
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.mark:disabled {
+  opacity: 0.25;
+}
+
+.mark.on { border-color: transparent; }
+.mark.on.res-lose { background: #c8364c; color: #fff; }
+.mark.on.res-push { background: #cfd6da; color: #14191c; }
+.mark.on.res-win { background: var(--ok); color: #06351b; }
+.mark.on.res-blackjack { background: var(--gold-hi); color: #1f1600; }
+
+.dealer-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#dealScroll {
+  flex: 1;
+  min-height: 0;
+}
+
+.deal-foot {
+  flex: none;
+}
+
+.deal-foot .btn {
+  min-height: 64px;
+}
+
+.deal-foot .huge {
+  padding: 16px;
+}
+
+.deal-foot small {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bj-undo {
+  margin-top: 12px;
+}
+
+.pop-word {
+  font-family: var(--display);
+  font-size: 44px;
+  line-height: 1;
+  color: var(--gold-hi);
+}
+
+/* ----------------------------------------------------------------- slots */
+
+.machine-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+
+.machine {
+  --cell: 76px;
+  padding: calc(var(--cell) * 0.14);
+  border-radius: calc(var(--cell) * 0.24);
+  background: #5d0f1c;
+  border: 3px solid var(--gold);
+}
+
+@supports (width: 1cqw) {
+  .machine {
+    --cell: min(29cqw, 29cqh, 130px);
+  }
+}
+
+.reels {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, var(--cell));
+  gap: calc(var(--cell) * 0.07);
+}
+
+.reel {
+  height: calc(var(--cell) * 3);
+  overflow: hidden;
+  border-radius: calc(var(--cell) * 0.1);
+  background: #fbf5e4;
+}
+
+.reel-strip {
+  will-change: transform;
+}
+
+.cell-sym {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--cell);
+}
+
+.cell-sym .sym {
+  width: 74%;
+  height: 74%;
+}
+
+/* The line that counts: the rows above and below are shaded back. */
+.reels::before,
+.reels::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--cell);
+  z-index: 1;
+  background: rgba(40, 22, 10, 0.34);
+  pointer-events: none;
+}
+
+.reels::before {
+  top: 0;
+  border-bottom: 2px solid var(--gold-lo);
+}
+
+.reels::after {
+  bottom: 0;
+  border-top: 2px solid var(--gold-lo);
+}
+
+.cell-sym.hit {
+  background: #ffe08a;
+}
+
+.cell-sym.hit .sym {
+  animation: sym-win 0.5s ease-in-out 3;
+}
+
+@keyframes sym-win {
+  50% { transform: scale(1.22); }
+}
+
+.pay-table {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.pay-table div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+}
+
+.pay-table span,
+.pay-icons {
+  display: inline-flex;
+}
+
+.pay-table .sym {
+  width: 16px;
+  height: 16px;
+}
+
+.pay-icons .sym {
+  width: 28px;
+  height: 28px;
+  margin-right: 2px;
+}
+
+.slots-pane .tray,
+.bj-pane .tray {
+  flex: none;
+  justify-content: space-evenly;
+}
+
+.spin-row {
+  flex: none;
+  display: flex;
+  gap: 8px;
+}
+
+.spin-row .huge {
+  padding: 18px 12px;
+  font-size: 22px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.spin-row .rules-btn {
+  padding: 0 16px;
+}
+
+.strip[data-tone="won"] {
+  border-color: var(--ok);
+  background: rgba(116, 232, 166, 0.2);
+}
+
+.pop-sym {
+  display: inline-flex;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #fbf5e4;
+}
+
+.pop-sym .sym {
+  width: 56px;
+  height: 56px;
+}
+
+.standings td:nth-child(2) {
+  text-align: left;
+  width: 100%;
+}
+
+.standings td {
+  font-size: 16px;
+}
+
+.standings .mine td {
+  font-weight: 800;
+  background: rgba(217, 180, 90, 0.16);
+}
+
+/* Short phones: the reels and the bet spot matter more than the pay table. */
+@media (max-height: 600px) {
+  .pay-table,
+  .bj-arc,
+  .note-row {
+    display: none;
+  }
+
+  .games button {
+    padding: 4px 4px 5px;
+  }
+
+  .spin-row .huge {
+    padding: 14px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell-sym.hit .sym {
+    animation: none;
+  }
 }
 
 /* ---------------------------------------------------------------- sheets */
