@@ -5,6 +5,7 @@ import { connect, serverNow } from './client.js';
 import { Board } from './board.js';
 import { WheelView } from './wheel.js';
 import { Sound } from './sound.js';
+import { keepAwake, toggleFullScreen } from './screen.js';
 import { $, esc, fmt, clockText, setText } from './ui.js';
 import { WHEELS, colorOf, labelOf, spokenResult } from '/shared/rules.js';
 
@@ -148,7 +149,8 @@ function renderRoster(phase) {
       }
     } else if (leaving.has(p.id)) line = 'cashing out';
     else if (buying.has(p.id)) line = `asking for ${fmt(buying.get(p.id))} chips`;
-    else if (p.bet) line = `${fmt(p.bet)} on the table`;
+    else if (p.bet > p.blackjackBet) line = `${fmt(p.bet - p.blackjackBet)} on the table`;
+    else if (p.blackjackBet) line = `${fmt(p.blackjackBet)} at blackjack`;
     else if (!p.chips) line = 'needs chips';
     else if (!p.online && !p.managed) line = 'away';
     else line = 'watching';
@@ -342,21 +344,6 @@ function frame() {
 }
 requestAnimationFrame(frame);
 
-// Sound needs one click or key press; the screen should not go to sleep.
-let wakeLock = null;
-async function keepAwake() {
-  try {
-    if ('wakeLock' in navigator && document.visibilityState === 'visible' && !wakeLock) {
-      wakeLock = await navigator.wakeLock.request('screen');
-      wakeLock.addEventListener('release', () => {
-        wakeLock = null;
-      });
-    }
-  } catch {
-    // Not allowed yet (needs a click on some browsers); tried again later.
-  }
-}
-document.addEventListener('visibilitychange', keepAwake);
 keepAwake();
 
 // Pop-ups from the secret panel: one at a time, each on screen long enough to read.
@@ -385,6 +372,7 @@ function nextPopup() {
   popTimer = setTimeout(nextPopup, Math.min(14_000, 5000 + popup.text.length * 70));
 }
 
+// Sound needs one click or key press.
 function enableSound() {
   soundOn = sound.unlock();
   $('#gate').hidden = true;
@@ -398,8 +386,7 @@ stage.addEventListener('click', () => {
 addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (k === 'f') {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else document.documentElement.requestFullscreen().catch(() => {});
+    toggleFullScreen();
   } else if (k === 's' && soundOn) {
     soundOn = false;
     if ('speechSynthesis' in window) speechSynthesis.cancel();
