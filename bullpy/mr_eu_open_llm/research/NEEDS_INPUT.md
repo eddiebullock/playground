@@ -111,7 +111,7 @@ These only matter at submission. Nothing waits on them.
 
 **Resolved 2026-11-14, about 08:40, on your instruction: option (a).** The wrapper `slurm_jobs/study3_intr_a7_stage1.sh` passed 11 stub checks and is on the cluster. The four `gpu2` tasks are held. A sequencer submits the job once A2's last slice ends (DECISIONS 2026-11-14).
 
-## 20. Venue and submission logistics for ICML 2027 (decision, 2026-12-13)
+## 20. Venue and submission logistics for ICML 2027 (decision, 2026-12-13) — RESOLVED 2026-12-22: (a), preparation by the agent; fee, profiles, reciprocal reviewer and submission by the author ("Proceed with all jobs, ignore ICML fee and submission for now. I will do that manually, just sort the preparation ... Regarding other inputs. Please proceed with your recommendations."; DECISIONS row 117)
 
 **Context.** On 2026-12-13 you asked for the study to be made ready for submission, with ICML or NeurIPS in mind. The plan is `research/paper/icml2027/PLAN.md`. ICML 2027 takes abstracts by **14 January 2027** and papers by **22 January 2027**, both 23:59 AoE (22:59 the next day, Sydney time). A paper under review at ICML cannot be under review at a journal at the same time, so the Nature Human Behaviour submission would wait for ICML's answer: first-stage rejections by 23 February, decisions on 3 May.
 
@@ -171,7 +171,7 @@ These only matter at submission. Nothing waits on them.
 
 **Also needed.** Which project gets the GPU first between 10 and 19 January. You will also need to log in to CSD3 once it is back. Nothing is submitted without your go-ahead.
 
-## 22. Example renders in the paper's figures? (decision, 2026-12-13)
+## 22. Example renders in the paper's figures? (decision, 2026-12-13) — RESOLVED 2026-12-22: (a), three renders in one figure of the PDF only, never in the repository ("Proceed with all jobs, ignore ICML fee and submission for now. I will do that manually, just sort the preparation ... Regarding other inputs. Please proceed with your recommendations."; DECISIONS row 117)
 
 **Context.** Reviewers understand the randomised-cue test faster when they see two or three of the rendered faces. GOALS rule 3 keeps stimuli, frames and edited images out of the public repository. The renders were therefore never published.
 
@@ -187,7 +187,7 @@ EU-Emotion frames show real actors and stay out in every case.
 
 **What I need.** A letter. Until then, Figure 1 is drawn as a schematic.
 
-## 23. A closed frontier model (GPT, Gemini, Claude)? (optional, 2026-12-13)
+## 23. A closed frontier model (GPT, Gemini, Claude)? (optional, 2026-12-13) — RESOLVED 2026-12-22: (a), no closed model for ICML ("Proceed with all jobs, ignore ICML fee and submission for now. I will do that manually, just sort the preparation ... Regarding other inputs. Please proceed with your recommendations."; DECISIONS row 117)
 
 **Context.** The pasted advice suggested adding one. The plan argues against it for this submission (PLAN.md, Section 1.4):
 - Paid APIs break the free-only rule.
@@ -225,7 +225,7 @@ In November, ordinary free-tier GPU jobs waited from about 3 hours to more than 
 
 **Meanwhile.** Nothing is submitted. The CPU parts from 23 December (downloads, the equivalence job, renders) need only your login.
 
-## 24. The ICML draft: what only you can settle (2026-12-13)
+## 24. The ICML draft: what only you can settle (2026-12-13) — RESOLVED 2026-12-22 by the recommendations: title kept; the AI Disclosure Statement kept as drafted, for your sign-off when you submit; citations as rechecked; the pdflatex check left to you at submission; item 5 option (a), redacted copies of the preregistration in the anonymous supplement ("Proceed with all jobs, ignore ICML fee and submission for now. I will do that manually, just sort the preparation ... Regarding other inputs. Please proceed with your recommendations."; DECISIONS row 117)
 
 **Context.** The anonymous ICML draft is in `research/paper/icml2027/latex/` (build with `research/paper/icml2027/build.sh`). Every number in it was checked against the registry and the locked outputs. After the revision against the internal review (commits of 2026-12-13), its main text ends at the foot of page 8 of the 8 allowed. A10 results would need room made: the appendix can take tables, but any main-text addition needs an equal cut.
 

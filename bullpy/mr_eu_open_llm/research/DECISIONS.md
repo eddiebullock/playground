@@ -1286,3 +1286,14 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   - The draft's prose outside the design block, and the runbook's phase headings and step 6, say so. The block's hash is unchanged (f7bd7bca).
 - **Unchanged.** A1 to A9, every locked result, A10's design block, every A10 estimand, threshold, family and decision rule, the order of option (a), and the deadline rule of 19 January.
 - **Disclosure.** Decisions table row 116; `research/PREREG_A10_DRAFT.md` (status line, equivalence section, routes, freeze checklist item 4, "Equivalence records"); `research/A10_RUNBOOK.md`.
+
+## 2026-12-22: The author's instruction on NEEDS_INPUT items 20, 22, 23 and 24: ICML preparation goes ahead, submission is the author's, and the open draft items follow the recommendations (before any A10 output)
+
+- **The instruction.** "Proceed with all jobs, ignore ICML fee and submission for now. I will do that manually, just sort the preparation, but also, we haven't finished the study yet, so is this not a bit early? Regarding other inputs. Please proceed with your recommendations."
+- **Read as follows.**
+  - Item 20: option (a). The implementer prepares the ICML 2027 submission. The author handles the fee, the OpenReview profiles, the reciprocal reviewer and the submission itself. The implementer's answer to the timing question: the preregistered study (A1 to A9) is complete and locked, and A10 is an extension the draft stands without. The go or no-go is best taken at abstract registration on 14 January, with NeurIPS 2027 as the fallback.
+  - Item 22: option (a). Three renders appear in one figure of the paper's PDF and nowhere in the repository. They are fetched from the cluster's render tars into a git-ignored folder, and the build draws an empty frame where they are absent. The renders were chosen by a rule fixed here, before any was viewed: the neutral render of A4's first identity in manifest order (`set` neutral, female_a); the first `set` main row of `basic_WC` in manifest order; and the first `set` main row of `basic_EA` in manifest order.
+  - Item 23: option (a), no closed model.
+  - Item 24: the working title is kept. The AI Disclosure Statement is kept as drafted, for the author's sign-off at submission. The citations stay as rechecked on 2026-12-22. The pdflatex check is the author's, at submission. For item 5 no option had been marked as recommended. The implementer recommends and takes option (a): redacted copies of PREREGISTRATION.md, the amendments and this log go into the anonymous supplement, after a full read for anything identifying. The paper's three places that say the amendments are withheld change to match. A zip cannot prove the freeze dates; the public repository's history does, at camera-ready.
+- **Unchanged.** A1 to A10's design, every locked result and every preregistered reading.
+- **Disclosure.** Decisions table row 117; NEEDS_INPUT items 20, 22, 23 and 24, resolved.
