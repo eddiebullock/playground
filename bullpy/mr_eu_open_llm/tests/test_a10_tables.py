@@ -219,3 +219,16 @@ def test_the_render_names_each_summary_with_its_hash(tmp_path, monkeypatch):
     text = mat.render(loaded, tmp_path)
     assert set(loaded) == set(s) and f"% A10 design sha256 {a10.design_hash()}" in text
     assert sum(line.startswith("% ") and " sha256 " in line for line in text.splitlines()) == len(s) + 1
+
+
+def test_the_prototype_sentence_reads_the_committed_summary():
+    """A10.6's main-text numbers (macros added after its summary, 2026-12-22) against the registry's entries."""
+    s = mat.load()
+    if "prototypes" not in s:
+        pytest.skip("no A10.6 summary")
+    text = "\n".join(mat.macros({"prototypes": s["prototypes"]}))
+    for line in ("{\\AtenProtoRead}{none of eight}", "{\\AtenProtoAccuracy}{0.00 to 0.54}",
+                 "{\\AtenProtoCommon}{happiness and surprise}", "{\\AtenProtoCommonCount}{six of eight}",
+                 "{\\AtenProtoNever}{anger and fear}", "{\\AtenProtoGemma}{three}",
+                 "{\\AtenProtoClassifier}{36 of 48}", "{\\AtenProtoClassifierRead}{four}"):
+        assert line in text, line

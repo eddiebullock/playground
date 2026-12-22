@@ -343,6 +343,8 @@ LOCKED_SUMMARY = {"a4": ROOT / "results" / "a4" / "summary.json", "a9": ROOT / "
 IN_TEXT = {"basic_WC": "basic WC", "basic_EA": "basic EA", "liu_WC": "the second sample",
            "conversational_WC": "conversational WC", "conversational_EA": "conversational EA"}
 SOME = {0: "none", 1: "one", **COUNT}
+NOUN = {"anger": "anger", "disgust": "disgust", "fear": "fear", "happy": "happiness", "sadness": "sadness",
+        "surprise": "surprise"}
 
 
 def locked_residual(model: str) -> Dict[str, float]:
@@ -363,6 +365,8 @@ def of(n: int, total: int) -> str:
 
 
 def listing(items: List[str]) -> str:
+    if not items:
+        return ""
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
@@ -386,9 +390,21 @@ def macros(s: Mapping[str, Any], locked: Optional[Mapping[str, Mapping[str, floa
                 rf"\newcommand{{\AtenProtoReaders}}{{{listing(readers) if readers else 'none'}}}",
                 rf"\newcommand{{\AtenProtoAccuracy}}{{{min(accuracy):.2f} to {max(accuracy):.2f}}}" if accuracy else
                 r"\newcommand{\AtenProtoAccuracy}{--}"]
+        # per emotion (added 2026-12-22, after A10.6's summary): emotions most of the models read, those none read
+        least = a10.PROTOTYPES["rule"]["min_identities"]
+        emotions = sorted(a10.PROTOTYPES["aus"])
+        n_read = {k: sum(models[m]["per_emotion"][k]["identities_correct"] >= least for m in models) for k in emotions}
+        common = [k for k in emotions if 2 * n_read[k] > len(family)]
+        both = sum(all(models[m]["per_emotion"][k]["identities_correct"] >= least for k in common) for m in models)
+        out += [rf"\newcommand{{\AtenProtoCommon}}{{{listing([NOUN[k] for k in common]) if common else 'no emotion'}}}",
+                rf"\newcommand{{\AtenProtoCommonCount}}{{{of(both, len(family)) if common else '--'}}}",
+                rf"\newcommand{{\AtenProtoNever}}{{{listing([NOUN[k] for k in emotions if n_read[k] == 0]) or 'no emotion'}}}"]
+        if "gemma4" in models:
+            out.append(rf"\newcommand{{\AtenProtoGemma}}{{{word(models['gemma4']['emotions_read'])}}}")
         c = s["prototypes"].get("classifier")
         if c is not None and "accuracy" in c:
-            out.append(rf"\newcommand{{\AtenProtoClassifier}}{{{c['n_correct']} of {c['n']}}}")
+            out += [rf"\newcommand{{\AtenProtoClassifier}}{{{c['n_correct']} of {c['n']}}}",
+                    rf"\newcommand{{\AtenProtoClassifierRead}}{{{word(c['emotions_read'])}}}"]
     if "stage_a" in s:
         models = s["stage_a"]["models"]
         deltas = [models[m]["delta_real_minus_mismatch"] for m in a10.PANEL_MODELS if m in models]

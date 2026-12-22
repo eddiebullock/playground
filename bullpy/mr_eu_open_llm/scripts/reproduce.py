@@ -823,6 +823,8 @@ PINS: Dict[str, str] = {
     # A10's summaries, each made once on the Mac by scripts/a10_analyse.py when its part's cells were complete
     "results/a10/summary/classifier.json":
         "bbda13200af423fba0718aa679b65314ceaf7ff72be74c46f9000fa28d422107",
+    "results/a10/summary/prototypes.json":
+        "ac59be016d978e91d777b28433bcb71b3846862a8a64c9d51ab9482188c0dc4f",
 }
 
 R = "research/reproduction/"
@@ -968,6 +970,7 @@ A10_FREEZE_RECORDS = [
 # A10's summaries (results/a10/summary/), each made once by scripts/a10_analyse.py from cells kept off git
 A10_SUMMARIES = [
     "results/a10/summary/classifier.json",  # A10.7, 2026-12-22
+    "results/a10/summary/prototypes.json",  # A10.6, 2026-12-22
 ]
 
 # Later cluster checks made from videos, AU frames, model forwards or the cluster's file tree.
