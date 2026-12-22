@@ -83,6 +83,62 @@ REDACT = {
 
 INSTITUTION_TERMS = ("Cambridge", "CSD3", "cam.ac.uk", "/rds/", "hpc-work")
 
+# Redacted reading copies of the preregistration and the decision log (NEEDS_INPUT 24, item 5, option (a);
+# DECISIONS row 117). They go under preregistration/ and are never loaded by code. Their bytes differ from
+# the frozen originals, so the README lists both hashes for each file.
+PREREG_DIR = "preregistration"
+PREREG_FILES = [
+    "research/PREREGISTRATION.md",
+    *[f"research/PREREG_A{n}_DRAFT.md" for n in range(2, 11)],
+    "research/DECISIONS.md",
+    "research/paper/v2/supplementary_table_decisions.md",
+]
+# Applied in order, before the author's own identifiers (identifiers()), which are replaced longest first.
+PREREG_SUBS = [
+    (r"git@[\w.-]+:[\w./-]+", "[repository]"),
+    (r"(?i)\b[\w.-]*/playground(\.git)?\b", "[repository]"),
+    (r"~?/?rds/project/[^\s`'\")\]]*", "[cluster storage]"),
+    (r"~?/?rds/hpc-work[^\s`'\")\]]*", "[cluster storage]"),
+    (r"\bhpc-work\b", "[cluster storage]"),
+    (r"\brds-[A-Za-z0-9]{6,}\b", "[storage project]"),
+    (r"(?i)\bbaron-cohen-sl3-(gpu|cpu)\b", "[account]"),
+    (r"\bCSD3\b", "[cluster]"),
+    (r"\bcam\.ac\.uk\b", "[institution domain]"),
+    (r"\bCambridge\b", "[institution]"),
+    (r"\bUIS\b", "[IT service]"),
+    (r"\bSL[23]\b", "[service level]"),
+    (r"(?i)\b(free|paid)[- ]tier\b", "[service level]"),
+    (r"\bicelake(-himem)?\b|\bsapphire\b|\bcclake\b", "[CPU partition]"),
+    (r"(?i)\bampere\b", "[GPU partition]"),
+    (r"\b(dirac-)?gpu[12l]\b", "[GPU QoS]"),
+    (r"\bintr\b", "[interactive QoS]"),
+    # added after a full read of the redacted copies (2026-12-22): indirect pointers to the site,
+    # the repository, other projects and venues, and one sentence on the dataset's creators
+    (r"\bgpu-q-\d+\b", "[node]"),
+    (r"\bmybalance\b", "[balance command]"),
+    (r"Dec\d{4}-shutdown|`rebuilds`", "[reservation]"),
+    (r"\b\d+ of (its )?74 (A100 )?nodes|\b74 (A100 )?nodes", "[N] nodes"),
+    (r"\brds_(gb|files)\b", r"store_\1"),
+    (r"\bRDS\b", "[cluster storage]"),
+    (r"lab project store|group's RDS project( folder)?", "[cluster storage]"),
+    (r"group's GPU account", "GPU account"),
+    (r"(?i)\bbullpy/[\w./-]*|\bbullpy\b", "[repository]"),
+    (r"\bMR_EU_(\w+)", r"PROJECT_\1"),
+    (r"\bmr_eu_open_llm\b", "[project]"),
+    (r"\bp1-pipeline\b", "[branch]"),
+    (r"(?i)\bpublic (repo|repository|branch)\b", "repository"),
+    (r"\bGitHub( Support)?\b|\bgithub\b", "[repository host]"),
+    (r"\bCASCADE\b|\bCAS\b|\bcas_[\w*]*|\bhel-[\w*-]+", "[other project]"),
+    (r"(?i)social world model( programme| runs)?", "[other project]"),
+    (r"another project('s)?", "[other project]"),
+    (r"Nature Human Behaviour", "[journal]"),
+    (r"\bNeurIPS( 2027)?\b|\bTMLR\b", "[other venue]"),
+    (r"Europe/London", "[time zone]"),
+    (r"\bGMT\b", "UTC"),
+    (r"(the team controls EU-Emotion and )?(EU-Emotion's |its )?creators are collaborators",
+     "[the study's relationship to the dataset's creators is redacted for review]"),
+]
+
 README = """# Code supplement
 
 Anonymised for review. It holds:
@@ -124,6 +180,18 @@ the full data before submission. There they reproduce:
 
 {redactions}
 
+## Preregistration (redacted reading copies)
+
+`preregistration/` holds the preregistration, its amendments A2 to A10, the decision log and its
+table, as reading copies. Each was redacted for review: names, the institution, the computing
+service, its storage paths, account, service levels, partition and queue names, and repository links
+became bracketed placeholders, and the result was read in full for anything else identifying. Nothing
+else changed. Their freeze dates rest on the public repository's history, released with the paper.
+No code reads these copies. Each line gives the file, the sha256 of the original, the sha256 here, and
+the number of replacements.
+
+{prereg}
+
 Licence: MIT. The copyright line is withheld for review.
 """
 
@@ -162,6 +230,18 @@ def pinned_paths() -> set:
     return set(_frozen.PINS) | set(a4_design.DESIGN_FILES)
 
 
+def redact_prereg(text: str, ids: list) -> tuple:
+    """A reading copy with every identifier replaced. Returns (text, number of replacements)."""
+    count = 0
+    for pattern, placeholder in PREREG_SUBS:  # paths and links first, so that no fragment of them is left
+        text, n = re.subn(pattern, placeholder, text)
+        count += n
+    for term in sorted((i for i in ids if i not in INSTITUTION_TERMS), key=len, reverse=True):
+        text, n = re.subn(re.escape(term), "[author]", text, flags=re.I)
+        count += n
+    return text, count
+
+
 def build(out: Path) -> dict:
     ids = identifiers()
     pinned = pinned_paths()
@@ -179,6 +259,13 @@ def build(out: Path) -> dict:
             notes.append(f"- `{rel}`: in a comment, the name of a computing service became a generic word. The code "
                          f"is unchanged. sha256 {before} in the original, {sha256_bytes(data)} here.")
         files[rel] = data
+    prereg = []
+    for rel in PREREG_FILES:
+        data = (ROOT / rel).read_bytes()
+        text, n = redact_prereg(data.decode("utf-8"), ids)
+        copy = text.encode("utf-8")
+        files[f"{PREREG_DIR}/{rel}"] = copy
+        prereg.append(f"- `{rel}`: {sha256_bytes(data)} original, {sha256_bytes(copy)} here, {n} replacements.")
     hits = []
     for rel, data in files.items():
         text = data.decode("utf-8", errors="ignore").lower()
@@ -187,7 +274,7 @@ def build(out: Path) -> dict:
                 hits.append((rel, f"identifier #{ids.index(term)}"))
     if hits:
         raise SystemExit(f"identifying strings found, nothing written: {hits}")
-    return {"files": files, "notes": notes, "ids": ids}
+    return {"files": files, "notes": notes, "ids": ids, "prereg": prereg}
 
 
 def write_zip(path: Path, files: dict) -> None:
@@ -221,10 +308,10 @@ def main(argv=None) -> None:
     built = build(args.out)
     files = dict(built["files"])
     # first pass without the counts, to learn them; then the README carries them
-    files["README.md"] = README.format(counts="(counted below)", redactions="\n".join(built["notes"]) or "None.").encode()
+    files["README.md"] = README.format(counts="(counted below)", redactions="\n".join(built["notes"]) or "None.", prereg="\n".join(built["prereg"])).encode()
     write_zip(args.out, files)
     counts = check_clean(args.out)
-    files["README.md"] = README.format(counts=f"Here: {counts}.", redactions="\n".join(built["notes"]) or "None.").encode()
+    files["README.md"] = README.format(counts=f"Here: {counts}.", redactions="\n".join(built["notes"]) or "None.", prereg="\n".join(built["prereg"])).encode()
     for term in built["ids"]:
         if term.lower() in files["README.md"].decode().lower():
             raise SystemExit("the README carries an identifying string")
