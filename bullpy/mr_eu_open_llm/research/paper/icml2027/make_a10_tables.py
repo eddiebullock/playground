@@ -312,6 +312,32 @@ def table_cross_model(s: Mapping[str, Any]) -> str:
                  columns, head, rows)
 
 
+def equivalence(root: Path = ROOT) -> str:
+    """One sentence on the generic runner's equivalence records listed in the draft, read from the records."""
+    records = {}
+    for name, digest in a10.equivalence_records().items():
+        path = root / name
+        if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == digest:
+            records[name] = json.loads(path.read_text(encoding="utf-8"))
+    gpu = [r for r in records.values() if r["device"] == "cuda"]
+    cpu = [r for r in records.values() if r["device"] == "cpu"]
+    if not gpu:
+        return ""
+    tol = a10.EQUIVALENCE["tolerance_nats"]
+    largest = max(r["max_gap_nats"] for r in gpu)
+    text = (f"The generic runner that scored the panel was first checked against the locked models' A3 cells: on one "
+            f"A100 it reproduced {sum(r['n_cells'] for r in gpu if r['pass'])} of {sum(r['n_cells'] for r in gpu)} cells "
+            f"of {listing([NAME[r['model']] for r in gpu])} "
+            + ("exactly" if largest == 0 else f"within {tol} nats (largest gap {largest:.3g})"))
+    failed = [r for r in cpu if not r["pass"]]
+    if failed:
+        gaps = listing(["%.2f" % r["median_gap_nats"] for r in failed])
+        text += (f"; on CPU in bfloat16 the median gaps were {gaps} "
+                 f"nats ({listing([NAME[r['model']] for r in failed])}), so by the rule fixed in advance no panel model "
+                 f"of {'that family' if len(failed) == 1 else 'those families'} was scored on CPU")
+    return text + "."
+
+
 def appendix(s: Mapping[str, Any]) -> str:
     """The A10 section of the appendix, with a table for each summary present; empty without any."""
     if not s:
@@ -319,7 +345,7 @@ def appendix(s: Mapping[str, Any]) -> str:
     parts = [r"\section{Amendment A10: More Models and Two Anchors}",
              r"\label{app:a10}",
              "Amendment A10 was frozen before any of its model output existed; its decisions are a class of their own, "
-             "never pooled with A1 to A9. Its tables follow, each generated from its summary."]
+             "never pooled with A1 to A9. Its tables follow, each generated from its summary. " + equivalence()]
     if "stage_a" in s:
         parts.append(table_stage_a(s["stage_a"]))
     if "stage_b_a4" in s or "stage_b_a9" in s:

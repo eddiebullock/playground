@@ -19,7 +19,7 @@
 
 \label{app:a10}
 
-Amendment A10 was frozen before any of its model output existed; its decisions are a class of their own, never pooled with A1 to A9. Its tables follow, each generated from its summary.
+Amendment A10 was frozen before any of its model output existed; its decisions are a class of their own, never pooled with A1 to A9. Its tables follow, each generated from its summary. The generic runner that scored the panel was first checked against the locked models' A3 cells: on one A100 it reproduced 240 of 240 cells of Qwen3-VL and Gemma 4 exactly; on CPU in bfloat16 the median gaps were 0.27 and 0.75 nats (Gemma 4 and Qwen3-VL), so by the rule fixed in advance no panel model of those families was scored on CPU.
 
 \begin{table*}[!htbp]
 \caption{A10.6, a positive control: the classic prototype AU configurations of six basic emotions, rendered with A4's renderer on eight identities, scored as A4's basic task. Correct: the acted emotion is the single top option (ties count as wrong); binomial test against 1/7, Holm across the eight vision-language models, fixed in advance. Under each emotion: the identities, of eight, on which it is correct, in bold where the emotion is read (at least five). Reads the prototypes: Holm $P<0.05$ and at least four emotions read. Neutral: share of the eight neutral faces answered ``None of the above''.}

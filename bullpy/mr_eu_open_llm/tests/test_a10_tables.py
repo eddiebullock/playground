@@ -232,3 +232,24 @@ def test_the_prototype_sentence_reads_the_committed_summary():
                  "{\\AtenProtoNever}{anger and fear}", "{\\AtenProtoGemma}{three}",
                  "{\\AtenProtoClassifier}{36 of 48}", "{\\AtenProtoClassifierRead}{four}"):
         assert line in text, line
+
+
+def test_the_equivalence_sentence_reads_the_listed_records(tmp_path, monkeypatch):
+    rec = lambda model, device, ok, med, top: {"model": model, "device": device, "n_cells": 120, "pass": ok,  # noqa: E731
+                                               "median_gap_nats": med, "max_gap_nats": top}
+    files = {"r/equivalence_qwen3vl_cuda.json": rec("qwen3vl", "cuda", True, 0.0, 0.0),
+             "r/equivalence_gemma4_cuda.json": rec("gemma4", "cuda", True, 0.0, 0.0),
+             "r/equivalence_gemma4_cpu.json": rec("gemma4", "cpu", False, 0.27, 0.75)}
+    listed = {}
+    for name, data in files.items():
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_text(json.dumps(data), encoding="utf-8")
+        listed[name] = mat.hashlib.sha256((tmp_path / name).read_bytes()).hexdigest()
+    monkeypatch.setattr(a10, "equivalence_records", lambda *a, **k: dict(listed))
+    text = mat.equivalence(tmp_path)
+    assert "reproduced 240 of 240 cells of Qwen3-VL and Gemma 4 exactly" in text
+    assert "median gaps were 0.27 nats (Gemma 4)" in text and "no panel model of that family" in text
+    listed["r/equivalence_gemma4_cpu.json"] = "0" * 64  # a record whose bytes are not the listed ones is not read
+    assert "CPU" not in mat.equivalence(tmp_path)
+    monkeypatch.setattr(a10, "equivalence_records", lambda *a, **k: {})
+    assert mat.equivalence(tmp_path) == ""
