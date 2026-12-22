@@ -1274,7 +1274,7 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
 
 ## 2026-12-22: The GPU reservation had ended, so A10's GPU parts start once A10 is frozen, and the two GPU equivalence checks run before the freeze (before any A10 output)
 
-- **Facts from the cluster, 2026-12-22, about 17:20 AEDT (scheduler state only).**
+- **Facts from the cluster, 2026-12-22, about 17:20 GMT, the cluster's clock (scheduler state only).**
   - `scontrol show res Dec2026-shutdown` finds no such reservation. None of the reservations listed covers the `ampere` partition.
   - `sbatch --test-only` on `ampere` with one A100 for one hour gives an immediate start under `intr`, and an estimated start of 2026-12-25 09:20 (cluster time) under the ordinary QoS.
   - The group's GPU account has about 2,194 hours available (`mybalance`).
