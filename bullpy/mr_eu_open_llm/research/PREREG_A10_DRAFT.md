@@ -218,6 +218,9 @@ The same auditor read the fixes above. It confirmed most of them and found three
 One line per record, `<sha256>  <path>` (either order is read), added once the record is committed. Empty until the first record exists. A record made after the freeze, on either device, is added after a dated note, a line starting with #, before the first panel cell scored on that device.
 
 ```text
+# 2026-12-22, before the freeze: GPU records (one A100, intr), DECISIONS row 116
+d974b163a0ec0af6ded2bcf327ac72f9a017030b30652455030aaa0ff327051e  research/reproduction/a10_equivalence/equivalence_qwen3vl_cuda.json
+8c72796b4748e645e7407117765463a00b917e05076fef31fe286d2bbf8a1748  research/reproduction/a10_equivalence/equivalence_gemma4_cuda.json
 ```
 
 ## Code hashes
