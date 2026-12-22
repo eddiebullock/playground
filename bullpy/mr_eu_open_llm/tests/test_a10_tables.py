@@ -78,11 +78,30 @@ def summaries():
     }
 
 
-def test_no_summary_gives_an_empty_appendix_and_the_committed_file():
+def test_no_summary_gives_an_empty_appendix_and_the_committed_file(tmp_path):
     text = mat.render({})
     assert text.endswith("\\newcommand{\\AtenAppendix}{%\n}\n") and "\\section" not in text
-    assert mat.load() == {}  # no A10 output exists before the freeze
-    assert (ROOT / "research/paper/icml2027/latex/tables_a10.tex").read_text(encoding="utf-8") == text
+    assert "\\newcommand{\\Aten" not in text.replace("\\newcommand{\\AtenAppendix}", "")  # no main-text number yet
+    assert mat.load(tmp_path) == {}
+    # the committed file is what the committed summaries give (none before the freeze; A10.7's first, 2026-12-22)
+    assert (ROOT / "research/paper/icml2027/latex/tables_a10.tex").read_text(encoding="utf-8") == mat.render(mat.load())
+
+
+def test_the_main_text_numbers_come_from_the_summaries():
+    s = summaries()
+    est = lambda cfa: {"soft": {"residual": {"cfa": cfa}}, "hard": {"residual": {"cfa": cfa}}, "share_lost": 0.0}  # noqa: E731
+    s["classifier"]["datasets"] = {"basic_WC": est(0.146), "basic_EA": est(0.244), "liu_WC": est(0.357)}
+    locked = {"gemma4": {"basic_WC": 0.386, "basic_EA": 0.516, "liu_WC": 0.483}}
+    text = "\n".join(mat.macros(s, locked))
+    assert "\\newcommand{\\AtenClassifierCEA}{0.15 (basic WC), 0.24 (basic EA) and 0.36 (the second sample)}" in text
+    assert "\\newcommand{\\AtenClassifierBelowGemma}{all three}" in text
+    assert "\\newcommand{\\AtenClassifierBelowBound}{two of three}" in text
+    locked["gemma4"]["liu_WC"] = 0.30
+    assert "\\newcommand{\\AtenClassifierBelowGemma}{two of three}" in "\n".join(mat.macros(s, locked))
+    assert mat.macros({}) == []
+    # the locked values are read from the locked summaries
+    real = mat.locked_residual("gemma4")
+    assert set(real) == {"basic_WC", "basic_EA", "liu_WC"} and abs(real["basic_EA"] - 0.5163) < 1e-4
 
 
 def test_a_summary_must_carry_the_design_and_a10_must_be_frozen(tmp_path, monkeypatch):

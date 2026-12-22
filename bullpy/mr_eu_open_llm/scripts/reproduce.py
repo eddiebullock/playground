@@ -820,6 +820,9 @@ PINS: Dict[str, str] = {
         "fb9fa157a17291269ca35607ef5d9bfaf94393ce73995ca8950dbcb109fe2e12",
     "research/reproduction/a10_renders.json":
         "0e17968fd3def14cf33bb60fe3161612afec69267ec88ac02b4de42ea8df96b2",
+    # A10's summaries, each made once on the Mac by scripts/a10_analyse.py when its part's cells were complete
+    "results/a10/summary/classifier.json":
+        "bbda13200af423fba0718aa679b65314ceaf7ff72be74c46f9000fa28d422107",
 }
 
 R = "research/reproduction/"
@@ -962,6 +965,11 @@ A10_FREEZE_RECORDS = [
     "research/reproduction/a10_renders.json",
 ]
 
+# A10's summaries (results/a10/summary/), each made once by scripts/a10_analyse.py from cells kept off git
+A10_SUMMARIES = [
+    "results/a10/summary/classifier.json",  # A10.7, 2026-12-22
+]
+
 # Later cluster checks made from videos, AU frames, model forwards or the cluster's file tree.
 CLUSTER_CHECKS = [R + f for f in (
     "a6_human_cue_check.json", "a7_stage0_gemma4.json", "a7_stage0_qwen3vl.json", "phase2_hash_check.json",
@@ -1031,6 +1039,10 @@ HASH_STEPS: List[Step] = [
          _hash_outs(A10_FREEZE_RECORDS, "A10 freeze records (2026-12-22, tag a10-freeze), made on the cluster from the panel "
                                         "weights, the prototype renders and A3's clips; verified by hash, cannot be rerun "
                                         "from public inputs")),
+    Step("hash_a10_summaries", None, minutes=0.0, outputs=
+         _hash_outs(A10_SUMMARIES, "A10 summaries, each made once by scripts/a10_analyse.py (single-threaded BLAS) "
+                                   "from the part's cells, pulled from the cluster and kept off git; verified by "
+                                   "hash, rebuild with that script where the cells are present")),
     Step("hash_cluster_checks", None, minutes=0.0, outputs=
          _hash_outs(CLUSTER_CHECKS, "cluster checks on videos, AU frames, model forwards or the cluster tree; "
                                     "verified by hash, cannot be rerun from public inputs")),

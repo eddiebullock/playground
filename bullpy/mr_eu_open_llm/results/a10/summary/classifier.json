@@ -1,0 +1,181 @@
+{
+ "amendment": "A10",
+ "part": "classifier",
+ "design_sha256": "2e0f2c7c207b1a0b4b4c24a9ffa0fafcad995c54bff8680c8df6cd1dc7c0ffde",
+ "code_sha256": {
+  "scripts/a10_design.py": "73f5bebe7c0a96d9fcb47d2772d5258beebddd30c25867bf37b90c12f47ff41f",
+  "scripts/a10_fetch.py": "4c783ff88be09aacdad556692ee4392010c33e8303813ab22a698a9f13972e8a",
+  "scripts/a10_run.py": "4bb915d7f792a250985b4f7aa313b81a72b3ac3ff7624cb470c81bef0e9c230e",
+  "scripts/a10_analyse.py": "de50a7f1edba9d3bfec65ebe20e966249f617fe6d0cde83bd37ff30ca0f4bbad",
+  "slurm_jobs/a10_cpu.sh": "e31b95ee9ecd637ee09ca4b2d38e7def62af5ece72e7afb5f61d2fa88de0a244",
+  "slurm_jobs/a10_gpu.sh": "9a8e660f34e7665de6afd0a82fce806b53e9e82d8d80e64e352ca12046c74fc4",
+  "slurm_jobs/a10_download.sh": "61c88b65a1e8d762e45514083fbefdc7cbd5d20171901c03715c23fc22e393ad"
+ },
+ "input_sha256": {
+  "research/reproduction/human_au_effects.json": "58c0f082cbf6aa4827054188ac2fc47da58a254c38da2c7ac202e8f52399310c",
+  "research/reproduction/a9_human_target.json": "3f93ccbe2506ad9e01d79c8f594da6eb0bcd33790d410fda2d3945aeaa526ab0"
+ },
+ "class": "A10's own decisions, never pooled with A1 to A9; descriptive where the draft says so",
+ "classifier": "LibreFace 0.2.0 facial expression recognition (AffectNet, eight classes)",
+ "readouts": {
+  "soft": "softmax over the eight classes of the head's scores before its final sigmoid, summed into the seven options",
+  "hard": "the hard choice: all mass on the option of the top class"
+ },
+ "statistic": "residual",
+ "datasets": {
+  "basic_WC": {
+   "n_main": 4659,
+   "share_lost": 0.0,
+   "lost_ok": true,
+   "soft": {
+    "p_signal": 0.001,
+    "raw": {
+     "cfa": 0.2983122809001689,
+     "p_cue": 0.0001,
+     "null_q95": 0.13736153275883967,
+     "ci": [
+      0.2839125215930651,
+      0.30723226086248945
+     ],
+     "r_s": 0.9932588147300735
+    },
+    "residual": {
+     "cfa": 0.14578399948757323,
+     "p_cue": 0.0044,
+     "null_q95": 0.08929537604444913,
+     "ci": [
+      0.1241207361756194,
+      0.16259708005607595
+     ],
+     "r_s": 0.9937021830678376
+    }
+   },
+   "hard": {
+    "p_signal": 0.001,
+    "raw": {
+     "cfa": 0.29911476037693613,
+     "p_cue": 0.0001,
+     "null_q95": 0.1368875696022969,
+     "ci": [
+      0.28347082100185345,
+      0.30865939017174276
+     ],
+     "r_s": 0.9922297234222585
+    },
+    "residual": {
+     "cfa": 0.1435622164769311,
+     "p_cue": 0.0046,
+     "null_q95": 0.08918231852991927,
+     "ci": [
+      0.12030716263425767,
+      0.16046192256002878
+     ],
+     "r_s": 0.9926520721721049
+    }
+   }
+  },
+  "basic_EA": {
+   "n_main": 2323,
+   "share_lost": 0.0,
+   "lost_ok": true,
+   "soft": {
+    "p_signal": 0.001,
+    "raw": {
+     "cfa": 0.2274556502134377,
+     "p_cue": 0.0011,
+     "null_q95": 0.13270387575022619,
+     "ci": [
+      0.20738281647975376,
+      0.2398771836266635
+     ],
+     "r_s": 0.9845292252865068
+    },
+    "residual": {
+     "cfa": 0.24408648542755143,
+     "p_cue": 0.0057,
+     "null_q95": 0.15435875478901404,
+     "ci": [
+      0.22198750323859992,
+      0.2621929645898333
+     ],
+     "r_s": 0.9876266970321513
+    }
+   },
+   "hard": {
+    "p_signal": 0.001,
+    "raw": {
+     "cfa": 0.2264516606025596,
+     "p_cue": 0.0012,
+     "null_q95": 0.13229210036410852,
+     "ci": [
+      0.2046189969362171,
+      0.24017306306500458
+     ],
+     "r_s": 0.9817990347849291
+    },
+    "residual": {
+     "cfa": 0.24313241662784887,
+     "p_cue": 0.0058,
+     "null_q95": 0.15507355635256803,
+     "ci": [
+      0.21876323027238728,
+      0.2627752541156311
+     ],
+     "r_s": 0.984875159922971
+    }
+   }
+  },
+  "liu_WC": {
+   "design": "B",
+   "share_lost": 0.0,
+   "lost_ok": true,
+   "soft": {
+    "p_signal": 0.001,
+    "raw": {
+     "cfa": 0.26702749880317245,
+     "p_cue": 0.002,
+     "null_q95": 0.1603324653851594,
+     "ci": [
+      0.2546696758841005,
+      0.2795660948440152
+     ],
+     "r_s": 0.9868320326228514
+    },
+    "residual": {
+     "cfa": 0.35715555053766285,
+     "p_cue": 0.0004,
+     "null_q95": 0.1858996405335988,
+     "ci": [
+      0.3351615827675828,
+      0.37712977447222634
+     ],
+     "r_s": 0.9903448760449709
+    }
+   },
+   "hard": {
+    "p_signal": 0.001,
+    "raw": {
+     "cfa": 0.2677227791856527,
+     "p_cue": 0.002,
+     "null_q95": 0.16002584584607077,
+     "ci": [
+      0.25507546527573133,
+      0.2802509464078184
+     ],
+     "r_s": 0.9861658323975024
+    },
+    "residual": {
+     "cfa": 0.3586419502821879,
+     "p_cue": 0.0004,
+     "null_q95": 0.1861178545537716,
+     "ci": [
+      0.3353979465930527,
+      0.37934753353497125
+     ],
+     "r_s": 0.9894217143816777
+    }
+   }
+  }
+ },
+ "note": "descriptive: a reference point on the residual CEA scale, with no gates and no decision"
+}

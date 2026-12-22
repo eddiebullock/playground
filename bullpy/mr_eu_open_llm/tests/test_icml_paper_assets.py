@@ -172,7 +172,7 @@ def test_literature_table_matches_the_registry_counts_and_the_bibliography():
 def test_every_citation_and_reference_resolves():
     bib = (PAPER / "latex" / "references.bib").read_text()
     keys = set(re.findall(r"@\w+\{([^,\s]+),", bib))
-    sources = [(PAPER / "latex" / f).read_text() for f in ("main.tex", "appendix.tex", "tables_generated.tex")]
+    sources = [(PAPER / "latex" / f).read_text() for f in ("main.tex", "appendix.tex", "tables_generated.tex", "tables_a10.tex")]
     cited = {k.strip() for s in sources for m in re.finditer(r"\\cite[pt]?\*?\{([^}]+)\}", s) for k in m.group(1).split(",")}
     assert cited and not cited - keys
     labels = {l for s in sources for l in re.findall(r"\\label\{([^}]+)\}", s)}
