@@ -115,6 +115,25 @@ def test_the_main_text_numbers_come_from_the_summaries():
     assert set(real) == {"basic_WC", "basic_EA", "liu_WC"} and abs(real["basic_EA"] - 0.5163) < 1e-4
 
 
+def test_the_other_parts_main_text_numbers_were_fixed_before_their_results():
+    s = summaries()
+    text = "\n".join(mat.macros({k: s[k] for k in ("stage_a", "stage_b_a4", "molmo2_a4", "molmo2_a9", "wording")}))
+    # Stage A: passes out of the five panel models; delta over the models with results
+    assert "{\\AtenStageAPass}{one of five}" in text and "{\\AtenStageAPassed}{Qwen3-VL-2B}" in text
+    assert "{\\AtenStageADelta}{0.29 to 0.29}" in text
+    # Stage B: each outcome counted over every model and dataset entry
+    outcomes = [e["outcome"] for e in s["stage_b_a4"]["datasets"]["basic_WC"].values()]
+    assert "{\\AtenStageBCells}{3}" in text
+    for name, outcome in (("Aligned", "Aligned"), ("NotAligned", "Not aligned"), ("Inconclusive", "Inconclusive")):
+        assert f"{{\\AtenStageB{name}}}{{{mat.word(outcomes.count(outcome))}}}" in text
+    assert "{\\AtenStageBAlignedModels}{Qwen3-VL-2B}" in text and outcomes.count("Aligned") == 1
+    # Molmo2: only from a rerun that reproduced the locked entries (A9's failed here, so only A4's is read)
+    reading = s["molmo2_a4"]["molmo2"]["basic_WC"]["rule_reading_descriptive"]
+    assert f"{{\\AtenMolmoReadings}}{{{mat.READING[reading['outcome']]} on basic WC}}" in text
+    assert "{\\AtenWordingDelta}{0.20 to 0.20}" in text
+    assert mat.word(25) == "25" and mat.of(2, 3) == "two of three" and mat.of(5, 5) == "all five"
+
+
 def test_a_summary_must_carry_the_design_and_a10_must_be_frozen(tmp_path, monkeypatch):
     (tmp_path / "stage_a.json").write_text(json.dumps({"design_sha256": "0" * 64}), encoding="utf-8")
     with pytest.raises(SystemExit, match="was not made on A10's design"):

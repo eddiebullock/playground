@@ -340,7 +340,8 @@ def appendix(s: Mapping[str, Any]) -> str:
 # The main text's A10 numbers (PLAN.md Section 9.2), defined only once their summary exists, so the main
 # text can name one only after its result is in. Locked values they are set against come from the locked summaries.
 LOCKED_SUMMARY = {"a4": ROOT / "results" / "a4" / "summary.json", "a9": ROOT / "results" / "a9" / "summary.json"}
-IN_TEXT = {"basic_WC": "basic WC", "basic_EA": "basic EA", "liu_WC": "the second sample"}
+IN_TEXT = {"basic_WC": "basic WC", "basic_EA": "basic EA", "liu_WC": "the second sample",
+           "conversational_WC": "conversational WC", "conversational_EA": "conversational EA"}
 SOME = {0: "none", 1: "one", **COUNT}
 
 
@@ -353,8 +354,12 @@ def locked_residual(model: str) -> Dict[str, float]:
     return out
 
 
+def word(n: int) -> str:
+    return SOME.get(n, str(n))
+
+
 def of(n: int, total: int) -> str:
-    return f"all {SOME[total]}" if n == total and total > 2 else f"{SOME[n]} of {SOME[total]}"
+    return f"all {word(total)}" if n == total and total > 2 else f"{word(n)} of {word(total)}"
 
 
 def listing(items: List[str]) -> str:
@@ -384,6 +389,35 @@ def macros(s: Mapping[str, Any], locked: Optional[Mapping[str, Mapping[str, floa
         c = s["prototypes"].get("classifier")
         if c is not None and "accuracy" in c:
             out.append(rf"\newcommand{{\AtenProtoClassifier}}{{{c['n_correct']} of {c['n']}}}")
+    if "stage_a" in s:
+        models = s["stage_a"]["models"]
+        deltas = [models[m]["delta_real_minus_mismatch"] for m in a10.PANEL_MODELS if m in models]
+        passed = [NAME[m].replace(" ", "~") for m in a10.PANEL_MODELS if m in models and models[m]["stage_a_pass"]]
+        out += [rf"\newcommand{{\AtenStageAPass}}{{{of(len(passed), len(a10.PANEL_MODELS))}}}",
+                rf"\newcommand{{\AtenStageAPassed}}{{{listing(passed) if passed else 'none'}}}",
+                rf"\newcommand{{\AtenStageADelta}}{{{min(deltas):.2f} to {max(deltas):.2f}}}" if deltas else
+                r"\newcommand{\AtenStageADelta}{--}"]
+    if "stage_b_a4" in s or "stage_b_a9" in s:
+        entries = [(ds, m, e) for part in ("stage_b_a4", "stage_b_a9") if part in s
+                   for ds, by_model in s[part]["datasets"].items() for m, e in by_model.items()]
+        for outcome, name in (("Aligned", "Aligned"), ("Not aligned", "NotAligned"), ("Inconclusive", "Inconclusive")):
+            out.append(rf"\newcommand{{\AtenStageB{name}}}{{{word(sum(e['outcome'] == outcome for _, _, e in entries))}}}")
+        aligned = [m for m in a10.PANEL_MODELS if any(e["outcome"] == "Aligned" and mm == m for _, mm, e in entries)]
+        out += [rf"\newcommand{{\AtenStageBCells}}{{{len(entries)}}}",
+                rf"\newcommand{{\AtenStageBAlignedModels}}{{{listing([NAME[m] for m in aligned]) if aligned else 'none'}}}"]
+    molmo = [(ds, e["rule_reading_descriptive"]) for part in ("molmo2_a4", "molmo2_a9") if part in s
+             and s[part]["consistency"]["pass"] for ds, e in s[part].get("molmo2", {}).items()]
+    if molmo:
+        values = [r["value"] for _, r in molmo]
+        groups = {}
+        for ds, r in sorted(molmo, key=lambda x: DATASETS.index(x[0])):
+            groups.setdefault(READING[r["outcome"]], []).append(IN_TEXT.get(ds, mt.DATASET[ds]))
+        out += [rf"\newcommand{{\AtenMolmoCEA}}{{{min(values):.2f} to {max(values):.2f}}}",
+                rf"\newcommand{{\AtenMolmoReadings}}{{{listing([f'{k} on {listing(v)}' for k, v in groups.items()])}}}"]
+    if "wording" in s:
+        deltas = [e["delta"] for w in s["wording"]["wordings"].values() for e in w.values() if not missing(e["delta"])]
+        out.append(rf"\newcommand{{\AtenWordingDelta}}{{{min(deltas):.2f} to {max(deltas):.2f}}}" if deltas else
+                   r"\newcommand{\AtenWordingDelta}{--}")
     return out
 
 
