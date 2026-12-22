@@ -1271,3 +1271,18 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
 - **What follows.** Phase 1 of `research/A10_RUNBOOK.md` as soon as the author's login connection is open (the login service answered on 22 December, before the announced return at 00:00 UTC on 23 December). In Phase 3, `intr` jobs are each at most one hour, so a long job runs on the ordinary queue unless it is split into resumable one-hour pieces, as the frozen runners' sharding allows. No frozen file, threshold or rule changes.
 - **Unchanged.** A1 to A10's design, every locked result; the deadline rule of 19 January.
 - **Disclosure.** Decisions table row 115; NEEDS_INPUT item 25, resolved.
+
+## 2026-12-22: The GPU reservation had ended, so A10's GPU parts start once A10 is frozen, and the two GPU equivalence checks run before the freeze (before any A10 output)
+
+- **Facts from the cluster, 2026-12-22, about 17:20 AEDT (scheduler state only).**
+  - `scontrol show res Dec2026-shutdown` finds no such reservation. None of the reservations listed covers the `ampere` partition.
+  - `sbatch --test-only` on `ampere` with one A100 for one hour gives an immediate start under `intr`, and an estimated start of 2026-12-25 09:20 (cluster time) under the ordinary QoS.
+  - The group's GPU account has about 2,194 hours available (`mybalance`).
+  - The date of 10 January in rows 110 and 115, in NEEDS_INPUT items 21 and 25, in the A10 draft and in its runbook came from that reservation (row 103's facts), not from a choice by the author.
+- **Phase 1 so far.** The 59 files were synced and checked (`logs/a10_sync_2026-12-22.sha256` on the cluster; the one file that differed was archived first in `logs/a10_pre_sync_2026-12-22.tar`). The six download jobs completed (five panel models at their pinned revisions, weights and configuration files only, no Python file; and LibreFace's expression checkpoint). Their records are committed in `research/reproduction/a10_downloads/`, each with design hash f7bd7bca. Weights are in the group's RDS project folder `a10_models`, because hpc-work had about 30 GB free.
+- **What changes.**
+  - A10's GPU parts start once A10 is frozen, in the order of option (a) and on `intr` as row 115 allows, rather than on 10 January.
+  - The equivalence check runs on GPU for both locked models before the freeze. `slurm_jobs/a10_gpu.sh` already allowed this. The freeze waits for these two records rather than for the CPU ones. A failure found before the freeze can still be traced to the runner's code and fixed; one found after it could not be fixed without a new amendment. The CPU records still run. One that finishes after the freeze is listed after a dated note before the first CPU-scored panel cell, as the draft already provided for GPU records.
+  - The draft's prose outside the design block, and the runbook's phase headings and step 6, say so. The block's hash is unchanged (f7bd7bca).
+- **Unchanged.** A1 to A9, every locked result, A10's design block, every A10 estimand, threshold, family and decision rule, the order of option (a), and the deadline rule of 19 January.
+- **Disclosure.** Decisions table row 116; `research/PREREG_A10_DRAFT.md` (status line, equivalence section, routes, freeze checklist item 4, "Equivalence records"); `research/A10_RUNBOOK.md`.

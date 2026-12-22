@@ -1,6 +1,6 @@
 # DRAFT amendment A10: Molmo2 through the randomised-cue tests, and a model panel
 
-**Status: DRAFT, 2026-12-13. Not frozen.** The author chose option (a) of NEEDS_INPUT 21 on 2026-12-13 (DECISIONS row 110). A10 freezes at the tag `a10-freeze`, after the cluster steps of the freeze checklist (downloads, hashes, renders and the CPU equivalence records). An independent audit of the A10 code on 2026-12-13 found three bugs and five risks; all were fixed before any A10 output (DECISIONS row 111, and the section "Settled after the code audit" below). The auditor's second read of the fixes found three more risks and five smaller points, all dealt with before any A10 output (DECISIONS row 112, and the section "Settled after the second audit"). No A10 model output exists. The A10 code is `scripts/a10_design.py` (the block below), `scripts/a10_run.py`, `scripts/a10_analyse.py`, the job scripts `slurm_jobs/a10_*.sh` and `tests/test_a10.py`, with the generic runner `cuealign/hf_runner.py`. Nothing here changes A1 to A9, their frozen code, or any locked result.
+**Status: DRAFT, 2026-12-13. Not frozen.** The author chose option (a) of NEEDS_INPUT 21 on 2026-12-13 (DECISIONS row 110). A10 freezes at the tag `a10-freeze`, after the cluster steps of the freeze checklist (downloads, hashes, renders, pixel checks and the GPU equivalence records; DECISIONS row 116). An independent audit of the A10 code on 2026-12-13 found three bugs and five risks; all were fixed before any A10 output (DECISIONS row 111, and the section "Settled after the code audit" below). The auditor's second read of the fixes found three more risks and five smaller points, all dealt with before any A10 output (DECISIONS row 112, and the section "Settled after the second audit"). No A10 model output exists. The A10 code is `scripts/a10_design.py` (the block below), `scripts/a10_run.py`, `scripts/a10_analyse.py`, the job scripts `slurm_jobs/a10_*.sh` and `tests/test_a10.py`, with the generic runner `cuealign/hf_runner.py`. Nothing here changes A1 to A9, their frozen code, or any locked result.
 
 **Written:** 2026-12-13, on the `icml2027` branch.
 **Known at writing:** every locked result of A1 to A9, the A8 face-swap results for Qwen3-VL-32B and Gemma 4 31B, and the exploratory analyses E1 to E5 (DECISIONS 2026-12-13, row 107), E6 and E7 (row 108) and E8 to E11 (row 109). A10.6 and A10.7 were added after E8 and E11 showed that the bound of 0.30 sits near a textbook prototype matrix and below most individual observers, and after an internal review of the draft asked for a positive control. The panel below was chosen knowing that both large models passed the face-swap test. No result exists for any panel model.
@@ -105,7 +105,7 @@ Qwen3-VL-32B and Gemma 4 31B through Stage B, with the panel's gates. A8's gated
 - **Cells:** the first 12 items by sorted trial id, five rotations, both conditions: 120 cells per model.
 - **Pass:** the same `correct` value in every cell, and every joint log probability within 0.25 nats of the locked value. 0.25 nats is the study's bf16 tolerance (`CACHE_TOLERANCE`, DECISIONS 2026-11-04).
 - **If it fails for one model,** the panel models of that family are not scored with the runner until the reason is found and recorded.
-- **One record per locked model and device** (CPU, GPU), in `research/reproduction/a10_equivalence/`, listed with its sha256 in the section "Equivalence records" below, outside the design block. The GPU records can only be made after 10 January, after the freeze, so they are added there by a dated note before the first GPU-scored panel cell. A panel model is scored on a device only with passing records for that device (its family's, or both without a family), made with the pinned files, the frozen `scripts/a10_run.py` and the model's pinned transformers and torch (`a10_design.check_scoring`).
+- **One record per locked model and device** (CPU, GPU), in `research/reproduction/a10_equivalence/`, listed with its sha256 in the section "Equivalence records" below, outside the design block. A record may be made before or after the freeze; one made after it is added by a dated note before the first panel cell scored on that device. (When this was written the GPU nodes were reserved until 10 January; the reservation had ended by 22 December, DECISIONS row 116.) A panel model is scored on a device only with passing records for that device (its family's, or both without a family), made with the pinned files, the frozen `scripts/a10_run.py` and the model's pinned transformers and torch (`a10_design.check_scoring`).
 - **A separate job** runs `strip_pixels` once per panel architecture, on a noise image, to settle V2's input (above).
 
 ## Relation to A1 to A9
@@ -128,14 +128,14 @@ Results not analysed by 19 January 2027 go to the rebuttal and to the NeurIPS or
 - **A10.7:** CPU only, a few hours.
 - **Runner equivalence:** under one hour per model.
 
-**Routes:** `intr` slices from 10 January; `gpu2` for short jobs; CPU partitions from 23 December for the 2B and 4B models, but only after an equivalence check against A100 cells. Nothing is submitted without the author's go-ahead and their own cluster login.
+**Routes:** `intr` slices once A10 is frozen (the GPU reservation ended before 10 January, DECISIONS row 116); `gpu2` for short jobs; CPU partitions from 23 December for the 2B and 4B models, but only after an equivalence check against A100 cells. Nothing is submitted without the author's go-ahead and their own cluster login.
 
 ## Freeze checklist
 
 1. The author answers NEEDS_INPUT 21: which parts, which models, and the priority against the social world model runs.
 2. Pin each chosen model: download to RDS, hash the full weights, and record the revision, licence and transformers version. For A10.7, pin the classifier the same way and fix its class mapping. For A10.6, fix the list of prototype AUs the renderer supports.
 3. Write `scripts/a10_design.py` (a design block with its hash, and pins of the frozen files it reuses), `scripts/a10_run.py` (the Stage A and Stage B drivers, built from A3's and A4's frozen inputs with the generic runner), `scripts/a10_analyse.py` (the frozen functions only) and the Slurm scripts, with tests.
-4. Run the equivalence jobs on CPU and commit their records; list them under "Equivalence records". Render the prototypes and commit the render record (the twins check).
+4. Run the equivalence jobs on GPU for both locked models, and on CPU, and commit their records as they finish; list them under "Equivalence records". The freeze waits for the two GPU records, which test the runner on the route most panel cells will use while its code can still be fixed. A CPU record that finishes after the freeze is added by a dated note before the first CPU-scored panel cell (DECISIONS row 116). Render the prototypes and commit the render record (the twins check).
 5. Fix V2's image-free input per panel model from its pixel record. Fill the block's open fields from the download, pixel and render records, and list every A10 file under "Code hashes".
 6. Audit the amendment against A3, A4 and A9 and answer the audit (the code audit was done and answered on 2026-12-13; the filled block is checked again at the freeze). Record that no `cells_molmo2_*` file exists in `results/a4` or `results/a9`. Tag `a10-freeze`.
 7. Run A10.1, then A10.2 Stage A for every panel model, then Stage B in the GPU order. Before the first GPU-scored panel cell, add the GPU equivalence records. Analyse each part once, after its shards are complete. (Updated 2026-12-13, after the code audit; `research/A10_RUNBOOK.md` gives the commands.)
@@ -215,7 +215,7 @@ The same auditor read the fixes above. It confirmed most of them and found three
 
 ## Equivalence records
 
-One line per record, `<sha256>  <path>` (either order is read), added once the record is committed. Empty until the CPU records exist. A GPU record is added after a dated note, a line starting with #, before the first GPU-scored panel cell.
+One line per record, `<sha256>  <path>` (either order is read), added once the record is committed. Empty until the first record exists. A record made after the freeze, on either device, is added after a dated note, a line starting with #, before the first panel cell scored on that device.
 
 ```text
 ```

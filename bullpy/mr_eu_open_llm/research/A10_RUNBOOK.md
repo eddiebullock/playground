@@ -11,7 +11,7 @@ Rules that hold throughout:
 - Deadline rule: on 19 January 2027 each part is analysed with its sets that are not complete named (`--not_complete`, Phase 4). Anything not analysed by then goes to the rebuttal and to the NeurIPS or TMLR version.
 - Records made on the cluster (downloads, equivalence, pixels, renders) are written under `research/reproduction/`. They are pulled to the Mac, committed, and added to `scripts/reproduce.py` as hash records, so that `tests/test_reproduce.py` keeps passing.
 
-## Phase 1: from 23 December, CPU only (GPU nodes are reserved until 10 January)
+## Phase 1: from 22 December, CPU, with the two GPU equivalence checks (the GPU reservation had ended; DECISIONS row 116)
 
 1. **Login.** The author runs `ssh csd3` and completes the two-factor prompt. Every later command reuses that connection.
 2. **Space.** Check free space and file counts on the study's storage before any download. The panel's weights come to about 70 GB in a few dozen files. If `study3`'s storage lacks 100 GB free, the weights go to a new folder `a10_models` in the group's RDS project instead. `A10_MODELS_DIR` names that folder in every job.
@@ -31,7 +31,8 @@ Rules that hold throughout:
    - The record goes to `research/reproduction/a10_equivalence/equivalence_<model>_cpu.json`. Its `input_head` shows the first input ids: one BOS token, not two.
    - Pull and commit it, then add a line `<sha256>  <path>` under "Equivalence records" in the draft. Either order of the two is read; a line starting with # is a note, and any other line is refused.
    - Resources: an 8B model on CPU takes roughly 10 to 20 s a forward pass and a cell needs about 8, so give each job more cores and time than the script's default, for example `--cpus-per-task=32 --time=10:00:00`. Scoring stays in bfloat16, the study's dtype; Ice Lake has no native bfloat16 arithmetic, so this is slower than float32, but it keeps the cells comparable.
-   - Pass: the generic runner is qualified on CPU for that model's family.
+   - On GPU as well, before the freeze: `slurm_jobs/a10_gpu.sh`, `STEP=equivalence`, `MODEL=qwen3vl`, then `MODEL=gemma4`, each with `--qos=intr --time=01:00:00`. `intr` takes one submitted job per user, so the second is submitted when the first has left the queue. The freeze waits for these two records; a CPU record that finishes after the freeze is listed after a dated note.
+   - Pass: the generic runner is qualified on that device for that model's family.
    - Fail: no panel model of that family is scored on CPU with the runner. The record says why. The GPU check in Phase 3 decides the GPU route.
 7. **Pixel check** (`STEP=pixels`, one job per panel model, CPU; Pixtral-12B needs about 30 GB of memory, within the script's 60 GB). One noise image: does `strip_pixels` run on this architecture, and does it move the option scores? The record, `research/reproduction/a10_equivalence/pixels_<model>_cpu.json`, fixes each model's image-free input for V2. It is `strip_pixels` where that runs and moves the scores, otherwise a mid-grey image. If neither moves them, stop: that model cannot pass V2, and the author decides whether it stays in the panel.
 8. **Fill the block.**
@@ -49,9 +50,9 @@ Rules that hold throughout:
 10. **A10.7, the classifier** (`STEP=classifier`, array 0 to 7). LibreFace's expression model on every A4 basic main render, every A9 render and the 56 prototypes. Hours on CPU.
 11. **CPU route for small models** (Qwen3-VL-2B, Qwen3-VL-4B, Gemma 4 E2B), only where step 6 passed for the family: Stage A (`STEP=stage_a`, 12 shards each). `check_scoring` refuses a model whose family has no passing CPU record, and any model without a CPU route. Stage B is not run on CPU. It has about 40 times Stage A's cells (64,552 plus 36,002 a model, against 2,430), more than the CPU route can finish before the deadline.
 
-## Phase 3: from 10 January, GPU (order fixed by option (a), and by NEEDS_INPUT 25 for the queue)
+## Phase 3: GPU, once A10 is frozen (order fixed by option (a), and by NEEDS_INPUT 25 for the queue; the start moved from 10 January by DECISIONS row 116)
 
-12. **Equivalence on GPU** (`slurm_jobs/a10_gpu.sh`, `STEP=equivalence`, both locked models): qualifies the GPU route. This is a check against locked cells, not an A10 output. Pull and commit the records, add them under "Equivalence records" after a dated note (a line starting with #), and sync, all before the first GPU-scored panel cell. Pixtral-12B and InternVL3.5-8B have no family, so both locked models' GPU records must pass for them.
+12. **Equivalence on GPU** (`slurm_jobs/a10_gpu.sh`, `STEP=equivalence`, both locked models): qualifies the GPU route. Run in Phase 1, before the freeze (step 6); repeat here only if a record does not qualify. This is a check against locked cells, not an A10 output. Pull and commit the records, add them under "Equivalence records" after a dated note (a line starting with #), and sync, all before the first GPU-scored panel cell. Pixtral-12B and InternVL3.5-8B have no family, so both locked models' GPU records must pass for them.
 13. **A10.1, Molmo2 through A4 and A9.** The frozen scripts, unchanged: `A4_FROZEN=1 MODEL=molmo2 N_SHARDS=12 sbatch --array=0-11 slurm_jobs/study3_a4.sh`, then the same with `study3_a9.sh`. About 32 A100-hours.
 14. **A10.6 scoring** (`STEP=prototypes`, one job per model: Gemma 4, Qwen3-VL, Molmo2, then each panel model). Minutes each.
 15. **A10.5, wording** (`STEP=wording`, three models by two wordings). About 6 to 12 A100-hours.

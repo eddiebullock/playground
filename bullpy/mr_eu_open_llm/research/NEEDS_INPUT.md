@@ -205,6 +205,8 @@ No action is needed unless you want (b).
 
 ## 25. A10 on the cluster: GPU order, and the `intr` queue (decision, 2026-12-13) — RESOLVED 2026-12-22: 1(a) and 2(a), this project first and `intr` allowed ("This is the priority therefore you can ignore other plans and proceed with this work"; DECISIONS row 115)
 
+**Update 2026-12-22 (DECISIONS row 116).** The GPU reservation had ended by 22 December, so A10's GPU parts start once A10 is frozen, still first and still on `intr`. The paragraph below is kept as written.
+
 **Context.** You approved A10 as option (a) of item 21. Its GPU parts can only run between 10 January, when the GPU reservation ends, and 19 January, the deadline rule's last day. The social world model runs want the same free-tier GPU hours in the same days. Your yes for `intr` on 2026-12-10 covered the social world model programme only.
 
 **The A10 GPU jobs, in option (a)'s order, with rough costs:**
