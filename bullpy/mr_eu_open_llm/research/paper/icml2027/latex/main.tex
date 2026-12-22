@@ -207,7 +207,17 @@ The usual next step compares a model's responses with people's on natural items.
 \label{sec:stage3}
 \textbf{Human target.} We use public reverse-correlation data in which observers categorised animated faces whose AUs were set at random by a generative face grammar: basic emotions (six labels and ``other'') and conversational signals (four labels and ``other''), each judged by a Western Caucasian (WC) and an East Asian (EA) group \citep{snoek2023testing,snoek2022data}. A second sample, 20 further observers of basic emotions, comes from the same laboratory and generator \citep{liu2022facial}. Human effect matrices over 25 AU families are G-computed \citep{robins1986new} from per-subject ridge-logistic fits.
 
-\textbf{Stimuli and model effects.} The original animations are not public, so we render the same AU configurations as static faces at peak amplitude with an open renderer \citep{gilbert2021facshuman}, on several synthetic identities. Models therefore see the same configurations, not the same stimuli. Each render is scored by the exact probability of each option after a fixed prompt, averaged over a complete set of option rotations, and the model enters the same G-computation as one subject, at the human ridge strength.
+\textbf{Stimuli and model effects.} The original animations are not public, so we render the same AU configurations as static faces at peak amplitude with an open renderer \citep{gilbert2021facshuman}, on several synthetic identities (\cref{fig:renders}). Models therefore see the same configurations, not the same stimuli. Each render is scored by the exact probability of each option after a fixed prompt, averaged over a complete set of option rotations, and the model enters the same G-computation as one subject, at the human ridge strength.
+
+% Example renders (NEEDS_INPUT 22, option (a); DECISIONS row 117): PDF only. The PNGs are fetched from the
+% cluster's A4 render tars into the git-ignored renders_local/; without them the build draws empty frames.
+\newcommand{\renderpanel}[1]{\IfFileExists{renders_local/#1.png}{\includegraphics[height=2.35cm,trim=170 60 170 70,clip]{renders_local/#1.png}}{\fbox{\parbox[c][2.25cm][c]{1.75cm}{\centering\scriptsize render\\not\\included}}}}
+\begin{figure}[t]
+\centering
+\renderpanel{60d9a1fb888c31b47659}\hfill\renderpanel{127b58d0f457b6a9b522}\hfill\renderpanel{02a9018a092c8d53c0bb}
+\caption{Three of the static renders scored in Stage 3 (synthetic avatars, not real people). Left: neutral, all AUs at 0. Middle: a basic-emotion configuration on the same identity (right AU6 at 0.8 of peak, right AU7 at 0.6, AU38 at 0.2). Right: another identity, from the East Asian set (left AU10 at 0.66, right AU12 at 0.5). Chosen by a rule fixed before any was viewed (\cref{app:repro}); renders are not distributed.}
+\label{fig:renders}
+\end{figure}
 
 \textbf{Gates and decision rule.} Four validity gates use no human data: a face detector confirms that rendered AUs register (V1), responses depend on the image (V2), a configuration's response carries across identities (V3), and mean probability on any one option, the abstain option included, stays below fixed limits (V4). A signal test checks that rendered AUs move the responses at all. Then, for each model and dataset, the outcome is
 \emph{Aligned} if every gate passes, signal $P<0.05$, and residual CEA is at least $0.30$, with Holm $P<0.05$ against a cue-label permutation null and a stimulus-bootstrap 95\% interval above zero;
@@ -264,6 +274,14 @@ Because the composite under-delivered Gemma~4's and Molmo2's faces, the crop is 
 \subsection{On Natural Clips, Rankings Depend on the Input}
 \label{sec:exp-natural}
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_cea.pdf}
+\caption{Stage 3: residual CEA, the preregistered statistic, with stimulus-bootstrap 95\% CIs (conditional on the human matrix), the 0.30 bound (dashed), the human reference (solid bar: agreement between the two observer groups; for the second sample, its agreement with the first sample's WC group) and each preregistered outcome; ``Not aligned'' means not aligned on these renders. Molmo2 was not eligible.}
+\label{fig:cea}
+\end{figure}
+% REG: built by research/paper/icml2027/make_icml_figures.py from results/a4/summary.json and results/a9/summary.json (fig_sources.json)
+
 \TabNatural
 % REG: E4 (icml_e4_answer_metrics.json); E10 (icml_e10_stage2_residual.json); Natural-clip RQ1 table; Input delivery
 
@@ -287,13 +305,6 @@ A face detector confirmed the rendered movement clearly for four AUs only (1, 5,
 
 \textbf{Option order matters at the cue level too (exploratory).} Recomputed from one option order at a time, Gemma~4's residual CEA stayed between 0.360 and 0.548 over all 18 single orders of the three basic-emotion datasets. Qwen3-VL's moved from 0.163 to 0.355 on basic EA and from 0.080 to 0.331 on the second sample, above 0.30 on two of six orders on each, so one option order could have put above the bound a model that the rotated analysis finds Not aligned. % REG: E5 (icml_e5_rotation_cea.json)
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{fig_cea.pdf}
-\caption{Stage 3: residual CEA, the preregistered statistic, with stimulus-bootstrap 95\% CIs (conditional on the human matrix), the 0.30 bound (dashed), the human reference (solid bar: agreement between the two observer groups; for the second sample, its agreement with the first sample's WC group) and each preregistered outcome; ``Not aligned'' means not aligned on these renders. Molmo2 was not eligible.}
-\label{fig:cea}
-\end{figure}
-% REG: built by research/paper/icml2027/make_icml_figures.py from results/a4/summary.json and results/a9/summary.json (fig_sources.json)
 
 \textbf{Answers on the same renders (exploratory).} Where Gemma~4's cue effects aligned, its answers agreed only weakly with people's on the same configurations: noise-corrected correlations with the mean human response of 0.151, 0.238, 0.165 and 0.316 (E3; \cref{app:gap}). The two statistics differ in kind, so this is a description, not a test. % REG: E3 (icml_e3_answer_ceiling.json)
 
