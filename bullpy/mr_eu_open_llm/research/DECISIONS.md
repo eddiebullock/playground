@@ -1337,3 +1337,14 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   - No Stage A, Stage B or A10.5 output.
   The order does not depend on any result.
 - **Disclosure.** Decisions table row 120.
+
+## 2026-12-22 (about 20:30 UTC): Gemma 4's CPU equivalence record did not pass; no Gemma-family panel model is scored on CPU (row 121)
+
+- **The record.** `research/reproduction/a10_equivalence/equivalence_gemma4_cpu.json`, from job 42719568 (COMPLETED in 2 h 04 min, 32 CPUs). It checked 120 cells, and 119 had the same `correct` value as the locked A3 cells. The median gap was 0.270 nats and the largest 0.747 (item `Worried/HF22`, mismatch cell 3), against the tolerance of 0.25. So it does not pass.
+- **Why.** Every field of the record except the device and the outcome equals the GPU record's: weights, runner, A10's code, pinned files, environment, dtype, the 12 items and the input head (a single BOS). The GPU record, made with the same runner on one A100, reproduced all 120 locked cells exactly (row 116). The difference is therefore the device's arithmetic, not the runner's logic. Ice Lake has no native bfloat16, so its kernels round and accumulate differently from the A100's, and the locked cells were made on A100s.
+- **What follows, by the rule fixed in advance** (draft, "Equivalence"; runbook step 6: "Fail: no panel model of that family is scored on CPU with the runner. The record says why"):
+  - Gemma 4 E2B, the panel's Gemma-family model, is not scored on CPU.
+  - The record is listed under "Equivalence records" after a dated note. `check_scoring` now refuses Gemma 4 E2B on CPU ("it did not pass") and still admits all five panel models on GPU (checked on the Mac).
+  - In practice nothing changes. All of A10's panel scoring (Stage A and Stage B) is on GPU, and the CPU route was a fallback that was never used. Qwen3-VL's CPU record (job 42719567) is still running. It would matter only for scoring Qwen3-VL-2B or -4B on CPU, which is not planned.
+- **What had been seen:** the A10.6 and A10.7 summaries; no Stage A, Stage B or A10.5 output.
+- **Disclosure.** Decisions table row 121; the draft's "Equivalence records".

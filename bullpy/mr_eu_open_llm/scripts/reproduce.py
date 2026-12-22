@@ -820,6 +820,9 @@ PINS: Dict[str, str] = {
         "fb9fa157a17291269ca35607ef5d9bfaf94393ce73995ca8950dbcb109fe2e12",
     "research/reproduction/a10_renders.json":
         "0e17968fd3def14cf33bb60fe3161612afec69267ec88ac02b4de42ea8df96b2",
+    # A10 records made on the cluster after the freeze (2026-12-22, DECISIONS row 121)
+    "research/reproduction/a10_equivalence/equivalence_gemma4_cpu.json":
+        "c486ffe26f967662b3a6c51cd34c77df2c38b321a6eaf8f93e6bd4000a4bc60a",
     # A10's summaries, each made once on the Mac by scripts/a10_analyse.py when its part's cells were complete
     "results/a10/summary/classifier.json":
         "bbda13200af423fba0718aa679b65314ceaf7ff72be74c46f9000fa28d422107",
@@ -967,6 +970,11 @@ A10_FREEZE_RECORDS = [
     "research/reproduction/a10_renders.json",
 ]
 
+# A10 records made on the cluster after the freeze, listed in the draft after a dated note
+A10_LATER_RECORDS = [
+    "research/reproduction/a10_equivalence/equivalence_gemma4_cpu.json",  # did not pass (row 121)
+]
+
 # A10's summaries (results/a10/summary/), each made once by scripts/a10_analyse.py from cells kept off git
 A10_SUMMARIES = [
     "results/a10/summary/classifier.json",  # A10.7, 2026-12-22
@@ -1042,6 +1050,9 @@ HASH_STEPS: List[Step] = [
          _hash_outs(A10_FREEZE_RECORDS, "A10 freeze records (2026-12-22, tag a10-freeze), made on the cluster from the panel "
                                         "weights, the prototype renders and A3's clips; verified by hash, cannot be rerun "
                                         "from public inputs")),
+    Step("hash_a10_later_records", None, minutes=0.0, outputs=
+         _hash_outs(A10_LATER_RECORDS, "A10 records made on the cluster after the freeze (equivalence on CPU), listed in "
+                                       "the draft after a dated note; verified by hash, cannot be rerun from public inputs")),
     Step("hash_a10_summaries", None, minutes=0.0, outputs=
          _hash_outs(A10_SUMMARIES, "A10 summaries, each made once by scripts/a10_analyse.py (single-threaded BLAS) "
                                    "from the part's cells, pulled from the cluster and kept off git; verified by "

@@ -221,6 +221,8 @@ One line per record, `<sha256>  <path>` (either order is read), added once the r
 # 2026-12-22, before the freeze: GPU records (one A100, intr), DECISIONS row 116
 d974b163a0ec0af6ded2bcf327ac72f9a017030b30652455030aaa0ff327051e  research/reproduction/a10_equivalence/equivalence_qwen3vl_cuda.json
 8c72796b4748e645e7407117765463a00b917e05076fef31fe286d2bbf8a1748  research/reproduction/a10_equivalence/equivalence_gemma4_cuda.json
+# 2026-12-22, after the freeze: Gemma 4's CPU record (job 42719568), which did not pass, so no Gemma-family panel model is scored on CPU; DECISIONS row 121
+c486ffe26f967662b3a6c51cd34c77df2c38b321a6eaf8f93e6bd4000a4bc60a  research/reproduction/a10_equivalence/equivalence_gemma4_cpu.json
 ```
 
 ## Code hashes
