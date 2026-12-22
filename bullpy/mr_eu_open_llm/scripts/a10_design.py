@@ -34,7 +34,7 @@ if str(ROOT) not in sys.path:
 
 DRAFT = ROOT / "research" / "PREREG_A10_DRAFT.md"
 # Restated in the draft. Any edit to the block must change both, on purpose.
-DESIGN_SHA256 = "f7bd7bcad7ea0e564e603e094a4b9fec4facb9828ec7b02935f3c023165aed71"
+DESIGN_SHA256 = "2e0f2c7c207b1a0b4b4c24a9ffa0fafcad995c54bff8680c8df6cd1dc7c0ffde"
 
 _BLOCK = re.compile(r"^## Design block$.*?^```json\n(.*?)^```$", re.M | re.S)
 _CODE = re.compile(r"^## Code hashes$.*?^```text\n(.*?)^```$", re.M | re.S)

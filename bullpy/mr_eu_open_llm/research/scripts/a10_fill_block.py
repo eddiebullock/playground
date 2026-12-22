@@ -65,7 +65,11 @@ def collect(design: Mapping[str, Any], design_sha: str, root: Path = ROOT) -> Tu
         if any(name.endswith(".py") for name in down.get("files_sha256", {})):
             raise SystemExit(f"{key}: the download holds Python files.")
         weights = _sha(down.get("weights_sha256"), f"{key} weights_sha256")
-        pix = _read(root, Path(a10.EQUIVALENCE["records_dir"]) / f"pixels_{key}_cpu.json")
+        # the CPU record, as the runbook has it; the GPU record where no CPU record exists (the check,
+        # whether an image-free input runs and moves the scores, does not depend on the device)
+        records = Path(a10.EQUIVALENCE["records_dir"])
+        device = "cpu" if (root / records / f"pixels_{key}_cpu.json").exists() else "cuda"
+        pix = _read(root, records / f"pixels_{key}_{device}.json")
         if pix.get("model") != key or pix.get("design_sha256") != design_sha:
             raise SystemExit(f"{key}: the pixel record is for {pix.get('model')} under design {pix.get('design_sha256')}.")
         if pix.get("weights_sha256") != weights:
@@ -86,10 +90,10 @@ def collect(design: Mapping[str, Any], design_sha: str, root: Path = ROOT) -> Tu
                              "the model cannot pass V2 and the author decides whether it stays in the panel.")
         environments.add((env["transformers"], env["torch"], env["python"]))
         panel[key] = {"weights_sha256": weights, "transformers": env["transformers"], "torch": env["torch"],
-                      "environment": f"conda environment {ENV_NAME} on CSD3, python {env['python']}; "
+                      "environment": f"conda environment {ENV_NAME} on the cluster, python {env['python']}; "
                                      "the CPU and GPU jobs use the same one",
                       "v2_input": choice}
-        notes.append(f"{key}: weights {weights[:12]}, {choice} moves the scores by "
+        notes.append(f"{key}: pixel record on {device}, weights {weights[:12]}, {choice} moves the scores by "
                      f"{pix[choice]['max_change_nats']:.3f} nats, input head {head[:4]}")
     if len(environments) != 1:
         raise SystemExit(f"The panel models ran in more than one environment: {sorted(environments)}.")

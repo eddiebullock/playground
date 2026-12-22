@@ -1,6 +1,6 @@
 # DRAFT amendment A10: Molmo2 through the randomised-cue tests, and a model panel
 
-**Status: DRAFT, 2026-12-13. Not frozen.** The author chose option (a) of NEEDS_INPUT 21 on 2026-12-13 (DECISIONS row 110). A10 freezes at the tag `a10-freeze`, after the cluster steps of the freeze checklist (downloads, hashes, renders, pixel checks and the GPU equivalence records; DECISIONS row 116). An independent audit of the A10 code on 2026-12-13 found three bugs and five risks; all were fixed before any A10 output (DECISIONS row 111, and the section "Settled after the code audit" below). The auditor's second read of the fixes found three more risks and five smaller points, all dealt with before any A10 output (DECISIONS row 112, and the section "Settled after the second audit"). No A10 model output exists. The A10 code is `scripts/a10_design.py` (the block below), `scripts/a10_run.py`, `scripts/a10_analyse.py`, the job scripts `slurm_jobs/a10_*.sh` and `tests/test_a10.py`, with the generic runner `cuealign/hf_runner.py`. Nothing here changes A1 to A9, their frozen code, or any locked result.
+**Status: FROZEN on 2026-12-22 at the tag `a10-freeze`, design hash `2e0f2c7c207b1a0b4b4c24a9ffa0fafcad995c54bff8680c8df6cd1dc7c0ffde` (DECISIONS row 119). Drafted 2026-12-13; the text below is kept as written at the freeze.** The author chose option (a) of NEEDS_INPUT 21 on 2026-12-13 (DECISIONS row 110). A10 freezes at the tag `a10-freeze`, after the cluster steps of the freeze checklist (downloads, hashes, renders, pixel checks and the GPU equivalence records; DECISIONS row 116). An independent audit of the A10 code on 2026-12-13 found three bugs and five risks; all were fixed before any A10 output (DECISIONS row 111, and the section "Settled after the code audit" below). The auditor's second read of the fixes found three more risks and five smaller points, all dealt with before any A10 output (DECISIONS row 112, and the section "Settled after the second audit"). No A10 model output exists. The A10 code is `scripts/a10_design.py` (the block below), `scripts/a10_run.py`, `scripts/a10_analyse.py`, the job scripts `slurm_jobs/a10_*.sh` and `tests/test_a10.py`, with the generic runner `cuealign/hf_runner.py`. Nothing here changes A1 to A9, their frozen code, or any locked result.
 
 **Written:** 2026-12-13, on the `icml2027` branch.
 **Known at writing:** every locked result of A1 to A9, the A8 face-swap results for Qwen3-VL-32B and Gemma 4 31B, and the exploratory analyses E1 to E5 (DECISIONS 2026-12-13, row 107), E6 and E7 (row 108) and E8 to E11 (row 109). A10.6 and A10.7 were added after E8 and E11 showed that the bound of 0.30 sits near a textbook prototype matrix and below most individual observers, and after an internal review of the draft asked for a positive control. The panel below was chosen knowing that both large models passed the face-swap test. No result exists for any panel model.
@@ -228,11 +228,18 @@ d974b163a0ec0af6ded2bcf327ac72f9a017030b30652455030aaa0ff327051e  research/repro
 At the freeze, one line per A10 file (`a10_design.A10_FILES`), `<path> <sha256>`. Empty before the freeze.
 
 ```text
+scripts/a10_design.py 73f5bebe7c0a96d9fcb47d2772d5258beebddd30c25867bf37b90c12f47ff41f
+scripts/a10_fetch.py 4c783ff88be09aacdad556692ee4392010c33e8303813ab22a698a9f13972e8a
+scripts/a10_run.py 4bb915d7f792a250985b4f7aa313b81a72b3ac3ff7624cb470c81bef0e9c230e
+scripts/a10_analyse.py de50a7f1edba9d3bfec65ebe20e966249f617fe6d0cde83bd37ff30ca0f4bbad
+slurm_jobs/a10_cpu.sh e31b95ee9ecd637ee09ca4b2d38e7def62af5ece72e7afb5f61d2fa88de0a244
+slurm_jobs/a10_gpu.sh 9a8e660f34e7665de6afd0a82fce806b53e9e82d8d80e64e352ca12046c74fc4
+slurm_jobs/a10_download.sh 61c88b65a1e8d762e45514083fbefdc7cbd5d20171901c03715c23fc22e393ad
 ```
 
 ## Design block
 
-Current `design_sha256` of the block below: `f7bd7bcad7ea0e564e603e094a4b9fec4facb9828ec7b02935f3c023165aed71`.
+Current `design_sha256` of the block below: `2e0f2c7c207b1a0b4b4c24a9ffa0fafcad995c54bff8680c8df6cd1dc7c0ffde`.
 
 The fields set to null are filled at the freeze from the cluster records (weight hashes, environments, the image-free input for V2, the classifier's weight hash and the equivalence record). Filling them changes the block's hash, which `scripts/a10_design.py` and this sentence then restate.
 
@@ -348,11 +355,11 @@ The fields set to null are filled at the freeze from the cluster records (weight
    "licence": "Apache-2.0",
    "role": "size series with the locked 8B and the A8 32B",
    "cpu_route": true,
-   "weights_sha256": null,
-   "transformers": null,
-   "torch": null,
-   "environment": null,
-   "v2_input": null
+   "weights_sha256": "9ab1478ba4659a470e3758fff33ba7418d3d99c12890d976b956bf5a9eaf5deb",
+   "transformers": "5.10.1",
+   "torch": "2.10.0+cu128",
+   "environment": "conda environment mr_eu_open_llm on the cluster, python 3.10.4; the CPU and GPU jobs use the same one",
+   "v2_input": "strip_pixels"
   },
   "qwen3vl_4b": {
    "family": "qwen3vl",
@@ -361,11 +368,11 @@ The fields set to null are filled at the freeze from the cluster records (weight
    "licence": "Apache-2.0",
    "role": "size series",
    "cpu_route": true,
-   "weights_sha256": null,
-   "transformers": null,
-   "torch": null,
-   "environment": null,
-   "v2_input": null
+   "weights_sha256": "6efa4249417c81fb61d50abe3d27e7bec93db5766656ca0c1f83da22551512d6",
+   "transformers": "5.10.1",
+   "torch": "2.10.0+cu128",
+   "environment": "conda environment mr_eu_open_llm on the cluster, python 3.10.4; the CPU and GPU jobs use the same one",
+   "v2_input": "strip_pixels"
   },
   "gemma4_e2b": {
    "family": "gemma4",
@@ -374,11 +381,11 @@ The fields set to null are filled at the freeze from the cluster records (weight
    "licence": "Apache-2.0",
    "role": "size series with the locked E4B and the A8 31B",
    "cpu_route": true,
-   "weights_sha256": null,
-   "transformers": null,
-   "torch": null,
-   "environment": null,
-   "v2_input": null
+   "weights_sha256": "966ac4ec6d565478c874560d70b049f89ed7f04aa6f3d34a2ed071775b22e0c6",
+   "transformers": "5.10.1",
+   "torch": "2.10.0+cu128",
+   "environment": "conda environment mr_eu_open_llm on the cluster, python 3.10.4; the CPU and GPU jobs use the same one",
+   "v2_input": "strip_pixels"
   },
   "pixtral_12b": {
    "family": null,
@@ -387,11 +394,11 @@ The fields set to null are filled at the freeze from the cluster records (weight
    "licence": "Apache-2.0",
    "role": "a family with its own language model and vision encoder",
    "cpu_route": false,
-   "weights_sha256": null,
-   "transformers": null,
-   "torch": null,
-   "environment": null,
-   "v2_input": null
+   "weights_sha256": "34b9aa4a838a000448045e9958b920a94ee344d9f09f62c2d541008fef6c29ed",
+   "transformers": "5.10.1",
+   "torch": "2.10.0+cu128",
+   "environment": "conda environment mr_eu_open_llm on the cluster, python 3.10.4; the CPU and GPU jobs use the same one",
+   "v2_input": "strip_pixels"
   },
   "internvl35_8b": {
    "family": null,
@@ -400,11 +407,11 @@ The fields set to null are filled at the freeze from the cluster records (weight
    "licence": "Apache-2.0",
    "role": "another vision encoder on a related (Qwen3-8B) language model",
    "cpu_route": false,
-   "weights_sha256": null,
-   "transformers": null,
-   "torch": null,
-   "environment": null,
-   "v2_input": null
+   "weights_sha256": "f42d2f7f8217a03c52b0c17023fca8c190aca4f4bc67aada35f85408340509cf",
+   "transformers": "5.10.1",
+   "torch": "2.10.0+cu128",
+   "environment": "conda environment mr_eu_open_llm on the cluster, python 3.10.4; the CPU and GPU jobs use the same one",
+   "v2_input": "strip_pixels"
   }
  },
  "gpu_order": [
@@ -618,7 +625,7 @@ The fields set to null are filled at the freeze from the cluster records (weight
   ],
   "family": "the eight vision-language models (three locked, five panel); a model without complete prototype cells enters Holm at p = 1; the classifier is an anchor, reported apart and unadjusted",
   "render": "A4's renderer and settings on one thread, as A4's render jobs, into one tar",
-  "renders_sha256": null,
+  "renders_sha256": "92bbbfde0813cbd691560556edfb3ec53591459781ad9b268d547d408bae4dbb",
   "a4_twins": "the renders whose stim_id is also in A4's manifest (the six A4 identities' neutral faces) must equal A4's renders pixel for pixel, or the renders are not used"
  },
  "classifier": {
@@ -627,7 +634,7 @@ The fields set to null are filled at the freeze from the cluster records (weight
   "wheel_sha256": "96db24e02b574a20492ae4ec74f365bd200f0aee4f7f94ccf9585b482b997a90",
   "weights": "Facial_Expression_Recognition/weights/repvgg.pt",
   "weights_drive_id": "1yPBUjPhkwcIkRLt47-JJRLRD7rCwPIVU",
-  "weights_sha256": null,
+  "weights_sha256": "bcf48160b13b881ea9a7a67080b2d0177b1ce0a1ea4845ca74c24eeb728e6b2d",
   "classes": [
    "Neutral",
    "Happiness",

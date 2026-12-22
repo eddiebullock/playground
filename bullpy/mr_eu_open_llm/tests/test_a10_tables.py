@@ -90,6 +90,7 @@ def test_a_summary_must_carry_the_design_and_a10_must_be_frozen(tmp_path, monkey
     with pytest.raises(SystemExit, match="was not made on A10's design"):
         mat.load(tmp_path)
     (tmp_path / "stage_a.json").write_text(json.dumps({"design_sha256": a10.design_hash(), "models": {}}), encoding="utf-8")
+    monkeypatch.setattr(a10, "code_pins", lambda *a, **k: {})  # as before the freeze: no A10 code pinned
     with pytest.raises(SystemExit, match="not frozen"):
         mat.load(tmp_path)
     monkeypatch.setattr(a10, "code_pins", lambda *a, **k: {"scripts/a10_run.py": "x"})

@@ -1305,3 +1305,23 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
 - **Decision.** The runner is not changed. A change would have moved the block's pin and voided the GPU equivalence records, for no difference in any input. The record is committed with the freeze records and listed in the freeze entry.
 - **Unchanged.** A10's design block, every estimand, threshold and rule.
 - **Disclosure.** Decisions table row 118; the record named above.
+
+## 2026-12-22: A10 frozen (tag `a10-freeze`, design hash 2e0f2c7c), before any A10 output
+
+- **The block, filled from the cluster records** by `research/scripts/a10_fill_block.py`, which checks each record against the block and against the others before writing. The checks: revisions, design hash, no Python files, pixel records describing the downloaded weights, one environment, the renders' A4 twins equal on one thread.
+  - Panel weights: Qwen3-VL-2B 9ab1478b, Qwen3-VL-4B 6efa4249, Gemma 4 E2B 966ac4ec, Pixtral-12B 34b9aa4a, InternVL3.5-8B f42d2f7f (first eight hex digits; full values in the block).
+  - Environment: transformers 5.10.1, torch 2.10.0+cu128, python 3.10.4, the study's conda environment, for the CPU and GPU jobs alike.
+  - V2's image-free input: `strip_pixels` for all five. It runs on every architecture and moves the option scores by 4.5 to 18.6 nats (grey: 1.6 to 7.1).
+  - Classifier weights: bcf48160. Prototype renders: 92bbbfde, 56 faces; the six shared with A4 are pixel-identical to A4's.
+  - Pixtral-12B's pixel record was made on one A100 (job 42722091). Its CPU job ran past 54 minutes on the 2-hour limit set for it, and was cancelled, so that no second Pixtral pixel record exists. The check, whether an image-free input runs and moves the scores, does not depend on the device. The fill script uses the CPU record where one exists and the GPU record otherwise.
+  - The design hash moved from f7bd7bca to 2e0f2c7c by these fields only; the fill script refuses to change a field already set.
+- **Code pinned** under "Code hashes": the seven files of `a10_design.A10_FILES`. `scripts/a10_run.py` is 4bb915d7, the file both GPU equivalence records were made with.
+- **Equivalence.** Both GPU records pass exactly: 120 of 120 cells, largest gap 0.0 nats (row 116). They are listed before the freeze, and with the filled block `check_scoring` admits all five panel models on GPU. The two CPU equivalence jobs (42719567 and 42719568) are still running. Each record will be listed after a dated note if it passes; until then no panel model is scored on CPU.
+- **Pixtral's tokenizer:** row 118. No token A10 encodes changes.
+- **Checks at the freeze.**
+  - `check_frozen` passes on the Mac and on the cluster with the cluster pins (2026-12-22, about 18:38 UTC).
+  - No file `results/a4/cells_molmo2_*` or `results/a9/cells_molmo2_*` exists on the cluster, and no A10 cell exists. So A10.1 starts after the freeze.
+  - The full test suite passed on the freeze commit. Two tests needed changes, and neither changed what they test. `tests/test_a10_tables.py` now sets the pre-freeze state explicitly where it relied on it. `scripts/reproduce.py` pins the 15 freeze records.
+- **Audit at the freeze.** The code audit and the auditor's second read were done and answered on 2026-12-13 (rows 111 and 112). After those, the code is unchanged apart from `scripts/a10_design.py`'s restated hash. The filled block was checked against its records by the fill script's cross-checks (11 tests), and again by `check_frozen` and `check_scoring` on both machines.
+- **What follows.** Phase 3 of `research/A10_RUNBOOK.md`, in the order of option (a), on `intr` and the ordinary GPU queue (rows 115 and 116): A10.1 (Molmo2 through A4 and A9), A10.6 scoring, A10.5, A10.2 Stage A, then Stage B. A10.7 (the classifier) runs on CPU.
+- **Disclosure.** Decisions table row 119; `research/PREREG_A10_DRAFT.md` (status line, block, "Code hashes"); the tag.

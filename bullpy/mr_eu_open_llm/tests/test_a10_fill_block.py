@@ -154,3 +154,14 @@ def test_write_refuses_when_the_code_does_not_pin_the_old_hash(tree):
     with pytest.raises(SystemExit, match="does not pin the old hash"):
         fb.write_block(fb.filled(DESIGN, values), SHA, draft, design_py)
     assert fb.current(draft)[1] == SHA  # nothing written
+
+
+def test_a_gpu_pixel_record_is_used_where_no_cpu_record_exists(tree):
+    records = tree / a10.EQUIVALENCE["records_dir"]
+    (records / "pixels_pixtral_12b_cpu.json").rename(records / "pixels_pixtral_12b_cuda.json")
+    values, notes = fb.collect(DESIGN, SHA, tree)
+    assert values["panel"]["pixtral_12b"]["v2_input"] == "strip_pixels"
+    assert any(n.startswith("pixtral_12b: pixel record on cuda") for n in notes)
+    (records / "pixels_pixtral_12b_cuda.json").unlink()
+    with pytest.raises(SystemExit, match="missing"):
+        fb.collect(DESIGN, SHA, tree)

@@ -789,6 +789,37 @@ PINS: Dict[str, str] = {
         "633ce66127aa47a458663edc272c54c20ab5482a96b005b019e8a229789d74ec",
     "research/reproduction/icml_e15_full_correction.json":
         "90150e17a66869a9cbca5bffa586052ddb3b8813ed7fe7b24313f1eae77b0348",
+    # A10's freeze records (2026-12-22): made on the cluster from the panel weights, renders and A3's clips
+    "research/reproduction/a10_downloads/qwen3vl_2b.json":
+        "6f14292aff9b8d7915ea321bb8dfc156992f531f5a975b3edc529ae0fede0ead",
+    "research/reproduction/a10_downloads/qwen3vl_4b.json":
+        "302e78ea289ec8d764b0cac2551c4828773de6c75f05f0c302cfa59d5c18f1b4",
+    "research/reproduction/a10_downloads/gemma4_e2b.json":
+        "177c21a9568b5e8c88444cc43ab463a172c98ab728bffb5ea7c05a11b50975d3",
+    "research/reproduction/a10_downloads/pixtral_12b.json":
+        "442cd910a0cdb93cb632540a41f57a13145c62d84edba55294fa4750096aaca5",
+    "research/reproduction/a10_downloads/internvl35_8b.json":
+        "89d7f947bca345528375e7210fbf7783fb1be0222030c0ef7ce65cf5d342f529",
+    "research/reproduction/a10_downloads/classifier.json":
+        "13a801acae1a16cf7168ce143482dbcb9167388e3174830b373b4da19caae902",
+    "research/reproduction/a10_equivalence/equivalence_qwen3vl_cuda.json":
+        "d974b163a0ec0af6ded2bcf327ac72f9a017030b30652455030aaa0ff327051e",
+    "research/reproduction/a10_equivalence/equivalence_gemma4_cuda.json":
+        "8c72796b4748e645e7407117765463a00b917e05076fef31fe286d2bbf8a1748",
+    "research/reproduction/a10_equivalence/pixels_qwen3vl_2b_cpu.json":
+        "d3d355b93aa06c5e50e36bdaa8476ff50c7ef03dff9ca6f5510b3d7e665bf21f",
+    "research/reproduction/a10_equivalence/pixels_qwen3vl_4b_cpu.json":
+        "89e354c31ce4efbce3779aeaa971bc844c61bc71c4c11e17dc99358f4f57705a",
+    "research/reproduction/a10_equivalence/pixels_gemma4_e2b_cpu.json":
+        "c18d1e94a8c97099f83a1ae52f623d8c73959b64574aa580891714d21cf85eee",
+    "research/reproduction/a10_equivalence/pixels_internvl35_8b_cpu.json":
+        "856c422317f706e1281d9fefdc0f49064c9cda642f3871fcd26592508e5fcdc2",
+    "research/reproduction/a10_equivalence/pixels_pixtral_12b_cuda.json":
+        "d4b16ce9528562ae8f7614cf4b6b536567a52204e7c7429659f40e71476d9169",
+    "research/reproduction/a10_equivalence/tokenizer_pixtral_12b.json":
+        "fb9fa157a17291269ca35607ef5d9bfaf94393ce73995ca8950dbcb109fe2e12",
+    "research/reproduction/a10_renders.json":
+        "0e17968fd3def14cf33bb60fe3161612afec69267ec88ac02b4de42ea8df96b2",
 }
 
 R = "research/reproduction/"
@@ -910,6 +941,27 @@ A8_RECORDS = [
     "research/reproduction/a8/qwen3vl_32b/vision_gates_qwen3vl.json",
 ]
 
+# A10, frozen 2026-12-22 (tag a10-freeze): the cluster records the design block was filled from and checked
+# against (downloads, runner equivalence on GPU, pixel checks, Pixtral's tokenizer check, the prototype renders).
+# Made from weights, renders and A3's clips, which stay off git.
+A10_FREEZE_RECORDS = [
+    "research/reproduction/a10_downloads/qwen3vl_2b.json",
+    "research/reproduction/a10_downloads/qwen3vl_4b.json",
+    "research/reproduction/a10_downloads/gemma4_e2b.json",
+    "research/reproduction/a10_downloads/pixtral_12b.json",
+    "research/reproduction/a10_downloads/internvl35_8b.json",
+    "research/reproduction/a10_downloads/classifier.json",
+    "research/reproduction/a10_equivalence/equivalence_qwen3vl_cuda.json",
+    "research/reproduction/a10_equivalence/equivalence_gemma4_cuda.json",
+    "research/reproduction/a10_equivalence/pixels_qwen3vl_2b_cpu.json",
+    "research/reproduction/a10_equivalence/pixels_qwen3vl_4b_cpu.json",
+    "research/reproduction/a10_equivalence/pixels_gemma4_e2b_cpu.json",
+    "research/reproduction/a10_equivalence/pixels_internvl35_8b_cpu.json",
+    "research/reproduction/a10_equivalence/pixels_pixtral_12b_cuda.json",
+    "research/reproduction/a10_equivalence/tokenizer_pixtral_12b.json",
+    "research/reproduction/a10_renders.json",
+]
+
 # Later cluster checks made from videos, AU frames, model forwards or the cluster's file tree.
 CLUSTER_CHECKS = [R + f for f in (
     "a6_human_cue_check.json", "a7_stage0_gemma4.json", "a7_stage0_qwen3vl.json", "phase2_hash_check.json",
@@ -975,6 +1027,10 @@ HASH_STEPS: List[Step] = [
          _hash_outs(ICML_EXPLORATORY, "ICML track exploratory E1 to E15 and compute accounting (2026-12-13, E12 to E15 2026-12-22) by research/scripts/icml_exploratory.py "
                                       "research/scripts/icml_exploratory_e6_e7.py, research/scripts/icml_exploratory_e8_e11.py, research/scripts/icml_exploratory_e12_e15.py and research/scripts/icml_compute.py from locked model outputs kept off "
                                       "git; verified by hash, rebuild with those scripts where those files are present")),
+    Step("hash_a10_freeze_records", None, minutes=0.0, outputs=
+         _hash_outs(A10_FREEZE_RECORDS, "A10 freeze records (2026-12-22, tag a10-freeze), made on the cluster from the panel "
+                                        "weights, the prototype renders and A3's clips; verified by hash, cannot be rerun "
+                                        "from public inputs")),
     Step("hash_cluster_checks", None, minutes=0.0, outputs=
          _hash_outs(CLUSTER_CHECKS, "cluster checks on videos, AU frames, model forwards or the cluster tree; "
                                     "verified by hash, cannot be rerun from public inputs")),

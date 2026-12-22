@@ -1,0 +1,27 @@
+{
+ "model": "gemma4_e2b",
+ "device": "cpu",
+ "design_sha256": "f7bd7bcad7ea0e564e603e094a4b9fec4facb9828ec7b02935f3c023165aed71",
+ "weights_sha256": "966ac4ec6d565478c874560d70b049f89ed7f04aa6f3d34a2ed071775b22e0c6",
+ "input_head": [
+  2,
+  105,
+  2364,
+  107
+ ],
+ "environment": {
+  "architecture": "Gemma4ForConditionalGeneration",
+  "transformers": "5.10.1",
+  "torch": "2.10.0+cu128",
+  "python": "3.10.4"
+ },
+ "strip_pixels": {
+  "runs": true,
+  "max_change_nats": 18.57401442527771
+ },
+ "grey": {
+  "runs": true,
+  "max_change_nats": 2.4665470123291016
+ },
+ "v2_input": "strip_pixels"
+}
