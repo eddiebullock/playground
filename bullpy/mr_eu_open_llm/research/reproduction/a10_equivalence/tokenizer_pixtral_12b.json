@@ -1,0 +1,16 @@
+{
+ "model": "pixtral_12b",
+ "design_sha256": "f7bd7bcad7ea0e564e603e094a4b9fec4facb9828ec7b02935f3c023165aed71",
+ "transformers": "5.10.1",
+ "script_sha256": "8a154dac5503bff24852d8470c2358a5cbff9370f056bd076f0a32b1281f533f",
+ "n_option_sets": 115,
+ "n_prompts": 325,
+ "n_labels": 30,
+ "n_strings": 356,
+ "flag_changes_pattern": true,
+ "processor_tokenizer_equals_autotokenizer": true,
+ "n_strings_differing": 0,
+ "differing": [],
+ "made_utc": "2026-12-22T18:32:57+00:00",
+ "immaterial": true
+}
