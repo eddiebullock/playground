@@ -203,7 +203,7 @@ A free-tier run on the synthetic renders alone is possible, but only for part of
 
 No action is needed unless you want (b).
 
-## 25. A10 on the cluster: GPU order, and the `intr` queue (decision, 2026-12-13)
+## 25. A10 on the cluster: GPU order, and the `intr` queue (decision, 2026-12-13) — RESOLVED 2026-12-22: 1(a) and 2(a), this project first and `intr` allowed ("This is the priority therefore you can ignore other plans and proceed with this work"; DECISIONS row 115)
 
 **Context.** You approved A10 as option (a) of item 21. Its GPU parts can only run between 10 January, when the GPU reservation ends, and 19 January, the deadline rule's last day. The social world model runs want the same free-tier GPU hours in the same days. Your yes for `intr` on 2026-12-10 covered the social world model programme only.
 
