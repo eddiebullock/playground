@@ -823,6 +823,8 @@ PINS: Dict[str, str] = {
     # A10 records made on the cluster after the freeze (2026-12-22, DECISIONS row 121)
     "research/reproduction/a10_equivalence/equivalence_gemma4_cpu.json":
         "c486ffe26f967662b3a6c51cd34c77df2c38b321a6eaf8f93e6bd4000a4bc60a",
+    "research/reproduction/a10_equivalence/equivalence_qwen3vl_cpu.json":
+        "35b715e99112a72c08f5f9d898fba2e5c04832265bdb3efec639793da77fa57e",
     # A10's summaries, each made once on the Mac by scripts/a10_analyse.py when its part's cells were complete
     "results/a10/summary/classifier.json":
         "bbda13200af423fba0718aa679b65314ceaf7ff72be74c46f9000fa28d422107",
@@ -973,6 +975,7 @@ A10_FREEZE_RECORDS = [
 # A10 records made on the cluster after the freeze, listed in the draft after a dated note
 A10_LATER_RECORDS = [
     "research/reproduction/a10_equivalence/equivalence_gemma4_cpu.json",  # did not pass (row 121)
+    "research/reproduction/a10_equivalence/equivalence_qwen3vl_cpu.json",  # did not pass (row 122)
 ]
 
 # A10's summaries (results/a10/summary/), each made once by scripts/a10_analyse.py from cells kept off git

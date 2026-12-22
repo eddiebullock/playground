@@ -1348,3 +1348,11 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   - In practice nothing changes. All of A10's panel scoring (Stage A and Stage B) is on GPU, and the CPU route was a fallback that was never used. Qwen3-VL's CPU record (job 42719567) is still running. It would matter only for scoring Qwen3-VL-2B or -4B on CPU, which is not planned.
 - **What had been seen:** the A10.6 and A10.7 summaries; no Stage A, Stage B or A10.5 output.
 - **Disclosure.** Decisions table row 121; the draft's "Equivalence records".
+
+## 2026-12-22 (about 23:35 UTC): Qwen3-VL's CPU equivalence record did not pass either; A10 has no CPU route (row 122)
+
+- **The record.** `research/reproduction/a10_equivalence/equivalence_qwen3vl_cpu.json`, from job 42719567 (COMPLETED in 5 h 07 min, 32 CPUs). All 120 cells had the same `correct` value as the locked A3 cells. But the median gap was 0.750 nats and the largest 1.875 (item `Worried/PF22`, real cell 3), against the tolerance of 0.25. So it does not pass.
+- **Why.** As for Gemma 4 (row 121), every field except the device and the outcome equals the GPU record's, and the GPU record is exact. The gap is the CPU's bfloat16 arithmetic.
+- **What follows, by the rule fixed in advance.** Qwen3-VL-2B and Qwen3-VL-4B, the panel's Qwen-family models, are not scored on CPU. With row 121, no panel model has a CPU route. The record is listed after a dated note. `check_scoring` refuses every panel model on CPU and admits all five on GPU. Nothing changes in practice: every panel cell is scored on GPU, as planned since the freeze.
+- **What had been seen:** the A10.6 and A10.7 summaries, and the completion states of Stage A jobs (not their cells). No Stage A cell had been read, and no Stage B or A10.5 output existed.
+- **Disclosure.** Decisions table row 122; the draft's "Equivalence records".

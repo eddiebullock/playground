@@ -1,0 +1,48 @@
+{
+ "model": "qwen3vl",
+ "device": "cpu",
+ "dtype": "bfloat16",
+ "design_sha256": "f7bd7bcad7ea0e564e603e094a4b9fec4facb9828ec7b02935f3c023165aed71",
+ "pins_sha256": "8e8d29e14ab1a76b1607076156e87566370b258db4b09999f2b5e1cce2a2fdf8",
+ "a10_run_sha256": "4bb915d7f792a250985b4f7aa313b81a72b3ac3ff7624cb470c81bef0e9c230e",
+ "environment": {
+  "architecture": "Qwen3VLForConditionalGeneration",
+  "transformers": "5.10.1",
+  "torch": "2.10.0+cu128",
+  "python": "3.10.4"
+ },
+ "weights_sha256": "36ec03b32e0cbffa98987d2554f6e884b42cc1d118ceccdbbcf9ece2d5d221c5",
+ "runner_sha256": "4e1f36e425f08608c95b4c35ab99a2da8dd6c8c44dd708f3d63de2296308f413",
+ "input_head": [
+  151644,
+  872,
+  198,
+  151652
+ ],
+ "items": [
+  "emotions/EDITED/Unfriendly/NF25_cut.mp4",
+  "emotions/EDITED/Unfriendly/RF25_cut.mp4",
+  "emotions/EDITED/Worried/BF22_cut.mp4",
+  "emotions/EDITED/Worried/DF22_cut.mp4",
+  "emotions/EDITED/Worried/FF22_cut.mp4",
+  "emotions/EDITED/Worried/HF22_cut.mp4",
+  "emotions/EDITED/Worried/JF22_cut.mp4",
+  "emotions/EDITED/Worried/NF22_cut.mp4",
+  "emotions/EDITED/Worried/PF22_cut.mp4",
+  "emotions/EDITED/Worried/RF22_cut.mp4",
+  "emotions_11/EDITED/Afraid/CF3_cut.mp4",
+  "emotions_11/EDITED/Angry/DF17_cut.mp4"
+ ],
+ "n_cells": 120,
+ "n_same_correct": 120,
+ "missing_or_unmatched": [],
+ "max_gap_nats": 1.875,
+ "median_gap_nats": 0.7496499999999995,
+ "worst_cell": [
+  "emotions/EDITED/Worried/PF22_cut.mp4",
+  3,
+  "real"
+ ],
+ "tolerance_nats": 0.25,
+ "pass": false
+}

@@ -223,6 +223,8 @@ d974b163a0ec0af6ded2bcf327ac72f9a017030b30652455030aaa0ff327051e  research/repro
 8c72796b4748e645e7407117765463a00b917e05076fef31fe286d2bbf8a1748  research/reproduction/a10_equivalence/equivalence_gemma4_cuda.json
 # 2026-12-22, after the freeze: Gemma 4's CPU record (job 42719568), which did not pass, so no Gemma-family panel model is scored on CPU; DECISIONS row 121
 c486ffe26f967662b3a6c51cd34c77df2c38b321a6eaf8f93e6bd4000a4bc60a  research/reproduction/a10_equivalence/equivalence_gemma4_cpu.json
+# 2026-12-22, after the freeze: Qwen3-VL's CPU record (job 42719567), which did not pass, so no Qwen-family panel model is scored on CPU; DECISIONS row 122
+35b715e99112a72c08f5f9d898fba2e5c04832265bdb3efec639793da77fa57e  research/reproduction/a10_equivalence/equivalence_qwen3vl_cpu.json
 ```
 
 ## Code hashes
