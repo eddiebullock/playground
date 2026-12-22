@@ -2,7 +2,22 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-12-22 Australia/Sydney
+**Updated:** 2026-12-22, about 19:00 UTC (the Mac's and the cluster's clock)
+
+## Hand-off, 2026-12-22 (evening): A10 frozen and running on the cluster
+
+- **Freeze:** tag `a10-freeze` on `021a5b1f`, design hash 2e0f2c7c (DECISIONS row 119). Block filled from the cluster records by `research/scripts/a10_fill_block.py` (11 tests). Full suite on the freeze commit: 1,332 passed, 41 skipped.
+- **Phase 1 records** (all committed, pinned in `scripts/reproduce.py`): six downloads; GPU runner equivalence for Qwen3-VL and Gemma 4, both exact (120 of 120, 0.0 nats); pixel checks, all five `strip_pixels` (Pixtral's on GPU); Pixtral's tokenizer warning checked and immaterial (row 118); 56 prototype renders, six A4 twins pixel-identical.
+- **GPU reservation:** it had ended by 22 December, so A10's GPU parts start at the freeze rather than on 10 January (row 116). Group GPU balance about 2,194 hours.
+- **Running or queued (cluster jobs):**
+  - A10.1 Molmo2 through A4 (42722820, array 0-11) and A9 (42722821), ordinary queue.
+  - Stage B: 10 arrays of 12 (42722822 to 42722832), held until 2026-12-23 20:00 UTC so that Stage A comes first, in the block's GPU order.
+  - A10.7 classifier on CPU (42722834, array 0-7).
+  - CPU equivalence for Qwen3-VL and Gemma 4 (42719567, 42719568): list each record after a dated note if it passes. Until then no panel model is scored on CPU.
+  - `intr`, one job at a time, fed from the Mac: prototypes for 8 models, then wording (6), then Stage A (20 pieces). If the Mac's connection to the cluster drops, the feeder stops; the ordinary-queue jobs continue.
+- **Weights:** in the group RDS folder `a10_models`; the Hugging Face cache is beside them. hpc-work has about 30 GB and 57k files left.
+- **Author's decisions (row 117):** ICML preparation goes ahead and the submission and fee are the author's; three renders in Figure 2, held only in the git-ignored `latex/renders_local/`; no closed model; redacted copies of the preregistration, amendments and decision log in the anonymous supplement (rules in `make_code_supplement.py`, extended after an independent full read; 74 files; clean-folder tests 64 passed, 11 skipped).
+- **Next:** pull each part when its shards are complete and analyse it once (`scripts/a10_analyse.py`, runbook Phase 4); appendix tables by `make_a10_tables.py`; main-text sentences per PLAN 9.2 with equal cuts. Main text now ends about five lines from the foot of page 8.
 
 ## Hand-off, 2026-12-22: the second internal review of the ICML draft, answered; E12 to E15 run
 
