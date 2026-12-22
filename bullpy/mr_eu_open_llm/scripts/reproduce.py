@@ -780,6 +780,15 @@ PINS: Dict[str, str] = {
         "014276074e58b72770e1255a702af389a1abddc0aaffbf454f3e4055ce8c0515",
     "research/reproduction/icml_e11_cea_anchors.json":
         "2c44c9231e710cc17998b5d48f0b4ba890f306c86936e89887d135804662c680",
+    # Added 2026-12-22: exploratory E12 to E15 (DECISIONS 2026-12-22, row 113), by research/scripts/icml_exploratory_e12_e15.py.
+    "research/reproduction/icml_e12_prototype.json":
+        "9452a8f204c95e66acf0a441d545e38c7443663e0ca38d203fb89569c0aee940",
+    "research/reproduction/icml_e13_cross_group.json":
+        "931e3f7ced03ed25e17ab631186d6038f41fb27f2f9a26532383f8ffa4ca9e96",
+    "research/reproduction/icml_e14_observer_intervals.json":
+        "633ce66127aa47a458663edc272c54c20ab5482a96b005b019e8a229789d74ec",
+    "research/reproduction/icml_e15_full_correction.json":
+        "90150e17a66869a9cbca5bffa586052ddb3b8813ed7fe7b24313f1eae77b0348",
 }
 
 R = "research/reproduction/"
@@ -865,6 +874,11 @@ ICML_EXPLORATORY = [R + f for f in (
     "icml_e9_stage2_spectrum.json",
     "icml_e10_stage2_residual.json",
     "icml_e11_cea_anchors.json",
+    # Exploratory E12 to E15 (row 113), by research/scripts/icml_exploratory_e12_e15.py.
+    "icml_e12_prototype.json",
+    "icml_e13_cross_group.json",
+    "icml_e14_observer_intervals.json",
+    "icml_e15_full_correction.json",
 )]
 
 # A8, ended for this paper after Phase A on 2026-11-23 (DECISIONS 2026-11-23, row 105): the single pull's manifest and every
@@ -958,8 +972,8 @@ HASH_STEPS: List[Step] = [
                                 "frozen analysis) from shard files kept on the cluster; verified by hash, cannot be "
                                 "rerun from public inputs")),
     Step("hash_icml_exploratory", None, minutes=0.0, outputs=
-         _hash_outs(ICML_EXPLORATORY, "ICML track exploratory E1 to E11 and compute accounting (2026-12-13) by research/scripts/icml_exploratory.py "
-                                      "research/scripts/icml_exploratory_e6_e7.py, research/scripts/icml_exploratory_e8_e11.py and research/scripts/icml_compute.py from locked model outputs kept off "
+         _hash_outs(ICML_EXPLORATORY, "ICML track exploratory E1 to E15 and compute accounting (2026-12-13, E12 to E15 2026-12-22) by research/scripts/icml_exploratory.py "
+                                      "research/scripts/icml_exploratory_e6_e7.py, research/scripts/icml_exploratory_e8_e11.py, research/scripts/icml_exploratory_e12_e15.py and research/scripts/icml_compute.py from locked model outputs kept off "
                                       "git; verified by hash, rebuild with those scripts where those files are present")),
     Step("hash_cluster_checks", None, minutes=0.0, outputs=
          _hash_outs(CLUSTER_CHECKS, "cluster checks on videos, AU frames, model forwards or the cluster tree; "
