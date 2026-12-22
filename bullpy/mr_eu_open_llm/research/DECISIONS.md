@@ -1325,3 +1325,15 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
 - **Audit at the freeze.** The code audit and the auditor's second read were done and answered on 2026-12-13 (rows 111 and 112). After those, the code is unchanged apart from `scripts/a10_design.py`'s restated hash. The filled block was checked against its records by the fill script's cross-checks (11 tests), and again by `check_frozen` and `check_scoring` on both machines.
 - **What follows.** Phase 3 of `research/A10_RUNBOOK.md`, in the order of option (a), on `intr` and the ordinary GPU queue (rows 115 and 116): A10.1 (Molmo2 through A4 and A9), A10.6 scoring, A10.5, A10.2 Stage A, then Stage B. A10.7 (the classifier) runs on CPU.
 - **Disclosure.** Decisions table row 119; `research/PREREG_A10_DRAFT.md` (status line, block, "Code hashes"); the tag.
+
+## 2026-12-22 (about 19:35 UTC): A10's `intr` order, Stage A ahead of A10.5; Stage B released when Stage A is complete (row 120)
+
+- **What changed.** Only the order of the queue. On `intr`, A10.2 Stage A (5 panel models, 4 shards each) now runs right after the A10.6 scoring, and A10.5 (wording, six jobs) after Stage A. Before, A10.5 came first. The Stage B arrays (42722822 to 42722832) were held until 2026-12-23 20:00 UTC so that they would follow Stage A. They will be released (`scontrol update ... StartTime=now`) as soon as every Stage A shard has completed, whether that is before or after 20:00.
+- **Why.** Stage B, about 15 to 30 A100-hours for each of five models on the ordinary queue, is the longest part, and it waits for Stage A. Stage A's 20 one-hour jobs ahead of A10.5's 6 to 12 hours of jobs brings Stage B's start forward by about half a day. That matters while the ordinary queue is short (A10.1's first array was due to start about 20:24 UTC). Nothing else depends on A10.5 starting first. Every part still runs, and nothing in any part's design, code or analysis changes.
+- **The draft's order still holds.** Its checklist item 7 says: A10.1, then Stage A for every panel model, then Stage B in the GPU order. A10.1 was submitted first (42722820 and 42722821). Stage A runs next. Stage B starts only after Stage A, and its arrays were submitted in the GPU order (Pixtral-12B, InternVL3.5-8B, Gemma 4 E2B, Qwen3-VL-4B, Qwen3-VL-2B). The runbook listed A10.5 before Stage A as an order of priority for a short January window (NEEDS_INPUT 25), and that window no longer applies (row 116).
+- **What had been seen.**
+  - The A10.7 summary (analysed 2026-12-22, `results/a10/summary/classifier.json`).
+  - The completion states of the A10.6 jobs, but not their cells.
+  - No Stage A, Stage B or A10.5 output.
+  The order does not depend on any result.
+- **Disclosure.** Decisions table row 120.
