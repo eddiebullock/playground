@@ -2,7 +2,18 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-12-22, about 19:00 UTC (the Mac's and the cluster's clock)
+**Updated:** 2026-12-22, about 20:40 UTC (the Mac's and the cluster's clock)
+
+## Hand-off, 2026-12-22 (about 20:40 UTC): A10.7 and A10.6 analysed; Stage A running
+
+- **A10.7, classifier anchor** (`a3d3805f`): residual CEA 0.146 (basic WC), 0.244 (basic EA), 0.357 (second sample), below Gemma 4 on all three, below 0.30 on two. Summary `results/a10/summary/classifier.json`, Table 20, one clause in Section 5.3's anchor paragraph.
+- **A10.6, prototype control** (`dd72e8ab`): no model reads the rendered prototypes by the rule fixed in advance (accuracy .00 to .54; the same six of eight read happiness and surprise, none anger or fear; Gemma 4 three emotions; the classifier four, 36 of 48). By the draft's use rule, Qwen3-VL's Inconclusive and Not aligned outcomes are flagged as possibly reflecting unreadable renders. Table 19; Section 5.3 and Limitations updated.
+- **Room:** all four of PLAN 9.2's cuts are now used (E1, E5, A2/A5 details, delivery numbers) plus small trims; the main text ends at the foot of page 8 with no line to spare. Stage A, Stage B, Molmo2, wording and cross-model sentences will need new cuts, to be chosen then.
+- **Main-text macros** for every remaining part were written and committed before their results (`make_a10_tables.py`, `macros()`); each is defined only once its summary exists.
+- **CPU equivalence:** Gemma 4's record did not pass (median 0.27 nats against 0.25; the same runner on GPU is exact), so no Gemma-family panel model on CPU (row 121). Qwen3-VL's (42719567) still running; it does not matter in practice, all panel scoring is on GPU.
+- **Queue (row 120):** `intr` now runs Stage A (20 pieces, about 6 to 7 hours; Pixtral's pieces take about 40 minutes) before A10.5 wording. The feeder stops at the pause point `exit_after_stage_a`; then release Stage B (`scontrol update JobId=<id> StartTime=now` for 42722822 to 42722827 and 42722829 to 42722832) and restart the feeder for wording.
+- **A10.1:** Molmo2's A4 array started about 20:00 (five shards running at 20:20); A9's waits on Priority.
+- **Feeder:** scratchpad `intr_feeder.py`, `intr_queue.txt` (reordered), `intr_state.json`; restart with the same command if it is killed at the 2-hour background limit.
 
 ## Hand-off, 2026-12-22 (evening): A10 frozen and running on the cluster
 
