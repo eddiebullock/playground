@@ -372,6 +372,18 @@ def macros(s: Mapping[str, Any], locked: Optional[Mapping[str, Mapping[str, floa
         out += [rf"\newcommand{{\AtenClassifierCEA}}{{{listing([f'{soft[ds]:.2f} ({IN_TEXT[ds]})' for ds in found])}}}",
                 rf"\newcommand{{\AtenClassifierBelowGemma}}{{{of(sum(soft[ds] < gemma[ds] for ds in found), len(found))}}}",
                 rf"\newcommand{{\AtenClassifierBelowBound}}{{{of(sum(soft[ds] < d.SESOI_CFA for ds in found), len(found))}}}"]
+    if "prototypes" in s:
+        family = (*a10.LOCKED_MODELS, *a10.PANEL_MODELS)
+        models = s["prototypes"]["models"]
+        readers = [NAME[m].replace(" ", "~") for m in family if m in models and models[m]["reads_prototypes"]]
+        accuracy = [models[m]["accuracy"] for m in family if m in models]
+        out += [rf"\newcommand{{\AtenProtoRead}}{{{of(len(readers), len(family))}}}",
+                rf"\newcommand{{\AtenProtoReaders}}{{{listing(readers) if readers else 'none'}}}",
+                rf"\newcommand{{\AtenProtoAccuracy}}{{{min(accuracy):.2f} to {max(accuracy):.2f}}}" if accuracy else
+                r"\newcommand{\AtenProtoAccuracy}{--}"]
+        c = s["prototypes"].get("classifier")
+        if c is not None and "accuracy" in c:
+            out.append(rf"\newcommand{{\AtenProtoClassifier}}{{{c['n_correct']} of {c['n']}}}")
     return out
 
 

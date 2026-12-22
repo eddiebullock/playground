@@ -99,6 +99,17 @@ def test_the_main_text_numbers_come_from_the_summaries():
     locked["gemma4"]["liu_WC"] = 0.30
     assert "\\newcommand{\\AtenClassifierBelowGemma}{two of three}" in "\n".join(mat.macros(s, locked))
     assert mat.macros({}) == []
+    # A10.6: which models read the prototypes, their accuracy range, and the classifier's count
+    proto = "\n".join(mat.macros({"prototypes": s["prototypes"]}))
+    assert "\\newcommand{\\AtenProtoRead}{two of eight}" in proto
+    assert "\\newcommand{\\AtenProtoReaders}{Gemma~4 and Qwen3-VL-2B}" in proto
+    assert "\\newcommand{\\AtenProtoAccuracy}{1.00 to 1.00}" in proto
+    assert "\\newcommand{\\AtenProtoClassifier}{48 of 48}" in proto
+    s["prototypes"]["models"]["qwen3vl_2b"]["reads_prototypes"] = False
+    s["prototypes"]["models"]["qwen3vl_2b"]["accuracy"] = 0.25
+    proto = "\n".join(mat.macros({"prototypes": s["prototypes"]}))
+    assert "{\\AtenProtoRead}{one of eight}" in proto and "{\\AtenProtoReaders}{Gemma~4}" in proto
+    assert "{\\AtenProtoAccuracy}{0.25 to 1.00}" in proto
     # the locked values are read from the locked summaries
     real = mat.locked_residual("gemma4")
     assert set(real) == {"basic_WC", "basic_EA", "liu_WC"} and abs(real["basic_EA"] - 0.5163) < 1e-4
