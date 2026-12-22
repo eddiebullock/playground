@@ -127,6 +127,12 @@ These only matter at submission. Nothing waits on them.
 5. **Preprint.** Allowed, as long as it is not advertised as an ICML submission. Your choice.
 6. **Submit** on OpenReview: the abstract by 14 January, the PDF and code zip by 22 January.
 
+**New on 2026-12-22 (ICML's updated instructions, read that day):**
+7. **Submission fee.** USD 20 per paper, non-refundable. OpenReview asks for it after 22 January; unpaid by **28 January AoE** means desk rejection. Waivers or USD 10 apply for low and lower-middle-income economies.
+8. **Reciprocal reviewer at abstract registration.** The reviewer is named when the abstract goes in (14 January), not later. Limits: at most 6 submissions per reciprocal reviewer, 20 per author.
+9. **Complete OpenReview profiles**, including DBLP or a publication list; an incorrect profile can cause desk rejection. An account without an institutional email can take two weeks to approve, so create it **by 31 December**.
+10. **Several submissions?** If any author has more than one, they must rank them; three or more means serving on the programme committee.
+
 **What I need.** A letter. The ICML draft goes ahead either way, because it costs nothing to keep.
 
 ## 21. A10: Molmo2 through the randomised-cue test, and a model panel (decision, 2026-12-13) — RESOLVED 2026-12-13: option (a)
@@ -223,7 +229,7 @@ In November, ordinary free-tier GPU jobs waited from about 3 hours to more than 
 
 **What it needs from you.**
 1. **Title.** The working title is "Beyond Matching Answers: Testing Whether Vision-Language Models Use Facial Cues as People Do". Keep it or choose another.
-2. **AI Use Statement.** The draft has a statement written by the assistant, marked in a LaTeX comment for you to confirm or rewrite. ICML requires the section; its wording is yours.
+2. **AI Disclosure Statement** (renamed on 2026-12-22 to match the official template). The draft has a statement written by the assistant, marked in a LaTeX comment for you to confirm or rewrite. ICML requires the section; its wording is yours.
 3. **Citations to check** (`research/paper/icml2027/CITATIONS.md`, rows marked "check": ten after the revision, three of them new: Balakrishnan et al.'s description, Tucker's lens-model equation, Tsangko et al.'s byline). Two matter most: read the full text of Zhao et al. 2027, the closest prior work, and of Daube et al. 2021, the nearest precedent; both are cited from their abstracts. Robins 1986 is cited, as in the NHB draft, without its full text having been read. The venues of Zheng et al. (ICLR 2024) and LibreFace (WACV 2024) come from their arXiv comments.
 3a. **New references (2026-12-13).** 25 references were added for the revision. A research agent confirmed each on a primary source (publisher, DOI resolver, PMLR, ACL Anthology, CVF, OpenReview or arXiv), and three were spot-checked again. Two need your eye:
    - Tsangko et al. 2025 (IEEE Access): the published record lists four authors and the arXiv version five (Adem Abdelmoula third). The bibliography follows the published record; the IEEE page was blocked, so please check the byline on the IEEE PDF.
@@ -231,6 +237,12 @@ In November, ordinary free-tier GPU jobs waited from about 3 hours to more than 
 4. **A pdflatex build.** The draft builds with tectonic here. Before submission, build it once with pdflatex (Overleaf is free) and check that every font is Type 1, as the ICML style requires.
 5. **Anonymity.** The public repository carries your name and dated amendments, so the submission must not link to it. The anonymised code supplement is built by `research/paper/icml2027/make_code_supplement.py`. It stops if any file names you, your account or the institution, and it runs its tests in a clean folder. It is not uploaded anywhere. You choose how it goes in: a zip on OpenReview, or an anonymous repository service.
    - **New (2026-12-13): letting reviewers read the preregistration.** The paper's case rests partly on its preregistered amendments, but the zip does not hold them, because some files name you, the institution or the cluster. A scan found identifying strings in only four files: PREREG_A3 (1), PREREG_A6 (1), PREREG_A8 (15) and DECISIONS (10); PREREGISTRATION.md and the other amendments have none. Options: (a) add redacted copies to the zip, after a full read for anything else identifying; (b) register them anonymously (for example an OSF anonymous view-only link); (c) leave them for the camera-ready version, as the appendix now says. A zip cannot prove the freeze dates either way; only the public repository's history or a registry does.
+
+**Update 2026-12-22 (after a second internal review of the draft; PLAN.md section 9.3).**
+- Item 3: every citation flagged "check" was rechecked on a primary source except Zhao et al. 2027, whose full text still could not be obtained; the abstract supports each claim the draft makes. Corrections applied: MMStar is NeurIPS 2024; LibreFace and MIME have pages; Tsangko et al.'s published byline (four authors) is confirmed, and the draft no longer attributes "confounded" to them; Daube et al.'s and Balakrishnan et al.'s descriptions were rewritten after reading. Six references were added: the Qwen3-VL, Gemma 4 and Molmo2 reports, OpenFace 3.0, Holm 1979 and Westfall and Young 1993.
+- Item 4: the tectonic build's fonts are Type 1, except one TrueType font that matplotlib embeds in the figures. ICML 2027 checks only for Type 3 fonts, so this is acceptable; a pdflatex build is still worth one check.
+- Item 5, the preregistration: the draft now says consistently (Section 4 and Appendices F and K) that the amendments are withheld for review, which is option (c). If you choose (a) or (b), those three places change; tell me which.
+- The style file is now the official 2027 version, and the main text ends about 20 lines into page 8's second column, leaving room for A10's sentences.
 
 No decision blocks the agent's work. The toolkit, the A10 draft and the supplement builder are done. Item 21 was resolved as option (a); A10's GPU order waits on item 25.
 

@@ -35,6 +35,10 @@ SOURCES = {
     "e9": REPRO / "icml_e9_stage2_spectrum.json",
     "e10": REPRO / "icml_e10_stage2_residual.json",
     "e11": REPRO / "icml_e11_cea_anchors.json",
+    "e12": REPRO / "icml_e12_prototype.json",
+    "e13": REPRO / "icml_e13_cross_group.json",
+    "e14": REPRO / "icml_e14_observer_intervals.json",
+    "e15": REPRO / "icml_e15_full_correction.json",
     "delivery_gemma4": REPRO / "input_delivery_gemma4.json",
     "delivery_qwen3vl": REPRO / "input_delivery_qwen3vl.json",
     "delivery_molmo2": REPRO / "input_delivery_molmo2.json",
@@ -544,6 +548,128 @@ def macros_review(d):
     return "\n".join(rf"\newcommand{{\{k}}}{{{v}}}" for k, v in lines.items())
 
 
+def table_e12_e13(d):
+    """E12 (prototype) and E13 (cross-group) in one table: what Gemma 4's alignment is made of."""
+    e12, e13 = d["e12"], d["e13"]
+    rows12 = []
+    for key, label in (("basic_WC", "Basic, WC"), ("basic_EA", "Basic, EA"), ("second_sample", "Basic, 2nd sample")):
+        for m in STAGE3:
+            c = e12["datasets"][key]["models"][m]
+            rows12.append(f"{label} & {MODEL[m]} & {c['locked_decision']} & {f3(c['locked_residual_cea'])} & "
+                          f"{f3(c['residual_cea_with_prototype'])} & {f3(c['prototype_removed_cea'])}\\\\")
+    hs = e12["human_scale"]
+    rows12.append(f"\\multicolumn{{3}}{{@{{}}l}}{{People: basic WC against basic EA}} & "
+                  f"{f3(hs['basic_WC_vs_basic_EA']['residual_cea'])} & & {f3(hs['basic_WC_vs_basic_EA']['prototype_removed_cea'])}\\\\")
+    rows12.append(f"\\multicolumn{{3}}{{@{{}}l}}{{People: 2nd sample against basic WC}} & "
+                  f"{f3(hs['second_sample_vs_basic_WC']['residual_cea'])} & & {f3(hs['second_sample_vs_basic_WC']['prototype_removed_cea'])}\\\\")
+    rows13 = []
+    for task, label in (("basic", "Basic"), ("conversational", "Conv.")):
+        t = e13["tasks"][task]
+        for m in STAGE3:
+            c = t["models"][m]
+            rows13.append(f"{label} & {MODEL[m]} & {f3(c['wc_renders_vs_wc_human'])} & {f3(c['wc_renders_vs_ea_human'])} & "
+                          f"{f3(c['ea_renders_vs_wc_human'])} & {f3(c['ea_renders_vs_ea_human'])} & {f3(c['wc_renders_vs_ea_renders'])}\\\\")
+        rows13.append(f"{label} & People & \\multicolumn{{5}}{{l}}{{WC against EA: {f3(t['human_wc_vs_ea_residual_cea'])}}}\\\\")
+    r = e13["reading"]
+    return rf"""\begin{{table}}[!htbp]
+\caption{{E12 and E13 (exploratory). Top: residual CEA of each model's matrix with the textbook prototype matrix $P$ of E11, and its alignment with people after the prototype direction is removed from both matrices ($A'=R(A)-\langle R(A),p\rangle p$, $p=R(P)/\|R(P)\|$); the two human rows give the same quantities between human matrices. The rule fixed in advance labels an Aligned outcome ``largely the prototype pattern'' if the prototype-removed value is at most 0.10; none is. Bottom: residual CEA across observer groups, each model's matrix from one avatar set against each group's human matrix, and its two matrices against each other. The rule fixed in advance reads Gemma~4's conversational split as ``{r['outcome']}''.}}
+\label{{tab:e12}}
+\centering\small\setlength{{\tabcolsep}}{{4pt}}
+\begin{{tabular}}{{@{{}}lllccc@{{}}}}
+\toprule
+Dataset & Model & Locked outcome & With people & With $P$ & With people, $P$ removed\\
+\midrule
+{chr(10).join(rows12)}
+\bottomrule
+\end{{tabular}}
+
+\vspace{{6pt}}
+\begin{{tabular}}{{@{{}}llccccc@{{}}}}
+\toprule
+& & \multicolumn{{2}}{{c}}{{WC renders against}} & \multicolumn{{2}}{{c}}{{EA renders against}} & WC renders against\\
+\cmidrule(lr){{3-4}}\cmidrule(lr){{5-6}}
+Task & Model & WC people & EA people & WC people & EA people & EA renders\\
+\midrule
+{chr(10).join(rows13)}
+\bottomrule
+\end{{tabular}}
+\end{{table}}"""
+
+
+def table_e14_e15(d):
+    """E14 (intervals that resample observers) and E15 (the Not aligned bound with human reliability)."""
+    e14, e15 = d["e14"], d["e15"]
+    cells15 = {(c["dataset"], c["model"]): c for c in e15["cells"]}
+    rows = []
+    for ds in ORDER:
+        key = "second_sample" if ds == "liu_WC" else ds
+        for m in STAGE3:
+            c15 = cells15[(key, m)]
+            if key in e14["datasets"]:
+                c = e14["datasets"][key]["models"][m]
+                iv = f"{ci(c['locked_ci'])} & {ci(c['joint_ci'])} & {ci(c['subjects_only_ci'])}"
+            else:
+                iv = f"{ci(c15['ci'])} & -- & --"
+            rows.append(f"{DATASET[ds]} & {MODEL[m]} & {c15['locked_decision']} & {iv} & "
+                        f"{f3(c15['frozen_upper_over_sqrt_r_s'])} & {f3(c15['upper_over_sqrt_r_s_r_h'])}\\\\")
+    hr = e15["human_reliability"]
+    rh = "; ".join(f"{DATASET[ds]} {f3(hr['second_sample' if ds == 'liu_WC' else ds]['r_h'])}"
+                   for ds in ORDER)
+    return rf"""\begin{{table*}}[!htbp]
+\caption{{E14 and E15 (exploratory): the human side of the uncertainty. Locked: the preregistered stimulus-bootstrap 95\% interval, conditional on the human matrix. Joint: stimuli and observers both resampled ({e14['draws']:,} draws; observers within their stimulus set); observers: observers only, the model's matrix fixed. The second sample is not resampled over observers (its subject-level fits are not part of the locked pipeline). Last two columns: the Not aligned quantity, the interval's upper end over $\sqrt{{\mathrm{{rel}}_S}}$ as frozen, and over $\sqrt{{\mathrm{{rel}}_S\mathrm{{rel}}_H}}$, with $\mathrm{{rel}}_H$ the human residual matrix's split-half reliability ({rh}). Both Not aligned outcomes hold with human reliability included.}}
+\label{{tab:e14}}
+\centering\small\setlength{{\tabcolsep}}{{4pt}}
+\begin{{tabular}}{{@{{}}lllccccc@{{}}}}
+\toprule
+& & & \multicolumn{{3}}{{c}}{{Residual CEA, 95\% interval}} & \multicolumn{{2}}{{c}}{{Upper end over}}\\
+\cmidrule(lr){{4-6}}\cmidrule(l){{7-8}}
+Dataset & Model & Locked outcome & Locked & Joint & Observers & $\sqrt{{\mathrm{{rel}}_S}}$ & $\sqrt{{\mathrm{{rel}}_S\mathrm{{rel}}_H}}$\\
+\midrule
+{chr(10).join(rows)}
+\bottomrule
+\end{{tabular}}
+\end{{table*}}""".replace("2,000", "2{,}000")
+
+
+def macros_e12_e15(d):
+    """Values quoted in the text from E12 to E15 (DECISIONS 2026-12-22)."""
+    e12 = d["e12"]["datasets"]
+    g12 = [e12[k]["models"]["gemma4"] for k in ("basic_WC", "basic_EA", "second_sample")]
+    if any(c["reading"] for c in g12):
+        raise SystemExit("E12 labelled a Gemma 4 outcome; the text assumes none is")
+    t13 = d["e13"]["tasks"]
+    conv = t13["conversational"]["models"]["gemma4"]
+    e14 = d["e14"]["datasets"]
+    aligned = {k: v["models"]["gemma4"] for k, v in e14.items() if v["models"]["gemma4"]["locked_decision"] == "Aligned"}
+    if not all(c["reading"]["lower_above_0"] for c in aligned.values()):
+        raise SystemExit("an E14 joint interval reaches 0; the text assumes none does")
+    below = [k for k, c in aligned.items() if not c["reading"]["lower_above_bound"]]
+    if below != ["conversational_EA"]:
+        raise SystemExit(f"E14: the text names conversational EA as the only lower end below the bound, got {below}")
+    widths = [(c["width"]["subjects_only"], c["width"]["stimuli_only"]) for c in aligned.values()]
+    n15 = {(c["dataset"], c["model"]): c for c in d["e15"]["cells"] if c["locked_decision"] == "Not aligned"}
+    if {c["reading"] for c in n15.values()} != {"holds with human reliability"}:
+        raise SystemExit("E15: a Not aligned outcome depends on omitting human reliability; the text assumes not")
+    lines = {
+        "EtwelveProto": f"{min(c['residual_cea_with_prototype'] for c in g12):.2f} to {max(c['residual_cea_with_prototype'] for c in g12):.2f}",
+        "EtwelveRemoved": f"{min(c['prototype_removed_cea'] for c in g12):.2f} to {max(c['prototype_removed_cea'] for c in g12):.2f}",
+        "EthirteenGemmaBasic": f"{t13['basic']['models']['gemma4']['wc_renders_vs_ea_renders']:.2f}",
+        "EthirteenGemmaConv": f"{conv['wc_renders_vs_ea_renders']:.2f}",
+        "EthirteenConvWCtoEA": f3(conv["wc_renders_vs_ea_human"]),
+        "EthirteenConvEAtoWC": f3(conv["ea_renders_vs_wc_human"]),
+        "EthirteenReading": d["e13"]["reading"]["outcome"],
+        "EfourteenGemmaLow": f"{min(c['joint_ci'][0] for c in aligned.values()):.2f}",
+        "EfourteenConvEA": "{} to {}".format(*(f3(v) for v in aligned["conversational_EA"]["joint_ci"])),
+        "EfourteenWidthRatio": f"{min(a / b for a, b in widths):.1f} to {max(a / b for a, b in widths):.1f}",
+        "EfifteenGemma": f3(n15[("conversational_WC", "gemma4")]["upper_over_sqrt_r_s_r_h"]),
+        "EfifteenQwen": f3(n15[("second_sample", "qwen3vl")]["upper_over_sqrt_r_s_r_h"]),
+    }
+    for k in ("e12", "e13", "e14", "e15"):
+        if d[k].get("exploratory") is not True:
+            raise SystemExit(f"{k} is not marked exploratory")
+    return "\n".join(rf"\newcommand{{\{k}}}{{{v}}}" for k, v in lines.items())
+
+
 def macros_e2(d):
     p = d["e2"]["people"]
     lo, hi = p["mean_respondent_accuracy_ci"]
@@ -578,7 +704,7 @@ def table_lit(rows):
         out.append(f"\\citet{{{LIT_KEYS[r['ref']]}}} & {tex_text(r['stimuli'])} & " + " & ".join(cells) + "\\\\")
     body = "\n".join(out)
     return rf"""\begin{{table}}[!htbp]
-\caption{{The eight recent studies of emotion or mental-state recognition by VLMs cited in \cref{{sec:intro}}, as coded for the preregistered study. A code records what our reading of the paper found, at the level of reading stated in the coding file; ``not stated'' means not stated in what we read, and ``does not arise'' means the main readout has no option list. Target position: the correct option's position was controlled. One option set: one set of options served every item, so the options cannot identify the answer. Delivery: a check that the face reached the model at a usable resolution. Face dependence: a test that the answer depends on the face; ``partly'' marks an image-free, inverted or altered-image arm with no swapped or mismatched face.}}
+\caption{{The eight recent studies of emotion or mental-state recognition by VLMs cited in \cref{{sec:intro}}, as we coded them. A code records what our reading of the paper found, at the level of reading stated in the coding file; ``not stated'' means not stated in what we read, and ``does not arise'' means the main readout has no option list. Target position: the correct option's position was controlled. One option set: one set of options served every item, so the options cannot identify the answer. Delivery: a check that the face reached the model at a usable resolution. Face dependence: a test that the answer depends on the face; ``partly'' marks an image-free, inverted or altered-image arm with no swapped or mismatched face.}}
 \label{{tab:lit}}
 \centering\footnotesize\setlength{{\tabcolsep}}{{3pt}}
 \begin{{tabular}}{{@{{}}>{{\raggedright\arraybackslash}}p{{2.5cm}}>{{\raggedright\arraybackslash}}p{{6.6cm}}>{{\raggedright\arraybackslash}}p{{1.6cm}}>{{\raggedright\arraybackslash}}p{{1.6cm}}>{{\raggedright\arraybackslash}}p{{1.3cm}}>{{\raggedright\arraybackslash}}p{{1.6cm}}@{{}}}}
@@ -593,7 +719,7 @@ Study & Stimuli & Target position & One option set & Delivery & Face dependence\
 
 def main():
     d = {k: json.loads(p.read_text()) for k, p in SOURCES.items()}
-    for k in ("e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11"):
+    for k in ("e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15"):
         if d[k].get("exploratory") is not True:
             raise SystemExit(f"{k} is not marked exploratory")
     head = ["% Generated by research/paper/icml2027/make_icml_tables.py. Do not edit by hand.",
@@ -603,8 +729,9 @@ def main():
               "TabEthree": table_e3(d), "TabEfive": table_e5(d), "TabEsix": table_e6(d), "TabEseven": table_e7(d),
               "TabAtwo": table_a2(d), "TabNatural": table_natural(d), "TabEeight": table_e8(d),
               "TabEeleven": table_e11(d), "TabSubsets": table_subsets(d),
+              "TabEtwelve": table_e12_e13(d), "TabEfourteen": table_e14_e15(d),
               "TabLit": table_lit(list(csv.DictReader(LIT_CSV.open(encoding="utf-8"))))}
-    parts = [macros_e2(d), macros_e6_e7(d), macros_compute(d), macros_review(d)] + [f"\\newcommand{{\\{name}}}{{%\n{body}}}" for name, body in tables.items()]
+    parts = [macros_e2(d), macros_e6_e7(d), macros_compute(d), macros_review(d), macros_e12_e15(d)] + [f"\\newcommand{{\\{name}}}{{%\n{body}}}" for name, body in tables.items()]
     OUT.write_text("\n".join(head) + "\n\n".join(parts) + "\n")
     print("wrote", OUT.relative_to(ROOT))
 

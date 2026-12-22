@@ -95,6 +95,15 @@ Sources: `https://icml.cc/Conferences/2027/CallForPapers`, `/AuthorInstructions`
 - Reciprocal reviewing: one author with a qualifying publication (ICML, NeurIPS, ICLR, ACL, CVPR, AAAI, KDD, COLT, TMLR and others listed) must review, if any author qualifies. A paper with no qualifying author is allowed (one per author).
 - Generative AI: permitted with disclosure; an AI Disclosure Statement is required for substantive use (ideation, proofs, experimental design, code, analysis, drafting).
 
+**Rechecked 2026-12-22** (Call for Papers and Author Instructions, after ICML's announced update). The plan stands. New or newly explicit:
+- **Submission fee:** USD 20 per paper, non-refundable, prompted after 22 January; unpaid by 28 January AoE means desk rejection. Waivers or USD 10 for low and lower-middle-income economies.
+- **Reciprocal reviewer** designated at abstract registration (14 January). At most 6 submissions per reciprocal reviewer and 20 per author; authors with 3 or more submissions serve on the programme committee.
+- **OpenReview profiles** must be complete, with DBLP or a publication list; an incorrect profile can cause desk rejection. Accounts without an institutional email can take two weeks, so create them by 31 December.
+- **AI Disclosure Statement** required for every submission, beside the Impact Statement, before the references. The draft has one (the author's wording to confirm).
+- **Supplementary material** is code (zip or PDF) and anonymised referenced papers only. Reviewers need not read appendices, so whatever is critical to the evaluation must be in the main text.
+- **No links** to public code repositories; prompt injection is forbidden; authors with several submissions rank them. The lay summary is needed at camera-ready only.
+- Style files: `latex/icml2027.sty` was replaced on 2026-12-22 by the official version 2 of 2026-12-02 from the Call for Papers zip; it differed only in its dates and the camera-ready venue line (Seoul, 43rd, to Rio de Janeiro, 44th). The .bst, fancyhdr and algorithm files were identical. The statement's heading is now "AI Disclosure Statement", as in the official example. The Author Instructions page links a zip at a different URL, not compared.
+
 ### 2.2 Recommendation
 
 Submit to ICML 2027, contribution type **Datasets, Evaluations and Benchmarks**: its reviewers are told not to judge by state-of-the-art gains, and the paper's contribution is an evaluation method and what it finds. "General" is the alternative.
@@ -226,7 +235,7 @@ The author's other deadlines in the same window (social world model: Accelerate 
 4. Decide whether example renders may appear in the paper (they would help reviewers; the repository rule keeps them out). NEEDS_INPUT 22.
 5. Optional: a free-tier closed model on the renders only. NEEDS_INPUT 23.
 6. Confirm the ethics wording with the institution; write the AI disclosure statement's final text; submit.
-7. Settle the draft's title, its AI Use Statement, the five citations marked "check" in `CITATIONS.md`, and a pdflatex build with Type 1 fonts. NEEDS_INPUT 24.
+7. Settle the draft's title, its AI Disclosure Statement, the one citation still marked "check" in `CITATIONS.md` (Zhao et al. 2027, full text), and a pdflatex build with Type 1 fonts. NEEDS_INPUT 24.
 
 ## 8. Risks
 
@@ -281,6 +290,29 @@ A reviewer-style agent read the draft as an ICML reviewer would. It scored it 3 
 
 **After the go-ahead (2026-12-13, DECISIONS row 110).** The author chose option (a) of NEEDS_INPUT 21. The freeze work that needs no cluster is done: a design block in the draft that pins every reused frozen file; runners, analyses and a fetch step built from A3's, A4's and A9's frozen functions (`scripts/a10_*.py`); job scripts; 30 tests, one of which rebuilds the locked A3 summary from the locked cells through the panel's Stage A analysis. Settled before any output: LibreFace 0.2.0's own expression model is A10.7's classifier; no prototype AU is dropped; Stage B leaves out A4's blind readouts; A10.4 is outside this freeze. `research/A10_RUNBOOK.md` lists the cluster steps from 23 December. The review's main ask is answered only when those steps run: A10.6 and A10.7 (positive control and anchor), the panel (eight models with Molmo2 and the three locked ones) and A10.3 (the cross-model estimate).
 
+
+### 9.3 The second internal review, and the response (2026-12-22)
+
+A second reviewer-style read of the revised draft scored it 3 (weak reject, near the boundary): soundness 3, presentation 2, significance 2, originality 3. Its ranked fixes, and what was done:
+
+| Point | Response | Status |
+|---|---|---|
+| W1. Renders not validated, no positive control | Stated in Figure 1 (render fidelity, 4 of 25 families detector confirmed) and the limits; E12 shows the alignment is not the prototype pattern | Text done; the positive control is A10.6 (needs the cluster) |
+| W2. Two models; the Stage 2/3 reversal is confounded | The limitation now lists what differs between the two comparisons (stimuli, labels, cues, targets, readouts); the contribution is "a preregistered case study of three open VLMs (two eligible for Stage 3)" | Text done; the cross-model estimate is A10.3 |
+| W3. Preregistration not verifiable; Appendix F contradicted Appendix K; deviation 7 not qualified | Appendix F now agrees with K (withheld for review); deviation 7 named in the abstract, Section 4 and the limitations | Done; how reviewers may see the amendments is NEEDS_INPUT 24, item 5 |
+| W4. Theory: Theorem 1 near-trivial; K>=4 against (K-2)(p-1)>=2; covariance against correlation; Figure 1's lambda_min contrast | Proposition 1 with a positivity remark; (K-2)(p-1)>=2 (120 and 72) in the text; Proposition 2 for standardised cues, with a CEA corollary and its proof; lambda_min removed from Figure 1's boxes | Done |
+| W5. Stage 2's composite failed delivery; input confounded with readout | Named in Section 5 and the limitations | Done |
+| W6. Intervals conditional; Not aligned bound omits R_H | E14 and E15 (DECISIONS row 113): every Aligned joint interval stays above 0, conversational EA's lower end falls to .269; both Not aligned outcomes hold with R_H | Done |
+| W7. "Aligned" used for Stage 2; Figure 2 text too small | "Aligned" kept for Stage 3; Figure 2 is the preregistered panel alone at column width, printed at 100%; panel (b) and Section 5.4 moved to Appendix H.1 | Done |
+| W8. Release under-specified | "What we release" paragraph in Section 6 | Done |
+| W9. Missing citations (models, OpenFace 3.0, Holm, Westfall and Young) | Added from primary sources; seven existing entries corrected (CITATIONS.md) | Done |
+| Compliance: wording that reads like a companion manuscript | "the theory of the preregistered study" and "For the preregistered study we coded" removed | Done |
+| Algorithm 1 | Line 4 "the answer is not shown to depend on the face"; the tie rule stated | Done |
+| Table 1 | A chance row (1/6) | Done |
+
+**Room.** After the revision the main text ends about 20 lines into the right column of page 8, so A10's main-text sentences (Section 9.2) fit without cuts if they stay within that.
+
+**What the review said would move it.** The prototype positive control first (A10.6), then the classifier anchor (A10.7), then the panel (A10.2 and A10.3), then Molmo2 through Stage 3 (A10.1). All need the cluster.
 
 ### 9.2 Where A10's results go in the paper, if they arrive by 19 January (written 2026-12-13, before any A10 output)
 

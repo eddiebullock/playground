@@ -17,6 +17,10 @@
 % research/reproduction/icml_e9_stage2_spectrum.json sha256 f5956bf13bde8ede17ec7d836ffaeb4c5be23395895b9be63b8b7388347ef890
 % research/reproduction/icml_e10_stage2_residual.json sha256 014276074e58b72770e1255a702af389a1abddc0aaffbf454f3e4055ce8c0515
 % research/reproduction/icml_e11_cea_anchors.json sha256 2c44c9231e710cc17998b5d48f0b4ba890f306c86936e89887d135804662c680
+% research/reproduction/icml_e12_prototype.json sha256 9452a8f204c95e66acf0a441d545e38c7443663e0ca38d203fb89569c0aee940
+% research/reproduction/icml_e13_cross_group.json sha256 931e3f7ced03ed25e17ab631186d6038f41fb27f2f9a26532383f8ffa4ca9e96
+% research/reproduction/icml_e14_observer_intervals.json sha256 633ce66127aa47a458663edc272c54c20ab5482a96b005b019e8a229789d74ec
+% research/reproduction/icml_e15_full_correction.json sha256 90150e17a66869a9cbca5bffa586052ddb3b8813ed7fe7b24313f1eae77b0348
 % research/reproduction/input_delivery_gemma4.json sha256 94f55b9fd96767e0c19c0bbeb34eebd5a47dbbbf5b14058d53d6f15a8b40a8ca
 % research/reproduction/input_delivery_qwen3vl.json sha256 802f3231db29f2b27d67e8a6cfd70c78a9ea72c9e3fb4b1cadf7f8c966f1f801
 % research/reproduction/input_delivery_molmo2.json sha256 200ede896d13ccbbea15f7a5e3a561bac9dc7cc35c7ecc3286f4382dd963ec9b
@@ -62,6 +66,19 @@
 \newcommand{\EelevenGemmaShareWC}{2}
 \newcommand{\EelevenGemmaShareEA}{13}
 \newcommand{\SubsetGemmaUnconfirmed}{0.38 to 0.48}
+
+\newcommand{\EtwelveProto}{0.15 to 0.16}
+\newcommand{\EtwelveRemoved}{0.36 to 0.51}
+\newcommand{\EthirteenGemmaBasic}{0.96}
+\newcommand{\EthirteenGemmaConv}{0.88}
+\newcommand{\EthirteenConvWCtoEA}{0.307}
+\newcommand{\EthirteenConvEAtoWC}{0.119}
+\newcommand{\EthirteenReading}{not resolved}
+\newcommand{\EfourteenGemmaLow}{0.27}
+\newcommand{\EfourteenConvEA}{0.269 to 0.446}
+\newcommand{\EfourteenWidthRatio}{1.6 to 4.9}
+\newcommand{\EfifteenGemma}{0.054}
+\newcommand{\EfifteenQwen}{0.283}
 
 \newcommand{\TabStageThree}{%
 \begin{table*}[!htbp]
@@ -350,9 +367,71 @@ Conv., EA & Qwen3-VL & 0.063 & 0.120 & 0.027 & 0.335\\
 \end{tabular}
 \end{table}}
 
+\newcommand{\TabEtwelve}{%
+\begin{table}[!htbp]
+\caption{E12 and E13 (exploratory). Top: residual CEA of each model's matrix with the textbook prototype matrix $P$ of E11, and its alignment with people after the prototype direction is removed from both matrices ($A'=R(A)-\langle R(A),p\rangle p$, $p=R(P)/\|R(P)\|$); the two human rows give the same quantities between human matrices. The rule fixed in advance labels an Aligned outcome ``largely the prototype pattern'' if the prototype-removed value is at most 0.10; none is. Bottom: residual CEA across observer groups, each model's matrix from one avatar set against each group's human matrix, and its two matrices against each other. The rule fixed in advance reads Gemma~4's conversational split as ``not resolved''.}
+\label{tab:e12}
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllccc@{}}
+\toprule
+Dataset & Model & Locked outcome & With people & With $P$ & With people, $P$ removed\\
+\midrule
+Basic, WC & Gemma 4 & Aligned & 0.386 & 0.158 & 0.358\\
+Basic, WC & Qwen3-VL & Inconclusive & 0.036 & 0.040 & 0.019\\
+Basic, EA & Gemma 4 & Aligned & 0.516 & 0.154 & 0.505\\
+Basic, EA & Qwen3-VL & Inconclusive & 0.264 & 0.069 & 0.261\\
+Basic, 2nd sample & Gemma 4 & Aligned & 0.483 & 0.150 & 0.475\\
+Basic, 2nd sample & Qwen3-VL & Not aligned & 0.230 & 0.060 & 0.230\\
+\multicolumn{3}{@{}l}{People: basic WC against basic EA} & 0.780 & & 0.720\\
+\multicolumn{3}{@{}l}{People: 2nd sample against basic WC} & 0.690 & & 0.590\\
+\bottomrule
+\end{tabular}
+
+\vspace{6pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+& & \multicolumn{2}{c}{WC renders against} & \multicolumn{2}{c}{EA renders against} & WC renders against\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Task & Model & WC people & EA people & WC people & EA people & EA renders\\
+\midrule
+Basic & Gemma 4 & 0.386 & 0.552 & 0.387 & 0.516 & 0.959\\
+Basic & Qwen3-VL & 0.036 & 0.195 & 0.098 & 0.264 & 0.870\\
+Basic & People & \multicolumn{5}{l}{WC against EA: 0.780}\\
+Conv. & Gemma 4 & 0.025 & 0.307 & 0.119 & 0.369 & 0.882\\
+Conv. & Qwen3-VL & $-$0.216 & $-$0.096 & 0.031 & 0.063 & 0.408\\
+Conv. & People & \multicolumn{5}{l}{WC against EA: 0.732}\\
+\bottomrule
+\end{tabular}
+\end{table}}
+
+\newcommand{\TabEfourteen}{%
+\begin{table*}[!htbp]
+\caption{E14 and E15 (exploratory): the human side of the uncertainty. Locked: the preregistered stimulus-bootstrap 95\% interval, conditional on the human matrix. Joint: stimuli and observers both resampled (2{,}000 draws; observers within their stimulus set); observers: observers only, the model's matrix fixed. The second sample is not resampled over observers (its subject-level fits are not part of the locked pipeline). Last two columns: the Not aligned quantity, the interval's upper end over $\sqrt{\mathrm{rel}_S}$ as frozen, and over $\sqrt{\mathrm{rel}_S\mathrm{rel}_H}$, with $\mathrm{rel}_H$ the human residual matrix's split-half reliability (Basic, WC 0.941; Basic, EA 0.966; Basic, 2nd sample 0.926; Conv., WC 0.948; Conv., EA 0.922). Both Not aligned outcomes hold with human reliability included.}
+\label{tab:e14}
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllccccc@{}}
+\toprule
+& & & \multicolumn{3}{c}{Residual CEA, 95\% interval} & \multicolumn{2}{c}{Upper end over}\\
+\cmidrule(lr){4-6}\cmidrule(l){7-8}
+Dataset & Model & Locked outcome & Locked & Joint & Observers & $\sqrt{\mathrm{rel}_S}$ & $\sqrt{\mathrm{rel}_S\mathrm{rel}_H}$\\
+\midrule
+Basic, WC & Gemma 4 & Aligned & (0.372, 0.397) & (0.327, 0.449) & (0.333, 0.448) & 0.398 & 0.410\\
+Basic, WC & Qwen3-VL & Inconclusive & (0.010, 0.065) & ($-$0.011, 0.107) & ($-$0.002, 0.098) & 0.066 & 0.068\\
+Basic, EA & Gemma 4 & Aligned & (0.497, 0.535) & (0.473, 0.547) & (0.480, 0.541) & 0.537 & 0.546\\
+Basic, EA & Qwen3-VL & Inconclusive & (0.219, 0.299) & (0.206, 0.312) & (0.227, 0.297) & 0.306 & 0.312\\
+Basic, 2nd sample & Gemma 4 & Aligned & (0.469, 0.496) & -- & -- & 0.497 & 0.517\\
+Basic, 2nd sample & Qwen3-VL & Not aligned & (0.189, 0.269) & -- & -- & 0.273 & 0.283\\
+Conv., WC & Gemma 4 & Not aligned & ($-$0.007, 0.052) & ($-$0.046, 0.092) & ($-$0.039, 0.092) & 0.053 & 0.054\\
+Conv., WC & Qwen3-VL & Inconclusive & ($-$0.279, $-$0.097) & ($-$0.303, $-$0.072) & ($-$0.274, $-$0.135) & $-$0.131 & $-$0.134\\
+Conv., EA & Gemma 4 & Aligned & (0.348, 0.385) & (0.269, 0.446) & (0.271, 0.447) & 0.387 & 0.403\\
+Conv., EA & Qwen3-VL & Inconclusive & ($-$0.113, 0.198) & ($-$0.129, 0.211) & ($-$0.012, 0.119) & 1.148 & 1.195\\
+\bottomrule
+\end{tabular}
+\end{table*}}
+
 \newcommand{\TabLit}{%
 \begin{table}[!htbp]
-\caption{The eight recent studies of emotion or mental-state recognition by VLMs cited in \cref{sec:intro}, as coded for the preregistered study. A code records what our reading of the paper found, at the level of reading stated in the coding file; ``not stated'' means not stated in what we read, and ``does not arise'' means the main readout has no option list. Target position: the correct option's position was controlled. One option set: one set of options served every item, so the options cannot identify the answer. Delivery: a check that the face reached the model at a usable resolution. Face dependence: a test that the answer depends on the face; ``partly'' marks an image-free, inverted or altered-image arm with no swapped or mismatched face.}
+\caption{The eight recent studies of emotion or mental-state recognition by VLMs cited in \cref{sec:intro}, as we coded them. A code records what our reading of the paper found, at the level of reading stated in the coding file; ``not stated'' means not stated in what we read, and ``does not arise'' means the main readout has no option list. Target position: the correct option's position was controlled. One option set: one set of options served every item, so the options cannot identify the answer. Delivery: a check that the face reached the model at a usable resolution. Face dependence: a test that the answer depends on the face; ``partly'' marks an image-free, inverted or altered-image arm with no swapped or mismatched face.}
 \label{tab:lit}
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{1.3cm}>{\raggedright\arraybackslash}p{1.6cm}@{}}

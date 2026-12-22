@@ -1,4 +1,4 @@
-# LaTeX build outputs; sources, the generated tables and fig_cea.pdf are tracked
+# LaTeX build outputs; sources, the generated tables, fig_cea.pdf and fig_gap.pdf are tracked
 main.pdf
 main.aux
 main.log
@@ -7,3 +7,4 @@ main.bbl
 main.blg
 main.xdv
 fig_cea.png
+fig_gap.png

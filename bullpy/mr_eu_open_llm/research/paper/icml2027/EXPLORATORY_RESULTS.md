@@ -128,3 +128,69 @@ Script `research/scripts/icml_exploratory_e6_e7.py e7`; output `icml_e7_face_swa
 2. **E3 is a result.** It goes in the main text, Section 5.4: low answer agreement with aligned cue effects, not explained by noise.
 3. **E4 is the dissociation table** of Section 5.2. It is stated with its limit: two models were tested under randomisation, so A10 is what would turn it into a cross-model result.
 4. **E2 gives the human reference** next to each accuracy in Section 5.1.
+
+---
+
+# Exploratory analyses E12 to E15: what they found
+
+**Run:** 2026-12-22. **Defined:** DECISIONS 2026-12-22 (decisions table row 113), after a second internal reviewer-style read of the draft, with every detail fixed before the analysis it governs ran. Three points the definitions left open, and how they were settled, are row 114. **Script:** `research/scripts/icml_exploratory_e12_e15.py`, 19 tests in `tests/test_icml_exploratory_e12_e15.py`. **Outputs:** `research/reproduction/icml_e12_prototype.json`, `icml_e13_cross_group.json`, `icml_e14_observer_intervals.json`, `icml_e15_full_correction.json`. **Registry:** the section dated 2026-12-22 at the end of `RESULTS_REGISTRY.md`. **Paper:** Section 5.3 ("How strong is Aligned?" and "The human side of the uncertainty"), Appendix H, Tables 17 and 18 of the current build.
+
+All four are post hoc and descriptive. Each first rebuilds the model matrices from the locked cells and stops unless they reproduce the locked residual CEA to within 1e-9 (largest gap 2.6e-15).
+
+## E12. Is Gemma 4's alignment the textbook prototype pattern?
+
+| Dataset | Model | Locked residual CEA (outcome) | With the prototype matrix | With people, prototype removed |
+|---|---|---|---|---|
+| Basic WC | Gemma 4 | .386 (Aligned) | .158 | .358 |
+| Basic WC | Qwen3-VL | .036 (Inconclusive) | .040 | .019 |
+| Basic EA | Gemma 4 | .516 (Aligned) | .154 | .505 |
+| Basic EA | Qwen3-VL | .264 (Inconclusive) | .069 | .261 |
+| Second sample | Gemma 4 | .483 (Aligned) | .150 | .475 |
+| Second sample | Qwen3-VL | .230 (Not aligned) | .060 | .230 |
+
+People, for scale: basic WC against EA .780, .720 with the prototype removed; second sample against basic WC .690, .590 removed.
+
+**Reading.** No Aligned outcome is "largely the prototype pattern" (the rule's cut is .10; the lowest is .358). Gemma 4 is about as close to people as the prototypes are (E11), but its matrix is not the prototype matrix: it agrees with it at only .15 to .16, and almost all of its alignment with people survives removing the prototype direction.
+
+## E13. Residual CEA across observer groups
+
+| Task | Model | WC renders: WC people | WC renders: EA people | EA renders: WC people | EA renders: EA people | WC against EA renders |
+|---|---|---|---|---|---|---|
+| Basic | Gemma 4 | .386 | .552 | .387 | .516 | .959 |
+| Basic | Qwen3-VL | .036 | .195 | .098 | .264 | .870 |
+| Conversational | Gemma 4 | .025 | .307 | .119 | .369 | .882 |
+| Conversational | Qwen3-VL | -.216 | -.096 | .031 | .063 | .408 |
+
+People, WC against EA: .780 (basic), .732 (conversational).
+
+**Reading.** Gemma 4's two matrices, from Western and East Asian avatars, nearly coincide (.96 and .88). On conversational signals both lean towards the East Asian human matrix, so the WC Not aligned outcome looks like a property of the WC human target rather than of the avatars. The rule fixed in advance needed the EA renders against WC people below .10; the value is .119, so the formal reading is "not resolved".
+
+## E14. Intervals that also resample observers (2,000 draws)
+
+| Dataset | Model (locked outcome) | Locked | Joint | Observers only | Stimuli only |
+|---|---|---|---|---|---|
+| Basic WC | Gemma 4 (Aligned) | .372 to .397 | .327 to .449 | .333 to .448 | .372 to .397 |
+| Basic EA | Gemma 4 (Aligned) | .497 to .535 | .473 to .547 | .480 to .541 | .496 to .535 |
+| Conv. WC | Gemma 4 (Not aligned) | -.007 to .052 | -.046 to .092 | -.039 to .092 | -.006 to .052 |
+| Conv. EA | Gemma 4 (Aligned) | .348 to .385 | .269 to .446 | .271 to .447 | .349 to .385 |
+
+Qwen3-VL's rows are in the output file and in the appendix table; none of its outcomes is Aligned.
+
+**Reading.** Every Aligned joint interval stays above 0; basic WC and basic EA also stay above .30, but conversational EA's lower end falls to .269. Observer sampling, not stimulus sampling, carries most of the uncertainty: for Gemma 4, observer-only intervals are 1.6 to 4.9 times as wide as stimulus-only ones. The preregistered intervals are therefore narrow because they hold the human matrix fixed, and the paper now says so.
+
+## E15. The Not aligned bound with human reliability
+
+| Locked Not aligned outcome | Frozen (upper over sqrt R_S) | With R_H (upper over sqrt R_S R_H) | Reading |
+|---|---|---|---|
+| Gemma 4, conversational WC | .053 | .054 | holds with human reliability |
+| Qwen3-VL, second sample | .273 | .283 | holds with human reliability |
+
+R_H: basic WC .941, basic EA .966, conversational WC .948, conversational EA .922, second sample .926 (from A9's ceiling record; row 114, point 1).
+
+**Reading.** Both Not aligned outcomes survive the full correction. Qwen3-VL's second-sample value comes closer to the bound (.283 against .30).
+
+## What this changes in the ICML text
+
+1. "How strong is Aligned?" gains one sentence (E12): about as close to people as the prototypes, but not the prototype pattern.
+2. A new short paragraph, "The human side of the uncertainty" (E13 to E15), and a limitation: one Aligned interval's lower end falls below the bound once observers are resampled.
+3. The limitation "Gemma 4's split between groups on conversational signals is unexplained" is replaced by E13's description, with its formal reading "not resolved".

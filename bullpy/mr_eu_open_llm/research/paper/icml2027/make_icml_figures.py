@@ -1,19 +1,22 @@
 """Figures for the ICML 2027 draft, built from locked outputs only.
 
-fig_cea.pdf
-  (a) Residual CEA, the preregistered statistic, per model and dataset, with the
-      stimulus-bootstrap 95% interval, the 0.30 bound, the human reference for that
-      dataset and the preregistered decision. Sources: the frozen A4 and A9 summaries.
-  (b) The same residual CEA against answer agreement on the same renders, corrected for
-      noise (E3, exploratory, defined in DECISIONS 2026-12-13 before it ran). Cue alignment
-      is left uncorrected, so the correction can only narrow the gap between the two.
+fig_cea.pdf (main text, one column)
+  Residual CEA, the preregistered statistic, per model and dataset, with the
+  stimulus-bootstrap 95% interval, the 0.30 bound, the human reference for that
+  dataset and the preregistered decision. Sources: the frozen A4 and A9 summaries.
+fig_gap.pdf (appendix)
+  The same residual CEA against answer agreement on the same renders, corrected for
+  noise (E3, exploratory, defined in DECISIONS 2026-12-13 before it ran). Cue alignment
+  is left uncorrected, so the correction can only narrow the gap between the two.
+  (The two were panels (a) and (b) of one figure until the second internal review of
+  2026-12-22 asked for the preregistered panel at column width and the other in the appendix.)
 
 Run from the repository root:
   python research/paper/icml2027/make_icml_figures.py [--out DIR]
 
-Writes fig_cea.pdf, fig_cea.png and fig_sources.json (sha256 of every input and of this
-script) to DIR, by default research/paper/icml2027/latex. No value is typed in by hand:
-every plotted number is read from the files named in SOURCES.
+Writes fig_cea.pdf, fig_cea.png, fig_gap.pdf, fig_gap.png and fig_sources.json (sha256 of
+every input and of this script) to DIR, by default research/paper/icml2027/latex. No value
+is typed in by hand: every plotted number is read from the files named in SOURCES.
 """
 from __future__ import annotations
 
@@ -91,21 +94,29 @@ def load():
     return rows, data
 
 
-def draw(rows):
-    mf.style()
-    fig = plt.figure(figsize=(6.75, 2.75))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.55, 1], left=0.135, right=0.985, top=0.87, bottom=0.25,
-                          wspace=0.32)
-    axa, axb = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1])
+def _legend(fig, y=0.0):
+    handles = [plt.Line2D([], [], marker=mf._model_style(m)[1], color=mf._model_style(m)[0], linestyle="none",
+                          markersize=4.8) for m in MODELS]
+    names = [mf._model_name(m) for m in MODELS]
+    handles.append(plt.Line2D([], [], color=mf.INK, linewidth=1.4))
+    names.append("Human reference")
+    fig.legend(handles, names, loc="lower center", ncol=3, bbox_to_anchor=(0.5, y), handlelength=1.6,
+               handletextpad=0.4, columnspacing=1.2)
 
-    # (a) forest plot of residual CEA
+
+def draw_cea(rows):
+    """Residual CEA per model and dataset, at the width of one column (3.25 in), printed at 100%."""
+    mf.style()
+    fig = plt.figure(figsize=(3.25, 2.55))
+    axa = fig.add_axes([0.285, 0.215, 0.5, 0.745])
     for i, r in enumerate(rows):
         colour, marker = mf._model_style(r["model"])
         axa.plot(r["ci"], [i, i], color=colour, linewidth=1.5, solid_capstyle="round")
         axa.plot([r["cea"]], [i], marker=marker, markersize=4.8, linestyle="none", color=colour,
                  markeredgecolor=mf.SURFACE, markeredgewidth=0.6)
-        decision = r["decision"]
-        axa.text(1.07, i, decision, ha="left", va="center", fontsize=6.2, color=mf.INK)
+        # the preregistered outcome, in a column to the right of the axes
+        axa.text(1.03, i, r["decision"], ha="left", va="center", fontsize=6.5, color=mf.INK,
+                 transform=axa.get_yaxis_transform())
     for g in range(len(DATASETS)):
         idx = [2 * g, 2 * g + 1]
         h = rows[idx[0]]["human"]
@@ -114,23 +125,29 @@ def draw(rows):
             axa.axhline(idx[0] - 0.5, color=mf.GRID, linewidth=0.6)
     axa.axvline(0, color=mf.INK2, linewidth=0.6)
     axa.axvline(SESOI, color=mf.INK2, linewidth=0.8, linestyle=(0, (3, 2)))
-    axa.text(SESOI + 0.015, -0.95, "bound 0.30", fontsize=5.8, color=mf.INK2, va="center")
+    axa.text(SESOI + 0.02, -0.95, "bound 0.30", fontsize=6.5, color=mf.INK2, va="center")
     axa.set_yticks([2 * g + 0.5 for g in range(len(DATASETS))])
-    axa.set_yticklabels([lab for _, lab, _ in DATASETS])
+    axa.set_yticklabels([lab.replace("Conversational", "Conv.") for _, lab, _ in DATASETS])
     axa.tick_params(axis="y", length=0)
-    axa.set_ylim(len(rows) - 0.5, -1.4)
-    axa.set_xlim(-0.35, 1.5)
+    axa.set_ylim(len(rows) - 0.5, -1.5)
+    axa.set_xlim(-0.33, 1.0)
     axa.spines["bottom"].set_bounds(-0.25, 1.0)
     axa.set_xticks([-0.25, 0, 0.25, 0.5, 0.75, 1.0])
     axa.set_xticklabels(["\u22120.25", "0", "0.25", "0.5", "0.75", "1"])
     mf.hgrid(axa, "x")
-    axa.set_xlabel("Residual CEA with human cue effects (95% CI)")
-    axa.set_title("Cue effects (preregistered)")
+    axa.set_xlabel("Residual CEA with people's cue effects")
+    _legend(fig)
+    return fig
 
-    # (b) cue alignment against noise-corrected answer agreement
+
+def draw_gap(rows):
+    """Cue alignment against noise-corrected answer agreement on the same renders (E3, exploratory)."""
+    mf.style()
+    fig = plt.figure(figsize=(3.25, 3.05))
+    axb = fig.add_axes([0.17, 0.2, 0.78, 0.76])
     lim = (-0.3, 0.62)
     axb.axhline(SESOI, color=mf.INK2, linewidth=0.6, linestyle=(0, (1, 2)))
-    axb.text(lim[0] + 0.02, SESOI + 0.012, "bound 0.30", fontsize=5.8, color=mf.INK2, va="bottom")
+    axb.text(lim[0] + 0.02, SESOI + 0.012, "bound 0.30", fontsize=6.5, color=mf.INK2, va="bottom")
     axb.axhline(0, color=mf.GRID, linewidth=0.6)
     axb.axvline(0, color=mf.GRID, linewidth=0.6)
     for r in rows:
@@ -140,7 +157,7 @@ def draw(rows):
         axb.plot([r["answer_r"]], [r["cea"]], marker=marker, markersize=4.8, linestyle="none", color=colour,
                  markeredgecolor=mf.SURFACE, markeredgewidth=0.6)
         text, dx, dy, ha, va = (POINT_LABELS if r["model"] == "gemma4" else QWEN_LABELS)[r["dataset"]]
-        axb.text(r["answer_r"] + dx, r["cea"] + dy, text, fontsize=5.8, color=mf.INK2, ha=ha, va=va)
+        axb.text(r["answer_r"] + dx, r["cea"] + dy, text, fontsize=6.0, color=mf.INK2, ha=ha, va=va)
     axb.set_xlim(*lim)
     axb.set_ylim(*lim)
     axb.set_aspect("equal", adjustable="box")
@@ -150,17 +167,10 @@ def draw(rows):
     axb.set_yticklabels(["\u22120.25", "0", "0.25", "0.5"])
     axb.set_xlabel("Answer agreement, noise-corrected r")
     axb.set_ylabel("Residual CEA")
-    axb.set_title("Answers against cues (exploratory)")
-
     handles = [plt.Line2D([], [], marker=mf._model_style(m)[1], color=mf._model_style(m)[0], linestyle="none",
                           markersize=4.8) for m in MODELS]
-    names = [mf._model_name(m) for m in MODELS]
-    handles.append(plt.Line2D([], [], color=mf.INK, linewidth=1.4))
-    names.append("Human reference")
-    fig.legend(handles, names, loc="lower center", ncol=3, bbox_to_anchor=(0.5, 0.0), handlelength=1.6,
-               handletextpad=0.4, columnspacing=1.4)
-    for ax, letter in zip((axa, axb), "ab"):
-        mf.panel_letter(ax, letter, x=-0.02 if ax is axb else -0.03)
+    fig.legend(handles, [mf._model_name(m) for m in MODELS], loc="lower center", ncol=2,
+               bbox_to_anchor=(0.5, 0.0), handlelength=1.6, handletextpad=0.4, columnspacing=1.4)
     return fig
 
 
@@ -169,22 +179,22 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     args = parser.parse_args(argv)
     rows, _ = load()
-    fig = draw(rows)
     args.out.mkdir(parents=True, exist_ok=True)
-    for ext in ("pdf", "png"):
-        fig.savefig(args.out / f"fig_cea.{ext}", metadata={"CreationDate": None} if ext == "pdf" else None)
-    plt.close(fig)
+    for name, fig in (("fig_cea", draw_cea(rows)), ("fig_gap", draw_gap(rows))):
+        for ext in ("pdf", "png"):
+            fig.savefig(args.out / f"{name}.{ext}", metadata={"CreationDate": None} if ext == "pdf" else None)
+        plt.close(fig)
     record = {
         "script": str(Path(__file__).resolve().relative_to(ROOT)),
         "script_sha256": sha256(Path(__file__).resolve()),
         "inputs": {str(p.relative_to(ROOT)): sha256(p) for p in SOURCES.values()},
-        "figures": {"fig_cea": "(a) residual CEA, A4 and A9 frozen summaries; (b) E3 noise-corrected answer r "
-                               "against residual CEA (exploratory)"},
+        "figures": {"fig_cea": "residual CEA, A4 and A9 frozen summaries",
+                    "fig_gap": "E3 noise-corrected answer r against residual CEA (exploratory)"},
         "rows": [{k: r[k] for k in ("dataset", "model", "cea", "ci", "decision", "human", "answer_r", "answer_ci")}
                  for r in rows],
     }
     (args.out / "fig_sources.json").write_text(json.dumps(record, indent=1) + "\n")
-    print("wrote", args.out / "fig_cea.pdf")
+    print("wrote", args.out / "fig_cea.pdf", "and", args.out / "fig_gap.pdf")
 
 
 if __name__ == "__main__":

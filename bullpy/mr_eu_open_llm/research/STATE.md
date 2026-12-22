@@ -2,7 +2,22 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-12-13 Australia/Sydney
+**Updated:** 2026-12-22 Australia/Sydney
+
+## Hand-off, 2026-12-22: the second internal review of the ICML draft, answered; E12 to E15 run
+
+- **Review:** a second reviewer-style read of the draft scored it 3 (weak reject, near the boundary). Its ranked fixes and the response are in `research/paper/icml2027/PLAN.md` section 9.3. Everything that text, existing data or new exploratory analysis can answer is done; what remains needs the cluster (A10.6 prototype control first, then A10.7, the panel, A10.1).
+- **E12 to E15:** defined in DECISIONS row 113 (`ac861db6`) before any ran; run with `research/scripts/icml_exploratory_e12_e15.py` (seed 42; E14 took 18 min single-threaded; a second run was byte-identical); outputs `research/reproduction/icml_e1{2,3,4,5}_*.json`, pinned in `scripts/reproduce.py`; registry section dated 2026-12-22; plain reading at the end of `research/paper/icml2027/EXPLORATORY_RESULTS.md`. Three points the definitions left open, and how they were settled, are DECISIONS row 114 (the main one: E15's second-sample R_H comes from A9's ceiling record; read strictly it would be "not available").
+  - E12: Gemma 4 is not the prototype pattern (.15 to .16 against it; .36 to .51 with people after removing it).
+  - E13: Gemma 4's two avatar-set matrices nearly coincide (.96, .88); the conversational split is formally "not resolved" (.119 against a .10 cut).
+  - E14: every Aligned joint interval stays above 0; conversational EA's lower end falls to .269, below .30.
+  - E15: both Not aligned outcomes hold with human reliability (.054, .283).
+- **Draft:** `main.tex`, `appendix.tex`, `references.bib`, `make_icml_tables.py` (E12 to E15 tables and macros), `make_icml_figures.py` (Figure 2 split: `fig_cea.pdf` at column width in the main text, `fig_gap.pdf` in Appendix H.1), the official `icml2027.sty`. The main text now ends about 20 lines into page 8's right column; 26 pages in all.
+- **Citations:** all rechecked; only Zhao et al. 2027 (full text) is still marked check. Six references added.
+- **Records:** DECISIONS rows 113 and 114; the supplementary decisions table gained rows 110 to 114 (110 to 112 had been missing); CITATIONS.md, PLAN.md (2.1 recheck, 9.3), NEEDS_INPUT 20 (fee, reciprocal reviewer at abstract registration, profiles by 31 December) and 24.
+- **Code supplement:** E12 to E15 added; 62 files; clean-folder tests 64 passed, 11 skipped. Build it with `/opt/anaconda3/bin/python` (the study env has no pytest).
+- **Side task (not this repo):** the Mac's Node.js was upgraded from 24.2.0 to 24.24.0 (official tarball in `~/.local/opt`, linked from `~/.local/bin`) for a CSCS security ticket; no project here pins Node.
+- **Next:** unchanged: from 23 December, with the author's login, Phase 1 of `research/A10_RUNBOOK.md`. NEEDS_INPUT 20, 22, 24 and 25 wait on the author.
 
 ## Hand-off, 2026-12-13 (small hours): the auditor's second read, answered
 
