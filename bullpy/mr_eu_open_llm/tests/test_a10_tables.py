@@ -132,6 +132,12 @@ def test_the_other_parts_main_text_numbers_were_fixed_before_their_results():
     assert f"{{\\AtenMolmoReadings}}{{{mat.READING[reading['outcome']]} on basic WC}}" in text
     assert "{\\AtenMolmoLocked}{not all}" in text  # A9's rerun failed its check here
     assert "{\\AtenWordingDelta}{0.20 to 0.20}" in text
+    assert "{\\AtenWordingFaceDep}{two of two}" in text
+    assert "{\\AtenWordingRobust}{not yet tested under both wordings}" in text
+    s["wording"]["robust_to_wording"] = False
+    s["wording"]["wordings"]["W2"]["gemma4"]["face_dependent"] = False
+    text = "\n".join(mat.macros({"wording": s["wording"]}))
+    assert "{\\AtenWordingRobust}{not robust to wording}" in text and "{\\AtenWordingFaceDep}{one of two}" in text
     assert mat.word(25) == "25" and mat.of(2, 3) == "two of three" and mat.of(5, 5) == "all five"
 
 

@@ -478,6 +478,14 @@ def macros(s: Mapping[str, Any], locked: Optional[Mapping[str, Mapping[str, floa
         deltas = [e["delta"] for w in s["wording"]["wordings"].values() for e in w.values() if not missing(e["delta"])]
         out.append(rf"\newcommand{{\AtenWordingDelta}}{{{f2(min(deltas))} to {f2(max(deltas))}}}" if deltas else
                    r"\newcommand{\AtenWordingDelta}{--}")
+        # (2026-12-23, before any wording cell was read) the draft's reading: "robust to wording" only if every
+        # model that passed A3 passes under both wordings; and how many model-wording pairs were face dependent
+        pairs = [e for w in s["wording"]["wordings"].values() for e in w.values()]
+        robust = {True: "robust to wording", False: "not robust to wording",
+                  None: "not yet tested under both wordings"}[s["wording"].get("robust_to_wording")]
+        dependent = sum(bool(e["face_dependent"]) for e in pairs)
+        out += [rf"\newcommand{{\AtenWordingFaceDep}}{{{of(dependent, len(pairs))}}}",
+                rf"\newcommand{{\AtenWordingRobust}}{{{robust}}}"]
     return out
 
 
