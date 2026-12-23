@@ -1374,7 +1374,7 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
 - **A10.6 and A10.7.** Both ran under the study environment's interpreter. Neither is compared with a locked summary, and both are A10's own analyses, so neither is rerun. Their registry entries now name the interpreter.
 - **Disclosure.** Decisions table row 123.
 
-## 2026-12-23 (about 14:40 UTC): Stage B tasks from the end of the GPU order also run on `intr`, in one-hour pieces (row 124)
+## 2026-12-23 (about 14:30 UTC): Stage B tasks from the end of the GPU order also run on `intr`, in one-hour pieces (row 124; withdrawn the same minute, see the last bullet)
 
 - **What changed.** Only where some Stage B tasks run. A feeder submits Stage B tasks to `intr` one at a time, starting from the end of the GPU order (Qwen3-VL-2B, A9, indices 11 down to 0). Just before a task's first piece, its index is cancelled from its pending ordinary-queue array (`scancel <array>_<index>`), and only if it is still pending. So no shard ever has two writers. A task the ordinary queue has already started is left there.
 - **Why.** After a day of heavy use the account's fair-share priority is 0. Since 14:03 UTC no Stage B task has been running on the ordinary queue, and the scheduler's estimates put the next starts at 18:25 today and the later arrays from tomorrow morning. `intr` (one job, one hour) is idle and starts jobs within minutes. Taking tasks from the far end avoids any race with the tasks the ordinary queue will start next.
@@ -1385,3 +1385,4 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   - Stage B completion states, and the line counts and hashes of Pixtral-12B's A4 shards and of two InternVL3.5-8B A4 shards (complete, no errored cell). No Stage B result was computed or read.
   The change does not depend on any result.
 - **Disclosure.** Decisions table row 124.
+- **Withdrawn, 2026-12-23 about 14:35 UTC, before any piece ran.** The feeder took one index out of its array (42722832_11, Qwen3-VL-2B, A9) and then could not submit: `intr` takes one job per user, and the author's own job from another project held it (started about 14:00). Using `intr` would compete with the author's own work, which the runbook rules out. So the feeder was stopped with no `intr` job submitted. 42722832_11 was resubmitted alone on the ordinary queue with its array's settings (job 42740387; same script, step, shard and six-hour limit). Stage B runs on the ordinary queue only, in the GPU order, as before. Nothing else changed.
