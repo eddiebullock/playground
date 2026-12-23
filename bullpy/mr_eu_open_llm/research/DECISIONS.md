@@ -1357,7 +1357,7 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
 - **What had been seen:** the A10.6 and A10.7 summaries, and the completion states of Stage A jobs (not their cells). No Stage A cell had been read, and no Stage B or A10.5 output existed.
 - **Disclosure.** Decisions table row 122; the draft's "Equivalence records".
 
-## 2026-12-23 (about 01:55 UTC): A10.1's A4 check run again with the locked run's interpreter, after a first attempt under another numpy (row 123)
+## 2026-12-23 (about 01:40 UTC): A10.1's A4 check run again with the locked run's interpreter, after a first attempt under another numpy (row 123)
 
 - **What happened.** The first A10.1 A4 run (01:30 to 01:39 UTC) used the interpreter the agent started it with: the study environment's Python 3.10.20, numpy 1.26.4, scipy 1.15.2, OpenBLAS 0.3.23.dev. `scripts/a10_analyse.py` reran the frozen `scripts.a4_analyse` with `sys.executable`, so the rerun used that interpreter too. The locked A4 run used `/opt/anaconda3/bin/python3` (`research/reproduction/a4_run_note.json`, and the same for A9): Python 3.13.5, numpy 2.1.3, scipy 1.15.3, OpenBLAS 0.3.21. That installation is unchanged since June 2025.
 - **The result of the first attempt.** The consistency check found 180 differences between the rerun's locked entries and the locked summary, and stopped as designed ("Nothing else is read").

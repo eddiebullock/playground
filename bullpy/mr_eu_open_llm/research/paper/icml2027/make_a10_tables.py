@@ -382,6 +382,12 @@ def locked_residual(model: str) -> Dict[str, float]:
     return out
 
 
+def f2(x: float) -> str:
+    """Two places, with a typeset minus, as the draft's f3."""
+    s = f"{x:.2f}"
+    return s.replace("-", "$-$") if s.startswith("-") else s
+
+
 def word(n: int) -> str:
     return SOME.get(n, str(n))
 
@@ -404,7 +410,7 @@ def macros(s: Mapping[str, Any], locked: Optional[Mapping[str, Mapping[str, floa
         found = [ds for ds in ("basic_WC", "basic_EA", "liu_WC") if ds in s["classifier"]["datasets"]]
         soft = {ds: s["classifier"]["datasets"][ds]["soft"]["residual"]["cfa"] for ds in found}
         gemma = (locked or {}).get("gemma4") or locked_residual("gemma4")
-        out += [rf"\newcommand{{\AtenClassifierCEA}}{{{listing([f'{soft[ds]:.2f} ({IN_TEXT[ds]})' for ds in found])}}}",
+        out += [rf"\newcommand{{\AtenClassifierCEA}}{{{listing([f'{f2(soft[ds])} ({IN_TEXT[ds]})' for ds in found])}}}",
                 rf"\newcommand{{\AtenClassifierBelowGemma}}{{{of(sum(soft[ds] < gemma[ds] for ds in found), len(found))}}}",
                 rf"\newcommand{{\AtenClassifierBelowBound}}{{{of(sum(soft[ds] < d.SESOI_CFA for ds in found), len(found))}}}"]
     if "prototypes" in s:
@@ -414,7 +420,7 @@ def macros(s: Mapping[str, Any], locked: Optional[Mapping[str, Mapping[str, floa
         accuracy = [models[m]["accuracy"] for m in family if m in models]
         out += [rf"\newcommand{{\AtenProtoRead}}{{{of(len(readers), len(family))}}}",
                 rf"\newcommand{{\AtenProtoReaders}}{{{listing(readers) if readers else 'none'}}}",
-                rf"\newcommand{{\AtenProtoAccuracy}}{{{min(accuracy):.2f} to {max(accuracy):.2f}}}" if accuracy else
+                rf"\newcommand{{\AtenProtoAccuracy}}{{{f2(min(accuracy))} to {f2(max(accuracy))}}}" if accuracy else
                 r"\newcommand{\AtenProtoAccuracy}{--}"]
         # per emotion (added 2026-12-22, after A10.6's summary): emotions most of the models read, those none read
         least = a10.PROTOTYPES["rule"]["min_identities"]
@@ -437,7 +443,7 @@ def macros(s: Mapping[str, Any], locked: Optional[Mapping[str, Mapping[str, floa
         passed = [NAME[m].replace(" ", "~") for m in a10.PANEL_MODELS if m in models and models[m]["stage_a_pass"]]
         out += [rf"\newcommand{{\AtenStageAPass}}{{{of(len(passed), len(a10.PANEL_MODELS))}}}",
                 rf"\newcommand{{\AtenStageAPassed}}{{{listing(passed) if passed else 'none'}}}",
-                rf"\newcommand{{\AtenStageADelta}}{{{min(deltas):.2f} to {max(deltas):.2f}}}" if deltas else
+                rf"\newcommand{{\AtenStageADelta}}{{{f2(min(deltas))} to {f2(max(deltas))}}}" if deltas else
                 r"\newcommand{\AtenStageADelta}{--}"]
     if "stage_b_a4" in s or "stage_b_a9" in s:
         entries = [(ds, m, e) for part in ("stage_b_a4", "stage_b_a9") if part in s
@@ -454,11 +460,11 @@ def macros(s: Mapping[str, Any], locked: Optional[Mapping[str, Mapping[str, floa
         groups = {}
         for ds, r in sorted(molmo, key=lambda x: DATASETS.index(x[0])):
             groups.setdefault(READING[r["outcome"]], []).append(IN_TEXT.get(ds, mt.DATASET[ds]))
-        out += [rf"\newcommand{{\AtenMolmoCEA}}{{{min(values):.2f} to {max(values):.2f}}}",
+        out += [rf"\newcommand{{\AtenMolmoCEA}}{{{f2(min(values))} to {f2(max(values))}}}",
                 rf"\newcommand{{\AtenMolmoReadings}}{{{listing([f'{k} on {listing(v)}' for k, v in groups.items()])}}}"]
     if "wording" in s:
         deltas = [e["delta"] for w in s["wording"]["wordings"].values() for e in w.values() if not missing(e["delta"])]
-        out.append(rf"\newcommand{{\AtenWordingDelta}}{{{min(deltas):.2f} to {max(deltas):.2f}}}" if deltas else
+        out.append(rf"\newcommand{{\AtenWordingDelta}}{{{f2(min(deltas))} to {f2(max(deltas))}}}" if deltas else
                    r"\newcommand{\AtenWordingDelta}{--}")
     return out
 

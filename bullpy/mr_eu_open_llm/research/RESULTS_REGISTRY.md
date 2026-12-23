@@ -826,3 +826,20 @@ Preregistered in amendment A10 (design `2e0f2c7c`); descriptive, beside each mod
 | A10.6, accuracy range over the eight | .00 to .54 | verified | `research/paper/icml2027/make_a10_tables.py` (`\AtenProtoAccuracy`) | same, `models.*.accuracy` | |
 | A10.6, emotions most models read | happiness and surprise, both read by the same six of eight (all but Molmo2 and InternVL3.5-8B); anger and fear read by none | verified | same (`\AtenProtoCommon`, `\AtenProtoCommonCount`, `\AtenProtoNever`) | same, `models.*.per_emotion` | macros added after the summary existed (2026-12-22); counts read from it |
 | A10.6, classifier (anchor) | 36/48 (.750), unadjusted binomial P 4.4e-21; read 4 (fear, happy, sadness, surprise); per emotion 4, 0, 8, 8, 8, 8; faces found on all 56; neutral 8/8 | verified | same | same, `classifier` | outside the Holm family |
+
+## A10.1 Molmo2 through A4 (2026-12-23)
+
+Preregistered in amendment A10; descriptive, as A4's frozen design allows (Molmo2 fails the white-box gates G2 to G4). The frozen `scripts/study3_a4.sh` ran with `A4_FROZEN=1 MODEL=molmo2 N_SHARDS=12` (job array 42722820, 12 of 12 COMPLETED, 2 h 23 min to 2 h 51 min each). The 12 `cells_molmo2_*.jsonl` (78,946 cells, all planned) were pulled into `results/a4/` beside the locked cells (git-ignored); each sha256 equals the cluster's copy. `scripts/a10_analyse.py molmo2 --amendment a4` ran the frozen `scripts.a4_analyse` with the locked run's command on the locked shards and Molmo2's.
+- **First attempt:** under the study environment's interpreter. Its consistency check differed only at floating-point precision, and nothing from it was read (DECISIONS row 123; `research/reproduction/a10_molmo2_a4_first_attempt.json`).
+- **The run reported here:** under `/opt/anaconda3/bin/python3`, the locked run's interpreter, from 01:41 to 01:51 UTC. Every locked entry equals the locked summary value for value (0 differences), and all 36 shards read are the locked run's or the checked Molmo2 shards.
+
+Rule reading: A4's rule without G2 to G4, with Molmo2's P Holm-adjusted beside Gemma 4's and Qwen3-VL's. It is not a decision, and the frozen decision column reads "Descriptive".
+
+| claim | value | status | script | output file | notes |
+|---|---|---|---|---|---|
+| A10.1 consistency, A4 | the rerun reproduced every locked entry exactly (0 differences) | verified | `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=.:src /opt/anaconda3/bin/python3 scripts/a10_analyse.py molmo2 --amendment a4` | `results/a10/summary/molmo2_a4.json` (`9ad291c0`) `consistency`; rerun `results/a10/molmo2/a4_summary.json` (`c04bf8f3`) | second run; row 123 |
+| A10.1 Molmo2, A4 basic WC | residual CEA -.086 (95% CI -.120 to -.048), R_S .956; rule reading Inconclusive (gate failed: V4 domain); Holm P as third member .838 | verified | same | same, `molmo2.basic_WC.rule_reading_descriptive` | descriptive |
+| A10.1 Molmo2, A4 basic EA | residual CEA .232 (.166 to .252), R_S .839, upper end over sqrt(R_S) .275; rule reading Inconclusive (V4); Holm P .003 | verified | same | same, `molmo2.basic_EA.rule_reading_descriptive` | descriptive |
+| A10.1 Molmo2, A4 conversational WC | residual CEA -.025 (-.070 to .020), R_S .927; rule reading Inconclusive (V4); Holm P 1 | verified | same | same, `molmo2.conversational_WC.rule_reading_descriptive` | descriptive |
+| A10.1 Molmo2, A4 conversational EA | residual CEA .034 (-.003 to .075), R_S .922; rule reading Inconclusive (V4); Holm P .555 | verified | same | same, `molmo2.conversational_EA.rule_reading_descriptive` | descriptive |
+| A10.1 Molmo2, A4 gates | signal P .001 on all four; V1, V2, V3 and clips kept pass; V4 (domain) fails on all four; G2 to G4 fail (set aside for the reading) | verified | same | rerun summary `datasets.*.molmo2.gates` | |
