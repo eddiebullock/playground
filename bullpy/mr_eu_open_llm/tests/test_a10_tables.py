@@ -139,6 +139,13 @@ def test_the_other_parts_main_text_numbers_were_fixed_before_their_results():
     text = "\n".join(mat.macros({"wording": s["wording"]}))
     assert "{\\AtenWordingRobust}{not robust to wording}" in text and "{\\AtenWordingFaceDep}{one of two}" in text
     assert mat.word(25) == "25" and mat.of(2, 3) == "two of three" and mat.of(5, 5) == "all five"
+    # A10.3: on basic WC, the fixture's eight measures all rise with CEA, so no interval includes zero
+    cross = "\n".join(mat.macros({"cross_model": s["cross_model"]}))
+    assert "{\\AtenCrossModels}{eight}" in cross and "{\\AtenCrossRho}{1.00 to 1.00}" in cross
+    assert "{\\AtenCrossZero}{none of eight}" in cross
+    few = {"correlations": {ds: {m: dict(e, rho=None) for m, e in by.items()}
+                            for ds, by in s["cross_model"]["correlations"].items()}}
+    assert "{\\AtenCrossRho}{--}" in "\n".join(mat.macros({"cross_model": few}))
 
 
 def test_a_summary_must_carry_the_design_and_a10_must_be_frozen(tmp_path, monkeypatch):

@@ -486,6 +486,16 @@ def macros(s: Mapping[str, Any], locked: Optional[Mapping[str, Mapping[str, floa
         dependent = sum(bool(e["face_dependent"]) for e in pairs)
         out += [rf"\newcommand{{\AtenWordingFaceDep}}{{{of(dependent, len(pairs))}}}",
                 rf"\newcommand{{\AtenWordingRobust}}{{{robust}}}"]
+    if "cross_model" in s:
+        # (2026-12-23, before A10.3 ran) basic WC, the dataset every model has: how many models entered, the range of
+        # the eight correlations, and how many of their bootstrap intervals include zero
+        entries = [s["cross_model"]["correlations"]["basic_WC"][m] for m in a10.CROSS_MODEL["answer_measures"]]
+        rhos = [e for e in entries if not missing(e.get("rho"))]
+        out += [rf"\newcommand{{\AtenCrossModels}}{{{word(max(e['n'] for e in entries))}}}",
+                rf"\newcommand{{\AtenCrossRho}}{{{f2(min(e['rho'] for e in rhos))} to {f2(max(e['rho'] for e in rhos))}}}"
+                if rhos else r"\newcommand{\AtenCrossRho}{--}",
+                rf"\newcommand{{\AtenCrossZero}}{{{of(sum(e['ci'][0] <= 0 <= e['ci'][1] for e in rhos), len(rhos))}}}"
+                if rhos else r"\newcommand{\AtenCrossZero}{--}"]
     return out
 
 
