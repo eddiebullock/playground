@@ -213,9 +213,13 @@ def identifiers() -> list:
         found.update({email, local})
         found.update(p for p in re.split(r"[+._-]+", local) if len(p) >= 4 and not p.isdigit())
     remote = subprocess.run(["git", "remote", "get-url", "origin"], cwd=ROOT, capture_output=True, text=True).stdout
-    m = re.search(r"github\.com[:/]([^/]+)/", remote)
+    # the last two parts of any remote form (https, git@host:, an ssh host alias): the account and the repository
+    m = re.search(r"([^/:@\s]+)/([^/:\s]+?)(?:\.git)?\s*$", remote)
     if m:
-        found.add(m.group(1))
+        found.update(m.groups())
+    # (2026-12-23) the project folder's own name, which the reading copies replace with [project]: a trial
+    # build with A10's raw draft showed the scan above did not catch it
+    found.add(ROOT.name)
     found.add(str(Path.home()))
     found.add(getpass.getuser())
     return sorted(found, key=str.lower)
