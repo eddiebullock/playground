@@ -2,7 +2,16 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-12-22, about 20:40 UTC (the Mac's and the cluster's clock)
+**Updated:** 2026-12-23, about 02:30 UTC (the Mac's and the cluster's clock)
+
+## Hand-off, 2026-12-23 (about 02:30 UTC): A10.1 and Stage A analysed; Stage B and wording running
+
+- **A10.1, Molmo2 through A4 and A9** (`ba173dc1`, `02d9ab19`): both reruns reproduce every locked entry exactly, under `/opt/anaconda3/bin/python3` (the locked run's interpreter; the first A4 attempt under the study env differed at 1e-12, DECISIONS row 123). Molmo2 is Inconclusive on all five datasets, failing the domain gate (V4) on each; residual CEA -.09 to .23 (second sample .203, .130 to .266). One sentence in Section 5.3.
+- **A10.2 Stage A** (`ec00f515`): all five panel models pass (Holm P .00015 each; delta .21 to .28; all above chance with their own face). One sentence in Section 5.1, paid for by E2's modal-answer clause.
+- **CPU equivalence, Qwen3-VL** (row 122): did not pass either; no CPU route for any panel model. All panel scoring is on GPU, where both records are exact.
+- **Stage B released 02:14** (`scontrol update ... StartTime=now`): arrays 42722822 to 42722827 and 42722829 to 42722832 (no 42722828), 12 tasks each, 6 h limit, resumable (`resume()` skips scored cells). Pixtral first, then InternVL, Gemma 4 E2B, Qwen3-VL-4B, Qwen3-VL-2B; a4 and a9 for each.
+- **Feeder** (scratchpad `intr_feeder.py`, `intr_queue.txt`, `intr_state.json`): Stage A done at the pause point; restarted at 02:14 for A10.5 wording (6 jobs, `wording_gemma4_W1` 42729123 first). Restart with the same command if killed at the 2-hour background limit.
+- **Next:** analyse wording when its six sets are complete; Stage B a4 and a9 once all five models' shards are complete (or on 19 January with `--not_complete`); then `cross_model` (A10.3). Each needs a main-text cut. Analyses run under `/opt/anaconda3/bin/python3` with single-threaded BLAS.
 
 ## Hand-off, 2026-12-22 (about 20:40 UTC): A10.7 and A10.6 analysed; Stage A running
 
