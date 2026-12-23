@@ -2,7 +2,14 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-12-23, about 07:20 UTC (the Mac's and the cluster's clock)
+**Updated:** 2026-12-23, about 14:45 UTC (the Mac's and the cluster's clock)
+
+## Hand-off, 2026-12-23 (about 14:45 UTC): Stage B on the ordinary queue; supplement scan fixed
+
+- **Stage B:** Pixtral-12B complete (24 of 24; A4 cells pulled to `results/a10/stage_b_a4/`, 64,552, hashes equal the cluster's); InternVL3.5-8B A4 tasks 0 and 1 complete. Fair share is 0, so tasks start by age; the scheduler's estimates: InternVL A4 from 18:25 today, the later arrays from 24 December.
+- **Row 124:** a plan to add `intr` pieces was withdrawn before any ran, because the author's own job held `intr`. Task 42722832_11 was cancelled from its array and resubmitted alone as job 42740387. The watcher (scratchpad `stageb_watch.sh`) counts it in place of the array task through `stageb_replacements.txt`. A task that times out is resubmitted with `stageb_resubmit.sh <model> <a4|a9> <index>` and listed there.
+- **`intr` belongs to the author's other work:** no A10 job goes there while it is in use.
+- **Code supplement** (`b0ae037c`): the identifier scan now names the project folder, the account and the repository (an ssh host alias had hidden the last two). At submission A10 ships its outputs only (runbook Phase 4).
 
 ## Hand-off, 2026-12-23 (about 07:20 UTC): A10.5 analysed; only Stage B and A10.3 remain
 
