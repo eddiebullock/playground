@@ -2,7 +2,15 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-12-23, about 02:30 UTC (the Mac's and the cluster's clock)
+**Updated:** 2026-12-23, about 07:20 UTC (the Mac's and the cluster's clock)
+
+## Hand-off, 2026-12-23 (about 07:20 UTC): A10.5 analysed; only Stage B and A10.3 remain
+
+- **A10.5 wording** (`591ae65a`): robust to wording by the draft's rule; all six model-wording pairs face dependent (Holm P .00009 each), delta .09 to .29, each at or above the locked A3 delta. One clause in Section 5.1, joined to the Stage A sentence; paid for by E7's spread clause, Molmo2's None-of-the-above clause (now in the appendix's E1 paragraph) and a shorter A5 sentence. Main text ends on page 8.
+- **Macros committed before their results:** wording (`c6b4cdba`) and A10.3 cross-model (`6a4a425c`: models entered, range of the eight basic WC correlations, intervals including zero). Stage B's (`878ee6a4`) were already in.
+- **`intr` is idle:** the feeder's queue is empty. Stage B runs on the ordinary queue only (row 120); no `intr` piece writes to a Stage B shard.
+- **Stage B:** Pixtral's A4 tasks started 04:11 (7 running by 05:22), about 19 cells a minute, so about 4.7 h a task. A watcher (scratchpad `stageb_watch.sh`) stops on any FAILED, TIMEOUT or CANCELLED task; a TIMEOUT task is resubmitted for its index alone (`sbatch --array=<i>` with the array's exports) and resumes from its cells.
+- **Next:** Stage B a4 and a9 analyses when all five models' shards are complete, then `cross_model`; each needs a main-text cut (Limitations' "Only two models reached Stage 3" changes with Stage B).
 
 ## Hand-off, 2026-12-23 (about 02:30 UTC): A10.1 and Stage A analysed; Stage B and wording running
 
