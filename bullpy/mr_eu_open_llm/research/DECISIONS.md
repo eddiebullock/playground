@@ -1373,3 +1373,15 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   - A9's run uses the same interpreter. The runbook's Phase 4 now names the interpreter.
 - **A10.6 and A10.7.** Both ran under the study environment's interpreter. Neither is compared with a locked summary, and both are A10's own analyses, so neither is rerun. Their registry entries now name the interpreter.
 - **Disclosure.** Decisions table row 123.
+
+## 2026-12-23 (about 14:40 UTC): Stage B tasks from the end of the GPU order also run on `intr`, in one-hour pieces (row 124)
+
+- **What changed.** Only where some Stage B tasks run. A feeder submits Stage B tasks to `intr` one at a time, starting from the end of the GPU order (Qwen3-VL-2B, A9, indices 11 down to 0). Just before a task's first piece, its index is cancelled from its pending ordinary-queue array (`scancel <array>_<index>`), and only if it is still pending. So no shard ever has two writers. A task the ordinary queue has already started is left there.
+- **Why.** After a day of heavy use the account's fair-share priority is 0. Since 14:03 UTC no Stage B task has been running on the ordinary queue, and the scheduler's estimates put the next starts at 18:25 today and the later arrays from tomorrow morning. `intr` (one job, one hour) is idle and starts jobs within minutes. Taking tasks from the far end avoids any race with the tasks the ordinary queue will start next.
+- **What stays the same.** The script, step, device class (one A100, bfloat16), cells, shards and analysis. `intr` gives each piece one hour (`--time=01:00:00`) in place of six. A piece that times out is resubmitted, and the runner resumes from its cells file, skipping scored cells, as for Stage A and A10.5 on `intr`. The analysis checks every shard's cells against the planner, whatever queue scored them.
+- **The draft's order.** Its checklist item 7 orders Stage B by GPU order, which decides what is done first if the deadline cuts the work. The ordinary queue keeps that order. `intr` only adds capacity from the other end. With the deadline on 19 January, nearly four weeks away, the risk that this leaves a middle model incomplete instead of the last one is small, and it is disclosed here.
+- **What had been seen.**
+  - The summaries of A10.1, A10.2 Stage A, A10.5, A10.6 and A10.7.
+  - Stage B completion states, and the line counts and hashes of Pixtral-12B's A4 shards and of two InternVL3.5-8B A4 shards (complete, no errored cell). No Stage B result was computed or read.
+  The change does not depend on any result.
+- **Disclosure.** Decisions table row 124.
