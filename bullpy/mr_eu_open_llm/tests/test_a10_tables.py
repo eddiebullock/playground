@@ -249,6 +249,17 @@ def test_the_molmo2_sentence_reads_the_committed_summaries():
     assert "{\\AtenMolmoReadings}{Inconclusive on all four datasets}" in a4
 
 
+def test_the_stage_a_sentence_reads_the_committed_summary():
+    """A10.2 Stage A's main-text numbers (macros fixed before its result) against the registry's entries."""
+    s = mat.load()
+    if "stage_a" not in s:
+        pytest.skip("no A10.2 Stage A summary")
+    text = "\n".join(mat.macros({"stage_a": s["stage_a"]}))
+    for line in ("{\\AtenStageAPass}{all five}", "{\\AtenStageADelta}{0.21 to 0.28}"):
+        assert line in text, line
+    assert s["stage_a"]["not_complete"] == [] and len(s["stage_a"]["models"]) == 5
+
+
 def test_the_equivalence_sentence_reads_the_listed_records(tmp_path, monkeypatch):
     rec = lambda model, device, ok, med, top: {"model": model, "device": device, "n_cells": 120, "pass": ok,  # noqa: E731
                                                "median_gap_nats": med, "max_gap_nats": top}
