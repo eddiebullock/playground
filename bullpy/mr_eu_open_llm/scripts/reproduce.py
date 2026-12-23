@@ -836,6 +836,10 @@ PINS: Dict[str, str] = {
         "9ad291c04dc7214aa021a57e7b24c7c3e33ab4c420b1ab275dd56d4d7ce44c2a",
     "results/a10/molmo2/a4_summary.json":
         "c04bf8f362f068bd436c9b268df392bd15b6898526ecd5bdde14f83da8e557b1",
+    "results/a10/summary/molmo2_a9.json":
+        "4b47e7cb951dfe6d41f89f0c1df4ace4c7aef1db90b52fd511f44793685a6da7",
+    "results/a10/molmo2/a9_summary.json":
+        "d49078585f52e0824d390bb06e9cd31921620cf359ad3107cd14016981d6720b",
 }
 
 R = "research/reproduction/"
@@ -991,6 +995,8 @@ A10_SUMMARIES = [
     "results/a10/summary/prototypes.json",  # A10.6, 2026-12-22
     "results/a10/summary/molmo2_a4.json",  # A10.1 A4, 2026-12-23 (second run, row 123)
     "results/a10/molmo2/a4_summary.json",  # the frozen A4 analysis rerun it read
+    "results/a10/summary/molmo2_a9.json",  # A10.1 A9, 2026-12-23
+    "results/a10/molmo2/a9_summary.json",  # the frozen A9 analysis rerun it read
 ]
 
 # Later cluster checks made from videos, AU frames, model forwards or the cluster's file tree.

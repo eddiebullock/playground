@@ -130,6 +130,7 @@ def test_the_other_parts_main_text_numbers_were_fixed_before_their_results():
     # Molmo2: only from a rerun that reproduced the locked entries (A9's failed here, so only A4's is read)
     reading = s["molmo2_a4"]["molmo2"]["basic_WC"]["rule_reading_descriptive"]
     assert f"{{\\AtenMolmoReadings}}{{{mat.READING[reading['outcome']]} on basic WC}}" in text
+    assert "{\\AtenMolmoLocked}{not all}" in text  # A9's rerun failed its check here
     assert "{\\AtenWordingDelta}{0.20 to 0.20}" in text
     assert mat.word(25) == "25" and mat.of(2, 3) == "two of three" and mat.of(5, 5) == "all five"
 
@@ -232,6 +233,20 @@ def test_the_prototype_sentence_reads_the_committed_summary():
                  "{\\AtenProtoNever}{anger and fear}", "{\\AtenProtoGemma}{three}",
                  "{\\AtenProtoClassifier}{36 of 48}", "{\\AtenProtoClassifierRead}{four}"):
         assert line in text, line
+
+
+def test_the_molmo2_sentence_reads_the_committed_summaries():
+    """A10.1's main-text phrase (macros extended after both summaries, 2026-12-23) against the registry's entries."""
+    s = mat.load()
+    if "molmo2_a4" not in s or "molmo2_a9" not in s:
+        pytest.skip("no A10.1 summaries")
+    text = "\n".join(mat.macros({k: s[k] for k in ("molmo2_a4", "molmo2_a9")}))
+    for line in ("{\\AtenMolmoReadings}{Inconclusive on all five datasets}", "{\\AtenMolmoGates}{the domain gate}",
+                 "{\\AtenMolmoCEA}{$-$0.09 to 0.23}", "{\\AtenMolmoLocked}{all}"):
+        assert line in text, line
+    # with A4 alone, four datasets still read as one
+    a4 = "\n".join(mat.macros({"molmo2_a4": s["molmo2_a4"]}))
+    assert "{\\AtenMolmoReadings}{Inconclusive on all four datasets}" in a4
 
 
 def test_the_equivalence_sentence_reads_the_listed_records(tmp_path, monkeypatch):

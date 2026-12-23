@@ -173,6 +173,9 @@ def table_stage_b(sa4: Optional[Mapping[str, Any]], sa9: Optional[Mapping[str, A
 
 
 READING = {"Aligned": "Aligned", "Not aligned": "Not aligned on these renders", "Inconclusive": "Inconclusive"}
+GATE_TEXT = {"v4_domain": "the domain gate", "v1_detector": "the detector gate", "v2_image_dependence": "the image gate",
+             "v3_config_carries": "the carry-across-identities check", "clips_kept": "the loss limit", "rq0": "RQ0",
+             "stage_a": "the face-swap gate"}
 
 
 def table_molmo2(m4: Optional[Mapping[str, Any]], m9: Optional[Mapping[str, Any]]) -> str:
@@ -460,8 +463,17 @@ def macros(s: Mapping[str, Any], locked: Optional[Mapping[str, Mapping[str, floa
         groups = {}
         for ds, r in sorted(molmo, key=lambda x: DATASETS.index(x[0])):
             groups.setdefault(READING[r["outcome"]], []).append(IN_TEXT.get(ds, mt.DATASET[ds]))
+        # (2026-12-23, after A10.1's summaries) one reading on every dataset is said as such; the gates failed on all
+        if len(groups) == 1 and len(molmo) > 2:
+            readings = f"{next(iter(groups))} on all {word(len(molmo))} datasets"
+        else:
+            readings = listing([f"{k} on {listing(v)}" for k, v in groups.items()])
+        failed = [k for k in molmo[0][1]["gates_used"] if all(r["gates_used"].get(k) is not True for _, r in molmo)]
+        present = [part for part in ("molmo2_a4", "molmo2_a9") if part in s]
         out += [rf"\newcommand{{\AtenMolmoCEA}}{{{f2(min(values))} to {f2(max(values))}}}",
-                rf"\newcommand{{\AtenMolmoReadings}}{{{listing([f'{k} on {listing(v)}' for k, v in groups.items()])}}}"]
+                rf"\newcommand{{\AtenMolmoReadings}}{{{readings}}}",
+                rf"\newcommand{{\AtenMolmoGates}}{{{listing([GATE_TEXT.get(k, k) for k in failed]) or 'no gate'}}}",
+                rf"\newcommand{{\AtenMolmoLocked}}{{{'all' if all(s[x]['consistency']['pass'] for x in present) else 'not all'}}}"]
     if "wording" in s:
         deltas = [e["delta"] for w in s["wording"]["wordings"].values() for e in w.values() if not missing(e["delta"])]
         out.append(rf"\newcommand{{\AtenWordingDelta}}{{{f2(min(deltas))} to {f2(max(deltas))}}}" if deltas else

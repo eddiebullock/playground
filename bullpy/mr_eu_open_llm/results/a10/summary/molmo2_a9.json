@@ -1,0 +1,134 @@
+{
+ "amendment": "a9",
+ "part": "molmo2",
+ "design_sha256": "2e0f2c7c207b1a0b4b4c24a9ffa0fafcad995c54bff8680c8df6cd1dc7c0ffde",
+ "code_sha256": {
+  "scripts/a10_design.py": "73f5bebe7c0a96d9fcb47d2772d5258beebddd30c25867bf37b90c12f47ff41f",
+  "scripts/a10_fetch.py": "4c783ff88be09aacdad556692ee4392010c33e8303813ab22a698a9f13972e8a",
+  "scripts/a10_run.py": "4bb915d7f792a250985b4f7aa313b81a72b3ac3ff7624cb470c81bef0e9c230e",
+  "scripts/a10_analyse.py": "de50a7f1edba9d3bfec65ebe20e966249f617fe6d0cde83bd37ff30ca0f4bbad",
+  "slurm_jobs/a10_cpu.sh": "e31b95ee9ecd637ee09ca4b2d38e7def62af5ece72e7afb5f61d2fa88de0a244",
+  "slurm_jobs/a10_gpu.sh": "9a8e660f34e7665de6afd0a82fce806b53e9e82d8d80e64e352ca12046c74fc4",
+  "slurm_jobs/a10_download.sh": "61c88b65a1e8d762e45514083fbefdc7cbd5d20171901c03715c23fc22e393ad"
+ },
+ "input_sha256": {
+  "results/a10/molmo2/a9_summary.json": "d49078585f52e0824d390bb06e9cd31921620cf359ad3107cd14016981d6720b",
+  "results/a4/summary.json": "08148303f2eb6bc98b694fdc4776da2fd0f800b634cfcc1d5584c66714ee36af",
+  "results/a9/summary.json": "1d1a99959e79f58c52a36284819cce13c317cb54d1a27184273bce07cb3e4a7f",
+  "research/reproduction/a9_prerun.json": "11a53051e3047ffefb2a4a16256a8859ebf30c87459e5b84bdb298d51ceed5df"
+ },
+ "class": "A10's own decisions, never pooled with A1 to A9; descriptive where the draft says so",
+ "rerun_summary_sha256": "d49078585f52e0824d390bb06e9cd31921620cf359ad3107cd14016981d6720b",
+ "molmo2_cells": {
+  "n_cells": 36002,
+  "n_planned": 36002,
+  "shards": [
+   "cells_molmo2_0.jsonl",
+   "cells_molmo2_1.jsonl",
+   "cells_molmo2_10.jsonl",
+   "cells_molmo2_11.jsonl",
+   "cells_molmo2_2.jsonl",
+   "cells_molmo2_3.jsonl",
+   "cells_molmo2_4.jsonl",
+   "cells_molmo2_5.jsonl",
+   "cells_molmo2_6.jsonl",
+   "cells_molmo2_7.jsonl",
+   "cells_molmo2_8.jsonl",
+   "cells_molmo2_9.jsonl"
+  ],
+  "shards_sha256": {
+   "cells_molmo2_0.jsonl": "1cf94ece7b49b5c02d1c69f610abc9445a5533666fede81813dc89922d7ef2dd",
+   "cells_molmo2_1.jsonl": "605b7530e43a71f85ad4409f5e8d1d93d17e8ae62ad25a06d06c1d00fab5d4fe",
+   "cells_molmo2_10.jsonl": "cefef8eceed0292ce3594647839b6a31d3a5ef7ddfa046625522043a4ae0fbdb",
+   "cells_molmo2_11.jsonl": "81cb8a47e93b528f1c3160fb36a78da2cb9a468968e12aad119d332d78d4664f",
+   "cells_molmo2_2.jsonl": "c792ee97b468f7beeb27be8b3d51f4a547700260591dbc2683aa6a0e8d5d69c8",
+   "cells_molmo2_3.jsonl": "3a385ba608e4112bf40687418f50fce41b67faad041c679e03192cd6a059ba27",
+   "cells_molmo2_4.jsonl": "6e36977b2243b74a8fff11e1c6997a0d3907e78ae63750c19d432264061e994a",
+   "cells_molmo2_5.jsonl": "8ed34c962e66a18dc3ec6a9d1a03872cb3758616b10062c39e4165b57c1a296b",
+   "cells_molmo2_6.jsonl": "1fbbd364fde457880f5400b523afb762370a39885381da4e9f47d0515f3fa689",
+   "cells_molmo2_7.jsonl": "5d963d85dca16606d901a979beacfcd626c82d98d90eae9e1be32ccc1425e634",
+   "cells_molmo2_8.jsonl": "565d3ff4c0b15c9864c523c29ade606359273226ba52f86929b9de275be910c9",
+   "cells_molmo2_9.jsonl": "45b7edd6f9e953cc2dafef7480a8dfc09e7613f8f81729a2aa02975c4f99a184"
+  }
+ },
+ "shards_read": {
+  "cells_gemma4_0.jsonl": "34a3aa9ab8a2685292710b8cb1dd5b5a10546b7422233d2656ca407560d00e1a",
+  "cells_gemma4_1.jsonl": "ebaed4ed04f1a894b574b3adcf93773d48feb62dee7cae52d28cf1774b61f42f",
+  "cells_gemma4_10.jsonl": "8b2c7e28915beb497a36e8379d220bc6d6a052a1d58df11a01aa0b0f1eb69f0f",
+  "cells_gemma4_11.jsonl": "fb4dc99c510e155848a93e0564e9f4bf528fe8b4f263adbe4edc4f4eb606f75b",
+  "cells_gemma4_2.jsonl": "9ca4ad26c5e877446191b3f9016d4492d052863fe81ecb3b21518be946a69341",
+  "cells_gemma4_3.jsonl": "f19bc93fde6499a6d4eccea7f64a3926801c0fc87fb6aa70dc14ee7b8afd2290",
+  "cells_gemma4_4.jsonl": "be501db6035dfd135972b87ba12dfba45ef9c9eede038b0c43dadffe09e09e7e",
+  "cells_gemma4_5.jsonl": "a1905b18c68136101eef180fc7c9a60832120b4bf7a056c2b6be81424c42b3a2",
+  "cells_gemma4_6.jsonl": "7bb6b16170a8de3f342adc68a55798ef687a5734986a748897015d06ec211d08",
+  "cells_gemma4_7.jsonl": "ae8954e253d3f4ee463577c1485cf88e113646e8543c23c4bf455ee84c1b3b12",
+  "cells_gemma4_8.jsonl": "58df8e5bd744fd22de2de92eaefe9dfd04f67572afbc0e1e7f1840d8a2c6c06e",
+  "cells_gemma4_9.jsonl": "745e88392b233df3345bcc1111adc4a4db689bb8c2ea71d20f61a690bac1dcc9",
+  "cells_qwen3vl_0.jsonl": "634af85690addcc127e090d42a02cb8bd4be60a2412266c8f1e1d1320b9afedf",
+  "cells_qwen3vl_1.jsonl": "de3ce0f2b829afe46efb7859c7236ed443b23ad5a6f4e2fbdb1c730433ba0da9",
+  "cells_qwen3vl_10.jsonl": "d29fa21de40057b646655c6687a5ed0e8e66437f41f177a32129694c36387834",
+  "cells_qwen3vl_11.jsonl": "30e8c774135fffe91b973d93338a0a3f794d485ee94f8e99784291fe786007b2",
+  "cells_qwen3vl_2.jsonl": "9a68f9475360083b0faa394d6b6f5f88cb3ef29d2651770eab9a8eefc04a45a7",
+  "cells_qwen3vl_3.jsonl": "4a639b9eadfe919d2c9befda53b06066530bf425e7e733e7129bce28401cd25e",
+  "cells_qwen3vl_4.jsonl": "f8f34b5be1b0b4b31cab8a48740ce86618c9dd4ae348482a7f691ca23f0aacde",
+  "cells_qwen3vl_5.jsonl": "2aff32c7b4727ebaf8a74941c08aa95ae581f14b416b3844614d8fab1b45f0f9",
+  "cells_qwen3vl_6.jsonl": "1ab68a22506092fed8692d0d0cff185de1bd2b3c675a817911b2f17e949950c6",
+  "cells_qwen3vl_7.jsonl": "b47149831cee41e8ef59ba1c5f7f0f221569936e27c4fecc7d37acb20d76e46b",
+  "cells_qwen3vl_8.jsonl": "484ce6ba716e99f97a0a6e2456b2c2d4c554ed7e650c7da86c03cdbcd4757979",
+  "cells_qwen3vl_9.jsonl": "3af32e74ea36cc47012cfb999dcf982ba3133b0d144883d6ef6de1444830b3fa",
+  "cells_molmo2_0.jsonl": "1cf94ece7b49b5c02d1c69f610abc9445a5533666fede81813dc89922d7ef2dd",
+  "cells_molmo2_1.jsonl": "605b7530e43a71f85ad4409f5e8d1d93d17e8ae62ad25a06d06c1d00fab5d4fe",
+  "cells_molmo2_10.jsonl": "cefef8eceed0292ce3594647839b6a31d3a5ef7ddfa046625522043a4ae0fbdb",
+  "cells_molmo2_11.jsonl": "81cb8a47e93b528f1c3160fb36a78da2cb9a468968e12aad119d332d78d4664f",
+  "cells_molmo2_2.jsonl": "c792ee97b468f7beeb27be8b3d51f4a547700260591dbc2683aa6a0e8d5d69c8",
+  "cells_molmo2_3.jsonl": "3a385ba608e4112bf40687418f50fce41b67faad041c679e03192cd6a059ba27",
+  "cells_molmo2_4.jsonl": "6e36977b2243b74a8fff11e1c6997a0d3907e78ae63750c19d432264061e994a",
+  "cells_molmo2_5.jsonl": "8ed34c962e66a18dc3ec6a9d1a03872cb3758616b10062c39e4165b57c1a296b",
+  "cells_molmo2_6.jsonl": "1fbbd364fde457880f5400b523afb762370a39885381da4e9f47d0515f3fa689",
+  "cells_molmo2_7.jsonl": "5d963d85dca16606d901a979beacfcd626c82d98d90eae9e1be32ccc1425e634",
+  "cells_molmo2_8.jsonl": "565d3ff4c0b15c9864c523c29ade606359273226ba52f86929b9de275be910c9",
+  "cells_molmo2_9.jsonl": "45b7edd6f9e953cc2dafef7480a8dfc09e7613f8f81729a2aa02975c4f99a184"
+ },
+ "rerun_command": [
+  "python",
+  "-m",
+  "scripts.a9_analyse",
+  "--cells_dir",
+  "results/a9",
+  "--gates",
+  "research/reproduction/a4_gates.json",
+  "--output",
+  "results/a10/molmo2/a9_summary.json"
+ ],
+ "consistency": {
+  "n_differences": 0,
+  "differences": [],
+  "pass": true
+ },
+ "molmo2": {
+  "liu_WC": {
+   "decision": "Descriptive",
+   "rule_reading_descriptive": {
+    "label": "rule reading without the white-box gates, descriptive",
+    "outcome": "Inconclusive",
+    "p_holm_as_third_member": 0.0438,
+    "gates_used": {
+     "rq0": true,
+     "v1_detector": true,
+     "v2_image_dependence": true,
+     "v3_config_carries": true,
+     "v4_domain": false,
+     "clips_kept": true
+    },
+    "value": 0.20307625031999818,
+    "ci": [
+     0.13044052163441963,
+     0.2660213877142985
+    ],
+    "r_s": 0.8855864905499383,
+    "bound": 0.3,
+    "upper_over_sqrt_r_s": 0.2826838927583463
+   }
+  }
+ }
+}
