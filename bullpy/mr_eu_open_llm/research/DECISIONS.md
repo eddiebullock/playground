@@ -1356,3 +1356,20 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
 - **What follows, by the rule fixed in advance.** Qwen3-VL-2B and Qwen3-VL-4B, the panel's Qwen-family models, are not scored on CPU. With row 121, no panel model has a CPU route. The record is listed after a dated note. `check_scoring` refuses every panel model on CPU and admits all five on GPU. Nothing changes in practice: every panel cell is scored on GPU, as planned since the freeze.
 - **What had been seen:** the A10.6 and A10.7 summaries, and the completion states of Stage A jobs (not their cells). No Stage A cell had been read, and no Stage B or A10.5 output existed.
 - **Disclosure.** Decisions table row 122; the draft's "Equivalence records".
+
+## 2026-12-23 (about 01:55 UTC): A10.1's A4 check run again with the locked run's interpreter, after a first attempt under another numpy (row 123)
+
+- **What happened.** The first A10.1 A4 run (01:30 to 01:39 UTC) used the interpreter the agent started it with: the study environment's Python 3.10.20, numpy 1.26.4, scipy 1.15.2, OpenBLAS 0.3.23.dev. `scripts/a10_analyse.py` reran the frozen `scripts.a4_analyse` with `sys.executable`, so the rerun used that interpreter too. The locked A4 run used `/opt/anaconda3/bin/python3` (`research/reproduction/a4_run_note.json`, and the same for A9): Python 3.13.5, numpy 2.1.3, scipy 1.15.3, OpenBLAS 0.3.21. That installation is unchanged since June 2025.
+- **The result of the first attempt.** The consistency check found 180 differences between the rerun's locked entries and the locked summary, and stopped as designed ("Nothing else is read").
+  - Every difference is a floating-point value. The largest absolute gap is 8.6e-13, and most are 1e-16 to 1e-15. The first is the human reference, 0.8768709011510011 against 0.8768709011510012.
+  - The human reference uses no model cells, so the differences do not come from Molmo2's cells.
+  - No p value, gate, decision or outcome differs, and no difference involves Molmo2.
+  - The agent read only the differences and their sizes, on the locked entries. Molmo2's entries in the rerun were not read.
+  - The record of the attempt is kept as `research/reproduction/a10_molmo2_a4_first_attempt.json`. It holds inputs, hashes and the consistency outcome, with no Molmo2 result.
+- **Why this is not a failure of A10.1's question.** The check asks whether adding Molmo2 beside the locked models leaves the locked entries unchanged. Exact equality, as the draft requires, assumes the locked run's floating-point environment. Under another numpy and BLAS the same frozen code rounds differently in the last bits. The runbook's "the locked run's command" includes its interpreter, which the first attempt did not use.
+- **What is done.** `scripts/a10_analyse.py molmo2 --amendment a4` runs once more, unchanged and with the same cells, under `/opt/anaconda3/bin/python3`, the locked run's interpreter. The draft's rule (exact equality) is kept.
+  - If the locked entries then match exactly, the check passes and Molmo2's rule reading is read as the draft says.
+  - If they do not, A10.1 for A4 stops, as the draft says, and is reported as not reproduced.
+  - A9's run uses the same interpreter. The runbook's Phase 4 now names the interpreter.
+- **A10.6 and A10.7.** Both ran under the study environment's interpreter. Neither is compared with a locked summary, and both are A10's own analyses, so neither is rerun. Their registry entries now name the interpreter.
+- **Disclosure.** Decisions table row 123.

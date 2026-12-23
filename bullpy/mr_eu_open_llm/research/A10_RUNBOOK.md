@@ -63,7 +63,7 @@ Rules that hold throughout:
 
 ## Phase 4: analysis, on the Mac, each part once when its shards are complete
 
-Pull the cells (git-ignored), check their hashes, and run `scripts/a10_analyse.py` with single-threaded BLAS. Molmo2's A4 and A9 cells go into `results/a4` and `results/a9`, beside the locked models' cells.
+Pull the cells (git-ignored), check their hashes, and run `scripts/a10_analyse.py` with single-threaded BLAS, under `/opt/anaconda3/bin/python3`, the interpreter of the locked A4 and A9 runs (`research/reproduction/a4_run_note.json`). A10.1 reruns the frozen analysis with that interpreter, and its exact check holds only under the locked run's numpy and BLAS (DECISIONS row 123). Molmo2's A4 and A9 cells go into `results/a4` and `results/a9`, beside the locked models' cells.
 
 - A10.1: `a10_analyse molmo2 --amendment a4`, then `--amendment a9`. One command does the whole check; there is no separate rerun step.
   - It checks the locked summaries and the frozen analysis code against their pins.
