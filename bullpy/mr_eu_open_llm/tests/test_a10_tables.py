@@ -273,6 +273,17 @@ def test_the_stage_a_sentence_reads_the_committed_summary():
     assert s["stage_a"]["not_complete"] == [] and len(s["stage_a"]["models"]) == 5
 
 
+def test_the_wording_clause_reads_the_committed_summary():
+    """A10.5's main-text clause (macros committed before its result) against the registry's entries."""
+    s = mat.load()
+    if "wording" not in s:
+        pytest.skip("no A10.5 summary")
+    text = "\n".join(mat.macros({"wording": s["wording"]}))
+    for line in ("{\\AtenWordingFaceDep}{all six}", "{\\AtenWordingDelta}{0.09 to 0.29}",
+                 "{\\AtenWordingRobust}{robust to wording}"):
+        assert line in text, line
+
+
 def test_the_equivalence_sentence_reads_the_listed_records(tmp_path, monkeypatch):
     rec = lambda model, device, ok, med, top: {"model": model, "device": device, "n_cells": 120, "pass": ok,  # noqa: E731
                                                "median_gap_nats": med, "max_gap_nats": top}

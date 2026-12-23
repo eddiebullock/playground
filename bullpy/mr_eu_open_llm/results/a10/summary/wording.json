@@ -1,0 +1,130 @@
+{
+ "amendment": "A10",
+ "part": "wording",
+ "design_sha256": "2e0f2c7c207b1a0b4b4c24a9ffa0fafcad995c54bff8680c8df6cd1dc7c0ffde",
+ "code_sha256": {
+  "scripts/a10_design.py": "73f5bebe7c0a96d9fcb47d2772d5258beebddd30c25867bf37b90c12f47ff41f",
+  "scripts/a10_fetch.py": "4c783ff88be09aacdad556692ee4392010c33e8303813ab22a698a9f13972e8a",
+  "scripts/a10_run.py": "4bb915d7f792a250985b4f7aa313b81a72b3ac3ff7624cb470c81bef0e9c230e",
+  "scripts/a10_analyse.py": "de50a7f1edba9d3bfec65ebe20e966249f617fe6d0cde83bd37ff30ca0f4bbad",
+  "slurm_jobs/a10_cpu.sh": "e31b95ee9ecd637ee09ca4b2d38e7def62af5ece72e7afb5f61d2fa88de0a244",
+  "slurm_jobs/a10_gpu.sh": "9a8e660f34e7665de6afd0a82fce806b53e9e82d8d80e64e352ca12046c74fc4",
+  "slurm_jobs/a10_download.sh": "61c88b65a1e8d762e45514083fbefdc7cbd5d20171901c03715c23fc22e393ad"
+ },
+ "input_sha256": {
+  "data/eu_emotions_human_entropy.json": "f9d91b4e47816fd01b773f0a63f8fff39c7e0cfa2c56a2136b1f52ba5cc33744",
+  "research/reproduction/face_input_validity_summary.json": "c1c64e6975b32356a3314268c054f0dee483ddf74b11cd66d03b2faf972e64a4",
+  "cells_qwen3vl_W1.jsonl": "6a31f21e20316f61abe3e4079221c20bfa72c3ed6ad42bd8bffa907f4ea0e93a",
+  "cells_gemma4_W1.jsonl": "3f18a315b8c93bcee4b9a11f9fb0d81998c3520048a1ebe7a12d38ed88ab1734",
+  "cells_molmo2_W1.jsonl": "be3aca5c1383fe952e2141de4aace3bfaf52d9698b426bb9595efa085d65fe88",
+  "cells_qwen3vl_W2.jsonl": "ad69cc9824a1eac245970c5fcea4ce994b1aae7b72ce54d15088a7cd672388d6",
+  "cells_gemma4_W2.jsonl": "f958445d1fa455b2440a2560afee068890e24e22b99c7d3a31cead834d4419e0",
+  "cells_molmo2_W2.jsonl": "635efb88ad4fa4b012811965adca71869923e70c816b6bc3376bb4d8f08bcef5"
+ },
+ "class": "A10's own decisions, never pooled with A1 to A9; descriptive where the draft says so",
+ "wordings": {
+  "W1": {
+   "qwen3vl": {
+    "delta": 0.28559670781893004,
+    "ci": [
+     0.2441625,
+     0.3298712398712398
+    ],
+    "p_sign_flip": 2.999970000299997e-05,
+    "p_holm": 8.999910000899992e-05,
+    "face_dependent": true,
+    "accuracy_real": 0.36460905349794237,
+    "locked_a3": {
+     "delta": 0.24444444444444444,
+     "face_dependent": true
+    }
+   },
+   "gemma4": {
+    "delta": 0.2279835390946502,
+    "ci": [
+     0.15390474759615386,
+     0.3008476387078082
+    ],
+    "p_sign_flip": 5.999940000599994e-05,
+    "p_holm": 8.999910000899992e-05,
+    "face_dependent": true,
+    "accuracy_real": 0.36707818930041153,
+    "locked_a3": {
+     "delta": 0.21563786008230448,
+     "face_dependent": true
+    }
+   },
+   "molmo2": {
+    "delta": 0.08888888888888889,
+    "ci": [
+     0.05617021276595746,
+     0.1228230712427034
+    ],
+    "p_sign_flip": 3.999960000399996e-05,
+    "p_holm": 8.999910000899992e-05,
+    "face_dependent": true,
+    "accuracy_real": 0.10781893004115227,
+    "locked_a3": {
+     "delta": 0.06255144032921811,
+     "face_dependent": true
+    }
+   }
+  },
+  "W2": {
+   "qwen3vl": {
+    "delta": 0.27654320987654324,
+    "ci": [
+     0.2381345843422115,
+     0.31393694276675294
+    ],
+    "p_sign_flip": 2.999970000299997e-05,
+    "p_holm": 8.999910000899992e-05,
+    "face_dependent": true,
+    "accuracy_real": 0.3473251028806584,
+    "locked_a3": {
+     "delta": 0.24444444444444444,
+     "face_dependent": true
+    }
+   },
+   "gemma4": {
+    "delta": 0.2444444444444444,
+    "ci": [
+     0.1715447154471545,
+     0.31814441887226697
+    ],
+    "p_sign_flip": 2.999970000299997e-05,
+    "p_holm": 8.999910000899992e-05,
+    "face_dependent": true,
+    "accuracy_real": 0.382716049382716,
+    "locked_a3": {
+     "delta": 0.21563786008230448,
+     "face_dependent": true
+    }
+   },
+   "molmo2": {
+    "delta": 0.08888888888888889,
+    "ci": [
+     0.06419753086419754,
+     0.11531549694856147
+    ],
+    "p_sign_flip": 2.999970000299997e-05,
+    "p_holm": 8.999910000899992e-05,
+    "face_dependent": true,
+    "accuracy_real": 0.10781893004115226,
+    "locked_a3": {
+     "delta": 0.06255144032921811,
+     "face_dependent": true
+    }
+   }
+  }
+ },
+ "complete": true,
+ "models_that_passed_a3": [
+  "qwen3vl",
+  "gemma4",
+  "molmo2"
+ ],
+ "robust_to_wording": true,
+ "family": "Holm across the three models within a wording",
+ "left_out_not_complete": {}
+}

@@ -3,6 +3,7 @@
 % results/a10/summary/stage_a.json sha256 90fa3ff7db0ac814360f39ca4aec4093b9a830398745e0c377b4ece969afdc03
 % results/a10/summary/molmo2_a4.json sha256 9ad291c04dc7214aa021a57e7b24c7c3e33ab4c420b1ab275dd56d4d7ce44c2a
 % results/a10/summary/molmo2_a9.json sha256 4b47e7cb951dfe6d41f89f0c1df4ace4c7aef1db90b52fd511f44793685a6da7
+% results/a10/summary/wording.json sha256 7049ed0e827ca8cd172e23f46eab9fe7c40830fb15b64ab60e18e82853726d6f
 % results/a10/summary/prototypes.json sha256 ac59be016d978e91d777b28433bcb71b3846862a8a64c9d51ab9482188c0dc4f
 % results/a10/summary/classifier.json sha256 bbda13200af423fba0718aa679b65314ceaf7ff72be74c46f9000fa28d422107
 \newcommand{\AtenClassifierCEA}{0.15 (basic WC), 0.24 (basic EA) and 0.36 (the second sample)}
@@ -24,6 +25,9 @@
 \newcommand{\AtenMolmoReadings}{Inconclusive on all five datasets}
 \newcommand{\AtenMolmoGates}{the domain gate}
 \newcommand{\AtenMolmoLocked}{all}
+\newcommand{\AtenWordingDelta}{0.09 to 0.29}
+\newcommand{\AtenWordingFaceDep}{all six}
+\newcommand{\AtenWordingRobust}{robust to wording}
 \newcommand{\AtenAppendix}{%
 \section{Amendment A10: More Models and Two Anchors}
 
@@ -105,6 +109,23 @@ Dataset & Soft residual CEA (95\% CI) & Hard residual CEA (95\% CI) & Lost\\
 Basic, WC & 0.146 (0.124, 0.163) & 0.144 (0.120, 0.160) & 0.000\\
 Basic, EA & 0.244 (0.222, 0.262) & 0.243 (0.219, 0.263) & 0.000\\
 Basic, 2nd sample & 0.357 (0.335, 0.377) & 0.359 (0.335, 0.379) & 0.000\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\begin{table*}[!htbp]
+\caption{A10.5: Stage 1's face swap (A3's design) with the two instruction lines of the prompt replaced by one of two other wordings, and nothing else changed. W1: ``Which of the options below best describes what the person in this image is feeling? Choose exactly one option.'' W2: ``Look at this person's face. Pick the one label that best matches their state of mind.'' Holm across the three models within a wording. Every model that passed A3 passed under both wordings.}
+\label{tab:a10-wording}
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Model & A3 $\delta$ & W1 $\delta$ (95\% CI) & Holm $P$ & W2 $\delta$ (95\% CI) & Holm $P$\\
+\midrule
+Qwen3-VL & 0.244 & 0.286 (0.244, 0.330) & 0.00009 & 0.277 (0.238, 0.314) & 0.00009\\
+Gemma 4 & 0.216 & 0.228 (0.154, 0.301) & 0.00009 & 0.244 (0.172, 0.318) & 0.00009\\
+Molmo2 & 0.063 & 0.089 (0.056, 0.123) & 0.00009 & 0.089 (0.064, 0.115) & 0.00009\\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
