@@ -25,6 +25,10 @@
 % research/reproduction/icml_e17_firmness.json sha256 c5b9972a8e29eacc93dfc68ee7df0d8f43ecd05b195e7f6130044dd1ac9e30b2
 % research/reproduction/icml_e17c_leave_one_face_out.json sha256 4085ab235a5ea78e87f7a972c20f1e4e8fb6117a89c6630b4d85233647406e24
 % research/reproduction/icml_e20_cooccurrence.json sha256 3f1df7d0258e0f6d41e377f8ed69398572727ac63ac6458b9b7ccbf18f124b99
+% research/reproduction/icml_e21_renormalised.json sha256 2e43f810d242c2dfdf4d34cbfdf040079a20ee8417177ac04abfdc9b8c353d9c
+% research/reproduction/icml_e22_cross_model.json sha256 ed67f4c81a9fcda1e64082694db7059c5acb8e1c0ae44244745e1f6ff8603451
+% research/reproduction/icml_e23_one_face.json sha256 5da9296aca6b5ddd855d806f4b7479b5b60761c7149177f825a47f62c47f94d4
+% research/reproduction/icml_e24_crop_frame.json sha256 bd116120243d0b1fc46bdf9fba855974d568dfc8b9bde65dd8cb1cf7885809f1
 % research/reproduction/input_delivery_gemma4.json sha256 94f55b9fd96767e0c19c0bbeb34eebd5a47dbbbf5b14058d53d6f15a8b40a8ca
 % research/reproduction/input_delivery_qwen3vl.json sha256 802f3231db29f2b27d67e8a6cfd70c78a9ea72c9e3fb4b1cadf7f8c966f1f801
 % research/reproduction/input_delivery_molmo2.json sha256 200ede896d13ccbbea15f7a5e3a561bac9dc7cc35c7ecc3286f4382dd963ec9b
@@ -127,6 +131,32 @@
 \newcommand{\EtwentyLambdaRandomWC}{0.43}
 \newcommand{\EtwentyRhoWC}{0.74}
 \newcommand{\EtwentyFullBEA}{$-$0.05}
+
+\newcommand{\EtwentyoneKept}{eight of the eleven}
+\newcommand{\EtwentyoneBelow}{Gemma~4 E4B's on basic WC (0.281), Gemma~4 E2B's on basic WC (0.299) and Qwen3-VL-2B's on the second sample (0.275)}
+\newcommand{\EtwentyoneCheckBelow}{Qwen3-VL-2B's on the second sample (0.216)}
+\newcommand{\EtwentyoneCheckKept}{ten of the eleven}
+\newcommand{\EtwentyoneGemmaWC}{0.281}
+\newcommand{\EtwentyoneSpanWC}{0.10 to 0.34}
+\newcommand{\EtwentyoneSpanWCLocked}{$-$0.09 to 0.39}
+\newcommand{\EtwentyoneMolmoWC}{0.31}
+\newcommand{\EtwentyoneRankWC}{$-$0.19}
+\newcommand{\EtwentyoneAccWC}{$-$0.10, 95\% CI $-$0.78 to 0.84}
+\newcommand{\EtwentyoneAccEA}{0.79, 0.28 to 1.00}
+
+\newcommand{\EtwentytwoNoMolmo}{0.79, $-$0.07 to 1.00}
+\newcommand{\EtwentytwoPartial}{0.78, $-$0.05 to 1.00}
+\newcommand{\EtwentytwoPaired}{0.95 ($-$0.11 to 1.77)}
+\newcommand{\EtwentytwoPairedP}{0.042}
+\newcommand{\EtwentytwoWilliamsP}{0.034}
+
+\newcommand{\EtwentythreeOne}{0.19}
+\newcommand{\EtwentythreeFour}{0.19}
+\newcommand{\EtwentythreeAligned}{0.41 to 0.50}
+\newcommand{\EtwentythreeAbove}{seven of seven}
+
+\newcommand{\EtwentyfourRho}{0.02, $-$0.85 to 0.84}
+\newcommand{\EtwentyfourMolmo}{0.25, $P=0.024$}
 
 \newcommand{\EnineteenSentence}{}
 
@@ -569,6 +599,106 @@ Largest $|r|$, measured and left out & \multicolumn{2}{c}{0.07; 0.18} & \multico
 \bottomrule
 \end{tabular}
 \end{table}}
+
+\newcommand{\TabEtwentyone}{%
+\begin{table*}[!htbp]
+\caption{E21 (exploratory; DECISIONS row 129): residual CEA with the abstain option dropped on both sides. Each cell gives the locked or A10 value (bold: Aligned; $^u$: undefined, norm below 0.01) and the value with each render's probabilities renormalised over the named options and the human matrix refitted on the trials where the observer chose a named label. The human reference between the WC and EA groups becomes 0.759 for basic emotions and 0.721 for conversational signals (locked 0.780 and 0.732). Renormalising inside the estimator instead, with every human trial kept and ``other'' left out of the label set, gives for the Aligned outcomes: Gemma 4 E4B on basic WC 0.449, Gemma 4 E2B on basic WC 0.441, Gemma 4 E4B on basic EA 0.452, Qwen3-VL-2B on basic EA 0.305, Gemma 4 E2B on basic EA 0.352, Pixtral-12B on basic EA 0.379, Gemma 4 E4B on the second sample 0.402, Qwen3-VL-2B on the second sample 0.216, Gemma 4 E2B on the second sample 0.462, Pixtral-12B on the second sample 0.337 and Gemma 4 E4B on conversational EA 0.403. The two versions weight renders differently: per render, a render on which a model almost always abstains counts as much as any other; inside the estimator, it counts for little.}
+\label{tab:e21}
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Model & Basic, WC & Basic, EA & 2nd sample & Conv., WC & Conv., EA\\
+\midrule
+Gemma 4 E4B & \textbf{0.386} / 0.281 & \textbf{0.516} / 0.448 & \textbf{0.483} / 0.471 & 0.025 / 0.131 & \textbf{0.369} / 0.388\\
+Qwen3-VL-8B & 0.036 / 0.105 & 0.264 / 0.160 & 0.230 / $-$0.036 & $-$0.216$^{u}$ / 0.113 & 0.063$^{u}$ / 0.147\\
+Molmo2 & $-$0.086 / 0.307 & 0.232 / 0.346 & 0.203$^{u}$ / 0.227 & $-$0.025 / 0.030 & 0.034 / $-$0.044\\
+Qwen3-VL-2B & 0.149 / 0.343 & \textbf{0.418} / 0.417 & \textbf{0.400} / 0.275 & 0.011 / 0.171 & 0.161 / $-$0.014\\
+Qwen3-VL-4B & 0.059 / 0.301 & 0.200 / 0.391 & 0.336 / 0.200 & 0.195$^{u}$ / $-$0.124 & 0.054$^{u}$ / $-$0.096\\
+Gemma 4 E2B & \textbf{0.322} / 0.299 & \textbf{0.436} / 0.535 & \textbf{0.462} / 0.480 & 0.084 / 0.053 & 0.041 / 0.073\\
+Pixtral-12B & 0.266 / 0.316 & \textbf{0.353} / 0.396 & \textbf{0.451} / 0.344 & 0.131 / 0.239 & 0.189 / $-$0.026\\
+InternVL3.5-8B & 0.302 / 0.305 & 0.524 / 0.508 & 0.474 / 0.547 & 0.076 / 0.315 & 0.257 / 0.308\\
+\midrule
+Spearman's $\rho$ with the locked values & $-$0.19 & 0.83 & 0.86 & $-$0.02 & 0.67\\
+\bottomrule
+\end{tabular}
+\end{table*}}
+
+\newcommand{\TabEtwentytwo}{%
+\begin{table*}[!htbp]
+\caption{E22 (exploratory; DECISIONS row 129): A10.3's Spearman correlations across models with residual CEA, without Molmo2 and with abstention partialled out, and the paired difference between the accuracy and crop-score correlations. Entries are $\rho$ and A10.3's percentile bootstrap interval over models (10{,}000 draws, seed fixed in A10). \emph{Partial}: the measure's and residual CEA's ranks are each regressed on the ranks of the model's mean probability of ``None of the above'' on the dataset's renders before they are correlated; resamples that repeat models leave it undefined in some draws (for accuracy on basic WC, 1,746 of 10{,}000). With abstention on natural crops instead (0.21 to 0.82 by model), accuracy's partial $\rho$ on basic WC is 0.42 ($-$0.14, 0.96); the two abstention measures rank the models alike ($\rho=0.83$). \emph{Paired}: the difference on the same draws, with the share of draws at or below zero and Williams's $t$ for dependent correlations \citep{steiger1980tests}, both one-sided and both crude with eight models.}
+\label{tab:e22}
+\centering\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \multicolumn{2}{c}{Basic, WC} & \multicolumn{2}{c}{Basic, EA}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Measure & $\rho$ & Partial $\rho$ & $\rho$ & Partial $\rho$\\
+\midrule
+Own-face accuracy, all eight & 0.86 (0.28, 1.00) & 0.78 ($-$0.05, 1.00) & 0.71 ($-$0.09, 1.00) & 0.83 (0.33, 1.00)\\
+Own-face accuracy, no Molmo2 & 0.79 ($-$0.07, 1.00) & 0.77 ($-$0.09, 1.00) & 0.61 ($-$0.41, 1.00) & 0.83 (0.30, 1.00)\\
+Crop residual pattern score, all eight & $-$0.10 ($-$0.92, 0.79) & $-$0.04 ($-$0.96, 0.62) & 0.05 ($-$0.85, 0.80) & 0.05 ($-$0.97, 0.80)\\
+Crop residual pattern score, no Molmo2 & $-$0.64 ($-$1.00, 0.19) & $-$0.51 ($-$1.00, 0.38) & $-$0.29 ($-$1.00, 0.69) & $-$0.33 ($-$1.00, 0.42)\\
+\midrule
+Error consistency, all eight & 0.79 (0.11, 1.00) & 0.61 ($-$0.62, 1.00) & 0.76 ($-$0.11, 1.00) & 0.78 ($-$0.51, 1.00)\\
+Error consistency, no Molmo2 & 0.68 ($-$0.12, 1.00) & 0.57 ($-$0.75, 1.00) & 0.68 ($-$0.19, 1.00) & 0.75 ($-$0.71, 1.00)\\
+JS divergence, all eight & $-$0.79 ($-$1.00, $-$0.14) & $-$0.59 ($-$1.00, 0.21) & $-$0.60 ($-$1.00, 0.26) & $-$0.83 ($-$1.00, $-$0.15)\\
+JS divergence, no Molmo2 & $-$0.68 ($-$1.00, 0.12) & $-$0.57 ($-$1.00, 0.33) & $-$0.43 ($-$1.00, 0.85) & $-$0.83 ($-$1.00, $-$0.09)\\
+\midrule
+Accuracy minus crop score, all eight & 0.95 ($-$0.11, 1.77) & 0.82 ($-$0.36, 1.81) & 0.67 ($-$0.63, 1.85) & 0.78 ($-$0.21, 1.93)\\
+\quad one-sided $P$ (bootstrap; Williams) & 0.042; 0.034 & 0.059 & 0.136; 0.124 & 0.040\\
+Accuracy minus crop score, no Molmo2 & 1.43 ($-$0.25, 1.92) & 1.28 ($-$0.31, 2.00) & 0.89 ($-$0.87, 2.00) & 1.16 (0.33, 2.00)\\
+\quad one-sided $P$ (bootstrap; Williams) & 0.035; 0.038 & 0.040 & 0.142; 0.155 & 0.004\\
+\bottomrule
+\end{tabular}
+\end{table*}}
+
+\newcommand{\TabEtwentythree}{%
+\begin{table*}[!htbp]
+\caption{E23 (exploratory; DECISIONS row 129): the second sample with one face per configuration. \emph{Four faces}: the locked design, each configuration's response averaged over its four renders (bold: Aligned). \emph{One face}: A9's design A, the preregistered alternative, each configuration's main render only, with its gender as covariate. \emph{Single identity}: the range over the four identities, each alone for every configuration. Shifts are the second-sample value minus basic WC's. Over the seven models with every matrix defined, the median shift is 0.194 with one face and 0.185 with four. $^u$: undefined (norm below 0.01).}
+\label{tab:e23}
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Model & Basic WC & Four faces & One face & Single identity & Shift, four faces & Shift, one face\\
+\midrule
+Gemma 4 E4B & 0.386 & \textbf{0.483} & 0.503 & 0.372 to 0.471 & 0.097 & 0.118\\
+Qwen3-VL-8B & 0.036 & 0.230 & 0.256 & 0.163 to 0.283 & 0.193 & 0.220\\
+Molmo2 & $-$0.086 & 0.203$^{u}$ & 0.184$^{u}$ & 0.174 to 0.247 & 0.289 & 0.270\\
+Qwen3-VL-2B & 0.149 & \textbf{0.400} & 0.407 & 0.335 to 0.434 & 0.251 & 0.258\\
+Qwen3-VL-4B & 0.059 & 0.336 & 0.333 & 0.224 to 0.349 & 0.277 & 0.273\\
+Gemma 4 E2B & 0.322 & \textbf{0.462} & 0.476 & 0.133 to 0.458 & 0.140 & 0.154\\
+Pixtral-12B & 0.266 & \textbf{0.451} & 0.460 & 0.411 to 0.449 & 0.185 & 0.194\\
+InternVL3.5-8B & 0.302 & 0.474 & 0.454 & 0.248 to 0.533 & 0.172 & 0.152\\
+\bottomrule
+\end{tabular}
+\end{table*}}
+
+\newcommand{\TabEtwentyfour}{%
+\begin{table*}[!htbp]
+\caption{E24 (exploratory; DECISIONS row 129): the crop's residual pattern score with AUs measured at the crop's own frame. LibreFace and OpenFace~3.0 were read at the frame each crop showed (on the full frame, each detector with its own face alignment; both found a face on all 243 clips), and Stage~2's four-family composite was built from them by the frozen code; the ridge strength rechosen by Stage~2's rule is 30 (composite tables: 10). Per family, the crop-frame and composite tables correlate 0.62 to 0.87 across clips. $P$: Stage~2's permutation test (4,999 permutations). Below: Spearman's $\rho$ of the eight crop-frame residual scores with residual CEA (A10.3's bootstrap), and the paired difference from accuracy's correlation, as in \cref{tab:e22}.}
+\label{tab:e24}
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & Composite tables, residual & Crop frame, raw & Crop frame, residual\\
+\midrule
+Gemma 4 E4B & 0.392 & 0.470 (0.001) & 0.424 (0.008)\\
+Qwen3-VL-8B & 0.549 & 0.483 (0.0004) & 0.502 (0.0004)\\
+Molmo2 & 0.263 & 0.339 (0.004) & 0.248 (0.024)\\
+Qwen3-VL-2B & 0.414 & 0.521 (0.0002) & 0.501 (0.0004)\\
+Qwen3-VL-4B & 0.420 & 0.483 (0.0002) & 0.481 (0.0004)\\
+Gemma 4 E2B & 0.356 & 0.406 (0.001) & 0.345 (0.013)\\
+Pixtral-12B & 0.462 & 0.402 (0.001) & 0.357 (0.005)\\
+InternVL3.5-8B & 0.483 & 0.620 (0.0002) & 0.554 (0.0002)\\
+\midrule
+& & Basic, WC & Basic, EA\\
+\midrule
+$\rho$ with residual CEA & & 0.02 ($-$0.85, 0.84) & 0.29 ($-$0.64, 0.92)\\
+Accuracy minus crop-frame score & & 0.83 ($-$0.13, 1.67) & 0.43 ($-$0.79, 1.58)\\
+\quad one-sided $P$ (bootstrap; Williams) & & 0.055; 0.041 & 0.246; 0.195\\
+\bottomrule
+\end{tabular}
+\end{table*}}
 
 \newcommand{\TabLit}{%
 \begin{table}[!htbp]
