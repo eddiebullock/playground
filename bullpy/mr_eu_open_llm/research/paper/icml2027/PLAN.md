@@ -314,6 +314,10 @@ A second reviewer-style read of the revised draft scored it 3 (weak reject, near
 
 **What the review said would move it.** The prototype positive control first (A10.6), then the classifier anchor (A10.7), then the panel (A10.2 and A10.3), then Molmo2 through Stage 3 (A10.1). All need the cluster.
 
+### 9.4 The third internal review, the improvement plan and the rewrite (2026-12-25)
+
+Three independent reviewer-style reads of the draft merged in PR #138 each scored it 3 of 6 (weak reject). `IMPROVEMENT_PROMPT.md` sets out the evaluation, a prompt with eight work packages, and (Part 3) what was done. In brief: WP1's nineteen corrections are in the source; WP2 reports every preregistered sensitivity analysis in a generated table with a main-text sentence; WP3 and WP4 ran as E16 and E17 (with the correction E17(c')); WP6 (E19) is on the cluster; WP5 (E18) was not started; WP7 rewrote the abstract, the claim, Sections 3 to 6 and the main figure; WP8 needs the author. A fresh re-review of the rewrite scored 3 again; its eight factual findings were fixed, and its request for a within-stimulus-set test of the natural-item analysis became E20 (DECISIONS row 128), whose result (the renders do not reproduce Stage 2's dissociation at the co-occurrence reachable there) now qualifies Section 5.2's account of why the natural-item analysis fails.
+
 ### 9.2 Where A10's results go in the paper, if they arrive by 19 January (written 2026-12-13, before any A10 output)
 
 Fixed now so that the text follows the results mechanically. The ICML text stands without any of it (deadline rule). Every number enters through the generated tables and macros, with a `% REG` comment, as now.

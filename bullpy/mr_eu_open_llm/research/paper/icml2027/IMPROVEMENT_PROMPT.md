@@ -288,4 +288,66 @@ Done when:
 
 ## Part 3. What was done
 
-(Updated as each package lands.)
+(Written 2026-12-25, about 20:00 UTC; branch `icml2027-review`.)
+
+### 3.1 Work packages
+
+| Package | Status | Where |
+|---|---|---|
+| WP1 corrections | Done. Stale appendix "Limits" text replaced by the positive control; the five undefined matrices (Qwen3-VL-8B and -4B conversational, Molmo2's second sample) marked in every table and in Figure 3; Qwen3-VL-8B's V4 margin (0.892 against 0.90) stated; every A10.3 measure reported, not accuracy alone. | `main.tex`, `appendix.tex`, `make_icml_tables.py`, `make_a10_tables.py` |
+| WP2 sensitivity analyses | Done. Amplitude 0.75x and 1.25x, the direct one-AU contrast and the reading without the abstain row are in Section 5.3 ("How firm each decision is") and the appendix, from the locked summary. | `macros_sensitivity`, Table 6 |
+| WP3 E16 | Done (row 126). Nine of ten Aligned basic-emotion outcomes rest on happiness, surprise and sadness; anger, disgust and fear add almost nothing in eight of ten; five matrices undefined. | Section 5.3, Table 20 |
+| WP4 E17 | Done (row 126), with the correction E17(c') (row 127, defined after E17 was read and before it ran). Ten of eleven Aligned outcomes pass the strict reading, five of seven the joint intervals, leaving one face out drops only Gemma 4 E2B on basic WC; five outcomes survive all three. | Section 5.3, Table 21 |
+| WP5 E18 | Not done. Second priority in Part 2; set aside for E20, which answered a point the re-review weighted more. | - |
+| WP6 E19 | Defined (row 125); ten jobs submitted on 2026-12-25, all still pending (Priority) at 18:30 UTC. The paper claims nothing from E19 until it lands: `\EnineteenSentence` is empty, and the table generator stops once the output exists, so the sentence must be written. | `icml_exploratory_e19_probe.py` |
+| WP7 rewrite | Done. Abstract of about 200 words with no study codes; new contributions; Figure 3 shows all eight models on all five datasets with the human, observer, prototype and classifier references; Section 5 restructured around three findings; study codes moved to an appendix table (Appendix "Where Each Analysis Comes From"); the algorithm and the natural-item table moved to the appendix; theory framing tied to collinearity diagnostics and omitted-variable sensitivity (Belsley; Cinelli and Hazlett), Proposition 2's scope stated. | `main.tex`, `make_icml_figures.py` |
+| E20 (added) | Defined (row 128) before it ran, after the re-review; run and reported. See 3.3. | Section 5.2, Table 22 |
+| WP8 | Not started: the author's decision, after E19. | - |
+
+Main text ends on page 8 (Impact Statement on page 9, as before); no overfull boxes or undefined references; full test suite 1362 passed, 42 skipped before E20, and the paper and E20 tests pass after it. E16, E17, E17(c') and E20 were each rerun to a scratch file and match their outputs in every field but the script hash.
+
+### 3.2 Independent re-review (after WP1 to WP4 and WP7)
+
+A fresh agent, given only the built PDF and the repository, scored the rewritten draft: soundness 3, presentation 2, significance 2, originality 3, overall 3 (weak reject), confidence 4, about 20%. It found eight factual problems, all verified and fixed:
+
+1. "Five outcomes survive every check" included Qwen3-VL-2B on basic EA, which falls below 0.30 when a gender is left out. Now: five survive the strict, joint and leave-one-face-out checks, and Qwen3-VL-2B's falls below the bound when a gender is left out.
+2. E1 "moving the other two by at most 0.043" now reads "changing the other two models' accuracy and delta by at most 0.043".
+3. "Four of eight intervals include zero" holds for basic WC only; on basic EA every interval does. Both stated.
+4. "The pattern score on the crop" is the residual pattern score. Fixed.
+5. The second-sample shift (0.10 to 0.29) included Molmo2, whose second-sample matrix is undefined. Now 0.10 to 0.28 over the seven models with both matrices defined, with the observation that each second-sample configuration's response averages four faces.
+6. "Models align almost only through the lower face" compared absolute contributions of matrices of different size. Replaced by shares without a label: the upper-face families carry -1 to 33% of each Aligned value, against 25% and 19% of people's.
+7. Appendix M and the codes table claimed E19 outputs that do not exist. Removed until E19 lands.
+8. Figure 1's "all eight models, delta 0.06 to 0.28" omitted the two larger models in Table 1. Now "all eight models, and two larger ones, 0.06 to 0.33".
+
+Its substantive points, and what was done:
+- **The domain gate confounds the cross-model link with accuracy.** Verified: the four least accurate models are exactly the four that failed V4 on basic WC. Stated in Section 5.2.
+- **Stage 2's failure is not collinearity** (its lambda_min is 0.55 to 0.66). Stated, and recommendation (ii) now calls lambda_min necessary, not sufficient.
+- **The classifier reads surprise yet has a flat surprise row.** Stated: reading a full prototype and following people's effects of randomised AUs are different abilities.
+- **Within one stimulus set, does the natural-item analysis diverge from CEA?** E20 (3.3).
+
+### 3.3 E20, and what it changes
+
+On the Stage 3 renders and the same observers, E20 keeps the quarter of configurations closest to a textbook prototype, measures either every AU or only Stage 2's eight, and compares the models' ranking with residual CEA's, against 500 random quarters.
+
+- Co-occurrence rose only a little (lambda_min 0.33 and 0.38 over the renders, against 0.054 for single cues on natural clips), because few random configurations resemble a prototype.
+- With only Stage 2's AUs measured, the ranking held (rho 0.74 within the random range on basic WC; 0.60, above it, on basic EA), and Molmo2 was last. With every AU, it held (0.90, 0.98).
+- On the full randomised design, measuring only Stage 2's AUs ranked the models on basic WC (0.93) but not on basic EA (-0.05).
+
+By reading 5, fixed before the run, the paper now says that unmeasured, correlated cues could produce Stage 2's dissociation but did not on the renders at the co-occurrence reachable there, so the dissociation also involves the stimuli, the targets or the input. This replaces the earlier sentence that the failure "is what unmeasured, correlated cues would produce". It weakens the mechanism the draft implied, and a reviewer who asked the question will see it answered.
+
+### 3.4 What the work could not change
+
+- **Stimuli.** Static renders at the apex, no human rating, a detector confirming 4 of 25 families, and a positive control in which no VLM read anger or fear. E19 asks whether larger models or other wordings read them; until it lands, negative Stage 3 outcomes stay hedged.
+- **Scope.** Small open models; two models eligible under the preregistered gates; one laboratory's human data.
+- **The bound.** 0.30 has no external source. It is anchored (individual observers, the prototype matrix, the classifier), and E8 and E17 show which outcomes depend on it, but it stays a choice.
+- **Significance.** Across eight models, accuracy tracks residual CEA (rho 0.86). The paper's answer, that CEA says which cues are shared and how closely (E16), is a fair one, but a reviewer may still ask what Stage 3 adds for ranking models.
+
+### 3.5 Estimate
+
+The three first reviews and the re-review each scored 3 (about 20%). The fixes since the re-review are corrections and one new analysis, not changes to the structural limits in 3.4, so the implementer's estimate is about 20 to 30%, below the 30 to 40% hoped for in 1.5. What could still move it: E19 showing that a larger model reads the renders (and, with the author's agreement, WP8 putting that model through Stage 3), and releasing the render set as a benchmark.
+
+### 3.6 What needs the author
+
+- E19's results when the jobs run, then the WP8 decision.
+- The render-set release (DECISIONS row 117).
+- OpenReview profiles by 31 December; abstract, author list and reciprocal reviewer by 14 January; the fee; submission by 22 January; the pdflatex font check; the AI Disclosure sign-off.
