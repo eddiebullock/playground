@@ -2,7 +2,20 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-12-25, 23:15 UTC (the Mac's and the cluster's clock)
+**Updated:** 2026-12-25, 23:50 UTC (the Mac's and the cluster's clock)
+
+## Hand-off, 2026-12-25 (23:50 UTC): the paper reframed around the metric test; E30 to E33 defined; E31 run; E32 and E33 queued
+
+- **Independent review of main_v3 (23:15).** About 10% as drafted; 30 to 40% if the fine-tuning results come out cleanly and the paper is reframed around them. Its text errors are fixed in main_v3 and appendix_v3.
+- **Reframe.** New title, "Agreement Is Not Cue Use: Testing Human-Alignment Metrics on Vision-Language Models with Known Facial Cue Use". The question is whether behavioural alignment metrics can tell which cues a model uses; copies of Qwen3-VL-4B fine-tuned on known cue rules (E26 to E28) are the ground truth, E30 scores every metric on every pair of copies (main Table 1, pending), and the ten-VLM study is the application. Proposition 3 states residual CEA's single-cue blind spot and the raw-CEA decomposition. `appendix_v3.tex` forks `appendix.tex`; `main.tex` and `appendix.tex` are untouched.
+- **New exploratory analyses** (DECISIONS entry of 25 Dec from 23:20 UTC; decisions rows 135 and 136; each script committed before it ran):
+  - E30, the metric table (`research/scripts/icml_e30_metric_table.py`), waits for the E26 to E28 cells;
+  - E31, Stage 2 placebo (`icml_e31_stage2_placebo.json`, pinned): with another clip's face, no model's natural-item pattern score passes (-.04 to .15, every P >= .12), against .26 to .55 (every P <= .015) with the real face. The score depends on the face shown; "Proposition 1 in practice" is dropped for Molmo2;
+  - E32, Stage 3 under the neutral W1 wording for Gemma 4 E4B, Qwen3-VL-8B, Qwen3-VL-4B and InternVL3.5-8B (basic WC and EA);
+  - E33, Gemma 4 31B on avatars under the frozen wording (the reduced WP8). Started on the author's broad mandate of 25 Dec ("different studies are fine"); the morning report flags it.
+- **Cluster at 23:42 UTC.** 270 of the author's jobs queued in all. Estimated starts: E25 photo render 26 Dec 13:55; E26 trains 14:05 (permuted 22:20); E27 trains 18:17; E28 trains 20:00 to 21:05; E32 and E33 (42819489 to 42819518, nice 20, logged in `ext/e32_jobs.txt`) 27 Dec 00:20 to 04:00; e25av at nice 50 from 27 Dec 05:25. Manifest-B render and scoring jobs (42813830 to 42813844) were set to nice 10 and the larger models' photo scoring (42813334 to 42813395) to nice 5, logged in `ext/e25_arm_jobs.txt`. The author's swm jobs were not touched.
+- **Tables.** `research/paper/icml2027/make_v3_tables.py` writes `latex/tables_v3.tex` (E29, E31, the E30 table shell, E32 and E33 sentences).
+- **Next:** smoke results; pull and analyse E25 to E28, E30 and E32 when their cells exist; run `make_v3_tables.py`; fill main_v3; draw `fig_teaser` and `fig_carriers`.
 
 ## Hand-off, 2026-12-25 (23:15 UTC): E19 and E29 analysed; E25 addition (r) queued; residual CEA's single-cue blind spot
 
