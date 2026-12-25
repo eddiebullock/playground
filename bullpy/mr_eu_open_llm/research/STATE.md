@@ -2,7 +2,25 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-12-25, 18:30 UTC (the Mac's and the cluster's clock; the "about 20:00 UTC" in the hand-off below was a wrong estimate, written earlier)
+**Updated:** 2026-12-25, 22:42 UTC (the Mac's and the cluster's clock)
+
+## Hand-off, 2026-12-25 (22:42 UTC): E25 to E28 defined and queued; restructured draft (main_v3.tex)
+
+- **Why.** The author asked for whatever would most raise the chance of acceptance, including new studies. Reviews put it at about 20%; the plan is `research/paper/icml2027/REWRITE_PLAN.md`.
+- **New exploratory studies** (DECISIONS rows 130 to 133; each defined, scripted and tested before any model scored or trained):
+  - E25: Stage 3 on MagicFace-edited London Set photographs (12 AU families), with avatar-12 and recovery (m);
+  - E26: Qwen3-VL-4B fine-tuned on human, shuffled and permuted-cue labels, scored on held-out configurations and observers;
+  - E27: a planted shortcut (AU17 labelled Happy) and a reseeded copy;
+  - E28: copies that call Happy on AU12 alone or AU06 alone, shortcut doses, a reseeded shuffled copy, natural EU-Emotion crops, equivalence tests, and E26 diagnostics.
+- **E25(m) recovery** (synthetic observers on the photograph design): human-like Aligned 100%; half-shared Aligned 68 to 77%; different cues Not aligned 82 to 94% (falsely Aligned 4 to 7%); prior-only Inconclusive 88 to 93%. A rerun with the committed code was in progress at 22:42; its output is committed only if it matches the first run.
+- **Cluster** (job IDs in `ext/e26_jobs.txt`, `ext/e27_jobs.txt`, `ext/e28_jobs.txt` on CSD3):
+  - E25 avatar renders: all 16 tasks completed. E25 photo renders (42813027, 42813230 to 42813241): pending, first estimated start 2026-12-26 14:20 UTC.
+  - Every GPU job waits on priority (fair share 0). At 22:40 the 28 E25 avatar-12 scoring jobs (`e25av_*`) were given nice 50, so the fine-tune trainings, which head longer chains, start first. Nothing else was changed.
+  - The CPU smoke jobs for E26 to E28 are pending too. If a smoke job fails, hold the dependent real jobs, fix, then release.
+  - E19: 9 of 10 jobs done at 22:39 (Pixtral running).
+- **Paper.** `research/paper/icml2027/latex/main_v3.tex` is the restructured draft. Pending results are shown in orange. The appendix adds `appendix_v3_moved.tex` and `appendix_v3_methods.tex`. The review's text errors are fixed and the disclosures restored. The main text ends on page 7.
+- **Merged:** PR #146. T3 settles this thread when a linked PR merges, so unsettle it after each merge.
+- **Next:** smoke results; E19 analysis; pull and analyse E25 to E28 when their cells exist; fill main_v3; a fresh review.
 
 ## Hand-off, 2026-12-25 (18:30 UTC): the four analyses the final review named, E21 to E24, run and in the paper
 

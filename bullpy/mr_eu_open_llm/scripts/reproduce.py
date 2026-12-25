@@ -835,6 +835,11 @@ PINS: Dict[str, str] = {
     # research/scripts/icml_e28_cooccur.py manifest from the EU-Emotion manifest and E24's crop-frame rows.
     "research/reproduction/icml_e28_natural.csv":
         "fa9e126047ab48e7c50375a533d562adbc1c30b7534d0da633482ab6c9ab6eea",
+    # Added 2026-12-25: exploratory E25(m), recovery on the photograph design (DECISIONS row 130, addition (m)), by
+    # research/scripts/icml_e25_analyse.py recovery from the public Snoek data (synthetic observers; no model, no render).
+    # Run twice with the committed script (sha256 b9f47de1...); the two outputs were byte-identical.
+    "research/reproduction/icml_e25_recovery.json":
+        "2ce1d6665f0217ed5b991fcb612126c873d1ed81500824e14b2f332815eb2d83",
     # A10's freeze records (2026-12-22): made on the cluster from the panel weights, renders and A3's clips
     "research/reproduction/a10_downloads/qwen3vl_2b.json":
         "6f14292aff9b8d7915ea321bb8dfc156992f531f5a975b3edc529ae0fede0ead",
@@ -999,6 +1004,8 @@ ICML_EXPLORATORY = [R + f for f in (
     "icml_e22_cross_model.json",
     "icml_e23_one_face.json",
     "icml_e24_crop_frame.json",
+    # Exploratory E25(m) (row 130, addition (m)), by research/scripts/icml_e25_analyse.py recovery.
+    "icml_e25_recovery.json",
 )]
 
 # A8, ended for this paper after Phase A on 2026-11-23 (DECISIONS 2026-11-23, row 105): the single pull's manifest and every
