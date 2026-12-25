@@ -71,6 +71,10 @@ Reading level is what has been read for the use the draft makes of the work. "NH
 | hu2025openface3 | doi 10.1109/FG61629.2025.11099277; arXiv 2506.02891 | record verified 2026-12-22 (Crossref) | Second AU detector |
 | holm1979simple | Scand. J. Stat. 6:65-70 (no DOI) | record verified 2026-12-22 (OpenAlex); issue number and JSTOR URL not confirmed (automated access blocked) | Holm correction |
 | westfall1993resampling | ISBN 978-0-471-55761-6 | record verified 2026-12-22 (Wiley product page; Open Library) | Step-down correction for the stimulus edits |
+| petersen2012diagnosing | doi 10.1177/0962280210386207 | record fetched from Crossref 2026-12-25 (Statistical Methods in Medical Research 21(1):31-54, print February 2012; online 2010); abstract level; cited for the positivity assumption, a standard use | Positivity (overlap) as the condition Proposition 1 formalises |
+| cinelli2020making | doi 10.1111/rssb.12348 | record fetched from Crossref 2026-12-25 (JRSS-B 82(1):39-67, print February 2020; online 2019); abstract level; cited for omitted-variable bias, a standard use | Omitted-variable bias, the principle Proposition 3 formalises |
+| agrawal2024pixtral | arXiv 2410.07073 | record verified 2026-12-25 (arXiv API; title and first author; the abstract names Pixtral-12B and its Apache 2.0 release) | Model report for the A10 panel model |
+| wang2025internvl35 | arXiv 2508.18265 | record verified 2026-12-25 (arXiv API; title and first author of 75) | Model report for the A10 panel model |
 
 ## Removed from the draft on 2026-12-13
 

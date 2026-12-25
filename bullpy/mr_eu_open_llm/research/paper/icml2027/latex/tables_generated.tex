@@ -21,6 +21,10 @@
 % research/reproduction/icml_e13_cross_group.json sha256 931e3f7ced03ed25e17ab631186d6038f41fb27f2f9a26532383f8ffa4ca9e96
 % research/reproduction/icml_e14_observer_intervals.json sha256 633ce66127aa47a458663edc272c54c20ab5482a96b005b019e8a229789d74ec
 % research/reproduction/icml_e15_full_correction.json sha256 90150e17a66869a9cbca5bffa586052ddb3b8813ed7fe7b24313f1eae77b0348
+% research/reproduction/icml_e16_decomposition.json sha256 6636a18d6b7b7f9f92ab4a6707d0c64a3420ab6ae4a651f604f5e7416ced353e
+% research/reproduction/icml_e17_firmness.json sha256 c5b9972a8e29eacc93dfc68ee7df0d8f43ecd05b195e7f6130044dd1ac9e30b2
+% research/reproduction/icml_e17c_leave_one_face_out.json sha256 4085ab235a5ea78e87f7a972c20f1e4e8fb6117a89c6630b4d85233647406e24
+% research/reproduction/icml_e20_cooccurrence.json sha256 3f1df7d0258e0f6d41e377f8ed69398572727ac63ac6458b9b7ccbf18f124b99
 % research/reproduction/input_delivery_gemma4.json sha256 94f55b9fd96767e0c19c0bbeb34eebd5a47dbbbf5b14058d53d6f15a8b40a8ca
 % research/reproduction/input_delivery_qwen3vl.json sha256 802f3231db29f2b27d67e8a6cfd70c78a9ea72c9e3fb4b1cadf7f8c966f1f801
 % research/reproduction/input_delivery_molmo2.json sha256 200ede896d13ccbbea15f7a5e3a561bac9dc7cc35c7ecc3286f4382dd963ec9b
@@ -55,7 +59,7 @@
 \newcommand{\EnineComposite}{0.620}
 \newcommand{\EnineCond}{2.49}
 \newcommand{\EtenResid}{0.33 to 0.53}
-\newcommand{\EtenResidMaxP}{0.014}
+\newcommand{\EtenResidMaxP}{0.015}
 \newcommand{\EtenMolmoResid}{0.409}
 \newcommand{\EtenMolmoResidP}{0.0004}
 \newcommand{\EtenQwenResid}{0.534}
@@ -80,9 +84,55 @@
 \newcommand{\EfifteenGemma}{0.054}
 \newcommand{\EfifteenQwen}{0.283}
 
+\newcommand{\SensGemmaHolds}{basic EA and the second sample stay above the bound in every one}
+\newcommand{\SensGemmaFalls}{basic WC falls below it in the direct one-AU contrast (0.279); conversational EA falls below it on the four confirmed families alone (0.158), in the direct one-AU contrast (0.210), at 0.75 times amplitude (0.170)}
+\newcommand{\SensGemmaConvScale}{0.170, 0.297 and 0.364}
+
+\newcommand{\EsixteenAligned}{ten}
+\newcommand{\EsixteenCarried}{nine of ten}
+\newcommand{\EsixteenNothing}{eight of ten}
+\newcommand{\EsixteenNothingMax}{0.028}
+\newcommand{\EsixteenHumanADF}{0.27 of 0.78 between the observer groups and 0.30 of 0.69 for the second sample}
+\newcommand{\EsixteenRead}{0.54 to 0.72}
+\newcommand{\EsixteenUnread}{$-$0.039 to 0.248}
+\newcommand{\EsixteenNoneGemma}{0.72, 0.75 and 0.67}
+\newcommand{\EsixteenNoneRange}{0.41 to 0.98}
+\newcommand{\EsixteenNoneMolmo}{0.998 to 0.999}
+\newcommand{\EsixteenUpper}{$-$1 to 33\%}
+\newcommand{\EsixteenHumanUpper}{25\% and 19\%}
+\newcommand{\EsixteenClassifierSurprise}{three of three}
+\newcommand{\EsixteenClassifierSurpriseValues}{0.004 to 0.019, against 0.181 to 0.257}
+\newcommand{\EsixteenUndefined}{five}
+
+\newcommand{\EseventeenAligned}{eleven}
+\newcommand{\EseventeenStrict}{ten of eleven}
+\newcommand{\EseventeenStrictFails}{Gemma 4 E2B on basic WC}
+\newcommand{\EseventeenJoint}{five of seven}
+\newcommand{\EseventeenJointFails}{Gemma 4 E2B on basic WC and Gemma 4 E4B on conversational EA}
+\newcommand{\EseventeenFaceFails}{Gemma 4 E2B on basic WC}
+\newcommand{\EseventeenGenderFails}{Qwen3-VL-2B on basic EA (0.280) and Gemma 4 E4B on conversational EA (0.295)}
+\newcommand{\EseventeenFirm}{five}
+\newcommand{\EseventeenFirmCap}{Five}
+\newcommand{\EseventeenFirmList}{Gemma 4 E4B on basic WC, Gemma 4 E4B on basic EA, Qwen3-VL-2B on basic EA, Gemma 4 E2B on basic EA and Pixtral-12B on basic EA}
+\newcommand{\EseventeenShift}{0.10 to 0.28}
+\newcommand{\EseventeenShiftMedian}{0.19}
+\newcommand{\EseventeenShiftModels}{seven}
+
+\newcommand{\EtwentyRho}{0.74 and 0.60}
+\newcommand{\EtwentyRhoAll}{0.90 and 0.98}
+\newcommand{\EtwentyLambda}{0.33 and 0.38}
+\newcommand{\EtwentyFullB}{0.93 and $-$0.05}
+\newcommand{\EtwentyMolmoLast}{last}
+\newcommand{\EtwentyLambdaWC}{0.33}
+\newcommand{\EtwentyLambdaRandomWC}{0.43}
+\newcommand{\EtwentyRhoWC}{0.74}
+\newcommand{\EtwentyFullBEA}{$-$0.05}
+
+\newcommand{\EnineteenSentence}{}
+
 \newcommand{\TabStageThree}{%
 \begin{table*}[!htbp]
-\caption{Stage 3, every model and dataset, as the frozen analyses wrote them. Bound: the interval's upper end over $\sqrt{\mathrm{rel}_S}$, which must fall below 0.30 for Not aligned. Holm $P$ is within each amendment's family of two models. Raw CEA is secondary. Gates: those not passed.}
+\caption{Stage 3, every model and dataset, as the frozen analyses wrote them. Bound: the interval's upper end over $\sqrt{\mathrm{rel}_S}$, which must fall below 0.30 for Not aligned. Holm $P$ is within each amendment's family of two models. Raw CEA is secondary. Gates: those not passed. Qwen3-VL's conversational values come from effect matrices with no response variation and are undefined (\cref{tab:e16}); they are shown as computed.}
 \label{tab:stage3-full}
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
@@ -176,7 +226,7 @@ Conv., EA & Qwen3-VL & $-$0.008 & 0.740 & 0.453 & 0.579 & $-$0.014 ($-$0.046, 0.
 
 \newcommand{\TabEfive}{%
 \begin{table}[!htbp]
-\caption{E5 (exploratory): residual CEA from one option order at a time, with the frozen fit, ridge, human matrix and common-profile removal, against the locked value from the mean over all orders. Last numeric column: single orders at or above 0.30.}
+\caption{E5 (exploratory): residual CEA from one option order at a time, with the frozen fit, ridge, human matrix and common-profile removal, against the locked value from the mean over all orders. Last numeric column: single orders at or above 0.30. Qwen3-VL's conversational values come from effect matrices with no response variation and are undefined (\cref{tab:e16}); they are shown as computed.}
 \label{tab:e5}
 \centering\small\setlength{\tabcolsep}{3pt}
 \begin{adjustbox}{max width=\linewidth}
@@ -300,7 +350,7 @@ Face crop & Qwen3-VL & 13.5 & 0.282 & 0.327 & 0.528 & 0.293 & 0.073 & 0.467 & 0.
 
 \newcommand{\TabEeight}{%
 \begin{table}[!htbp]
-\caption{E8 (exploratory): the Stage~3 outcome if the bound $c$ had been set elsewhere, every other input locked. A: Aligned; N: Not aligned on these renders; I: Inconclusive. Upper: the interval's upper end over $\sqrt{\mathrm{rel}_S}$. The 0.30 column is the preregistered rule and reproduces every locked decision.}
+\caption{E8 (exploratory): the Stage~3 outcome if the bound $c$ had been set elsewhere, every other input locked. A: Aligned; N: Not aligned on these renders; I: Inconclusive. Upper: the interval's upper end over $\sqrt{\mathrm{rel}_S}$. The 0.30 column is the preregistered rule and reproduces every locked decision. Qwen3-VL's conversational values come from effect matrices with no response variation and are undefined (\cref{tab:e16}); they are shown as computed.}
 \label{tab:e8}
 \centering\small\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llcccccccc@{}}
@@ -346,25 +396,27 @@ Conv., EA & 20 & 0.659 (0.622, 0.715) & 0.471--0.842 & 0.369 (0\%) & 0.063 (0\%)
 
 \newcommand{\TabSubsets}{%
 \begin{table}[!htbp]
-\caption{Stage~3 sensitivity analyses of the frozen analyses (preregistered, descriptive): residual CEA on subsets of the 25 AU families, each with the mean profile of the full matrix removed. Confirmed: the four families a detector confirmed in the renders (AU1, 5, 25 and 26); unconfirmed: the other 21; AU22 and AU27 are approximated by the renderer.}
+\caption{Stage~3: every preregistered sensitivity analysis of the frozen analyses (descriptive), on residual CEA. Subsets of the 25 AU families take the mean profile from the full matrix: without the two AUs the renderer approximates (AU22, AU27); the 21 families a detector did not confirm; the four it confirmed (AU1, 5, 25 and 26); without the abstain row. Direct: the one-AU contrast against the same identity's neutral face, at amplitude 1. Amplitude sets (EA datasets only): the same configurations rendered at 0.75, 1 and 1.25 times their amplitudes. Presence and frame max (second sample only): AUs coded as present or absent, and the single frame of largest activation. Values for Qwen3-VL's conversational datasets come from effect matrices with no response variation and are undefined (\cref{tab:e16}).}
 \label{tab:subsets}
-\centering\small\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llcccc@{}}
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}llccccccccccc@{}}
 \toprule
-Dataset & Model & All 25 & Without AU22, 27 & Unconfirmed only & Confirmed only\\
+Dataset & Model & All 25 & w/o AU22, 27 & Unconf. & Conf. & w/o abstain & Direct & 0.75$\times$ & 1$\times$ same & 1.25$\times$ & Presence & Frame max\\
 \midrule
-Basic, WC & Gemma 4 & 0.386 & 0.353 & 0.376 & 0.440\\
-Basic, WC & Qwen3-VL & 0.036 & 0.049 & 0.055 & $-$0.052\\
-Basic, EA & Gemma 4 & 0.516 & 0.458 & 0.483 & 0.701\\
-Basic, EA & Qwen3-VL & 0.264 & 0.244 & 0.338 & 0.040\\
-Basic, 2nd sample & Gemma 4 & 0.483 & 0.445 & 0.477 & 0.523\\
-Basic, 2nd sample & Qwen3-VL & 0.230 & 0.267 & 0.321 & $-$0.224\\
-Conv., WC & Gemma 4 & 0.025 & 0.102 & 0.053 & $-$0.172\\
-Conv., WC & Qwen3-VL & $-$0.216 & $-$0.221 & $-$0.237 & 0.048\\
-Conv., EA & Gemma 4 & 0.369 & 0.388 & 0.422 & 0.158\\
-Conv., EA & Qwen3-VL & 0.063 & 0.120 & 0.027 & 0.335\\
+Basic, WC & Gemma 4 & 0.386 & 0.353 & 0.376 & 0.440 & 0.403 & 0.279 & -- & -- & -- & -- & --\\
+Basic, WC & Qwen3-VL & 0.036 & 0.049 & 0.055 & $-$0.052 & 0.034 & 0.118 & -- & -- & -- & -- & --\\
+Basic, EA & Gemma 4 & 0.516 & 0.458 & 0.483 & 0.701 & 0.523 & 0.421 & 0.442 & 0.483 & 0.519 & -- & --\\
+Basic, EA & Qwen3-VL & 0.264 & 0.244 & 0.338 & 0.040 & 0.268 & 0.167 & 0.027 & 0.200 & 0.217 & -- & --\\
+Basic, 2nd sample & Gemma 4 & 0.483 & 0.445 & 0.477 & 0.523 & 0.490 & -- & -- & -- & -- & 0.468 & 0.502\\
+Basic, 2nd sample & Qwen3-VL & 0.230 & 0.267 & 0.321 & $-$0.224 & 0.231 & -- & -- & -- & -- & 0.253 & 0.243\\
+Conv., WC & Gemma 4 & 0.025 & 0.102 & 0.053 & $-$0.172 & 0.074 & 0.063 & -- & -- & -- & -- & --\\
+Conv., WC & Qwen3-VL & $-$0.216 & $-$0.221 & $-$0.237 & 0.048 & $-$0.206 & $-$0.196 & -- & -- & -- & -- & --\\
+Conv., EA & Gemma 4 & 0.369 & 0.388 & 0.422 & 0.158 & 0.417 & 0.210 & 0.170 & 0.297 & 0.364 & -- & --\\
+Conv., EA & Qwen3-VL & 0.063 & 0.120 & 0.027 & 0.335 & 0.039 & $-$0.074 & 0.148 & 0.179 & 0.273 & -- & --\\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}}
 
 \newcommand{\TabEtwelve}{%
@@ -406,7 +458,7 @@ Conv. & People & \multicolumn{5}{l}{WC against EA: 0.732}\\
 
 \newcommand{\TabEfourteen}{%
 \begin{table*}[!htbp]
-\caption{E14 and E15 (exploratory): the human side of the uncertainty. Locked: the preregistered stimulus-bootstrap 95\% interval, conditional on the human matrix. Joint: stimuli and observers both resampled (2{,}000 draws; observers within their stimulus set); observers: observers only, the model's matrix fixed. The second sample is not resampled over observers (its subject-level fits are not part of the locked pipeline). Last two columns: the Not aligned quantity, the interval's upper end over $\sqrt{\mathrm{rel}_S}$ as frozen, and over $\sqrt{\mathrm{rel}_S\mathrm{rel}_H}$, with $\mathrm{rel}_H$ the human residual matrix's split-half reliability (Basic, WC 0.941; Basic, EA 0.966; Basic, 2nd sample 0.926; Conv., WC 0.948; Conv., EA 0.922). Both Not aligned outcomes hold with human reliability included.}
+\caption{E14 and E15 (exploratory): the human side of the uncertainty. Locked: the preregistered stimulus-bootstrap 95\% interval, conditional on the human matrix. Joint: stimuli and observers both resampled (2{,}000 draws; observers within their stimulus set); observers: observers only, the model's matrix fixed. The second sample is not resampled over observers (its subject-level fits are not part of the locked pipeline). Last two columns: the Not aligned quantity, the interval's upper end over $\sqrt{\mathrm{rel}_S}$ as frozen, and over $\sqrt{\mathrm{rel}_S\mathrm{rel}_H}$, with $\mathrm{rel}_H$ the human residual matrix's split-half reliability (Basic, WC 0.941; Basic, EA 0.966; Basic, 2nd sample 0.926; Conv., WC 0.948; Conv., EA 0.922). Both Not aligned outcomes hold with human reliability included. Qwen3-VL's conversational values come from effect matrices with no response variation and are undefined (\cref{tab:e16}); they are shown as computed.}
 \label{tab:e14}
 \centering\small\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lllccccc@{}}
@@ -428,6 +480,95 @@ Conv., EA & Qwen3-VL & Inconclusive & ($-$0.113, 0.198) & ($-$0.129, 0.211) & ($
 \bottomrule
 \end{tabular}
 \end{table*}}
+
+\newcommand{\TabEsixteen}{%
+\begin{table}[!htbp]
+\caption{E16 (exploratory): what each Aligned outcome rests on. Residual CEA is a sum of contributions, one per emotion row and one per AU family, of the products of the two centred, normalised residual matrices; the columns split it. \emph{Carried by}: the fewest rows whose contributions reach 80\% of the value, with their share (above 1 when the other rows sum below zero). \emph{Anger, disgust, fear}: the three rows' joint contribution; the rule fixed in advance calls a joint contribution within $\pm0.05$ ``almost nothing''. \emph{Upper, lower face}: the contributions of the seven upper-face families (AU1, 2, 4, 5, 6, 7, 43) and the 18 lower-face ones. \emph{Read, not read}: residual CEA on the rows of the emotions the system read on the rendered prototypes (positive control) and on the others. People: agreement between the two observer groups (2nd sample: with the first sample's WC group); prototype matrix: the textbook prototype matrix against people. Undefined, because the model's effect matrix has no response variation (norm below 0.01): Molmo2, Basic, 2nd sample; Qwen3-VL-4B, Conv., EA; Qwen3-VL-4B, Conv., WC; Qwen3-VL-8B, Conv., EA; Qwen3-VL-8B, Conv., WC; their locked outcomes stand. Every value for every system and dataset is in the output file.}
+\label{tab:e16}
+\centering\small\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lllcp{0.22\linewidth}ccccc@{}}
+\toprule
+Dataset & System & Outcome & Residual CEA & Carried by (share) & \shortstack{Anger, disgust,\\fear} & Upper face & Lower face & Read & Not read\\
+\midrule
+Basic, WC & People & & 0.780 & & 0.272 & 0.198 & 0.582 & & \\
+ & Prototype matrix & & 0.500 & & 0.250 & 0.187 & 0.313 & & \\
+ & Gemma 4 E4B & Aligned & 0.386 & surprise, sadness, happiness (1.02) & $-$0.008 & 0.090 & 0.296 & 0.604 & $-$0.039\\
+ & Gemma 4 E2B & Aligned & 0.322 & surprise, happiness, sadness (1.12) & $-$0.028 & 0.105 & 0.217 & 0.540 & 0.178\\
+ & Classifier & & 0.146 & & $-$0.018 & 0.027 & 0.118 & 0.284 & $-$0.048\\
+\midrule
+Basic, EA & People & & 0.780 & & 0.272 & 0.198 & 0.582 & & \\
+ & Prototype matrix & & 0.438 & & 0.154 & 0.155 & 0.283 & & \\
+ & Gemma 4 E4B & Aligned & 0.516 & surprise, happiness, sadness (0.97) & 0.016 & 0.078 & 0.438 & 0.680 & 0.076\\
+ & Qwen3-VL-2B & Aligned & 0.418 & happiness, surprise (0.82) & 0.057 & $-$0.005 & 0.424 & 0.660 & 0.169\\
+ & Gemma 4 E2B & Aligned & 0.436 & surprise, happiness, sadness (0.94) & 0.024 & 0.093 & 0.343 & 0.665 & 0.248\\
+ & Pixtral-12B & Aligned & 0.353 & surprise, happiness (1.00) & $-$0.020 & 0.036 & 0.318 & 0.724 & 0.030\\
+ & Classifier & & 0.244 & & $-$0.011 & 0.032 & 0.212 & 0.370 & $-$0.034\\
+\midrule
+Basic, 2nd sample & People & & 0.690 & & 0.301 & 0.129 & 0.562 & & \\
+ & Prototype matrix & & 0.488 & & 0.228 & 0.127 & 0.360 & & \\
+ & Gemma 4 E4B & Aligned & 0.483 & happiness, surprise (0.89) & 0.025 & 0.020 & 0.463 & 0.636 & 0.125\\
+ & Qwen3-VL-2B & Aligned & 0.400 & happiness, anger (0.91) & 0.084 & $-$0.003 & 0.403 & 0.594 & 0.184\\
+ & Gemma 4 E2B & Aligned & 0.462 & happiness, surprise (0.89) & 0.026 & 0.034 & 0.429 & 0.679 & 0.154\\
+ & Pixtral-12B & Aligned & 0.451 & happiness, surprise (0.97) & 0.009 & $-$0.004 & 0.455 & 0.680 & 0.084\\
+ & Classifier & & 0.357 & & 0.076 & 0.023 & 0.334 & 0.506 & 0.188\\
+\midrule
+Conv., WC & People & & 0.732 & &  & 0.472 & 0.260 & & \\
+\midrule
+Conv., EA & People & & 0.732 & &  & 0.472 & 0.260 & & \\
+ & Gemma 4 E4B & Aligned & 0.369 & bored, interested, confused (0.85) &  & 0.152 & 0.217 &  & \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}}
+
+\newcommand{\TabEseventeen}{%
+\begin{table}[!htbp]
+\caption{E17 (exploratory): how firm each Aligned outcome is, locked or decided under A10's gates. \emph{Strict}: the stimulus-bootstrap interval's lower end is at least 0.30. \emph{Joint interval}: stimuli and observers resampled (E14's method; for the two eligible models, E14's own intervals); none exists for the second sample, whose observer fits are not in the locked pipeline. \emph{Leave one face out}: the smallest residual CEA when the model's matrix is refitted without one of the dataset's four synthetic faces (E17(c'), DECISIONS row 127). \emph{One gender out}: E17(c) as run, which on the EA datasets left out both faces of one gender (row 127). On the second sample, every model with both matrices defined exceeds its basic WC value by 0.097 to 0.277 (median 0.185; Molmo2's second-sample matrix is undefined), while the two human targets sit equally near the prototype matrix (0.500 and 0.488).}
+\label{tab:e17}
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Dataset & Model & Residual CEA & 95\% CI & Strict & Joint interval & Leave one face out & One gender out\\
+\midrule
+Basic, WC & Gemma 4 E4B & 0.386 & (0.372, 0.397) & yes & (0.327, 0.449) & 0.370 & \\
+Basic, WC & Gemma 4 E2B & 0.322 & (0.298, 0.339) & no & (0.260, 0.393) & 0.291 & \\
+Basic, EA & Gemma 4 E4B & 0.516 & (0.497, 0.535) & yes & (0.473, 0.547) & 0.489 & 0.449\\
+Basic, EA & Qwen3-VL-2B & 0.418 & (0.382, 0.436) & yes & (0.363, 0.452) & 0.385 & 0.280\\
+Basic, EA & Gemma 4 E2B & 0.436 & (0.413, 0.457) & yes & (0.391, 0.472) & 0.428 & 0.399\\
+Basic, EA & Pixtral-12B & 0.353 & (0.325, 0.377) & yes & (0.304, 0.393) & 0.341 & 0.320\\
+Basic, 2nd sample & Gemma 4 E4B & 0.483 & (0.469, 0.496) & yes & -- & -- & \\
+Basic, 2nd sample & Qwen3-VL-2B & 0.400 & (0.368, 0.426) & yes & -- & -- & \\
+Basic, 2nd sample & Gemma 4 E2B & 0.462 & (0.443, 0.478) & yes & -- & -- & \\
+Basic, 2nd sample & Pixtral-12B & 0.451 & (0.429, 0.468) & yes & -- & -- & \\
+Conv., EA & Gemma 4 E4B & 0.369 & (0.348, 0.385) & yes & (0.269, 0.446) & 0.342 & 0.295\\
+\bottomrule
+\end{tabular}
+\end{table}}
+
+\newcommand{\TabEtwenty}{%
+\begin{table}[!htbp]
+\caption{E20 (exploratory; DECISIONS row 128): the cue analysis on the Stage~3 renders and the same observers when cues co-occur and only Stage~2's AUs are measured. Entries are Spearman's $\rho$ between the eight models' residual CEA in a sample and their locked residual CEA (full design, every AU). \emph{Co-occurring quarter}: the quarter of human trials and of renders whose AUs lie closest to a textbook prototype (1,165 and 581 renders); \emph{random quarters}: 500 random subsamples of the same size. \emph{Stage~2's AUs}: AU01, AU02, AU04, AU06, AU09, AU12, AU25 and AU26, the AUs of Stage~2's four families, with the other 17 families left out of both fits, as unmeasured cues are in natural data. \emph{Co-occurring against random}: whether the co-occurring $\rho$ lies below, within or above the random range. $\lambda_{\min}$ of the correlation of the 25 family amplitudes over the renders (left and right merged by the maximum, so the full-design values differ slightly from \cref{tab:spectra}'s), in the full design, the co-occurring quarter and the median random quarter; largest $|r|$ between a measured and a left-out family, full and co-occurring. On natural clips, $\lambda_{\min}$ is 0.054 for 15 single cues (\cref{tab:spectra}), a set not directly comparable with the 25 families.}
+\label{tab:e20}
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \multicolumn{2}{c}{Basic, WC} & \multicolumn{2}{c}{Basic, EA}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Sample & Every AU & Stage~2's AUs & Every AU & Stage~2's AUs\\
+\midrule
+Full design & 1.00 & 0.93 & 1.00 & $-$0.05\\
+Co-occurring quarter & 0.90 & 0.74 & 0.98 & 0.60\\
+Random quarters, median & 0.98 & 0.79 & 0.95 & $-$0.07\\
+Random quarters, 95\% range & 0.90 to 1.00 & 0.46 to 0.93 & 0.86 to 1.00 & $-$0.38 to 0.21\\
+Co-occurring against random & within & within & within & above\\
+Molmo2's rank of eight, full; co-occurring & 8; 6 & 8; 8 & 7; 7 & 8; 8\\
+\midrule
+$\lambda_{\min}$, full; co-occurring; random & \multicolumn{2}{c}{0.45; 0.33; 0.43} & \multicolumn{2}{c}{0.39; 0.38; 0.37}\\
+Largest $|r|$, measured and left out & \multicolumn{2}{c}{0.07; 0.18} & \multicolumn{2}{c}{0.13; 0.22}\\
+\bottomrule
+\end{tabular}
+\end{table}}
 
 \newcommand{\TabLit}{%
 \begin{table}[!htbp]

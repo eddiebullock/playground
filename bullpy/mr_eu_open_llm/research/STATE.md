@@ -2,7 +2,22 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-12-25, about 10:30 UTC (the Mac's and the cluster's clock)
+**Updated:** 2026-12-25, about 20:00 UTC (the Mac's and the cluster's clock)
+
+## Hand-off, 2026-12-25 (about 20:00 UTC): the re-review answered, E20 run, branch ready for a PR
+
+- **Re-review.** A fresh independent read of the rewritten PDF scored it 3 of 6 again (about 20%). Its eight factual findings were verified and fixed (firm outcomes, the E1 clause, basic EA intervals, the residual pattern score, the second-sample shift without undefined matrices, upper-face shares without a label, no E19 claim before it lands, Figure 1's range with the two larger models), and its substantive points are in Section 5.2 (the domain gate and accuracy, lambda_min not the cause, the classifier's surprise row). Details: `research/paper/icml2027/IMPROVEMENT_PROMPT.md` Part 3.
+- **E20** (DECISIONS row 128, defined, scripted and tested before it ran; output `research/reproduction/icml_e20_cooccurrence.json`, pinned; registry section "ICML exploratory analysis E20"). On the renders, co-occurring cues with only Stage 2's AUs measured still ranked the models as residual CEA does (rho .74 and .60), Molmo2 last, at lambda_min .33 and .38 (natural single cues .054). Reading 5: the dissociation on natural clips also involves the stimuli, targets or input; Section 5.2 says so, replacing "it is what unmeasured, correlated cues would produce".
+- **E19:** the ten jobs (42807111 to 42807120) were still pending (Priority) at 18:30 UTC. The rest as in the hand-off below.
+- **Next:** push `icml2027-review` and open a PR; E19 when it lands; the author's items (IMPROVEMENT_PROMPT 3.6).
+
+## Hand-off, 2026-12-25 (about 14:30 UTC): the ICML review, its plan, E16 and E17, and the rewrite (branch `icml2027-review`)
+
+- **Evaluation.** Three independent reviewer-style reads of the merged draft (ML evaluation, face perception, statistics and theory) each scored it 3 of 6, weak reject (soundness 3, presentation 2, significance 2, originality 3), about 20% to be accepted. The plan that answers them is `research/paper/icml2027/IMPROVEMENT_PROMPT.md` (WP1 to WP8); Part 3 records what was done.
+- **E16 and E17** (DECISIONS row 126, defined before either ran) and **E17(c')** (row 127, a correction defined after E17 was read and before it ran): outputs pinned in `scripts/reproduce.py`, registry section "ICML exploratory analyses E16, E17 and E17(c')". Aligned basic-emotion outcomes rest on happiness, surprise and sadness (nine of ten); anger, disgust and fear add almost nothing (eight of ten); five model matrices are undefined (no response variation). Ten of eleven Aligned outcomes pass the strict reading, five of seven the joint intervals, and leaving one face out drops only Gemma 4 E2B on basic WC; five outcomes survive the strict, joint and leave-one-face-out checks (Qwen3-VL-2B's on basic EA falls below .30 when a gender is left out). On the second sample the seven models with both matrices defined score .10 to .28 higher than on basic WC.
+- **E19** (row 125): ten jobs submitted on ampere (42807111 to 42807120), pending at 14:00 UTC. When all 22 sets are complete: pull into `results/icml_e19/` with sha256 checked, run `research/scripts/icml_exploratory_e19_probe.py analyse` once, pin, register, and write `macros_e19` in `make_icml_tables.py` (it stops the build once the output exists, on purpose). If Gemma 4 31B reads at least three emotions, WP8 goes to the author; it does not start without them.
+- **Paper.** New main figure (`fig_all`, every model on every dataset, `make_icml_figures.py`, tested); abstract of about 200 words without codes; claim reframed (answers track CEA across models, the natural-item cue analysis does not; alignment is specific to happiness, surprise and sadness); theory framed as positivity, collinearity and omitted-variable bias, with Proposition 2's scope; Algorithm 1 and the natural-clip table moved to the appendix; every preregistered sensitivity analysis in a generated table; E16 and E17 tables; an appendix map from descriptions to codes; four new references checked on Crossref and arXiv (CITATIONS.md). Main text ends on page 8 with room to spare.
+- **Next:** E19; a fresh independent re-review of the PDF (score into IMPROVEMENT_PROMPT Part 3); push the branch and open a PR.
 
 ## Hand-off, 2026-12-25 (about 10:30 UTC): A10 complete; every part analysed once; PR #138 to be merged
 

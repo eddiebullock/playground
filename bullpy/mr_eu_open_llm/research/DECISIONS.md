@@ -1386,3 +1386,179 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   The change does not depend on any result.
 - **Disclosure.** Decisions table row 124.
 - **Withdrawn, 2026-12-23 about 14:35 UTC, before any piece ran.** The feeder took one index out of its array (42722832_11, Qwen3-VL-2B, A9) and then could not submit: `intr` takes one job per user, and the author's own job from another project held it (started about 14:00). Using `intr` would compete with the author's own work, which the runbook rules out. So the feeder was stopped with no `intr` job submitted. 42722832_11 was resubmitted alone on the ordinary queue with its array's settings (job 42740387; same script, step, shard and six-hour limit). Stage B runs on the ordinary queue only, in the GPU order, as before. Nothing else changed.
+
+## 2026-12-25: Exploratory E19, whether the rendered prototypes are readable to larger models and under other wordings, defined before it runs (post hoc; after every confirmatory result and every A10 summary was read; labelled exploratory wherever it appears)
+
+- **Why.** A third round of independent ICML-style reviews of the draft (three reviewers, 2026-12-25, each 3 of 6, weak reject; `research/paper/icml2027/IMPROVEMENT_PROMPT.md` Part 1) put Stage 3's stimuli first among their concerns. A10.6's positive control failed for every vision-language model, and the frozen prompt says "Analyze video frames only" for still renders. Two questions need GPU time, but only minutes per model:
+  - (a) Do the two larger models in the families already tested read the rendered prototypes?
+  - (b) Does the frozen instruction suppress reading?
+- **What was known when this entry was written.**
+  - Every A1 to A9 result, E1 to E15, and every A10 summary (A10.1, A10.2 Stage A and Stage B, A10.3, A10.5, A10.6, A10.7).
+  - In particular, A10.6's readings under the frozen wording:
+    - accuracy .000 to .542;
+    - emotions read: Gemma 4 E4B 3; Qwen3-VL-8B, Qwen3-VL-2B, Qwen3-VL-4B, Gemma 4 E2B and Pixtral-12B 2; InternVL3.5-8B 1; Molmo2 0;
+    - no model reads anger or fear;
+    - the neutral abstain share .875 to 1.0;
+    - the classifier reads 4.
+  - A10.5's result on the face crop: all six model-wording pairs face dependent.
+  - A8's crop result for the two larger models (delta .329 and .316).
+  - Not known: any response of Gemma 4 31B or Qwen3-VL-32B to any render, and any model's response to any render under W1 or W2.
+- **Models and wordings.**
+  - (a) Gemma 4 31B (instruction-tuned) and Qwen3-VL-32B (Instruct), the weights A8 used, under the frozen wording, W1 and W2. They run through the generic runner (`cuealign/hf_runner.py`), as A10's panel models do. The runner passed A10's GPU equivalence check exactly on the locked model of each family. Each run records the weights' folder hashes and library versions, and refuses an input that starts with two BOS tokens.
+  - (b) The eight vision-language models of A10.6, under W1 and W2, each scored as A10.6 scored it:
+    - the three locked models through the study's adapter and A4's scoring (Molmo2 in its own environment);
+    - the five panel models through the generic runner with A10's scoring check.
+  - The frozen wording for the eight is A10.6 itself and is not rerun.
+  - W1 and W2 are A10.5's two instructions (`scripts/a10_design.py`, `WORDINGS`), applied by `scripts/a10_run.py`'s `wording_prompt`: only the two instruction lines change; the option block, prefill and scoring stay as frozen.
+- **Stimuli and cells.**
+  - A10.6's 56 pinned renders (48 prototypes, six emotions on eight identities, and eight neutral faces), refused unless the tar is the pinned one (`a10_run.pinned_renders`).
+  - Every rotation of the basic task, readout mcq: 336 cells per model and wording, from `a10_run.prototype_cells`.
+  - On GPU, bfloat16, on the ordinary queue (never `intr` while the author's job holds it).
+  - Cells go to `results/icml_e19/cells_<model>_<wording>.jsonl`, which is git-ignored. A pull manifest records their sha256.
+- **Analysis.**
+  - For each model and wording with all 336 cells, the frozen `scripts/a10_analyse.py` function `prototype_reading` gives:
+    - accuracy over the 48 prototypes, with ties counted as wrong;
+    - the one-sided binomial P against 1/6;
+    - the identities correct for each emotion;
+    - emotions read (at least five of eight identities);
+    - the neutral abstain share.
+  - Also reported: the mean probability on the abstain option over the 48 prototypes.
+  - Holm runs across the models scored within each wording: ten for W1 and for W2, two for the frozen wording.
+  - "Meets A10.6's rule" means Holm P < .05 and at least four emotions read.
+  - Nothing enters A10.6's family or changes its summary.
+- **Readings, fixed now (descriptive).**
+  1. **Larger models.** For each larger model, the paper reports, under the frozen wording:
+     - whether it meets A10.6's rule;
+     - its emotions read beside its smaller sibling's (Gemma 4 E4B 3, Qwen3-VL-8B 2).
+  2. **Wording.**
+     - For each of W1 and W2, compute over the eight models of (b) the median change in accuracy from A10.6 and the number of models whose emotions read rose and fell.
+     - "The frozen wording suppressed reading" is said only if both medians are at least +.10.
+     - "Wording made little difference" is said only if both lie within plus or minus .05.
+     - Otherwise the result is "mixed".
+  3. **Anger and fear.** Whether any model, under any wording, reads anger or fear on at least five of eight identities.
+  4. **Stretch work.** If Gemma 4 31B reads at least three emotions under the frozen wording, running it through Stage 3's basic-emotion datasets is proposed to the author (`IMPROVEMENT_PROMPT.md`, 2.9). It is not run without the author's agreement.
+- **Code and outputs.**
+  - `research/scripts/icml_exploratory_e19_probe.py`:
+    - `score`, on the cluster, imports A10's runner, never editing it;
+    - `analyse`, on the Mac, imports the frozen reading function.
+  - Its tests, and the job script `slurm_jobs/icml_e19_probe.sh`, in which no account appears.
+  - Summary `research/reproduction/icml_e19_prototype_probe.json`, with the sha256 of the script and of every input, pinned in `scripts/reproduce.py`.
+- **Cost.** About 336 cells per model and wording: minutes for the small models, under an hour for each larger one. Three to six A100-hours in all.
+- **Class.** Exploratory, added after the confirmatory results were read. Nothing in the frozen claims changes.
+- **Disclosure.** Decisions table row 125; the ICML appendix, "Exploratory analyses".
+
+## 2026-12-25: Exploratory E16 (what each alignment rests on) and E17 (how firm each Stage 3 decision is), defined before either runs (post hoc; after every confirmatory result and every A10 summary was read; labelled exploratory wherever they appear)
+
+- **Why.** The third round of independent reviews (2026-12-25, `research/paper/icml2027/IMPROVEMENT_PROMPT.md` Part 1) asked:
+  - which emotions and which facial actions carry each Aligned outcome, and whether "aligned for basic emotions" is broader than the evidence;
+  - why the classifier, which reads more prototypes than any model, has lower residual CEA;
+  - whether some printed residual CEAs come from effect matrices with no response variation;
+  - how many Aligned outcomes survive a symmetric reading of the rule, intervals that resample observers, and leaving out one synthetic identity;
+  - why two panel models (Qwen3-VL-2B, Pixtral-12B) are Not aligned on basic WC but Aligned on the second sample.
+
+  Each question can be answered from locked outputs, locked or A10 cells and the public human data. None enters a Holm family, changes a class or replaces a locked number.
+- **What was known when this entry was written.**
+  - Every A1 to A9 result, E1 to E15 and every A10 summary, including every Stage 3 residual CEA, interval, split-half reliability, outcome and effect matrix stored in them.
+  - The effect matrices' Frobenius norms. The implementer read them for the locked models (Qwen3-VL-8B's conversational matrices 0.0002 and 0.0015, Gemma 4 E4B's 1.50 to 2.21) and for the panel (Qwen3-VL-4B's conversational matrices 0.0000, the others 0.195 to 2.12).
+  - The mean option probabilities stored for the locked models (Gemma 4 E4B: fear 0.001, disgust 0.002 on basic WC).
+  - **Disclosure.** One of the three reviewers computed, before this entry, Gemma 4 E4B's emotion-row contributions to residual CEA on basic WC, basic EA and the second sample, and named the AU families that contribute most (AU27, AU43, AU12, AU26). By that calculation, happiness, sadness and surprise supply all of basic WC's 0.386, and anger, disgust and fear net about -0.01. Those values were reported to the implementer. E16 extends the calculation to every system and dataset, and its reading rule below was written knowing them.
+  - Not computed for anything: any other system's row or column contributions; any face-region split; residual CEA on read against unread emotions; the classifier's effect matrices; any joint interval for Molmo2 or a panel model; any leave-one-identity-out value; any human target's residual CEA with the prototype matrix on the second sample.
+- **Systems and matrices.**
+  - Gemma 4 E4B and Qwen3-VL-8B on A4's four datasets and the second sample.
+  - Molmo2 on A4's four datasets and the second sample (A10.1).
+  - The five panel models on the same five (A10.2).
+  - The classifier, LibreFace's expression model with its soft readout (A10.7), on basic WC, basic EA and the second sample.
+  - The prototype matrix of E11, on the basic datasets and the second sample.
+
+  For models, the matrices are the effect matrices stored in the locked and A10 summaries. The script stops unless each gives its stored residual CEA with the dataset's human matrix to within 1e-9.
+
+  The classifier's matrices are rebuilt from its pulled scores by the path `scripts/a10_analyse.py` uses for A10.7: `a10.classifier_options` onto the task's options, then A4's or A9's frozen design and `fit_tau` at the human ridge strength. The script stops unless each gives A10.7's locked residual CEA to within 1e-9.
+
+  The human matrices are `a4_analyse.human_matrix` on `human_au_effects.json` and on `a9_human_target.json`.
+- **E16, what each alignment rests on.**
+  - **The decomposition.** Residual CEA is the cosine of R(M) and R(H). With n = ||R(M)||_F ||R(H)||_F it splits exactly:
+    - over option rows k: the sum over k of <R(M)_k, R(H)_k>/n;
+    - over AU families j: the sum over j of <R(M)_.j, R(H)_.j>/n.
+  - **Outputs:**
+    - **(a)** For every system and dataset: each option row's contribution and its own cosine, and each family's contribution. The script stops unless each set of contributions sums to the residual CEA within 1e-12.
+    - **(b)** The contribution of the upper face and of the lower face, fixed now in FACS's usual split:
+      - upper face: AU01, AU02, AU04, AU05, AU06, AU07, AU43 (7 families);
+      - lower face: AU09, AU10, AU11, AU12, AU13, AU14, AU15, AU16, AU17, AU20, AU22, AU23, AU24, AU25, AU26, AU27, AU38, AU39 (18 families).
+
+      The same split is reported for the human reference on each task: WC against EA for A4's tasks, the second sample against basic WC for the second sample.
+    - **(c)** Each model's mean probability per option over the main stimuli, from the stored values.
+    - **(d)** For each system with an A10.6 reading, residual CEA restricted to the rows of the emotions it read (at least five of eight identities) against the rows of the emotions it did not. This is the cosine of R(M) and R(H) over those rows only, with R computed on the full matrix, as A4's preregistered subsets take the common profile from the full matrix. A set with no row is "none".
+    - **(e)** The degenerate-matrix rule: a model matrix whose Frobenius norm is below 0.01 has an undefined residual CEA. The limit is one percentage point of total effect over all cells; the largest norm below it is 0.0015 and the smallest above it is 0.195. The paper marks such values as undefined. The locked outcome stands.
+  - **Readings, fixed now (descriptive).**
+    1. **Which rows carry an outcome.** For each Aligned outcome (locked or A10), order the emotion rows by contribution. The paper names the smallest leading set whose contributions reach at least 80% of the residual CEA.
+    2. **Anger, disgust and fear.** If the anger, disgust and fear rows together contribute at most 0.05 in absolute value to an Aligned outcome, the paper says those emotions "add almost nothing" to it. Otherwise it gives their joint contribution.
+    3. **Rarely chosen options.** An option with mean probability below 0.01 over the main stimuli is "rarely chosen" by that model.
+    4. **The classifier.** The paper names the row where the classifier's contribution falls furthest below Gemma 4 E4B's on each basic dataset and the second sample.
+    5. **Upper and lower face.** Descriptive: the paper reports the shares beside the human reference's, without a label.
+- **E17, how firm each Stage 3 decision is.**
+  - **(a) A strict reading.** For every model and dataset with an outcome: Aligned only if the stored stimulus-bootstrap interval's lower end is at least 0.30. This is arithmetic on locked and A10 intervals.
+  - **(b) Joint intervals for Molmo2 and the five panel models on A4's four datasets,** by E14's method and seed. Draws resample stimuli and subjects (subjects within their stimulus set) for 2,000 draws, and the percentile interval is taken. The model matrices are rebuilt from the cells by the frozen path; the script stops unless each gives the stored residual CEA to within 1e-9. A matrix that is undefined under E16(e) is skipped. E14 already covers the two locked models. The second sample stays excluded, as in E14.
+  - **(c) Leave one identity out,** on A4's four datasets, for every model and dataset with a defined matrix. Refit the model's matrix by the frozen path without the main stimuli of each of the dataset's synthetic identities in turn, and report the four residual CEAs. The human matrix is unchanged.
+  - **(d) The two Western targets.** For each model: residual CEA on the second sample minus residual CEA on basic WC, from locked values. For each human target (basic WC, the second sample): its residual CEA with the prototype matrix. Basic WC's is E11's 0.500; the second sample's is computed with E11's construction, for the second sample's labels and families.
+  - **Readings, fixed now (descriptive).**
+    1. The paper reports how many Aligned outcomes have a lower end of at least 0.30 under (a), and under (b) together with E14.
+    2. It reports whether any Aligned outcome falls below 0.30 when one identity is left out (c).
+    3. **The second sample.** If the second-sample human target's prototype value exceeds basic WC's by at least 0.05, the paper says "the second-sample target is closer to the prototype pattern". It then reports the median shift across models beside it. Otherwise it reports the shift alone.
+- **Code and outputs.**
+  - `research/scripts/icml_exploratory_e16_e17.py` (seed 42, single-threaded), with tests.
+  - Outputs `research/reproduction/icml_e16_decomposition.json` and `icml_e17_firmness.json`, each with the sha256 of the script and of every input, pinned in `scripts/reproduce.py`.
+  - Frozen code is imported, never edited.
+- **Class.** Exploratory analyses added after the confirmatory results were read. Nothing in the frozen claims changes.
+- **Disclosure.** Decisions table row 126; the ICML appendix, "Exploratory analyses", which states that each was defined here, what prompted it, what was known, and the reviewer's prior calculation for Gemma 4 E4B.
+- **Correction before E16 ran (2026-12-25, same day).**
+  - The effect matrices stored in the summaries are rounded to four decimals: `scripts/a4_analyse.py` `analyse_dataset` stores `np.round(tau, 4)`. They cannot reproduce residual CEA to 1e-9, and they wipe out the near-zero matrices whose values E16(e) is about.
+  - So every model matrix is rebuilt from its cells by the frozen path, as E12 to E15 and A10's analysis build them:
+    - `stimulus_responses`, the main set, `design` and `fit_tau` at the human ridge strength;
+    - on the second sample, `a9_analyse.configuration_responses` under the locked design.
+  - The stop check compares each rebuilt matrix's residual CEA with the stored value.
+  - The Frobenius norms quoted above were read from the rounded matrices. E16(e) uses the rebuilt matrices' norms. Rounding moves a norm by at most about 0.0007, so neither side of the 0.01 limit changes.
+  - Molmo2's outcomes are A10.1's descriptive rule readings (Inconclusive on all five datasets). Nothing else in the entry changes.
+- **Correction after E17 ran (2026-12-25, same day): E17(c) left out a gender, not an identity, on the EA datasets (decisions table row 127).**
+  - **What happened.** E17(c) grouped renders by the manifest's `identity` column. For WC sets that column names four faces (`female_a`, `female_b`, `male_a`, `male_b`). For EA sets it names two labels, `ea_female` and `ea_male`, and the two faces under each label differ by the `seed` column (PREREG_A4, "Identity": four East Asian faces, each label at seeds 0 and 1). So on basic EA and conversational EA, E17(c) left out two faces of one gender at a time, and reported two values instead of four.
+  - **Found** when the output was read, from the two keys under each EA model. The as-run values stay in `icml_e17_firmness.json` and are reported as what they are: leave one gender out, on EA.
+  - **The correction, defined now, before it runs.** A new step, E17(c'), refits each model's matrix without the main stimuli of one face at a time, a face being the pair (`identity`, `seed`), on all four A4 datasets, by the same frozen path, and reports every value. On WC sets the faces are the same four as before, so those values must reproduce E17(c)'s to 1e-12; the script stops if they do not. Reading (c) is applied to E17(c') in place of E17(c): the paper reports whether any Aligned outcome falls below 0.30 when one face is left out, and gives the as-run leave-one-gender-out values for EA beside them, labelled.
+  - **Code and output.** `research/scripts/icml_exploratory_e16_e17.py e17c` writes `research/reproduction/icml_e17c_leave_one_face_out.json`, with the sha256 of the script and of every input, pinned in `scripts/reproduce.py`. Nothing else in E17 is rerun.
+- **Note after E16 ran (2026-12-25): the gap around the 0.01 limit is narrower than stated.** E16(e) said the largest norm below 0.01 is 0.0015 and the smallest above it 0.195. Those figures were read from the rounded matrices of the two locked models and the panel, without Molmo2. With every rebuilt matrix, Molmo2's included, the largest norm below the limit is 0.0054 (Molmo2, second sample) and the smallest above it 0.017 (Molmo2, basic EA); Molmo2's matrices are all small, because it puts most of its mass on "None of the above". The rule and the limit are unchanged, and the paper reports these figures.
+
+## 2026-12-25: Exploratory E20, the cue analysis on the renders when cues co-occur and some go unmeasured, defined before it runs (post hoc; after every confirmatory result, every A10 summary, E16, E17 and E17(c') were read; labelled exploratory wherever it appears)
+
+- **Why.** An independent re-review of the ICML draft (2026-12-25, after E16 and E17) noted that Section 5.2's comparison confounds the analysis with the stimuli: the natural-item cue analysis and residual CEA differ in stimuli, human targets and input as well as in whether cues are randomised. It suggested reproducing the natural-data analysis inside one stimulus set. E20 does this on the Stage 3 renders and the same human observers: it keeps the configurations whose AUs co-occur as in textbook expressions, measures only the AUs Stage 2 measured, and asks whether the analysis still ranks the eight models as residual CEA on the full randomised design does.
+- **What was known when this entry was written.**
+  - Every A1 to A9 result, E1 to E17 and E17(c'), and every A10 summary, including the locked and A10 residual CEAs of all eight models, the cross-model correlations (the crop's residual pattern score against basic WC residual CEA, Spearman -0.10) and E9's spectra (Stage 2's design 0.55 to 0.66; 15 single cues 0.054).
+  - The implementer timed the frozen per-subject human fit on five subjects of the full basic WC data (0.1 s) and counted the main renders (basic WC 4,659, basic EA 2,323). No subsample, no restricted fit and no prototype score has been computed for any stimulus.
+- **Datasets.** Basic WC and basic EA (A4). The conversational datasets are excluded, because three of eight models' matrices there are undefined under E16(e); the second sample is excluded, as in E11 and E14, because its subject-level fits are not part of the locked pipeline used here.
+- **Systems.** The eight models: Gemma 4 E4B and Qwen3-VL-8B (locked), Molmo2 (A10.1) and the five panel models (A10.2). Each model's responses come from its cells by the frozen path, as in E16; the script stops unless each full-design matrix reproduces the stored residual CEA to 1e-9.
+- **Human target.** One ridge logistic per subject and option by `research/scripts/human_au_effects.py` `fit_subject_effects`, at the locked ridge strength, and the mean of the subjects' effect matrices. On the full data the script stops unless the mean reproduces the locked human matrix within E11's tolerance.
+- **Prototype score of a stimulus** (a human trial or a rendered configuration). Each of the 25 families takes the largest amplitude among its columns (left and right merged by the maximum). The score is the largest cosine between that 25-vector and the indicator vector of one of the six prototypes in `human_au_effects.CLASSIC` (written before any estimate). A stimulus with no active AU scores 0.
+- **Samples.**
+  - **Full:** every stimulus, as locked.
+  - **Co-occurring:** in each stimulus set separately (the dataset's human trials pooled over subjects; the dataset's main renders, by stimulus id, shared by every model), the quarter with the highest prototype scores: stimuli ranked by score, ties broken by one permutation drawn with seed 42, and the first ceil(n/4) kept.
+  - **Random (the control):** a uniformly random ceil(n/4) of each set, 500 draws, seed 42; human trials and renders drawn independently in each draw, and the same renders for every model within a draw.
+  - Each model uses the selected renders that its frozen path keeps.
+- **Measured cues.**
+  - **(A) All:** the 33 AU columns and 25 families, as locked (`fit_tau` for models; `fit_subject_effects` with every AU column for people).
+  - **(B) Stage 2's AUs only:** the columns of AU01, AU02, AU04, AU09, AU06, AU12, AU25 and AU26 (the AUs of Stage 2's four families: brow raise, brow lower, smile, mouth open), as eight families. The other 17 families are left out of both fits, as unmeasured cues are in natural data. The model fit takes the frozen `fit_tau`'s steps (`fit_ridge_logit` per option at the human ridge strength, then `do_effects`) on those columns, with the family members from `human_au_effects.effect_index` of those columns; the human fit is `fit_subject_effects` with the same columns. Stage 2 merged these AUs into four regressors against collinearity; E20 keeps the eight separate, because its question is unmeasured cues, and residual CEA over four columns would leave little once the common profile is removed.
+- **Statistics.**
+  - For every dataset, measurement (A, B) and sample: residual CEA between each model's and the human matrix over the measured families (the frozen `remove_common` and `cosine`), and Spearman's rho between the eight values and the eight locked full-design residual CEAs.
+  - For the random control: the 2.5th, 50th and 97.5th percentiles of rho and of each model's value over the 500 draws.
+  - How strongly cues co-occur in each sample: the smallest eigenvalue of the correlation matrix of the 25 family amplitudes (families constant in the sample left out and named), and the largest absolute correlation between a measured family under (B) and a left-out one, for the human trials and the renders.
+  - A matrix with Frobenius norm below 0.01 (E16(e)) is flagged, and the number of random draws with such a matrix is reported; a draw whose rho is undefined is counted and left out of the percentiles.
+- **Readings, fixed now (descriptive).**
+  1. **Co-occurring cues with unmeasured ones (B).** On each dataset: if rho in the co-occurring sample lies below the random control's 2.5th percentile, the paper says that on the same renders and observers, co-occurring cues with some unmeasured changed the models' ranking beyond what subsampling does. If it lies within the central 95%, it says that they did not change the ranking beyond subsampling's own variation. If above, it reports the value as it is.
+  2. **Co-occurring cues, all measured (A):** the same reading.
+  3. **Measuring only Stage 2's AUs on randomised cues:** rho on the full sample under (B), reported as it is.
+  4. **Molmo2:** its value and rank in each condition, reported.
+  5. **Use in the paper.** If reading 1 says "changed the ranking" on both datasets, Section 5.2 reports it beside the caveat that the two stages differ in stimuli and targets. If on neither, the paper says that on these renders co-occurrence with unmeasured cues of this degree does not reproduce Stage 2's dissociation, so Stage 2's failure must involve the stimuli, the targets or the input as well. A split result is reported as split.
+- **Not done.** No decision, Holm family or locked number changes or is recomputed; E20 says nothing about natural clips directly; no other selection rule, fraction or cue set is run.
+- **Code and output.** `research/scripts/icml_exploratory_e20.py` (seed 42, single-threaded), with tests; output `research/reproduction/icml_e20_cooccurrence.json`, with the sha256 of the script and of every input, pinned in `scripts/reproduce.py`. Frozen code is imported, never edited.
+- **Class.** An exploratory analysis added after the confirmatory results were read. Nothing in the frozen claims changes.
+- **Disclosure.** Decisions table row 128; the ICML appendix, "Exploratory analyses".
+- **Note after E20 ran (2026-12-25, same day): reading 5's inference is not drawn.**
+  - Reading 1 gave "within subsampling's own variation" on basic WC and "above subsampling's range" on basic EA, so co-occurrence with unmeasured cues changed the ranking on neither dataset, and reading 5's second case applies.
+  - That case said the paper would conclude that Stage 2's failure "must involve the stimuli, the targets or the input as well". The inference left out a fourth explanation that reading 3 then showed: on basic EA, measuring only Stage 2's AUs broke the ranking with every cue randomised (rho -0.05), so the measured cue set alone can produce a dissociation. On basic EA, moreover, the co-occurring quarter was no more co-occurring than random quarters (lambda_min .376 against a median .372), so it did not test co-occurrence there.
+  - An independent final review of the PDF pointed this out. The paper reports reading 5's first clause (co-occurrence of this degree did not change the ranking), reading 3 beside it, and the degree of co-occurrence reached; it does not draw the "must involve" conclusion. This claims less than the fixed reading, never more. No number, rule or sample changes.
