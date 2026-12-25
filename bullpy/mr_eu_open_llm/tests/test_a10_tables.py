@@ -127,6 +127,7 @@ def test_the_other_parts_main_text_numbers_were_fixed_before_their_results():
     for name, outcome in (("Aligned", "Aligned"), ("NotAligned", "Not aligned"), ("Inconclusive", "Inconclusive")):
         assert f"{{\\AtenStageB{name}}}{{{mat.word(outcomes.count(outcome))}}}" in text
     assert "{\\AtenStageBAlignedModels}{Qwen3-VL-2B}" in text and outcomes.count("Aligned") == 1
+    assert "{\\AtenStageBAlignedOf}{one of five}" in text and "{\\AtenStageBConversationalAligned}{none}" in text
     # Molmo2: only from a rerun that reproduced the locked entries (A9's failed here, so only A4's is read)
     reading = s["molmo2_a4"]["molmo2"]["basic_WC"]["rule_reading_descriptive"]
     assert f"{{\\AtenMolmoReadings}}{{{mat.READING[reading['outcome']]} on basic WC}}" in text

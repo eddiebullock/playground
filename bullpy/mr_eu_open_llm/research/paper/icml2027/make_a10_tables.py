@@ -456,6 +456,11 @@ def macros(s: Mapping[str, Any], locked: Optional[Mapping[str, Mapping[str, floa
         aligned = [m for m in a10.PANEL_MODELS if any(e["outcome"] == "Aligned" and mm == m for _, mm, e in entries)]
         out += [rf"\newcommand{{\AtenStageBCells}}{{{len(entries)}}}",
                 rf"\newcommand{{\AtenStageBAlignedModels}}{{{listing([NAME[m] for m in aligned]) if aligned else 'none'}}}"]
+        # (2026-12-25, after Stage B A4's summary and before A9's) for the abstract: how many panel models were Aligned
+        # anywhere, and how many conversational entries were Aligned
+        conversational = sum(e["outcome"] == "Aligned" for ds, _, e in entries if ds.startswith("conversational"))
+        out += [rf"\newcommand{{\AtenStageBAlignedOf}}{{{of(len(aligned), len(a10.PANEL_MODELS))}}}",
+                rf"\newcommand{{\AtenStageBConversationalAligned}}{{{word(conversational)}}}"]
     molmo = [(ds, e["rule_reading_descriptive"]) for part in ("molmo2_a4", "molmo2_a9") if part in s
              and s[part]["consistency"]["pass"] for ds, e in s[part].get("molmo2", {}).items()]
     if molmo:
