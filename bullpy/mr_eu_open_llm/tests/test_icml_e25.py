@@ -210,3 +210,74 @@ def test_classifier_responses_sum_classes_into_options(tmp_path):
     out = A.classifier_responses(path)
     assert set(out) == {"a"}
     assert out["a"][-1] == pytest.approx(0.5) and out["a"][2] == pytest.approx(0.5)  # abstain last, fear third
+
+
+# ---- row 130 additions (j) and (p): manifest B and avatar-12 ----------------------------------------
+
+MANIFEST_B_SHA256 = "8606a2b353b7fb0c0f2d1a4354265ef669993a6db60f27953a3cee4e434a18de"
+MANIFEST_AVATAR_SHA256 = "2e20530f2bb8c2292c8c0b10557ffedc06a912988aa31157dc2dd0c78a083948"
+
+
+def test_manifest_b_and_avatar_are_pinned_and_made_by_the_code():
+    import pandas as pd
+
+    assert e25.sha256(e25.MANIFEST_B) == MANIFEST_B_SHA256
+    assert e25.sha256(e25.MANIFEST_AVATAR) == MANIFEST_AVATAR_SHA256
+    main = e25.read_manifest()
+    for path, rows in ((e25.MANIFEST_B, e25.manifest_b_rows(main)), (e25.MANIFEST_AVATAR, e25.manifest_avatar_rows(main))):
+        on_disk = pd.read_csv(path, keep_default_na=False, dtype=str).to_dict("records")
+        assert on_disk == pd.DataFrame(rows).astype(str).to_dict("records")
+
+
+def test_manifest_b_sets():
+    b = e25.read_manifest(e25.MANIFEST_B)
+    main_rows = e25.read_manifest()
+    main = {r["stim_id"] for r in main_rows}
+    source_of = {r["a4_stim_id"]: r for r in main_rows if r["set"] == "main"}
+    by = {}
+    for r in b:
+        by.setdefault(r["set"], []).append(r)
+    assert {k: len(v) for k, v in by.items()} == {"v3": 200, "seed": 400, "seed_none": 56, "neutral_extra": 8,
+                                                  "prototype_extra": 48}
+    for r in by["v3"]:  # the other photograph of the same gender, same configuration
+        source = source_of[r["a4_stim_id"]]
+        assert r["photo"] == e25.OTHER_PHOTO[source["photo"]] and r["gender"] == source["gender"]
+        assert r["families"] == source["families"] and r["families"] != "{}"
+    assert {r["replicate"] for r in by["seed"]} == {21, 22}
+    assert {r["photo"] for r in by["prototype_extra"]} == set(e25.LONDON_EXTRA)
+    assert len({r["stim_id"] for r in b}) == len(b)
+    assert not {r["stim_id"] for r in b if r["set"] != "v3"} & main  # only V3 can coincide with a main render
+
+
+def test_avatar_manifest_keeps_a4_ids_and_twelve_families():
+    import a4_stimuli
+    from scripts import a10_design
+
+    rows = e25.read_manifest(e25.MANIFEST_AVATAR)
+    for r in rows:
+        config = json.loads(r["au_json"])
+        assert r["stim_id"] == a4_stimuli.stim_id(r["identity"], int(r["seed"]), config)
+        assert {c[:4] for c in config} <= set(e25.MF_FAMILIES)
+    proto = [r for r in rows if r["set"] in ("prototype_avatar", "neutral_avatar")]
+    assert len(proto) == 56
+    # the four prototypes MagicFace can render whole are A10.6's own renders (same ids)
+    a10_ids = set()
+    au_cols = __import__("human_au_effects").AU_COLS
+    for row in a10_design.prototype_rows(au_cols, a4_stimuli.stim_id):
+        a10_ids.add(row["stim_id"])
+    shared = {r["stim_id"] for r in proto if r["prototype"] not in ("anger", "disgust")}
+    assert shared <= a10_ids and len(shared) == 40
+
+
+def test_arm_cells():
+    main, b, av = e25.read_manifest(), e25.read_manifest(e25.MANIFEST_B), e25.read_manifest(e25.MANIFEST_AVATAR)
+    cells_b = [c for s in range(3) for c in e25.planned_cells_b(main, b, s, 3)]
+    keys = [(c["stim_id"], c["rotation"], c["wording"]) for c in cells_b]
+    assert len(keys) == len(set(keys))
+    worded = {c["stim_id"] for c in cells_b if c["wording"] == "W1"}
+    assert len(worded) == 112  # 8 + 8 photographs, six prototypes and a neutral face each
+    assert not {c["stim_id"] for c in cells_b if c["wording"] == "frozen"} & {r["stim_id"] for r in main}
+    cells_a = [c for s in range(4) for c in e25.planned_cells_avatar(av, s, 4)]
+    assert len({c["stim_id"] for c in cells_a}) == len({r["stim_id"] for r in av})
+    assert len(cells_a) == 6 * len({r["stim_id"] for r in av})
+    assert sum(1 for s in range(3) for _ in e25.planned_cells(main, s, 3)) == 34304  # the photo arm is unchanged

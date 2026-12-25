@@ -16,6 +16,9 @@
 #
 #   sbatch -A "$SLURM_GPU_ACCOUNT" --export=ALL,MODEL=gemma4,SHARD=0,N_SHARDS=4,E25_DEFINITION_COMMIT=...,\
 #     E19_LARGE_MODELS_DIR=...,A10_MODELS_DIR=... slurm_jobs/icml_e25_score.sh
+#
+# ARM=b scores manifest B and the W1 and W2 wordings on the photograph prototypes; ARM=avatar scores
+# avatar-12 (row 130 additions (j) and (p)); E25_MANIFEST_SHA256 is then that arm's manifest's hash.
 
 set -euo pipefail
 
@@ -51,4 +54,4 @@ export MR_EU_HPC_MODELS_DIR="${ENV_ROOT}/models"
 export PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True"
 
 python research/scripts/icml_e25_photoreal.py score --model "${MODEL}" --dtype "${DTYPE}" \
-  --shard "${SHARD:?}" --n_shards "${N_SHARDS:?}" --manifest_sha256 "${E25_MANIFEST_SHA256:-}"
+  --shard "${SHARD:?}" --n_shards "${N_SHARDS:?}" --manifest_sha256 "${E25_MANIFEST_SHA256:-}" --arm "${ARM:-photo}"

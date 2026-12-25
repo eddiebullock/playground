@@ -16,6 +16,7 @@
 #
 #   sbatch -A "$SLURM_GPU_ACCOUNT" --export=ALL,STEP=validation slurm_jobs/icml_e25_render.sh
 #   sbatch -A "$SLURM_GPU_ACCOUNT" --export=ALL,STEP=main,SHARD=3,N_SHARDS=12 slurm_jobs/icml_e25_render.sh
+#   sbatch -A "$SLURM_GPU_ACCOUNT" --time=03:00:00 --export=ALL,STEP=b slurm_jobs/icml_e25_render.sh  # after validation
 #
 # STEP=validation first makes the identity images (MagicFace's own preprocessing), then renders the
 # neutral, prototype and ladder sets. MagicFace, its weights, Stable Diffusion 1.5's VAE and text encoder,
@@ -42,7 +43,13 @@ export PYTHONPATH="${PROJECT_ROOT}/src:${PROJECT_ROOT}${PYTHONPATH:+:$PYTHONPATH
 export HF_HOME="${E25_EXT}/hf_home" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TORCH_HOME="${E25_EXT}/torch_home"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader || true
 
-if [ "${STEP}" = "validation" ]; then
+if [ "${STEP}" = "b" ]; then
+  # manifest B (row 130 addition (p)): the eight further photographs' identity images, then B's renders
+  if [ ! -f results/icml_e25/identities/EA_M4_bg.png ]; then
+    python research/scripts/icml_e25_photoreal.py identities --photos extra
+  fi
+  python research/scripts/icml_e25_photoreal.py render --sets b --shard 0 --n_shards 1
+elif [ "${STEP}" = "validation" ]; then
   if [ ! -f results/icml_e25/identities/EA_M2_bg.png ]; then
     python research/scripts/icml_e25_photoreal.py identities
   fi
