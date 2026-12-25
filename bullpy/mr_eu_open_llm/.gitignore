@@ -113,6 +113,12 @@ results/a10/**/scores_*.jsonl
 # Exploratory E19 (DECISIONS 2026-12-25, row 125): cells and run records stay off git; the summary is in research/reproduction.
 results/icml_e19/
 results/icml_e25/
+# E26 to E28 (renders, adapters, cells), E32 (cells) and E34 (ideal-observer cells): off git; summaries in research/reproduction.
+results/icml_e26/
+results/icml_e27/
+results/icml_e28/
+results/icml_e32/
+results/icml_e34/
 
 !results/figures/study3/*.png
 !results/figures/study3/*.pdf

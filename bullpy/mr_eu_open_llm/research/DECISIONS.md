@@ -2111,3 +2111,39 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
 - **Not done.** No conversational dataset and no second sample for the larger model; no other model; no change to any confirmatory number.
 
 - **Class and disclosure.** Exploratory; decisions table rows 135 (E30, E31) and 136 (E32, E33); the ICML paper and appendix. Jobs for E32 and E33 go on the ordinary queue with nice 20, after the core E25 to E28 jobs.
+
+## 2026-12-25 (written from 23:50 UTC; committed with its script, before it runs and before any E26 to E28 cell exists): Exploratory E34, ideal-observer copies: E30's metric table predicted before any copy is trained (post hoc; after every confirmatory result, every A10 summary, E16 to E24, E19, E29 and E31 were read; labelled exploratory wherever it appears)
+
+- **Why.**
+  - E30's readings rest on fine-tuned VLM copies whose cells do not exist yet.
+  - An ideal observer sees each configuration's action units instead of the image. Trained on each copy's own labels, it gives two things:
+    - the pattern that Propositions 1 and 3 predict on the paper's own stimuli, recorded before any copy is trained;
+    - an end-to-end run of E30's committed code, which would otherwise first run on the real cells.
+- **What was known when this entry was written.**
+  - Everything listed in E30's entry, E31's result and E28's synthetic check (22:47 UTC).
+  - No E26, E27 or E28 cell existed; no copy had started training.
+- **Copies.** The nine that E30 needs: human, seed2, shuffled, shuffled2, shortcut, shortcut50, shortcut25, smile12 and smile6.
+- **Learner.**
+  - One multinomial logistic regression per copy. It predicts the label from the configuration's 33 AU amplitude columns (`human_au_effects.AU_COLS`), their 33 presence indicators (amplitude above 0) and centred gender.
+  - An L2 penalty of 1.0 applies to the AU weights; the intercepts and gender are not penalised. It is fitted to convergence by L-BFGS.
+  - Training data: the copy's own examples, from E26's, E27's or E28's `examples(condition)` on half A.
+    - Four labels are drawn per configuration from its label counts, as the VLM copies draw one per epoch over four epochs.
+    - The draws use a fixed seed per copy: 3401 to 3409, in the order above.
+    - So copies trained alike (human and seed2; shuffled and shuffled2) differ only through the label draws.
+- **Stimuli.**
+  - Inputs come from each manifest's `au_json`: E26's half-B rows for both carriers, and E27's prototype rows.
+  - For E28's natural crops, AU06, AU12 and AU17 are set by the manifest's presence flags (both sides at amplitude 1). Every other column is 0, and gender is 0.
+- **Cells.**
+  - The predicted probabilities are written as cells in E26's to E28's formats, the same for every rotation, into the git-ignored `results/icml_e34/`.
+  - E30's committed `run` then reads them through its own loaders, with E26's, E27's and E28's output folders pointed there.
+- **Output.** `research/reproduction/icml_e34_ideal_observers.json`. It holds:
+  - E30's whole summary on the ideal observers;
+  - each copy's training log-likelihood;
+  - each copy's probability of Happy for a face with only AU06, only AU12, only AU17, or none (both sides at amplitude 1, gender 0).
+- **Readings (fixed now).**
+  - **Reading 1, the prediction.** E30's tells-apart flags and Readings 1 to 3 on the ideal observers are the prediction for E30.
+  - **Reading 2, the comparison (when E30 runs).**
+    - For every metric, stimulus set, setting and pair in E30's table, it records whether the VLM copies' flag matches the ideal observers'.
+    - The paper reports the number of matching cells and names each mismatch. It is descriptive, with no threshold.
+  - **If E30's code fails on these cells,** the failure and its fix go in a dated correction to E30, made before any E26 to E28 cell exists. The correction changes no rule, margin or reading.
+- **Not done.** Nothing is tuned on any output: the penalty, the features, the four draws and the seeds are fixed here. No VLM output is used. No E25 to E33 definition changes.
