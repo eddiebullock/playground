@@ -241,3 +241,33 @@ def test_e20_table_and_macros_read_the_output():
     for want in (r"\EtwentyRho}{0.74 and 0.60}", r"\EtwentyRhoAll}{0.90 and 0.98}", r"\EtwentyLambda}{0.33 and 0.38}",
                  r"\EtwentyFullB}{0.93 and $-$0.05}", r"\EtwentyMolmoLast}{last}"):
         assert want in e20
+
+
+def test_e21_to_e24_tables_and_macros_read_the_outputs():
+    """E21 to E24 (exploratory, DECISIONS row 129): the appendix tables and the main-text macros carry the values
+    read from the outputs on 2026-12-25 (a drift in an output fails here)."""
+    import json
+    tables = _load("make_icml_tables")
+    d = {k: json.loads(p.read_text()) for k, p in tables.SOURCES.items()}
+    for k in ("e21", "e22", "e23", "e24"):
+        assert d[k]["exploratory"] is True and "row 129" in d[k]["defined_in"]
+    assert r"\label{tab:e21}" in tables.table_e21(d)
+    assert r"\textbf{0.386} / 0.281" in tables.table_e21(d)
+    assert r"\label{tab:e22}" in tables.table_e22(d) and "0.86 (0.28, 1.00)" in tables.table_e22(d)
+    assert r"\label{tab:e23}" in tables.table_e23(d) and r"\label{tab:e24}" in tables.table_e24(d)
+    m = "\n".join([tables.macros_e21(d), tables.macros_e22(d), tables.macros_e23(d), tables.macros_e24(d)])
+    for want in (r"\EtwentyoneKept}{eight of the eleven}", r"\EtwentyoneCheckKept}{ten of the eleven}",
+                 r"\EtwentyoneGemmaWC}{0.281}", r"\EtwentyoneSpanWC}{0.10 to 0.34}",
+                 r"\EtwentyoneSpanWCLocked}{$-$0.09 to 0.39}", r"\EtwentyoneMolmoWC}{0.31}",
+                 r"\EtwentyoneAccWC}{$-$0.10, 95\% CI $-$0.78 to 0.84}", r"\EtwentyoneAccEA}{0.79, 0.28 to 1.00}",
+                 r"\EtwentytwoNoMolmo}{0.79, $-$0.07 to 1.00}", r"\EtwentytwoPartial}{0.78, $-$0.05 to 1.00}",
+                 r"\EtwentytwoPaired}{0.95 ($-$0.11 to 1.77)}", r"\EtwentytwoWilliamsP}{0.034}",
+                 r"\EtwentythreeOne}{0.19}", r"\EtwentythreeFour}{0.19}", r"\EtwentythreeAligned}{0.41 to 0.50}",
+                 r"\EtwentyfourRho}{0.02, $-$0.85 to 0.84}", r"\EtwentyfourMolmo}{0.25, $P=0.024$}"):
+        assert want in m, want
+    # the readings the text follows
+    assert d["e22"]["readings"]["1_without_molmo2"].startswith("without Molmo2 the link")
+    assert d["e22"]["readings"]["2_abstention"].startswith("the link with accuracy does not survive")
+    assert d["e22"]["readings"]["3_williams_agrees"] is False
+    assert d["e23"]["readings"]["1_uplift"] == "averaging over four faces explains little of the second sample's uplift"
+    assert d["e24"]["readings"]["1_tracks_stage3"].startswith("even with the crop frame's own AUs")

@@ -799,6 +799,20 @@ PINS: Dict[str, str] = {
         "4085ab235a5ea78e87f7a972c20f1e4e8fb6117a89c6630b4d85233647406e24",
     "research/reproduction/icml_e20_cooccurrence.json":
         "3f1df7d0258e0f6d41e377f8ed69398572727ac63ac6458b9b7ccbf18f124b99",
+    # Added 2026-12-25: exploratory E21 to E24 (DECISIONS 2026-12-25, row 129), by research/scripts/icml_exploratory_e21_e24.py
+    # (committed at a84ebf25 before the run; rerun after a comment-only edit, outputs equal but for the script hash); E24's crop-frame table from the rows pulled once from CSD3 (pull manifest beside it).
+    "research/reproduction/icml_e21_renormalised.json":
+        "2e43f810d242c2dfdf4d34cbfdf040079a20ee8417177ac04abfdc9b8c353d9c",
+    "research/reproduction/icml_e22_cross_model.json":
+        "ed67f4c81a9fcda1e64082694db7059c5acb8e1c0ae44244745e1f6ff8603451",
+    "research/reproduction/icml_e23_one_face.json":
+        "5da9296aca6b5ddd855d806f4b7479b5b60761c7149177f825a47f62c47f94d4",
+    "research/reproduction/icml_e24_crop_frame.json":
+        "bd116120243d0b1fc46bdf9fba855974d568dfc8b9bde65dd8cb1cf7885809f1",
+    "research/reproduction/icml_e24_pull_manifest.json":
+        "95dda00c762a2c59641c6405405d27db1f089bef246622f0fbaa425d2ef5687b",
+    "research/reproduction/eu_au_crop_frame.csv":
+        "7ada57990755222d4f8ba944d0f870cb96cea678aac3737b2e4f2fa5e73b0179",
     # A10's freeze records (2026-12-22): made on the cluster from the panel weights, renders and A3's clips
     "research/reproduction/a10_downloads/qwen3vl_2b.json":
         "6f14292aff9b8d7915ea321bb8dfc156992f531f5a975b3edc529ae0fede0ead",
@@ -876,6 +890,7 @@ CLUSTER_RECORDS = [R + f for f in (
     "cache_parity_qwen3vl_bfloat16.json", "cache_parity_qwen3vl_float32.json",
     "crema_d_video_check.csv", "a4_v1_pilot.csv",
     "eu_au_measures.csv", "eu_au_measures_graphau.csv", "eu_au_extraction_graphau_summary.json",
+    "eu_au_crop_frame.csv", "icml_e24_pull_manifest.json",
     "activation_meta/gemma4_extract_meta.json", "activation_meta/qwen3vl_extract_meta.json",
     "activation_meta/molmo2_extract_meta.json")] + [
     EVAL.format(m=m) for m in ("gemma4", "qwen3vl", "molmo2")] + ["results/mech/" + f for f in (
@@ -956,6 +971,12 @@ ICML_EXPLORATORY = [R + f for f in (
     "icml_e17c_leave_one_face_out.json",
     # Exploratory E20 (row 128), by research/scripts/icml_exploratory_e20.py.
     "icml_e20_cooccurrence.json",
+    # Exploratory E21 to E24 (row 129), by research/scripts/icml_exploratory_e21_e24.py; E24 reads
+    # eu_au_crop_frame.csv, made from rows pulled once from CSD3 (icml_e24_pull_manifest.json).
+    "icml_e21_renormalised.json",
+    "icml_e22_cross_model.json",
+    "icml_e23_one_face.json",
+    "icml_e24_crop_frame.json",
 )]
 
 # A8, ended for this paper after Phase A on 2026-11-23 (DECISIONS 2026-11-23, row 105): the single pull's manifest and every

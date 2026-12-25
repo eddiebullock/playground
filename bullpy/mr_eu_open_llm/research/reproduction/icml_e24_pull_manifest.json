@@ -1,0 +1,12 @@
+{
+  "what": "E24 (DECISIONS 2026-12-25, row 129): the per-frame detector rows at each clip's crop frame, pulled once from CSD3",
+  "pulled": "2026-12-25",
+  "source": "study3 project folder on CSD3: results/au/frames/frames_shard00of08.csv to frames_shard07of08.csv (research/scripts/extract_au_measures.py extract; LibreFace and OpenFace 3.0 on every decoded frame, each with its own face detection and alignment)",
+  "selection": "the row whose frame_index is the clip's crop frame, as every A3 and A10 Stage A own-face cell records it (sent_frame_indices); one row per clip",
+  "file": "results/icml_e24/crop_frame_rows.csv",
+  "rows": 243,
+  "clips_missing": 0,
+  "sha256": "58a9dda554c0fd79369f4cae4f2dadd4136fc43a070e20e7ec839e2cc4eec203",
+  "sha256_on_cluster": "58a9dda554c0fd79369f4cae4f2dadd4136fc43a070e20e7ec839e2cc4eec203",
+  "note": "the other per-frame numbers stay on the cluster; the pulled file is git-ignored, and research/reproduction/eu_au_crop_frame.csv is made from it by research/scripts/icml_exploratory_e21_e24.py crop-frame-table"
+}

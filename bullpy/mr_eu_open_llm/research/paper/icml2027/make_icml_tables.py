@@ -45,6 +45,10 @@ SOURCES = {
     "e17": REPRO / "icml_e17_firmness.json",
     "e17c": REPRO / "icml_e17c_leave_one_face_out.json",
     "e20": REPRO / "icml_e20_cooccurrence.json",
+    "e21": REPRO / "icml_e21_renormalised.json",
+    "e22": REPRO / "icml_e22_cross_model.json",
+    "e23": REPRO / "icml_e23_one_face.json",
+    "e24": REPRO / "icml_e24_crop_frame.json",
     "delivery_gemma4": REPRO / "input_delivery_gemma4.json",
     "delivery_qwen3vl": REPRO / "input_delivery_qwen3vl.json",
     "delivery_molmo2": REPRO / "input_delivery_molmo2.json",
@@ -1083,6 +1087,228 @@ def macros_e20(d):
     return "\n".join(rf"\newcommand{{\{k}}}{{{v}}}" for k, v in lines.items())
 
 
+E21_ORDER = (("basic_WC", "Basic, WC"), ("basic_EA", "Basic, EA"), ("second_sample", "2nd sample"),
+             ("conversational_WC", "Conv., WC"), ("conversational_EA", "Conv., EA"))
+E21_WHERE = {"basic_WC": "basic WC", "basic_EA": "basic EA", "second_sample": "the second sample",
+             "conversational_WC": "conversational WC", "conversational_EA": "conversational EA"}
+
+
+def _cell21(v):
+    """Locked value (bold if Aligned, u if undefined) and the value with the abstain option dropped."""
+    locked = f3(v["stored_residual_cea"])
+    if v["stored_outcome"] == "Aligned":
+        locked = rf"\textbf{{{locked}}}"
+    if not v["stored_defined"]:
+        locked += r"$^{u}$"
+    return f"{locked} / {f3(v['renormalised'])}"
+
+
+def table_e21(d):
+    """E21 (exploratory): residual CEA with the abstain option dropped on both sides."""
+    e = d["e21"]
+    rows = [E16_SYSTEMS[m] + " & " + " & ".join(_cell21(e["datasets"][k]["models"][m]) for k, _ in E21_ORDER) + r"\\"
+            for m in E16_SYSTEMS]
+    rho = " & ".join(f2(e["datasets"][k]["rho_renormalised_vs_locked"]) for k, _ in E21_ORDER)
+    ref = e["human_reference"]
+    check = [f"{E16_SYSTEMS[m]} on {E21_WHERE[k]} {f3(e['datasets'][k]['models'][m]['check_variant'])}"
+             for k, _ in E21_ORDER for m in E16_SYSTEMS if e["datasets"][k]["models"][m]["stored_outcome"] == "Aligned"]
+    return rf"""\begin{{table*}}[!htbp]
+\caption{{E21 (exploratory; DECISIONS row 129): residual CEA with the abstain option dropped on both sides. Each cell gives the locked or A10 value (bold: Aligned; $^u$: undefined, norm below 0.01) and the value with each render's probabilities renormalised over the named options and the human matrix refitted on the trials where the observer chose a named label. The human reference between the WC and EA groups becomes {f3(ref['basic']['renormalised'])} for basic emotions and {f3(ref['conversational']['renormalised'])} for conversational signals (locked {f3(ref['basic']['locked'])} and {f3(ref['conversational']['locked'])}). Renormalising inside the estimator instead, with every human trial kept and ``other'' left out of the label set, gives for the Aligned outcomes: {_names(check)}. The two versions weight renders differently: per render, a render on which a model almost always abstains counts as much as any other; inside the estimator, it counts for little.}}
+\label{{tab:e21}}
+\centering\small\setlength{{\tabcolsep}}{{5pt}}
+\begin{{tabular}}{{@{{}}lccccc@{{}}}}
+\toprule
+Model & {' & '.join(lab for _, lab in E21_ORDER)}\\
+\midrule
+{chr(10).join(rows)}
+\midrule
+Spearman's $\rho$ with the locked values & {rho}\\
+\bottomrule
+\end{{tabular}}
+\end{{table*}}"""
+
+
+def macros_e21(d):
+    """Main-text macros from E21 (exploratory)."""
+    e = d["e21"]
+    ds = e["datasets"]
+    al = [(k, m) for k, _ in E21_ORDER for m in E16_SYSTEMS if ds[k]["models"][m]["stored_outcome"] == "Aligned"]
+    below = [(k, m) for k, m in al if ds[k]["models"][m]["renormalised"] < 0.30]
+    below_check = [(k, m) for k, m in al if ds[k]["models"][m]["check_variant"] < 0.30]
+    wc = ds["basic_WC"]["models"]
+    acc = e["accuracy_link"]
+
+    def name(k, m, key):
+        return f"{E16_SYSTEMS[m].replace('Gemma 4', 'Gemma~4')}'s on {E21_WHERE[k]} ({f3(ds[k]['models'][m][key])})"
+
+    lines = {
+        "EtwentyoneKept": f"{_words(len(al) - len(below))} of the {_words(len(al))}",
+        "EtwentyoneBelow": _names([name(k, m, "renormalised") for k, m in below]),
+        "EtwentyoneCheckBelow": _names([name(k, m, "check_variant") for k, m in below_check]),
+        "EtwentyoneCheckKept": f"{_words(len(al) - len(below_check))} of the {_words(len(al))}",
+        "EtwentyoneGemmaWC": f3(wc["gemma4"]["renormalised"]),
+        "EtwentyoneSpanWC": f"{f2(min(v['renormalised'] for v in wc.values()))} to "
+                            f"{f2(max(v['renormalised'] for v in wc.values()))}",
+        "EtwentyoneSpanWCLocked": f"{f2(min(v['stored_residual_cea'] for v in wc.values()))} to "
+                                  f"{f2(max(v['stored_residual_cea'] for v in wc.values()))}",
+        "EtwentyoneMolmoWC": f2(wc["molmo2"]["renormalised"]),
+        "EtwentyoneRankWC": f2(ds["basic_WC"]["rho_renormalised_vs_locked"]),
+        "EtwentyoneAccWC": f"{f2(acc['basic_WC']['rho'])}, 95\\% CI {f2(acc['basic_WC']['ci'][0])} to {f2(acc['basic_WC']['ci'][1])}",
+        "EtwentyoneAccEA": f"{f2(acc['basic_EA']['rho'])}, {f2(acc['basic_EA']['ci'][0])} to {f2(acc['basic_EA']['ci'][1])}",
+    }
+    return "\n".join(rf"\newcommand{{\{k}}}{{{v}}}" for k, v in lines.items())
+
+
+E22_MEASURES = (("accuracy_real", "Own-face accuracy"), ("crop_residual_pattern_score", "Crop residual pattern score"),
+                ("error_consistency", "Error consistency"), ("mean_js_divergence_bits", "JS divergence"))
+
+
+def _rci(x):
+    return f"{f2(x['value'])} ({f2(x['ci'][0])}, {f2(x['ci'][1])})"
+
+
+def table_e22(d):
+    """E22 (exploratory): A10.3's correlations without Molmo2 and with abstention partialled out, and the paired test."""
+    e = d["e22"]["datasets"]
+    sets = ("basic_WC", "basic_EA")
+    rows = []
+    for key, label in E22_MEASURES:
+        for cond, cl in (("eight", "all eight"), ("without_molmo2", "no Molmo2")):
+            rows.append(f"{label}, {cl} & " + " & ".join(
+                f"{_rci(e[k]['measures'][key][cond]['rho'])} & {_rci(e[k]['measures'][key][cond]['partial_render_abstention'])}"
+                for k in sets) + r"\\")
+        if key == "crop_residual_pattern_score":
+            rows.append(r"\midrule")
+    paired = []
+    for cond, cl in (("eight", "all eight"), ("without_molmo2", "no Molmo2")):
+        paired.append(f"Accuracy minus crop score, {cl} & " + " & ".join(
+            f"{_rci(e[k]['paired'][cond]['rho'])} & {_rci(e[k]['paired'][cond]['partial_render_abstention'])}" for k in sets) + r"\\")
+        paired.append(r"\quad one-sided $P$ (bootstrap; Williams) & " + " & ".join(
+            f"{e[k]['paired'][cond]['rho']['p_one_sided']:.3f}; {e[k]['paired'][cond]['williams']['p_one_sided']:.3f} & "
+            f"{e[k]['paired'][cond]['partial_render_abstention']['p_one_sided']:.3f}" for k in sets) + r"\\")
+    crop = d["e22"]["crop_abstention"]
+    acc_crop = e["basic_WC"]["measures"]["accuracy_real"]["eight"]["partial_crop_abstention"]
+    und = e["basic_WC"]["measures"]["accuracy_real"]["eight"]["partial_render_abstention"]["draws_undefined"]
+    return rf"""\begin{{table*}}[!htbp]
+\caption{{E22 (exploratory; DECISIONS row 129): A10.3's Spearman correlations across models with residual CEA, without Molmo2 and with abstention partialled out, and the paired difference between the accuracy and crop-score correlations. Entries are $\rho$ and A10.3's percentile bootstrap interval over models (10{{,}}000 draws, seed fixed in A10). \emph{{Partial}}: the measure's and residual CEA's ranks are each regressed on the ranks of the model's mean probability of ``None of the above'' on the dataset's renders before they are correlated; resamples that repeat models leave it undefined in some draws (for accuracy on basic WC, {und:,} of 10{{,}}000). With abstention on natural crops instead ({f2(min(crop.values()))} to {f2(max(crop.values()))} by model), accuracy's partial $\rho$ on basic WC is {_rci(acc_crop)}; the two abstention measures rank the models alike ($\rho={f2(e['basic_WC']['abstention_rank_correlation'])}$). \emph{{Paired}}: the difference on the same draws, with the share of draws at or below zero and Williams's $t$ for dependent correlations \citep{{steiger1980tests}}, both one-sided and both crude with eight models.}}
+\label{{tab:e22}}
+\centering\small\setlength{{\tabcolsep}}{{3.5pt}}
+\begin{{tabular}}{{@{{}}lcccc@{{}}}}
+\toprule
+& \multicolumn{{2}}{{c}}{{Basic, WC}} & \multicolumn{{2}}{{c}}{{Basic, EA}}\\
+\cmidrule(lr){{2-3}}\cmidrule(lr){{4-5}}
+Measure & $\rho$ & Partial $\rho$ & $\rho$ & Partial $\rho$\\
+\midrule
+{chr(10).join(rows)}
+\midrule
+{chr(10).join(paired)}
+\bottomrule
+\end{{tabular}}
+\end{{table*}}"""
+
+
+def macros_e22(d):
+    """Main-text macros from E22 (exploratory)."""
+    wc = d["e22"]["datasets"]["basic_WC"]
+    acc = wc["measures"]["accuracy_real"]
+    p = wc["paired"]["eight"]
+    lines = {
+        "EtwentytwoNoMolmo": f"{f2(acc['without_molmo2']['rho']['value'])}, {f2(acc['without_molmo2']['rho']['ci'][0])} to {f2(acc['without_molmo2']['rho']['ci'][1])}",
+        "EtwentytwoPartial": f"{f2(acc['eight']['partial_render_abstention']['value'])}, {f2(acc['eight']['partial_render_abstention']['ci'][0])} to {f2(acc['eight']['partial_render_abstention']['ci'][1])}",
+        "EtwentytwoPaired": f"{f2(p['rho']['value'])} ({f2(p['rho']['ci'][0])} to {f2(p['rho']['ci'][1])})",
+        "EtwentytwoPairedP": f"{p['rho']['p_one_sided']:.3f}",
+        "EtwentytwoWilliamsP": f"{p['williams']['p_one_sided']:.3f}",
+    }
+    return "\n".join(rf"\newcommand{{\{k}}}{{{v}}}" for k, v in lines.items())
+
+
+def table_e23(d):
+    """E23 (exploratory): the second sample with one face per configuration."""
+    e = d["e23"]
+    rows = []
+    for m, name in E16_SYSTEMS.items():
+        v = e["models"][m]
+        u = lambda ok: "" if ok else r"$^{u}$"
+        single = [s["residual_cea"] for s in v["single_identity"].values()]
+        b = f3(v["design_B"])
+        if v["outcome"] == "Aligned":
+            b = rf"\textbf{{{b}}}"
+        rows.append(f"{name} & {f3(v['basic_WC'])}{u(v['basic_WC_defined'])} & {b}{u(v['design_B_defined'])} & "
+                    f"{f3(v['design_A'])}{u(v['design_A_defined'])} & {f3(min(single))} to {f3(max(single))} & "
+                    f"{f3(v['four_face_shift'])} & {f3(v['one_face_shift'])}\\\\")
+    s = e["summary"]
+    return rf"""\begin{{table*}}[!htbp]
+\caption{{E23 (exploratory; DECISIONS row 129): the second sample with one face per configuration. \emph{{Four faces}}: the locked design, each configuration's response averaged over its four renders (bold: Aligned). \emph{{One face}}: A9's design A, the preregistered alternative, each configuration's main render only, with its gender as covariate. \emph{{Single identity}}: the range over the four identities, each alone for every configuration. Shifts are the second-sample value minus basic WC's. Over the {_words(len(s['models_compared']))} models with every matrix defined, the median shift is {f3(s['median_one_face_shift'])} with one face and {f3(s['median_four_face_shift'])} with four. $^u$: undefined (norm below 0.01).}}
+\label{{tab:e23}}
+\centering\small\setlength{{\tabcolsep}}{{5pt}}
+\begin{{tabular}}{{@{{}}lcccccc@{{}}}}
+\toprule
+Model & Basic WC & Four faces & One face & Single identity & Shift, four faces & Shift, one face\\
+\midrule
+{chr(10).join(rows)}
+\bottomrule
+\end{{tabular}}
+\end{{table*}}"""
+
+
+def macros_e23(d):
+    """Main-text macros from E23 (exploratory)."""
+    e = d["e23"]
+    s = e["summary"]
+    al = [v["design_A"] for v in e["models"].values() if v["outcome"] == "Aligned"]
+    lines = {
+        "EtwentythreeOne": f2(s["median_one_face_shift"]),
+        "EtwentythreeFour": f2(s["median_four_face_shift"]),
+        "EtwentythreeAligned": f"{f2(min(al))} to {f2(max(al))}",
+        "EtwentythreeAbove": f"{_words(len(s['models_above_basic_WC']))} of {_words(len(s['models_design_A_and_basic_WC_defined']))}",
+    }
+    return "\n".join(rf"\newcommand{{\{k}}}{{{v}}}" for k, v in lines.items())
+
+
+def table_e24(d):
+    """E24 (exploratory): the crop pattern score with AUs measured at the crop's own frame."""
+    e = d["e24"]
+    rows = [f"{E16_SYSTEMS[m]} & {f3(v['composite_residual_score'])} & {f3(v['raw']['score'])} ({pval(v['raw']['p'])}) & "
+            f"{f3(v['residual']['score'])} ({pval(v['residual']['p'])})\\\\" for m, v in
+            ((m, e["models"][m]) for m in E16_SYSTEMS)]
+    cm = e["cross_model"]
+    corr = " & ".join([f"{f2(cm[k]['rho'])} ({f2(cm[k]['ci'][0])}, {f2(cm[k]['ci'][1])})" for k in ("basic_WC", "basic_EA")])
+    pw = " & ".join([_rci(cm[k]['paired_with_accuracy']) for k in ("basic_WC", "basic_EA")])
+    pp = " & ".join([f"{cm[k]['paired_with_accuracy']['p_one_sided']:.3f}; {cm[k]['williams']['p_one_sided']:.3f}"
+                     for k in ("basic_WC", "basic_EA")])
+    ag = e["family_agreement"]
+    return rf"""\begin{{table*}}[!htbp]
+\caption{{E24 (exploratory; DECISIONS row 129): the crop's residual pattern score with AUs measured at the crop's own frame. LibreFace and OpenFace~3.0 were read at the frame each crop showed (on the full frame, each detector with its own face alignment; both found a face on all {e['clips']['crop_frame']} clips), and Stage~2's four-family composite was built from them by the frozen code; the ridge strength rechosen by Stage~2's rule is {e['lam_crop']:g} (composite tables: {e['lam_locked']:g}). Per family, the crop-frame and composite tables correlate {f2(min(ag.values()))} to {f2(max(ag.values()))} across clips. $P$: Stage~2's permutation test ({e['n_perm']:,} permutations). Below: Spearman's $\rho$ of the eight crop-frame residual scores with residual CEA (A10.3's bootstrap), and the paired difference from accuracy's correlation, as in \cref{{tab:e22}}.}}
+\label{{tab:e24}}
+\centering\small\setlength{{\tabcolsep}}{{5pt}}
+\begin{{tabular}}{{@{{}}lccc@{{}}}}
+\toprule
+Model & Composite tables, residual & Crop frame, raw & Crop frame, residual\\
+\midrule
+{chr(10).join(rows)}
+\midrule
+& & Basic, WC & Basic, EA\\
+\midrule
+$\rho$ with residual CEA & & {corr}\\
+Accuracy minus crop-frame score & & {pw}\\
+\quad one-sided $P$ (bootstrap; Williams) & & {pp}\\
+\bottomrule
+\end{{tabular}}
+\end{{table*}}"""
+
+
+def macros_e24(d):
+    """Main-text macros from E24 (exploratory)."""
+    e = d["e24"]
+    wc = e["cross_model"]["basic_WC"]
+    mo = e["models"]["molmo2"]["residual"]
+    lines = {
+        "EtwentyfourRho": f"{f2(wc['rho'])}, {f2(wc['ci'][0])} to {f2(wc['ci'][1])}",
+        "EtwentyfourMolmo": f"{f2(mo['score'])}, $P={mo['p']:.3f}$",
+    }
+    return "\n".join(rf"\newcommand{{\{k}}}{{{v}}}" for k, v in lines.items())
+
+
 E19_OUTPUT = REPRO / "icml_e19_prototype_probe.json"  # optional: E19 runs on the cluster and may land late
 
 
@@ -1095,7 +1321,7 @@ def macros_e19():
 
 def main():
     d = {k: json.loads(p.read_text()) for k, p in SOURCES.items()}
-    for k in ("e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e17c", "e20"):
+    for k in ("e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e17c", "e20", "e21", "e22", "e23", "e24"):
         if d[k].get("exploratory") is not True:
             raise SystemExit(f"{k} is not marked exploratory")
     head = ["% Generated by research/paper/icml2027/make_icml_tables.py. Do not edit by hand.",
@@ -1105,9 +1331,9 @@ def main():
               "TabEthree": table_e3(d), "TabEfive": table_e5(d), "TabEsix": table_e6(d), "TabEseven": table_e7(d),
               "TabAtwo": table_a2(d), "TabNatural": table_natural(d), "TabEeight": table_e8(d),
               "TabEeleven": table_e11(d), "TabSubsets": table_subsets(d),
-              "TabEtwelve": table_e12_e13(d), "TabEfourteen": table_e14_e15(d), "TabEsixteen": table_e16(d), "TabEseventeen": table_e17(d), "TabEtwenty": table_e20(d),
+              "TabEtwelve": table_e12_e13(d), "TabEfourteen": table_e14_e15(d), "TabEsixteen": table_e16(d), "TabEseventeen": table_e17(d), "TabEtwenty": table_e20(d), "TabEtwentyone": table_e21(d), "TabEtwentytwo": table_e22(d), "TabEtwentythree": table_e23(d), "TabEtwentyfour": table_e24(d),
               "TabLit": table_lit(list(csv.DictReader(LIT_CSV.open(encoding="utf-8"))))}
-    parts = [macros_e2(d), macros_e6_e7(d), macros_compute(d), macros_review(d), macros_e12_e15(d), macros_sensitivity(d), macros_e16(d), macros_e17(d), macros_e20(d), macros_e19()] + [f"\\newcommand{{\\{name}}}{{%\n{body}}}" for name, body in tables.items()]
+    parts = [macros_e2(d), macros_e6_e7(d), macros_compute(d), macros_review(d), macros_e12_e15(d), macros_sensitivity(d), macros_e16(d), macros_e17(d), macros_e20(d), macros_e21(d), macros_e22(d), macros_e23(d), macros_e24(d), macros_e19()] + [f"\\newcommand{{\\{name}}}{{%\n{body}}}" for name, body in tables.items()]
     OUT.write_text("\n".join(head) + "\n\n".join(parts) + "\n")
     print("wrote", OUT.relative_to(ROOT))
 

@@ -75,6 +75,7 @@ Reading level is what has been read for the use the draft makes of the work. "NH
 | cinelli2020making | doi 10.1111/rssb.12348 | record fetched from Crossref 2026-12-25 (JRSS-B 82(1):39-67, print February 2020; online 2019); abstract level; cited for omitted-variable bias, a standard use | Omitted-variable bias, the principle Proposition 3 formalises |
 | agrawal2024pixtral | arXiv 2410.07073 | record verified 2026-12-25 (arXiv API; title and first author; the abstract names Pixtral-12B and its Apache 2.0 release) | Model report for the A10 panel model |
 | wang2025internvl35 | arXiv 2508.18265 | record verified 2026-12-25 (arXiv API; title and first author of 75) | Model report for the A10 panel model |
+| steiger1980tests | doi 10.1037/0033-2909.87.2.245 | record fetched from Crossref 2026-12-25 (Psychological Bulletin 87(2):245-251, March 1980); bibliographic level; cited for Williams's t for two dependent correlations that share a variable, a standard use | Paired test of two cross-model correlations (E22, E24) |
 
 ## Removed from the draft on 2026-12-13
 

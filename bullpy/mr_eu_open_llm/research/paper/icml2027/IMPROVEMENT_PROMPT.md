@@ -347,7 +347,30 @@ A fresh agent read the finished PDF and checked 65 main-text claims against the 
 - Smaller fixes: P bound 0.015; the recovery count notes the two withdrawn checks; the detector gate described as what it checks; upper-face shares limited to basic-emotion outcomes; the release sentence; the coding claim narrowed; the AI disclosure states reading levels; panel checkpoints and revisions in Appendix L; E19 marked as not yet run; the Algorithm caption leftover; the merge rule in Table 22; the Stage A partner description; the toolkit README's proposition numbers.
 - To keep the main text within eight pages, the supporting tests became one paragraph, and the answer-level delivery comparison and the Discussion's restatement of outcomes left the main text (both remain in the appendix or the introduction).
 
-Not done, and the most useful next analyses (each would need a DECISIONS entry before it runs): residual CEA on probabilities renormalised over the emotion options, so abstention cannot drive it; the cross-model correlations with abstention partialled out and without Molmo2, with a paired test of the difference between the two correlations; the second sample subsampled to one face per configuration, to test the averaging explanation of its uplift; and AUs detected on the crop itself for the crop pattern score.
+Not done at the time, and the most useful next analyses (each would need a DECISIONS entry before it runs; all four were then run as E21 to E24, 3.3c): residual CEA on probabilities renormalised over the emotion options, so abstention cannot drive it; the cross-model correlations with abstention partialled out and without Molmo2, with a paired test of the difference between the two correlations; the second sample subsampled to one face per configuration, to test the averaging explanation of its uplift; and AUs detected on the crop itself for the crop pattern score.
+
+### 3.3c E21 to E24: the four analyses the final review named (after PR #143)
+
+The author asked for all four. Each was defined in DECISIONS (row 129) with its readings, then scripted, tested and committed before it ran. Each output was rerun byte-identical and pinned. What the fixed readings gave:
+
+- **E21, residual CEA without the abstain option.**
+  - Method: each render's probabilities are renormalised over the named options, and the human matrix is refitted on the trials where the observer chose a named label.
+  - 8 of 11 Aligned outcomes stay at or above 0.30. Gemma 4 E4B's basic WC (0.386 to 0.281), Gemma 4 E2B's basic WC (0.322 to 0.299) and Qwen3-VL-2B's second sample (0.400 to 0.275) fall below. Renormalising inside the estimator instead keeps 10 of 11.
+  - On basic WC the values compress to 0.10 to 0.34 and the ranking reverses (rho -0.19 with the locked values); Molmo2 goes from -0.09 to 0.31. Accuracy no longer tracks residual CEA there (rho -0.10), though it still does on basic EA (0.79, 0.28 to 1.00).
+  - All four models with an Aligned basic-emotion outcome stay above 0.30 on basic EA under both versions.
+- **E22, the cross-model link.**
+  - On basic WC the link with accuracy cannot be told from zero without Molmo2 (0.79, -0.07 to 1.00) or with each model's abstention on the renders partialled out (0.78, -0.05 to 1.00).
+  - The paired difference with the crop pattern score is 0.95 (-0.11 to 1.77; bootstrap P 0.042). Williams's t gives P 0.034, so the two tests disagree, and the paper says so.
+- **E23, one face per configuration (A9's design A).** The second-sample uplift is unchanged (median 0.19 against 0.19), so averaging four faces does not explain it. The draft's "perhaps because" was withdrawn. All four second-sample Aligned outcomes stay at 0.41 to 0.50.
+- **E24, the crop pattern score with the crop frame's own AUs** (per-frame LibreFace and OpenFace 3.0 output, pulled once from CSD3). It still does not track Stage 3 (rho 0.02, -0.85 to 0.84), and Molmo2 still passes (0.25, P 0.024).
+
+What changed in the paper:
+- **The abstract:** the link with accuracy holds "but not once abstention or the least accurate model was set aside"; the four models' alignment is "above the bound also without abstention".
+- **Section 5.2:** the link "rests partly on abstention and on Molmo2", and E24 is added.
+- **Section 5.3:** E21 in the firmness paragraph, and E23 in place of the averaging guess.
+- **Recommendations:** (iii) now says to report residual CEA with and without the abstain option.
+- **Appendix:** Tables 23 to 26 and a paragraph for each analysis.
+- **To keep eight pages:** the supporting tests are now one sentence, the amplitude series and two cross-model correlations moved to the appendix, and the E20 and Discussion sentences were tightened.
 
 ### 3.4 What the work could not change
 
@@ -358,7 +381,19 @@ Not done, and the most useful next analyses (each would need a DECISIONS entry b
 
 ### 3.5 Estimate
 
-The three first reviews and the re-review each scored 3 (about 20%); the final review also scored 3, at about 15%, before its corrections were applied. The fixes since the re-review are corrections and one new analysis, not changes to the structural limits in 3.4, so the implementer's estimate is about 20 to 30%, below the 30 to 40% hoped for in 1.5. What could still move it: E19 showing that a larger model reads the renders (and, with the author's agreement, WP8 putting that model through Stage 3), and releasing the render set as a benchmark.
+The three first reviews and the re-review each scored 3 (about 20%). The final review also scored 3, at about 15%, before its corrections were applied.
+
+The fixes since the re-review are corrections and five new analyses (E20 to E24), not changes to the structural limits in 3.4. E21 to E24 answer every robustness question the reviews left open, but two of their answers weaken claims:
+- the cross-model link with accuracy rests partly on abstention and on Molmo2;
+- on basic WC, the ranking of models by residual CEA depends on abstention.
+
+Two effects pull in opposite directions:
+- the paper is more defensible, because nothing a reviewer asked for is untested;
+- its cross-model story is thinner.
+
+That the link with accuracy is fragile also answers part of 3.4's significance worry: residual CEA is not a proxy for accuracy. The implementer's estimate stays at about 20 to 30%, below the 30 to 40% hoped for in 1.5. What could still move it:
+- E19 showing that a larger model reads the renders (and, with the author's agreement, WP8 putting that model through Stage 3);
+- releasing the render set as a benchmark.
 
 ### 3.6 What needs the author
 

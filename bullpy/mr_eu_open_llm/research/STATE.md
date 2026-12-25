@@ -2,7 +2,19 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-12-25, about 20:00 UTC (the Mac's and the cluster's clock)
+**Updated:** 2026-12-25, 18:30 UTC (the Mac's and the cluster's clock; the "about 20:00 UTC" in the hand-off below was a wrong estimate, written earlier)
+
+## Hand-off, 2026-12-25 (18:30 UTC): the four analyses the final review named, E21 to E24, run and in the paper
+
+- **Merged before this:** PR #143 (the review rewrite, E16, E17, E17(c'), E20 and the final-review fixes).
+- **E21 to E24** (DECISIONS row 129, defined, scripted and tested before any ran; outputs pinned; registry section "ICML exploratory analyses E21 to E24"; appendix Tables 23 to 26):
+  - **E21**, residual CEA without the abstain option: 8 of 11 Aligned outcomes stay at or above 0.30. Gemma 4 E4B's on basic WC falls to .281, Gemma 4 E2B's on basic WC to .299, and Qwen3-VL-2B's on the second sample to .275. The check variant keeps 10 of 11. On basic WC the models' ranking reverses (rho -.19), the heavy abstainers rise to about .30, and accuracy no longer tracks residual CEA (-.10); on basic EA it does (.79).
+  - **E22**, cross-model: without Molmo2 (.79, -.07 to 1.00) or with abstention partialled out (.78, -.05 to 1.00), the link with accuracy cannot be told from zero. The paired difference with the crop score is .95 (-.11 to 1.77), but Williams's t gives P .034, so the two tests disagree.
+  - **E23**, one face per configuration: the second-sample uplift is unchanged (median .19 against .19), so averaging does not explain it; the draft's "perhaps because" is withdrawn.
+  - **E24**, crop-frame AUs: the crop pattern score still does not track Stage 3 (rho .02), and Molmo2 still passes (P .024). Its per-frame rows were pulled once from CSD3, with the sha256 checked.
+- **Paper:** the abstract, Sections 5.2, 5.3 and 6 and the appendix are updated, and the main text still ends on page 8; some detail moved to the appendix to make room. New citation: Steiger 1980 (Crossref).
+- **E19:** the ten jobs (42807111 to 42807120) were still pending (Priority) at 18:26 UTC.
+- **Next:** push, PR and merge; E19 when it lands; the author's items (IMPROVEMENT_PROMPT 3.6).
 
 ## Hand-off, 2026-12-25 (about 20:00 UTC): the re-review answered, E20 run, branch ready for a PR
 

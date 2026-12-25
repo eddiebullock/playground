@@ -1,0 +1,277 @@
+{
+  "clips": {
+    "composite": 243,
+    "crop_frame": 243,
+    "dropped": []
+  },
+  "cross_model": {
+    "basic_EA": {
+      "ci": [
+        -0.6410256410256411,
+        0.9240506329113927
+      ],
+      "draws_undefined": 0,
+      "models": [
+        "gemma4",
+        "gemma4_e2b",
+        "internvl35_8b",
+        "molmo2",
+        "pixtral_12b",
+        "qwen3vl",
+        "qwen3vl_2b",
+        "qwen3vl_4b"
+      ],
+      "paired_with_accuracy": {
+        "ci": [
+          -0.7901234567901234,
+          1.5802469135802468
+        ],
+        "draws_undefined": 0,
+        "p_one_sided": 0.2457,
+        "value": 0.42857142857142866
+      },
+      "rho": 0.28571428571428575,
+      "williams": {
+        "df": 5,
+        "p_one_sided": 0.19545253856254952,
+        "t": 0.93886242166227
+      }
+    },
+    "basic_WC": {
+      "ci": [
+        -0.8536585365853658,
+        0.8356164383561643
+      ],
+      "draws_undefined": 0,
+      "models": [
+        "gemma4",
+        "gemma4_e2b",
+        "internvl35_8b",
+        "molmo2",
+        "pixtral_12b",
+        "qwen3vl",
+        "qwen3vl_2b",
+        "qwen3vl_4b"
+      ],
+      "paired_with_accuracy": {
+        "ci": [
+          -0.13157894736842113,
+          1.6712328767123288
+        ],
+        "draws_undefined": 0,
+        "p_one_sided": 0.0548,
+        "value": 0.8333333333333334
+      },
+      "rho": 0.023809523809523815,
+      "williams": {
+        "df": 5,
+        "p_one_sided": 0.041005165931404894,
+        "t": 2.171280842881644
+      }
+    }
+  },
+  "defined_in": "DECISIONS 2026-12-25, exploratory E21 to E24 (decisions table row 129)",
+  "exploratory": true,
+  "families": [
+    "brow_raise",
+    "brow_lower",
+    "smile",
+    "mouth_open"
+  ],
+  "family_agreement": {
+    "brow_lower": 0.8737510645293874,
+    "brow_raise": 0.7229631514345211,
+    "mouth_open": 0.623520405721448,
+    "smile": 0.7938753275206426
+  },
+  "input_sha256": {
+    "data/eu_emotions_human_entropy.json": "f9d91b4e47816fd01b773f0a63f8fff39c7e0cfa2c56a2136b1f52ba5cc33744",
+    "research/reproduction/eu_au_crop_frame.csv": "7ada57990755222d4f8ba944d0f870cb96cea678aac3737b2e4f2fa5e73b0179",
+    "research/reproduction/eu_au_measures.csv": "a148351851e4487ca83d0e5719dad25a99acd7a8d3ce8e00f8a77e4fa47db655",
+    "research/reproduction/icml_e10_stage2_residual.json": "014276074e58b72770e1255a702af389a1abddc0aaffbf454f3e4055ce8c0515",
+    "research/reproduction/icml_e24_pull_manifest.json": "95dda00c762a2c59641c6405405d27db1f089bef246622f0fbaa425d2ef5687b",
+    "research/scripts/same_clip_cue_analysis.py": "26dc0a48de85a720c89142e856ccde8b73363ab2815de96e0034d5b3da9a7109",
+    "research/scripts/same_clip_family_analysis.py": "2e633c534bf1bf0fbfd6d133aff587003be30578ee09ecf800d4eedce5de493f",
+    "results/a10/stage_a/cells_gemma4_e2b_0.jsonl": "96674bce350b56c92d80755b884b6bb440d42c10133e6e3920ed1792c1a95bc4",
+    "results/a10/stage_a/cells_gemma4_e2b_1.jsonl": "7e4ad187a2540f9417fd6648b999f80a1ee77bd7ecaa6c1efc63d019f15a253d",
+    "results/a10/stage_a/cells_gemma4_e2b_2.jsonl": "b334cd55c34d89b97b699a03ded38b8f96719df82cc376aec754f29c0f6cf991",
+    "results/a10/stage_a/cells_gemma4_e2b_3.jsonl": "74e58474a3eadb3930eb831a53999bb0f714c48c6faa6c93042e94b7269ad223",
+    "results/a10/stage_a/cells_internvl35_8b_0.jsonl": "22d6fc4bd77552cf00c11fa1a28f5be8a15e8004672e1cf2f116746ad8d4bec7",
+    "results/a10/stage_a/cells_internvl35_8b_1.jsonl": "59fe41beed6e4cd4f1bb6e8466459828999722f1fca9837c8fc8d734f9929423",
+    "results/a10/stage_a/cells_internvl35_8b_2.jsonl": "f50b2dcae5ccc2cabe38561bb025d3dfb90cd5b83a53bc554d7c4e732d120d2b",
+    "results/a10/stage_a/cells_internvl35_8b_3.jsonl": "d61146d3a18c266360873ad528e8a4b2e981f3c5660039c23f60e01cb8b58496",
+    "results/a10/stage_a/cells_pixtral_12b_0.jsonl": "bd3096896cd58a11725896b3b2ebf64c1653fa3466dfa7649942bfa70a07d162",
+    "results/a10/stage_a/cells_pixtral_12b_1.jsonl": "46ca90e2430e5f3f2d1923886e5dac418d71ca0bfdad13dcc726be92d3bd8d75",
+    "results/a10/stage_a/cells_pixtral_12b_2.jsonl": "8d1e1a18dcd2e7593f54d1e561e9a42c78b97597a046e492110cb8136758350c",
+    "results/a10/stage_a/cells_pixtral_12b_3.jsonl": "eaedea98b4d37a54fa30c024681a6e6e137706b49713257b7683ca4cfefc62ab",
+    "results/a10/stage_a/cells_qwen3vl_2b_0.jsonl": "438059a57973ecd2feff06391eb67311819c8f894197b4ff5151fdc86a428a2c",
+    "results/a10/stage_a/cells_qwen3vl_2b_1.jsonl": "4482eba78349ca3b7c9fc0c566cb3959bedd6b18ee20ec051132a1cc930fce0c",
+    "results/a10/stage_a/cells_qwen3vl_2b_2.jsonl": "b28acda378cbe69880a2e3da9a348819ec47f52a24b2cbf440ba090863f52b87",
+    "results/a10/stage_a/cells_qwen3vl_2b_3.jsonl": "7cb28a29124e503371f90c986ce2f99797ae4138eba67b87e3a2a182e64c009e",
+    "results/a10/stage_a/cells_qwen3vl_4b_0.jsonl": "fb7e4c9d1ce2ff756e27f0d2b908e9c731775d420d9a031eb2f109b22c968a68",
+    "results/a10/stage_a/cells_qwen3vl_4b_1.jsonl": "0cf98e9bff09aa3c92330b57d759323b159817e264492cfbab70ecf76bc98e75",
+    "results/a10/stage_a/cells_qwen3vl_4b_2.jsonl": "0b0887a98c90fe17fd59c4bf84515fba293b1e1ca86447430551e457c1d6796f",
+    "results/a10/stage_a/cells_qwen3vl_4b_3.jsonl": "aff2437a840a3e6749d5ee7bff57d80cfcea7bd9a1d4ce2643fd7dbed16f1bbc",
+    "results/a10/summary/cross_model.json": "f484164ac4f2a2a0ebbef695d656a0fcfb96669bb53127f90a3b90dcd2078784",
+    "results/face_input_validity/cells_gemma4.jsonl": "05eec2d4f822eb3357f5333efcb10fb289a5686ed848c0b4c60f3e402b9af685",
+    "results/face_input_validity/cells_molmo2.jsonl": "cd80b5c528bdb04acd8a7d256b9199b8cb7d2a1f809513aae9d9e585dd3ea6be",
+    "results/face_input_validity/cells_qwen3vl.jsonl": "a3f302b3b150180facff87348f710f12e4927e7b04f2349e3b95b834434bc7e6"
+  },
+  "lam_crop": 30.0,
+  "lam_locked": 10.0,
+  "models": {
+    "gemma4": {
+      "composite_check_gap": 0.0,
+      "composite_residual_score": 0.39210781894763574,
+      "lam": 30.0,
+      "n_clips": 243,
+      "raw": {
+        "null_sd": 0.16391650167394534,
+        "p": 0.0014,
+        "score": 0.47030093256561006
+      },
+      "residual": {
+        "n_null": 4999,
+        "null_sd": 0.1792728317427218,
+        "p": 0.0082,
+        "score": 0.42431019079898885
+      }
+    },
+    "gemma4_e2b": {
+      "composite_check_gap": 0.0,
+      "composite_residual_score": 0.3563088646836428,
+      "lam": 30.0,
+      "n_clips": 243,
+      "raw": {
+        "null_sd": 0.14356185011335074,
+        "p": 0.0014,
+        "score": 0.40598574788685443
+      },
+      "residual": {
+        "n_null": 4999,
+        "null_sd": 0.15657467508104908,
+        "p": 0.013,
+        "score": 0.3453379687873884
+      }
+    },
+    "internvl35_8b": {
+      "composite_check_gap": 0.0,
+      "composite_residual_score": 0.4829988452992599,
+      "lam": 30.0,
+      "n_clips": 243,
+      "raw": {
+        "null_sd": 0.1670803423501032,
+        "p": 0.0002,
+        "score": 0.619606379898902
+      },
+      "residual": {
+        "n_null": 4999,
+        "null_sd": 0.16503742042725675,
+        "p": 0.0002,
+        "score": 0.5539313573263284
+      }
+    },
+    "molmo2": {
+      "composite_check_gap": 0.0,
+      "composite_residual_score": 0.26341626485048303,
+      "lam": 30.0,
+      "n_clips": 243,
+      "raw": {
+        "null_sd": 0.13694939441093065,
+        "p": 0.0038,
+        "score": 0.3394745975225024
+      },
+      "residual": {
+        "n_null": 4999,
+        "null_sd": 0.12526734414194035,
+        "p": 0.024,
+        "score": 0.2483262575894146
+      }
+    },
+    "pixtral_12b": {
+      "composite_check_gap": 0.0,
+      "composite_residual_score": 0.4616794873135053,
+      "lam": 30.0,
+      "n_clips": 243,
+      "raw": {
+        "null_sd": 0.14442006279957556,
+        "p": 0.0014,
+        "score": 0.4023979103643605
+      },
+      "residual": {
+        "n_null": 4999,
+        "null_sd": 0.14775983414244434,
+        "p": 0.0048,
+        "score": 0.3568098110097093
+      }
+    },
+    "qwen3vl": {
+      "composite_check_gap": 0.0,
+      "composite_residual_score": 0.5491306800269713,
+      "lam": 30.0,
+      "n_clips": 243,
+      "raw": {
+        "null_sd": 0.14925639971515006,
+        "p": 0.0004,
+        "score": 0.4827226465073281
+      },
+      "residual": {
+        "n_null": 4999,
+        "null_sd": 0.1395339795718524,
+        "p": 0.0004,
+        "score": 0.5017955762016505
+      }
+    },
+    "qwen3vl_2b": {
+      "composite_check_gap": 0.0,
+      "composite_residual_score": 0.41352558034007697,
+      "lam": 30.0,
+      "n_clips": 243,
+      "raw": {
+        "null_sd": 0.15767740948658718,
+        "p": 0.0002,
+        "score": 0.5208522053150131
+      },
+      "residual": {
+        "n_null": 4999,
+        "null_sd": 0.16067578864483373,
+        "p": 0.0004,
+        "score": 0.500753356324718
+      }
+    },
+    "qwen3vl_4b": {
+      "composite_check_gap": 0.0,
+      "composite_residual_score": 0.42000288257515367,
+      "lam": 30.0,
+      "n_clips": 243,
+      "raw": {
+        "null_sd": 0.15458958041658363,
+        "p": 0.0002,
+        "score": 0.4831540454409275
+      },
+      "residual": {
+        "n_null": 4999,
+        "null_sd": 0.13654779236087916,
+        "p": 0.0004,
+        "score": 0.4812857959037881
+      }
+    }
+  },
+  "n_perm": 4999,
+  "note": "descriptive; the detectors were not run on the crop image itself",
+  "readings": {
+    "1_tracks_stage3": "even with the crop frame's own AUs the cue analysis did not track Stage 3",
+    "2_molmo2": {
+      "raw_p": 0.0038,
+      "raw_score": 0.3394745975225024,
+      "residual_p": 0.024,
+      "residual_score": 0.2483262575894146
+    },
+    "3_paired": "the two correlations cannot be told apart with eight models",
+    "3_williams_agrees": false
+  },
+  "script": "research/scripts/icml_exploratory_e21_e24.py",
+  "script_sha256": "8d4ad72370eee514ed6187ddcfa685d9a2ea0da2892c171875274544b495de34",
+  "seed": 42,
+  "what": "E24: the crop residual pattern score with AUs measured at the crop's own frame (LibreFace and OpenFace 3.0 on the full frame the crop was cut from), in place of the composite's tables"
+}
