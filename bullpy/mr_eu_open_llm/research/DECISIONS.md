@@ -1984,3 +1984,25 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
     - if Reading 2 fails: "CEA did not tell the AU12 and AU06 copies apart on this carrier".
 - **Smoke test.** A CPU smoke run of E28's training, held-out scoring and prototype steps, in separate folders, before any real result is read. Its outputs are never analysed.
 - **Not done.** No other trigger, label, dose, model or hyperparameter. Nothing is tuned on any output. No E25, E26 or E27 output changes, and E26's and E27's readings stay as defined; this entry only adds to them.
+- **Addition before any E28 cell existed (2026-12-25, written from 22:47 UTC; committed with its code): readings on raw CEA and on the Happy row, after a synthetic check.**
+  - **What was known.** A synthetic check, run after E28 was committed and submitted, before any E28 job had started, with no model output. It used a human-like responder built from S2's twelve-family matrix on the half-B avatar designs, and two copies whose Happy follows AU12 alone or AU06 alone, with Happy removed elsewhere (scratch script, not committed).
+    - With the rule near deterministic (probability 0.97 on Happy when the trigger is present):
+      - residual CEA against S2 was 0.68 (AU12 copy) and 0.57 (AU06 copy) on basic WC, and 0.59 and 0.59 on basic EA;
+      - raw CEA was 0.90 and 0.52 (WC), and 0.86 and 0.49 (EA);
+      - the cosine between the copies' and S2's Happy rows was 0.90 and -0.07 (WC), and 0.84 and 0.09 (EA).
+    - With a weaker rule (probability 0.6), the residual differences were 0.23 (WC) and 0.18 (EA).
+  - **Why.** Residual CEA removes each matrix's own mean profile.
+    - A strong single-cue rule makes that profile the rule's own: Happy up, every other option down.
+    - So the projection removes most of the rule. Adding to a cue a multiple of the system's own mean profile leaves R unchanged (appendix, algebra of R, part c).
+    - Residual CEA was built to give no credit to a matrix that is one profile scaled by cue, and a strong single-cue rule is nearly such a matrix.
+    - Reading 2, on residual CEA, stays as defined and is reported. The readings below say whether the effect matrix itself, and the paper's secondary statistic, tell the copies apart.
+  - **Reading 2b, raw CEA.** Reading 2 with raw CEA (the cosine of the twelve-family matrices, no profile removed) in place of residual CEA.
+    - The pair: smile12 minus smile6, against S2, with paired draws. It passes at 0.10 or more with the paired interval above 0.
+    - The same for human minus shortcut, minus shortcut50 and minus shortcut25.
+  - **Reading 2c, the Happy row.** The cosine between each copy's Happy row and S2's Happy row over the twelve families, with an interval. Also smile12 minus smile6 on it, paired, with the same threshold.
+  - **A table for a figure.** Descriptive; no reading.
+    - Models: the untuned model and the human, smile12, smile6, shortcut, shortcut50 and shortcut25 copies.
+    - For each carrier and basic dataset: the mean probability of Happy on half-B renders in four groups (neither AU06 nor AU12, AU06 only, AU12 only, both).
+    - The same with AU17 present or absent.
+  - **Statements.** Reading 2's statements stay. One is added: if Reading 1 passes, Reading 2 fails and Reading 2b passes, the statement is "residual CEA, which discounts an effect carried by one response profile, did not tell the copies apart; raw CEA and the Happy row did".
+  - No E28 job had started, and no E26, E27 or E28 cell existed.

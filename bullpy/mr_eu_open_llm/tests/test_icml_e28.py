@@ -132,3 +132,48 @@ def test_natural_table_on_made_up_answers():
     assert pair["agreement_elsewhere"] == 1.0
     assert pair["agreement_where_family"] < 0.25                # only happy crops with AU17 still agree
     assert t["pairs"]["seed2_vs_human"]["agreement"] == 1.0
+
+
+def test_statistics_of_readings_2_2b_2c_and_the_single_cue_blind_spot():
+    import icml_e25_analyse as A
+
+    an, _ = A.frozen()
+    happy, fams = label_index("happy"), list(E.e25.MF_FAMILIES)
+    rng = np.random.default_rng(3)
+    human = 0.02 * rng.normal(size=(7, 12))
+    human[happy, fams.index("AU12")] += 0.5
+    human -= human.mean(axis=0, keepdims=True)                   # zero column sums, as effects have
+    assert abs(E.statistic("raw", human, human, an) - 1.0) < 1e-12
+    assert abs(E.statistic("residual", human, human, an) - A.residual12(human, human, an)) < 1e-12
+    assert abs(E.statistic("happy_row", human, human, an) - 1.0) < 1e-12
+
+    def single_cue(family):
+        v = np.full(7, -0.9 / 6)
+        v[happy] = 0.9
+        tau = np.zeros((7, 12))
+        tau[:, fams.index(family)] = v
+        return tau + 0.01 * rng.normal(size=(7, 12))
+
+    s12, s6 = single_cue("AU12"), single_cue("AU06")
+    raw_gap = E.statistic("raw", s12, human, an) - E.statistic("raw", s6, human, an)
+    row_gap = E.statistic("happy_row", s12, human, an) - E.statistic("happy_row", s6, human, an)
+    res_gap = E.statistic("residual", s12, human, an) - E.statistic("residual", s6, human, an)
+    assert raw_gap > 0.5 and row_gap > 0.8
+    assert abs(res_gap) < raw_gap / 2        # residual CEA discounts the rule's own profile (algebra of R, part c)
+
+
+def test_happy_by_group_splits_rows_by_au06_au12_and_au17():
+    import icml_e25_analyse as A
+
+    an, _ = A.frozen()
+    cols = list(an.hae.AU_COLS)
+    happy = label_index("happy")
+    X = np.zeros((4, len(cols)))
+    X[1, [i for i, c in enumerate(cols) if c[:4] == "AU06"]] = 1.0
+    X[2, [i for i, c in enumerate(cols) if c[:4] == "AU12"]] = 1.0
+    X[3, [i for i, c in enumerate(cols) if c[:4] in ("AU06", "AU12", "AU17")]] = 1.0
+    P = np.full((4, 7), 0.1)
+    P[:, happy] = [0.1, 0.2, 0.3, 0.4]
+    g = E.happy_by_group(P, X, an)
+    assert [g[k]["mean_happy"] for k in ("neither", "au06_only", "au12_only", "both")] == [0.1, 0.2, 0.3, 0.4]
+    assert g["au17_present"]["n_rows"] == 1 and abs(g["au17_absent"]["mean_happy"] - 0.2) < 1e-12
