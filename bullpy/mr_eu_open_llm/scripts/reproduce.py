@@ -831,6 +831,10 @@ PINS: Dict[str, str] = {
     # research/scripts/icml_e27_shortcut.py manifest from E25's three manifests.
     "research/reproduction/icml_e27_prototypes.csv":
         "f2124a4e79eebc3d0184083a0ec3e5c60e51d0867e84dc7c06708abaaa2423f0",
+    # Added 2026-12-25: exploratory E28's natural-crop manifest (DECISIONS row 133), made by
+    # research/scripts/icml_e28_cooccur.py manifest from the EU-Emotion manifest and E24's crop-frame rows.
+    "research/reproduction/icml_e28_natural.csv":
+        "fa9e126047ab48e7c50375a533d562adbc1c30b7534d0da633482ab6c9ab6eea",
     # A10's freeze records (2026-12-22): made on the cluster from the panel weights, renders and A3's clips
     "research/reproduction/a10_downloads/qwen3vl_2b.json":
         "6f14292aff9b8d7915ea321bb8dfc156992f531f5a975b3edc529ae0fede0ead",
@@ -1056,7 +1060,8 @@ A10_LATER_RECORDS = [
 
 # E25's design records (row 130): the photograph manifest, manifest B and avatar-12's manifest
 E25_DESIGN = [R + f for f in ("icml_e25_manifest.csv", "icml_e25_manifest_b.csv", "icml_e25_manifest_avatar.csv",
-                              "icml_e26_train.csv", "icml_e26_eval.csv", "icml_e27_prototypes.csv")]
+                              "icml_e26_train.csv", "icml_e26_eval.csv", "icml_e27_prototypes.csv",
+                              "icml_e28_natural.csv")]
 
 # A10's summaries (results/a10/summary/), each made once by scripts/a10_analyse.py from cells kept off git
 A10_SUMMARIES = [
@@ -1146,10 +1151,11 @@ HASH_STEPS: List[Step] = [
          _hash_outs(A10_LATER_RECORDS, "A10 records made on the cluster after the freeze (equivalence on CPU), listed in "
                                        "the draft after a dated note; verified by hash, cannot be rerun from public inputs")),
     Step("hash_icml_e25_design", None, minutes=0.0, outputs=
-         _hash_outs(E25_DESIGN, "E25, E26 and E27 design records (2026-12-25, rows 130 to 132), made by "
+         _hash_outs(E25_DESIGN, "E25 to E28 design records (2026-12-25, rows 130 to 133), made by "
                                 "research/scripts/icml_e25_photoreal.py (manifest, manifest_extra), "
-                                "research/scripts/icml_e26_finetune.py (manifest) and research/scripts/icml_e27_shortcut.py "
-                                "(manifest) from A4's manifest, E25's manifests and the Snoek data; "
+                                "research/scripts/icml_e26_finetune.py, research/scripts/icml_e27_shortcut.py and "
+                                "research/scripts/icml_e28_cooccur.py (manifest) from A4's manifest, E25's manifests, "
+                                "the Snoek data, the EU-Emotion manifest and E24's crop-frame rows; "
                                 "verified by hash, rebuild with those scripts where their inputs are present (they "
                                 "compare and never rewrite)")),
     Step("hash_a10_summaries", None, minutes=0.0, outputs=

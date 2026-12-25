@@ -1,0 +1,111 @@
+trial_id,label,basic_label,au06,au12,au17,crop_frame
+emotions_11/EDITED/Afraid/CF3_cut.mp4,Afraid,fear,0,0,1,58
+emotions_11/EDITED/Angry/DF17_cut.mp4,Angry,anger,0,0,0,137
+emotions_11/EDITED/Angry/HF17v1_cut.mp4,Angry,anger,0,0,1,157
+emotions_11/EDITED/Angry/NF17_cut.mp4,Angry,anger,0,0,0,73
+emotions_11/EDITED/Angry/PF17_cut.mp4,Angry,anger,0,0,0,23
+emotions_13/EDITED/Disgusted Low Intensity/OF6v2_cut.mp4,Disgusted Low Intensity,disgust,0,0,0,80
+emotions_17/EDITED/Afraid Low Intensity/IF4_cut.mp4,Afraid Low Intensity,fear,0,0,0,57
+emotions_17/EDITED/Afraid Low Intensity/KF4_cut.mp4,Afraid Low Intensity,fear,0,0,0,175
+emotions_17/EDITED/Afraid/MF3_cut.mp4,Afraid,fear,0,0,1,178
+emotions_17/EDITED/Disgusted Low Intensity/GF6_cut.mp4,Disgusted Low Intensity,disgust,1,0,1,204
+emotions_2/EDITED/Surprised/PF19v1_cut.mp4,Surprised,surprise,0,0,0,52
+emotions_21/EDITED/Angry Low Intensity/PF18_cut.mp4,Angry Low Intensity,anger,0,0,0,82
+emotions_22/EDITED/Afraid Low Intensity/IF4v2_cut.mp4,Afraid Low Intensity,fear,0,0,0,24
+emotions_22/EDITED/Afraid Low Intensity/MF4_cut.mp4,Afraid Low Intensity,fear,0,0,1,150
+emotions_23/EDITED/Angry Low Intensity/FF18_cut.mp4,Angry Low Intensity,anger,0,0,1,131
+emotions_23/EDITED/Disgusted Low Intensity/MF6_cut.mp4,Disgusted Low Intensity,disgust,1,1,1,192
+emotions_26/EDITED/Disgusted Low Intensity/EF6_cut.mp4,Disgusted Low Intensity,disgust,1,1,1,51
+emotions_27/EDITED/Afraid/IF3_cut.mp4,Afraid,fear,0,0,1,27
+emotions_29/EDITED/Sad/PF15_cut.mp4,Sad,sadness,0,0,1,174
+emotions_3/EDITED/Sad/RF15_cut.mp4,Sad,sadness,0,0,1,84
+emotions_30/EDITED/Neutral/NF28_cut.mp4,Neutral,,0,0,1,45
+emotions_30/EDITED/Neutral/RF28_cut.mp4,Neutral,,0,0,1,95
+emotions_30/EDITED/Surprised/PF19v2_cut.mp4,Surprised,surprise,0,0,0,20
+emotions_31/EDITED/Neutral/SF14_cut.mp4,Neutral,,0,0,0,107
+emotions_31/EDITED/Sad Low Intensity/RF16 v1_cut.mp4,Sad Low Intensity,sadness,0,0,1,84
+emotions_31/EDITED/Sad/BF15_cut.mp4,Sad,sadness,0,0,1,114
+emotions_31/EDITED/Sad/HF15_cut.mp4,Sad,sadness,1,0,1,37
+emotions_31/EDITED/Sad/JF15_cut.mp4,Sad,sadness,0,0,0,105
+emotions_31/EDITED/Surprised Low Intensity/RF20 v1_cut.mp4,Surprised Low Intensity,surprise,0,1,0,58
+emotions_31/EDITED/Surprised Low Intensity/RF20 v2_cut.mp4,Surprised Low Intensity,surprise,1,1,0,101
+emotions_31/EDITED/Surprised/NF19_cut.mp4,Surprised,surprise,0,0,1,44
+emotions_32/EDITED/Neutral/DF28_cut.mp4,Neutral,,0,0,0,128
+emotions_33/EDITED/Neutral/CF14_cut.mp4,Neutral,,0,0,1,136
+emotions_33/EDITED/Neutral/EF14_cut.mp4,Neutral,,0,0,0,94
+emotions_33/EDITED/Neutral/FF28_cut.mp4,Neutral,,0,0,0,17
+emotions_33/EDITED/Neutral/GF14_cut.mp4,Neutral,,0,0,0,160
+emotions_33/EDITED/Neutral/HF28_cut.mp4,Neutral,,0,0,1,89
+emotions_33/EDITED/Surprised Low Intensity/DF20_cut.mp4,Surprised Low Intensity,surprise,0,0,1,58
+emotions_33/EDITED/Surprised Low Intensity/FF20_cut.mp4,Surprised Low Intensity,surprise,0,0,1,34
+emotions_34/EDITED/Neutral/JF28_cut.mp4,Neutral,,0,0,0,49
+emotions_34/EDITED/Neutral/KF14_cut.mp4,Neutral,,0,0,1,60
+emotions_34/EDITED/Neutral/LF28_cut.mp4,Neutral,,0,0,0,142
+emotions_34/EDITED/Neutral/MF14_cut.mp4,Neutral,,0,0,0,53
+emotions_34/EDITED/Neutral/OF14_cut.mp4,Neutral,,0,0,0,39
+emotions_34/EDITED/Neutral/PF28_cut.mp4,Neutral,,0,0,0,38
+emotions_34/EDITED/Sad Low Intensity/JF16_cut.mp4,Sad Low Intensity,sadness,0,0,0,103
+emotions_34/EDITED/Sad Low Intensity/RF16 v2_cut.mp4,Sad Low Intensity,sadness,0,0,1,63
+emotions_34/EDITED/Surprised/BF19_cut.mp4,Surprised,surprise,1,1,0,73
+emotions_34/EDITED/Surprised/DF19_cut.mp4,Surprised,surprise,0,0,0,46
+emotions_34/EDITED/Surprised/HF19_cut.mp4,Surprised,surprise,0,0,0,48
+emotions_35/EDITED/Afraid/EF3_cut.mp4,Afraid,fear,0,0,1,159
+emotions_35/EDITED/Afraid/GF3_cut.mp4,Afraid,fear,0,1,0,206
+emotions_35/EDITED/Angry Low Intensity/BF18_cut.mp4,Angry Low Intensity,anger,0,0,1,171
+emotions_35/EDITED/Neutral/IF14_cut.mp4,Neutral,,0,0,0,46
+emotions_35/EDITED/Surprised Low Intensity/BF20_cut.mp4,Surprised Low Intensity,surprise,0,0,0,30
+emotions_35/EDITED/Surprised Low Intensity/HF20_cut.mp4,Surprised Low Intensity,surprise,1,1,0,30
+emotions_35/EDITED/Surprised Low Intensity/PF20v1_cut.mp4,Surprised Low Intensity,surprise,0,0,0,30
+emotions_35/EDITED/Surprised Low Intensity/PF20v2_cut.mp4,Surprised Low Intensity,surprise,1,0,0,88
+emotions_36/EDITED/Afraid Low Intensity/EF4_cut.mp4,Afraid Low Intensity,fear,0,0,0,61
+emotions_36/EDITED/Disgusted Low Intensity/SF6 v2_cut.mp4,Disgusted Low Intensity,disgust,0,0,1,120
+emotions_36/EDITED/Happy Low Intensity/MF2_cut.mp4,Happy Low Intensity,happy,1,1,0,163
+emotions_36/EDITED/Happy/CF1_cut.mp4,Happy,happy,1,1,1,139
+emotions_36/EDITED/Happy/EF1_cut.mp4,Happy,happy,1,1,0,54
+emotions_36/EDITED/Neutral/BF28_cut.mp4,Neutral,,0,0,1,26
+emotions_37/EDITED/Happy Low Intensity/OF2_cut.mp4,Happy Low Intensity,happy,1,1,0,63
+emotions_38/EDITED/Angry Low Intensity/JF18_cut.mp4,Angry Low Intensity,anger,0,0,0,49
+emotions_39/EDITED/Happy/SF1_cut.mp4,Happy,happy,1,1,0,49
+emotions_4/EDITED/Angry Low Intensity/NF18_cut.mp4,Angry Low Intensity,anger,1,1,1,84
+emotions_4/EDITED/Angry/JF17_cut.mp4,Angry,anger,0,0,1,50
+emotions_4/EDITED/Happy Low Intensity/SF2_cut.mp4,Happy Low Intensity,happy,1,1,1,66
+emotions_40/EDITED/Afraid Low Intensity/CF4_cut.mp4,Afraid Low Intensity,fear,0,0,1,199
+emotions_41/EDITED/Angry Low Intensity/LF18_cut.mp4,Angry Low Intensity,anger,0,0,0,135
+emotions_43/EDITED/Disgusted Low Intensity/SF6 v1_cut.mp4,Disgusted Low Intensity,disgust,1,0,1,88
+emotions_44/EDITED/Disgusted Low Intensity/CF6_cut.mp4,Disgusted Low Intensity,disgust,1,0,1,139
+emotions_46/EDITED/Afraid Low Intensity/OF4_cut.mp4,Afraid Low Intensity,fear,0,1,0,166
+emotions_46/EDITED/Afraid Low Intensity/SF4_cut.mp4,Afraid Low Intensity,fear,0,1,1,76
+emotions_46/EDITED/Afraid/SF3_cut.mp4,Afraid,fear,0,0,0,63
+emotions_5/EDITED/Sad Low Intensity/DF16_cut.mp4,Sad Low Intensity,sadness,0,0,0,227
+emotions_5/EDITED/Sad Low Intensity/HF16_cut.mp4,Sad Low Intensity,sadness,1,0,1,77
+emotions_5/EDITED/Sad Low Intensity/PF16_cut.mp4,Sad Low Intensity,sadness,0,0,0,31
+emotions_5/EDITED/Sad/DF15_cut.mp4,Sad,sadness,0,0,1,67
+emotions_5/EDITED/Sad/FF15_cut.mp4,Sad,sadness,1,1,1,130
+emotions_5/EDITED/Sad/NF15_cut.mp4,Sad,sadness,0,1,1,153
+emotions_5/EDITED/Surprised/FF19_cut.mp4,Surprised,surprise,0,0,0,90
+emotions_5/EDITED/Surprised/JF19_cut.mp4,Surprised,surprise,0,0,0,15
+emotions_5/EDITED/Surprised/LF19_cut.mp4,Surprised,surprise,0,0,0,33
+emotions_5/EDITED/Surprised/RF19_cut.mp4,Surprised,surprise,0,0,0,42
+emotions_51/EDITED/Angry Low Intensity/HF18_cut.mp4,Angry Low Intensity,anger,0,0,1,136
+emotions_51/EDITED/Disgusted Low Intensity/IF6_cut.mp4,Disgusted Low Intensity,disgust,0,0,0,147
+emotions_51/EDITED/Disgusted Low Intensity/OF6v1_cut.mp4,Disgusted Low Intensity,disgust,0,0,1,100
+emotions_53/EDITED/Afraid/OF3_cut.mp4,Afraid,fear,0,0,1,64
+emotions_59/EDITED/Angry Low Intensity/DF18_cut.mp4,Angry Low Intensity,anger,0,0,0,111
+emotions_6/EDITED/Angry/RF17_cut.mp4,Angry,anger,1,0,1,136
+emotions_6/EDITED/Disgusted/CF5_cut.mp4,Disgusted,disgust,1,0,1,35
+emotions_6/EDITED/Disgusted/GF5_cut.mp4,Disgusted,disgust,1,0,1,200
+emotions_6/EDITED/Disgusted/IF5_cut.mp4,Disgusted,disgust,0,0,0,64
+emotions_6/EDITED/Disgusted/KF5_cut.mp4,Disgusted,disgust,1,0,1,148
+emotions_6/EDITED/Disgusted/MF5_cut.mp4,Disgusted,disgust,1,0,1,128
+emotions_6/EDITED/Disgusted/OF5_cut.mp4,Disgusted,disgust,0,0,0,98
+emotions_6/EDITED/Happy Low Intensity/CF2_cut.mp4,Happy Low Intensity,happy,1,1,1,84
+emotions_6/EDITED/Happy Low Intensity/GF2_cut.mp4,Happy Low Intensity,happy,1,1,0,102
+emotions_6/EDITED/Happy Low Intensity/IF2_cut.mp4,Happy Low Intensity,happy,1,1,0,91
+emotions_6/EDITED/Happy Low Intensity/KF2_cut.mp4,Happy Low Intensity,happy,1,1,0,124
+emotions_6/EDITED/Happy/GF1_cut.mp4,Happy,happy,1,1,0,25
+emotions_6/EDITED/Happy/IF1_cut.mp4,Happy,happy,1,1,0,50
+emotions_6/EDITED/Happy/KF1_cut.mp4,Happy,happy,1,1,0,65
+emotions_6/EDITED/Happy/MF1_cut.mp4,Happy,happy,1,1,0,124
+emotions_6/EDITED/Happy/OF1_cut.mp4,Happy,happy,1,1,0,158
+emotions_68/EDITED/Afraid Low Intensity/GF4_cut.mp4,Afraid Low Intensity,fear,0,0,0,228
+emotions_68/EDITED/Disgusted Low Intensity/KF6_cut.mp4,Disgusted Low Intensity,disgust,1,0,1,106
