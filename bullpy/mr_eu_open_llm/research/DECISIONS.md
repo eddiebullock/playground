@@ -2006,3 +2006,24 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
     - The same with AU17 present or absent.
   - **Statements.** Reading 2's statements stay. One is added: if Reading 1 passes, Reading 2 fails and Reading 2b passes, the statement is "residual CEA, which discounts an effect carried by one response profile, did not tell the copies apart; raw CEA and the Happy row did".
   - No E28 job had started, and no E26, E27 or E28 cell existed.
+
+## 2026-12-25 (written from 22:52 UTC; committed with its script): Exploratory E29, which cue moves each response in the Aligned outcomes, defined before it runs (post hoc; after every confirmatory result, every A10 summary and E16 to E24 were read; labelled exploratory wherever it appears)
+
+- **Why.** The synthetic check in E28's addition of 22:47 UTC showed a property of residual CEA that the paper states but had not tested on its own outcomes.
+  - Residual CEA discounts each cue's weight along the system's own mean profile. So a system can score high although the cue that drives its main response differs from people's.
+  - In that check, a copy whose Happy followed AU06 alone had residual CEA 0.57 to 0.59 against S2, above the 0.30 bound, although people's Happy follows AU12.
+  - E29 asks whether any Aligned outcome in the main study is of that kind.
+- **What was known when this entry was written.**
+  - Every confirmatory result, every A10 summary, E16 to E24 (E16 decomposes residual CEA by rows and families, but within the residual space), and E28's synthetic check.
+  - The per-row raw cosines below had not been computed for any model.
+- **Inputs.** Every model matrix as E16 rebuilds it (`icml_exploratory_e16_e17.a4_fits`, `a9_fits`, `classifier_fits`): the eight models on A4's four datasets and the second sample, and the classifier on basic WC, basic EA and the second sample. Each must reproduce its stored residual CEA within 1e-9 (E16's check). A matrix with Frobenius norm below 0.01 is undefined, as in E16(e).
+- **Statistics (point values; descriptive).** For each defined matrix:
+  - raw CEA, the cosine of the full 25-family matrices with no profile removed;
+  - for each option row, the raw row cosine with people's row over the 25 families (which cues move that option);
+  - for each emotion row, the family with the largest positive effect in the model's matrix, beside people's.
+- **Readings, fixed now, on every Aligned basic-emotion outcome** (basic WC, basic EA and the second sample).
+  - **Reading 1.** If the Happy row's cosine is at least 0.50 and the model's largest positive Happy effect is AU12, as people's is, the paper says that the model's happiness follows people's main cue.
+  - **Reading 2.** If any Aligned outcome has a Happy row cosine below 0.30, or a largest Happy effect other than AU12, the paper names it. It says that residual CEA called the outcome Aligned although the cue for happiness differs from people's.
+  - **Reading 3.** The same two checks for the surprise and sadness rows, against people's largest effect on each row. These rows carry most of the Aligned values (E16). Reported as found.
+- **Not done.** No interval, no new threshold on any confirmatory number, no change to any outcome.
+- **Class and disclosure.** Exploratory; decisions table row 134; the ICML paper and appendix.
