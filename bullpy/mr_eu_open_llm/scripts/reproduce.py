@@ -797,6 +797,8 @@ PINS: Dict[str, str] = {
         "c5b9972a8e29eacc93dfc68ee7df0d8f43ecd05b195e7f6130044dd1ac9e30b2",
     "research/reproduction/icml_e17c_leave_one_face_out.json":
         "4085ab235a5ea78e87f7a972c20f1e4e8fb6117a89c6630b4d85233647406e24",
+    "research/reproduction/icml_e20_cooccurrence.json":
+        "3f1df7d0258e0f6d41e377f8ed69398572727ac63ac6458b9b7ccbf18f124b99",
     # A10's freeze records (2026-12-22): made on the cluster from the panel weights, renders and A3's clips
     "research/reproduction/a10_downloads/qwen3vl_2b.json":
         "6f14292aff9b8d7915ea321bb8dfc156992f531f5a975b3edc529ae0fede0ead",
@@ -952,6 +954,8 @@ ICML_EXPLORATORY = [R + f for f in (
     "icml_e16_decomposition.json",
     "icml_e17_firmness.json",
     "icml_e17c_leave_one_face_out.json",
+    # Exploratory E20 (row 128), by research/scripts/icml_exploratory_e20.py.
+    "icml_e20_cooccurrence.json",
 )]
 
 # A8, ended for this paper after Phase A on 2026-11-23 (DECISIONS 2026-11-23, row 105): the single pull's manifest and every
