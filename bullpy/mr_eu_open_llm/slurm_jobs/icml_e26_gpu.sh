@@ -10,7 +10,7 @@
 #SBATCH -o logs/icml_e26_%x_%j.out
 #SBATCH -e logs/icml_e26_%x_%j.err
 #
-# Exploratory E26 (research/DECISIONS.md, 2026-12-26, row 131): STEP=train fine-tunes Qwen3-VL-4B with LoRA
+# Exploratory E26 (research/DECISIONS.md, 2026-12-25, row 131): STEP=train fine-tunes Qwen3-VL-4B with LoRA
 # under one CONDITION; STEP=score scores one part of one CARRIER with that adapter merged. The account is given
 # at submission; the ordinary queue only, never intr:
 #

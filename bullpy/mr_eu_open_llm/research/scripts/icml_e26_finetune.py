@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Exploratory E26 for the ICML 2027 version (DECISIONS 2026-12-26, decisions table row 131).
+"""Exploratory E26 for the ICML 2027 version (DECISIONS 2026-12-25, decisions table row 131).
 
 Does CEA register cue use that fine-tuning puts into a VLM, and does it carry from avatars to photographs?
 Qwen3-VL-4B (A10's panel weights, the generic runner) is fine-tuned with LoRA on half the basic configurations'
@@ -41,7 +41,7 @@ for extra in (ROOT, ROOT / "src", ROOT / "research" / "scripts"):
 
 import icml_e25_photoreal as e25  # noqa: E402
 
-DECISION = "DECISIONS 2026-12-26, exploratory E26 (decisions table row 131)"
+DECISION = "DECISIONS 2026-12-25, exploratory E26 (decisions table row 131)"
 OUT_DIR = Path(os.environ.get("E26_OUT", str(ROOT / "results/icml_e26")))  # renders, adapters, cells: never committed
 # (E26_OUT points a smoke test elsewhere, so its adapter can never be taken for a real one)
 TRAIN_MANIFEST = ROOT / "research/reproduction/icml_e26_train.csv"

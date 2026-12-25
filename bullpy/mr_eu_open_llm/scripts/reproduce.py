@@ -821,7 +821,7 @@ PINS: Dict[str, str] = {
         "8606a2b353b7fb0c0f2d1a4354265ef669993a6db60f27953a3cee4e434a18de",
     "research/reproduction/icml_e25_manifest_avatar.csv":
         "2e20530f2bb8c2292c8c0b10557ffedc06a912988aa31157dc2dd0c78a083948",
-    # Added 2026-12-26: exploratory E26's training and scoring manifests (DECISIONS row 131), made by
+    # Added 2026-12-25: exploratory E26's training and scoring manifests (DECISIONS row 131), made by
     # research/scripts/icml_e26_finetune.py manifest from A4's and E25's manifests and the Snoek data.
     "research/reproduction/icml_e26_train.csv":
         "1646cf4e3473f68412bd7f30e7302734cfdc64b9ce8b33b1dee671cfb7e7cc3b",

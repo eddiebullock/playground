@@ -9,7 +9,7 @@
 #SBATCH -o logs/icml_e26_render_%A_%a.out
 #SBATCH -e logs/icml_e26_render_%A_%a.err
 #
-# Exploratory E26 (research/DECISIONS.md, 2026-12-26, row 131): the permuted-cue training renders, with A4's
+# Exploratory E26 (research/DECISIONS.md, 2026-12-25, row 131): the permuted-cue training renders, with A4's
 # renderer and settings. CPU only; no model. The account is given at submission:
 #
 #   sbatch -A "$SLURM_CPU_ACCOUNT" --array=0-15 --export=ALL,N_SHARDS=16 slurm_jobs/icml_e26_render.sh
