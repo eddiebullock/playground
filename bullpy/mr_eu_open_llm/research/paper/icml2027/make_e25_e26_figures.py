@@ -9,6 +9,8 @@ fig_carriers: twelve-family residual CEA per model on the locked avatars, avatar
 (basic WC and EA), against the locked human target, with the bound, the agreement between human groups and
 the middle half of individual observers. fig_e26: residual CEA of the untuned and three fine-tuned
 Qwen3-VL-4B models on held-out configurations (photographs and avatars), against the held-out observers.
+fig_e27: the planted shortcut (E27): agreement with the human fine-tune on prototypical expressions beside
+residual CEA on held-out randomised configurations, for the second seed and the shortcut copy.
 """
 
 from __future__ import annotations
@@ -30,6 +32,7 @@ import make_figures as mf  # noqa: E402  (style and palette of the paper's figur
 
 E25 = ROOT / "research/reproduction/icml_e25_photoreal.json"
 E26 = ROOT / "research/reproduction/icml_e26_finetune.json"
+E27 = ROOT / "research/reproduction/icml_e27_shortcut.json"
 OUT = ROOT / "research/paper/icml2027/latex"
 BOUND = 0.30
 MODELS = (("gemma4", "Gemma 4 E4B"), ("qwen3vl", "Qwen3-VL-8B"), ("molmo2", "Molmo2-O-7B"),
@@ -147,6 +150,92 @@ def draw_e26(s, demo=False):
     return fig
 
 
+E27_ROWS = (("human", "People's answers"), ("seed2", "People's answers, second seed"), ("shortcut", "Planted shortcut"))
+E27_COLOUR = {"human": mf.BLUE, "seed2": mf.INK2, "shortcut": mf.ORANGE}
+
+
+def draw_e27(s, demo=False):
+    """Left: agreement of modal answers with the human fine-tune on emotion prototypes, per carrier.
+    Right: residual CEA against held-out observers on held-out randomised configurations, per carrier and
+    basic dataset (circles WC, squares EA)."""
+    mf.style()
+    fig, (left, right) = plt.subplots(1, 2, figsize=(6.75, 2.0), gridspec_kw={"width_ratios": [1, 1.3]})
+    carriers = (("avatar", "Avatars"), ("photo", "Photographs"))
+    names = dict(E27_ROWS)
+
+    def heading(ax, y, text):
+        ax.text(-0.02, y, text, transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=6.8,
+                fontweight="bold", color=mf.INK)
+
+    ticks, labels = [], []
+    for c, (carrier, cname) in enumerate(carriers):
+        base = c * 3.4
+        heading(left, base - 0.75, cname)
+        for r, cond in enumerate(("seed2", "shortcut")):
+            y = base + r
+            ticks.append(y)
+            labels.append("Second seed" if cond == "seed2" else names[cond])
+            w = entry(s, "prototypes", carrier, "with_human", cond)
+            if w is None:
+                continue
+            left.plot(w["agreement_ci"], [y, y], color=E27_COLOUR[cond], linewidth=1.2, solid_capstyle="round")
+            left.plot([w["agreement"]], [y], "o", color=E27_COLOUR[cond], markersize=4)
+    left.set_yticks(ticks)
+    left.set_yticklabels(labels)
+    left.set_ylim(max(ticks) + 0.6, -1.2)
+    left.set_xlim(0, 1.02)
+    left.set_xlabel("Same answer as the people's-answers copy\n(share of prototypes)", fontsize=6.5)
+    left.tick_params(axis="y", length=0)
+    left.spines["left"].set_visible(False)
+    left.set_title("Prototypical expressions", fontsize=7, loc="left")
+    obs = [entry(s, "s2", ds, "observers_leave_one_out") for ds in ("basic_WC", "basic_EA")]
+    if all(obs):
+        right.axvspan(min(o["q25"] for o in obs), max(o["q75"] for o in obs), color=mf.GRID, linewidth=0, zorder=0)
+    right.axvline(BOUND, color=mf.INK2, linewidth=0.8, linestyle=(0, (3, 2)))
+    right.axvline(0, color=mf.MUTED, linewidth=0.5)
+    ticks, labels = [], []
+    for c, (carrier, cname) in enumerate(carriers):
+        base = c * 4.4
+        heading(right, base - 0.75, cname)
+        for r, (cond, name) in enumerate(E27_ROWS):
+            y = base + r
+            ticks.append(y)
+            labels.append("Second seed" if cond == "seed2" else name)
+            for k, ds in enumerate(("basic_WC", "basic_EA")):
+                t = entry(s, "estimates", cond, carrier, ds, "targets", "S2")
+                if t is None:
+                    continue
+                yy = y + (-0.2 if k == 0 else 0.2)
+                right.plot(t["ci"], [yy, yy], color=E27_COLOUR[cond], linewidth=1.0, solid_capstyle="round")
+                right.plot([t["residual_cea"]], [yy], "o" if k == 0 else "s", color=E27_COLOUR[cond], markersize=3.4,
+                           markerfacecolor=E27_COLOUR[cond] if k == 0 else mf.SURFACE)
+    right.set_yticks(ticks)
+    right.set_yticklabels(labels)
+    right.set_ylim(max(ticks) + 0.6, -1.2)
+    right.set_xlim(-0.3, 1.0)
+    right.set_xlabel("Residual CEA with held-out observers\n(held-out configurations; filled WC, hollow EA)", fontsize=6.5)
+    right.tick_params(axis="y", length=0)
+    right.spines["left"].set_visible(False)
+    right.set_title("Randomised facial actions", fontsize=7, loc="left")
+    fig.subplots_adjust(left=0.13, right=0.99, bottom=0.27, top=0.9, wspace=0.62)
+    stamp(fig, demo)
+    return fig
+
+
+def demo_e27():
+    t = lambda v: {"residual_cea": v, "ci": [v - 0.06, v + 0.06]}  # noqa: E731
+    s = {"s2": {ds: {"observers_leave_one_out": {"q25": 0.65, "q75": 0.78}} for ds in ("basic_WC", "basic_EA")},
+         "estimates": {}, "prototypes": {}}
+    for cond, v in (("human", 0.55), ("seed2", 0.53), ("shortcut", 0.2)):
+        for carrier in ("avatar", "photo"):
+            for ds in ("basic_WC", "basic_EA"):
+                s["estimates"].setdefault(cond, {}).setdefault(carrier, {})[ds] = {"targets": {"S2": t(v - 0.08 * (ds == "basic_EA"))}}
+    for carrier in ("avatar", "photo"):
+        s["prototypes"][carrier] = {"with_human": {"seed2": {"agreement": 0.9, "agreement_ci": [0.82, 0.96]},
+                                                   "shortcut": {"agreement": 0.88, "agreement_ci": [0.8, 0.95]}}}
+    return s
+
+
 def demo_e25():
     import numpy as np
 
@@ -183,12 +272,15 @@ def main(argv=None):
     args = parser.parse_args(argv)
     jobs = []
     if args.demo:
-        jobs = [("fig_carriers_demo", draw_carriers(demo_e25(), True)), ("fig_e26_demo", draw_e26(demo_e26(), True))]
+        jobs = [("fig_carriers_demo", draw_carriers(demo_e25(), True)), ("fig_e26_demo", draw_e26(demo_e26(), True)),
+                ("fig_e27_demo", draw_e27(demo_e27(), True))]
     else:
         if E25.exists():
             jobs.append(("fig_carriers", draw_carriers(json.loads(E25.read_text()))))
         if E26.exists():
             jobs.append(("fig_e26", draw_e26(json.loads(E26.read_text()))))
+        if E27.exists():
+            jobs.append(("fig_e27", draw_e27(json.loads(E27.read_text()))))
     args.out.mkdir(parents=True, exist_ok=True)
     for name, fig in jobs:
         for ext in ("pdf", "png"):
