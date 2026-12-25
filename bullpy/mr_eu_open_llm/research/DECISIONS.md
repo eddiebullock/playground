@@ -1854,6 +1854,20 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   - **Reduced resampling for the sensitivities.** Leave one photograph out (n) and the seed-averaged sensitivity (p) use 200 bootstrap draws, 999 cue shuffles and 6 splits for each refit, as the recovery check (m) does. The main estimates keep 2,000, 9,999 and 20.
   - **(m), details.** "Half the families' effects permuted" picks 6 of the 12 families at random in each replicate and permutes their weights among themselves, as `permute_families` moves them (each family's summed weight, spread over its own sides). "Different cues" permutes all 12 that way. Weights are A4 recovery's human log-odds weights with the 13 dropped families set to zero. The estimator, outcome rule and target are E25(b)'s, on the locked target.
   - **(k), more than eight faces.** Where a reading uses more than eight faces (manifest B's sixteen photographs), an emotion counts as read when at least 5/8 of the faces are correct, rounded up (10 of 16).
+- **Addition before any E25 cell existed (2026-12-25, written from 23:03 UTC; committed with its code): (r) the two larger models on avatar-12.**
+  - **What was known.** E19's output, pulled and analysed at about 23:00 UTC (row 125):
+    - Gemma 4 31B reads four of six rendered prototype emotions on A10.6's avatars (accuracy 0.71) and meets A10.6's rule;
+    - Qwen3-VL-32B reads three. Both read more than their smaller siblings.
+
+    No E25 cell existed: every E25 scoring job was still queued.
+  - **Why.** Addition (j) scored avatar-12 with the eight A10 models only, all of which fail A10.6's rule on the avatars. The question reviewers ask is whether a model that can read the avatars aligns on them, and how its avatar values compare with its photograph values. The stretch WP8 (the full A4 design for Gemma 4 31B, about 60 to 100 GPU-hours) is the author's decision. This addition asks the same question on avatar-12, already rendered, at about a quarter of the cost.
+  - **What runs.** Gemma 4 31B and Qwen3-VL-32B score avatar-12's manifest (22,356 cells each), with E19's loader and A4's scoring, as they score the photographs.
+  - **Readings.**
+    - Reading 2 (photograph minus avatar-12) and Reading 3 (ranking) stay defined on the eight A10 models, as before. Each is reported again with the two larger models added, labelled.
+    - **Reading 5, new (descriptive).** For each larger model and basic dataset: its avatar-12 value and outcome, its photograph value, and its avatar-12 value minus the best avatar-12 value among the eight A10 models.
+      - If a larger model is Aligned on avatar-12 where none of the eight is, the paper says that a model that reads the avatars aligns on them.
+      - If it is not Aligned on avatar-12, the paper says that reading the avatars did not bring alignment.
+  - **Not done.** No other model, set or dataset. The 25-family A4 design for the larger models stays WP8, the author's decision.
 
 ## 2026-12-25 (about 21:00 UTC): Exploratory E26, defined before any E26 model is trained or scored: does CEA detect cue use that fine-tuning puts into a VLM, and does it carry from avatars to photographs?
 

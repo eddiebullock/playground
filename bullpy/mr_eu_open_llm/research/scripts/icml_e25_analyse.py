@@ -594,6 +594,36 @@ def carrier_comparison(first: Mapping[str, Mapping[str, Tuple[Dict[str, Any], Di
     return out
 
 
+def reading_5(photo: Mapping[str, Any], avatar12: Mapping[str, Any], target: str) -> Dict[str, Any]:
+    """Addition (r): each larger model's avatar-12 value and outcome, its photograph value, and its avatar-12 value
+    minus the best avatar-12 value among the eight A10 models, per basic dataset."""
+    out: Dict[str, Any] = {}
+    for model in LARGE_MODELS:
+        for ds in ("basic_WC", "basic_EA"):
+            mine = avatar12.get(model, {}).get(ds)
+            if mine is None:
+                continue
+            t = mine["targets"][target]
+            eight = [avatar12[m][ds]["targets"][target] for m in A10_MODELS if ds in avatar12.get(m, {})]
+            best = max((e["residual_cea"] for e in eight if e.get("residual_cea") is not None and np.isfinite(e["residual_cea"])),
+                       default=None)
+            aligned8 = any(e["outcome"] == "Aligned" for e in eight)
+            p = photo.get(model, {}).get(ds, {}).get("targets", {}).get(target)
+            value = t.get("residual_cea")
+            entry = {"avatar12": value, "avatar12_outcome": t["outcome"],
+                     "photo": p.get("residual_cea") if p else None, "photo_outcome": p.get("outcome") if p else None,
+                     "minus_best_of_eight": (value - best) if (value is not None and best is not None) else None,
+                     "any_of_eight_aligned": aligned8}
+            if t["outcome"] == "Aligned" and not aligned8:
+                entry["statement"] = "a model that reads the avatars aligns on them where none of the eight does"
+            elif t["outcome"] != "Aligned":
+                entry["statement"] = "reading the avatars did not bring alignment"
+            else:
+                entry["statement"] = "Aligned on avatar-12, as at least one of the eight is"
+            out[f"{model}:{ds}"] = entry
+    return out
+
+
 def ranking(first, second, target: str, datasets: Sequence[str]) -> Dict[str, Any]:
     from scipy.stats import spearmanr
 
@@ -1088,7 +1118,7 @@ def run_analyse(output: Path = e25.SUMMARY) -> Dict[str, Any]:
         else:
             inputs += b_paths
             b_results[model] = b_part(model, b_rows, manifest, rows, targets, store, an, d, rng)
-    for model in A10_MODELS:
+    for model in MODELS:  # the eight A10 models (addition (j)) and the two larger ones (addition (r))
         a_rows, a_paths = arm_cells(model, "avatar")
         if a_rows is None:
             missing["avatar"].append(model)
@@ -1124,13 +1154,19 @@ def run_analyse(output: Path = e25.SUMMARY) -> Dict[str, Any]:
     summary["avatar12"] = strip(avatar12)
     summary["percentiles"] = {"photo": percentiles(strip(photo), anchor), "avatar": percentiles(strip(avatar), anchor),
                               "avatar12": percentiles(strip(avatar12), anchor)}
-    summary["reading_2"] = {t: {"primary_photo_vs_avatar12": carrier_comparison(photo, avatar12, t, ("basic_WC", "basic_EA")),
-                                "avatar12_vs_locked_avatars": carrier_comparison(avatar12, avatar, t, ("basic_WC", "basic_EA")),
-                                "photo_vs_locked_avatars": carrier_comparison(photo, avatar, t, DATASETS)}
+    # Readings 2 and 3 stay defined on the eight A10 models; addition (r) reports them again with the larger models
+    photo8 = {m: v for m, v in photo.items() if m in A10_MODELS}
+    avatar12_8 = {m: v for m, v in avatar12.items() if m in A10_MODELS}
+    summary["reading_2"] = {t: {"primary_photo_vs_avatar12": carrier_comparison(photo8, avatar12_8, t, ("basic_WC", "basic_EA")),
+                                "avatar12_vs_locked_avatars": carrier_comparison(avatar12_8, avatar, t, ("basic_WC", "basic_EA")),
+                                "photo_vs_locked_avatars": carrier_comparison(photo, avatar, t, DATASETS),
+                                "photo_vs_avatar12_with_larger_models": carrier_comparison(photo, avatar12, t, ("basic_WC", "basic_EA"))}
                             for t in TARGETS}
     summary["reading_3"] = {t: {"photo_vs_locked_avatars": ranking(photo, avatar, t, ("basic_WC", "basic_EA")),
-                                "photo_vs_avatar12": ranking(photo, avatar12, t, ("basic_WC", "basic_EA"))}
+                                "photo_vs_avatar12": ranking(photo8, avatar12_8, t, ("basic_WC", "basic_EA")),
+                                "photo_vs_avatar12_with_larger_models": ranking(photo, avatar12, t, ("basic_WC", "basic_EA"))}
                             for t in TARGETS}
+    summary["reading_5"] = {t: reading_5(strip(photo), strip(avatar12), t) for t in TARGETS}
     summary["reading_4"] = {t: hard_rows_reading(views(strip(photo), t)) for t in TARGETS}
     summary["outcome_counts"] = {
         carrier: {t: {o: sum(1 for m in blk for ds in blk[m] if blk[m][ds]["targets"][t]["outcome"] == o)

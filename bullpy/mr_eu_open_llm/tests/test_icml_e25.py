@@ -445,3 +445,19 @@ def test_cells_files_are_matched_exactly(tmp_path, monkeypatch):
     monkeypatch.setattr(e25, "OUT_DIR", tmp_path)
     rows, paths = A.e25_cells("gemma4")
     assert [p.name for p in paths] == ["cells_gemma4_0.jsonl"] and rows is None
+
+
+def test_reading_5_for_the_larger_models_on_avatar12():
+    """Addition (r): the larger models' avatar-12 values against the eight A10 models' best."""
+    def e(v, o):
+        return {"targets": {"locked": {"residual_cea": v, "outcome": o}}}
+
+    avatar12 = {m: {"basic_WC": e(0.2, "Inconclusive"), "basic_EA": e(0.25, "Inconclusive")} for m in A.A10_MODELS}
+    avatar12["gemma4_31b"] = {"basic_WC": e(0.45, "Aligned"), "basic_EA": e(0.1, "Not aligned")}
+    photo = {"gemma4_31b": {"basic_WC": e(0.5, "Aligned")}}
+    r = A.reading_5(photo, avatar12, "locked")
+    wc, ea = r["gemma4_31b:basic_WC"], r["gemma4_31b:basic_EA"]
+    assert abs(wc["minus_best_of_eight"] - 0.25) < 1e-12 and wc["photo"] == 0.5
+    assert wc["statement"].startswith("a model that reads the avatars aligns")
+    assert ea["statement"] == "reading the avatars did not bring alignment" and ea["photo"] is None
+    assert not any(k.startswith("qwen3vl_32b") for k in r)       # no cells, no entry
