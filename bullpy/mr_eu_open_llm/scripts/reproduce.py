@@ -846,6 +846,10 @@ PINS: Dict[str, str] = {
         "7049ed0e827ca8cd172e23f46eab9fe7c40830fb15b64ab60e18e82853726d6f",
     "results/a10/summary/stage_b_a4.json":
         "99885dfd15f7a5a4895d59f19f6c19609e4fa31415191e70a37f32d161e7bb94",
+    "results/a10/summary/stage_b_a9.json":
+        "5df1da7fdcfea2247f28ad99949aea44091721c1da04d4de22b25533e0bd7801",
+    "results/a10/summary/cross_model.json":
+        "f484164ac4f2a2a0ebbef695d656a0fcfb96669bb53127f90a3b90dcd2078784",
 }
 
 R = "research/reproduction/"
@@ -1006,6 +1010,8 @@ A10_SUMMARIES = [
     "results/a10/summary/stage_a.json",  # A10.2 Stage A, 2026-12-23
     "results/a10/summary/wording.json",  # A10.5, 2026-12-23
     "results/a10/summary/stage_b_a4.json",  # A10.2 Stage B, A4's design, 2026-12-25
+    "results/a10/summary/stage_b_a9.json",  # A10.2 Stage B, A9's design, 2026-12-25
+    "results/a10/summary/cross_model.json",  # A10.3, 2026-12-25, last
 ]
 
 # Later cluster checks made from videos, AU frames, model forwards or the cluster's file tree.

@@ -2,11 +2,13 @@
 % A10 design sha256 2e0f2c7c207b1a0b4b4c24a9ffa0fafcad995c54bff8680c8df6cd1dc7c0ffde
 % results/a10/summary/stage_a.json sha256 90fa3ff7db0ac814360f39ca4aec4093b9a830398745e0c377b4ece969afdc03
 % results/a10/summary/stage_b_a4.json sha256 99885dfd15f7a5a4895d59f19f6c19609e4fa31415191e70a37f32d161e7bb94
+% results/a10/summary/stage_b_a9.json sha256 5df1da7fdcfea2247f28ad99949aea44091721c1da04d4de22b25533e0bd7801
 % results/a10/summary/molmo2_a4.json sha256 9ad291c04dc7214aa021a57e7b24c7c3e33ab4c420b1ab275dd56d4d7ce44c2a
 % results/a10/summary/molmo2_a9.json sha256 4b47e7cb951dfe6d41f89f0c1df4ace4c7aef1db90b52fd511f44793685a6da7
 % results/a10/summary/wording.json sha256 7049ed0e827ca8cd172e23f46eab9fe7c40830fb15b64ab60e18e82853726d6f
 % results/a10/summary/prototypes.json sha256 ac59be016d978e91d777b28433bcb71b3846862a8a64c9d51ab9482188c0dc4f
 % results/a10/summary/classifier.json sha256 bbda13200af423fba0718aa679b65314ceaf7ff72be74c46f9000fa28d422107
+% results/a10/summary/cross_model.json sha256 f484164ac4f2a2a0ebbef695d656a0fcfb96669bb53127f90a3b90dcd2078784
 \newcommand{\AtenClassifierCEA}{0.15 (basic WC), 0.24 (basic EA) and 0.36 (the second sample)}
 \newcommand{\AtenClassifierBelowGemma}{all three}
 \newcommand{\AtenClassifierBelowBound}{two of three}
@@ -22,10 +24,10 @@
 \newcommand{\AtenStageAPass}{all five}
 \newcommand{\AtenStageAPassed}{Qwen3-VL-2B, Qwen3-VL-4B, Gemma~4~E2B, Pixtral-12B and InternVL3.5-8B}
 \newcommand{\AtenStageADelta}{0.21 to 0.28}
-\newcommand{\AtenStageBAligned}{four}
+\newcommand{\AtenStageBAligned}{seven}
 \newcommand{\AtenStageBNotAligned}{eight}
-\newcommand{\AtenStageBInconclusive}{eight}
-\newcommand{\AtenStageBCells}{20}
+\newcommand{\AtenStageBInconclusive}{ten}
+\newcommand{\AtenStageBCells}{25}
 \newcommand{\AtenStageBAlignedModels}{Qwen3-VL-2B, Gemma 4 E2B and Pixtral-12B}
 \newcommand{\AtenStageBAlignedOf}{three of five}
 \newcommand{\AtenStageBConversationalAligned}{none}
@@ -36,6 +38,9 @@
 \newcommand{\AtenWordingDelta}{0.09 to 0.29}
 \newcommand{\AtenWordingFaceDep}{all six}
 \newcommand{\AtenWordingRobust}{robust to wording}
+\newcommand{\AtenCrossModels}{eight}
+\newcommand{\AtenCrossRho}{$-$0.79 to 0.86}
+\newcommand{\AtenCrossZero}{four of eight}
 \newcommand{\AtenAppendix}{%
 \section{Amendment A10: More Models and Two Anchors}
 
@@ -81,6 +86,11 @@ Basic, EA & Qwen3-VL-4B & 0.001 & 0.200 (0.172, 0.222) & 0.982 & 0.224 & 0.004 &
 Basic, EA & Gemma 4 E2B & 0.001 & 0.436 (0.413, 0.457) & 0.990 & 0.460 & 0.0005 & none & Aligned (A10)\\
 Basic, EA & Pixtral-12B & 0.001 & 0.353 (0.325, 0.377) & 0.987 & 0.380 & 0.0005 & none & Aligned (A10)\\
 Basic, EA & InternVL3.5-8B & 0.001 & 0.524 (0.492, 0.549) & 0.983 & 0.554 & 0.0005 & V4 & Inconclusive (A10)\\
+Basic, 2nd sample & Qwen3-VL-2B & 0.001 & 0.400 (0.368, 0.426) & 0.989 & 0.428 & 0.0008 & none & Aligned (A10)\\
+Basic, 2nd sample & Qwen3-VL-4B & 0.001 & 0.336 (0.299, 0.367) & 0.981 & 0.371 & 0.003 & V4 & Inconclusive (A10)\\
+Basic, 2nd sample & Gemma 4 E2B & 0.001 & 0.462 (0.443, 0.478) & 0.988 & 0.481 & 0.0005 & none & Aligned (A10)\\
+Basic, 2nd sample & Pixtral-12B & 0.001 & 0.451 (0.429, 0.468) & 0.987 & 0.471 & 0.0005 & none & Aligned (A10)\\
+Basic, 2nd sample & InternVL3.5-8B & 0.001 & 0.474 (0.411, 0.521) & 0.952 & 0.534 & 0.0005 & V4 & Inconclusive (A10)\\
 Conv., WC & Qwen3-VL-2B & 0.001 & 0.011 ($-$0.040, 0.067) & 0.942 & 0.069 & 0.549 & none & Not aligned on these renders (A10)\\
 Conv., WC & Qwen3-VL-4B & 0.001 & 0.195 (0.148, 0.234) & 0.889 & 0.248 & 0.222 & V3, V4 & Inconclusive (A10)\\
 Conv., WC & Gemma 4 E2B & 0.001 & 0.084 (0.066, 0.105) & 0.982 & 0.106 & 0.549 & none & Not aligned on these renders (A10)\\
@@ -168,6 +178,28 @@ Model & A3 $\delta$ & W1 $\delta$ (95\% CI) & Holm $P$ & W2 $\delta$ (95\% CI) &
 Qwen3-VL & 0.244 & 0.286 (0.244, 0.330) & 0.00009 & 0.277 (0.238, 0.314) & 0.00009\\
 Gemma 4 & 0.216 & 0.228 (0.154, 0.301) & 0.00009 & 0.244 (0.172, 0.318) & 0.00009\\
 Molmo2 & 0.063 & 0.089 (0.056, 0.123) & 0.00009 & 0.089 (0.064, 0.115) & 0.00009\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\begin{table*}[!htbp]
+\caption{A10.3{,} descriptive: Spearman correlation across models between each answer-level measure on the natural clips and residual CEA on the renders{,} with a percentile bootstrap over models (10{,}000 draws). Reported only with at least six models. What these measures fail to predict across these models, not a population estimate. A dash: undefined, as where a measure does not vary across the models.}
+\label{tab:a10-cross-model}
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Measure & Basic, WC & Basic, EA\\
+\midrule
+Accuracy, own face & 0.857 (0.280, 1.000), $n=8$ & 0.714 ($-$0.089, 1.000), $n=8$\\
+Face swap $\delta$ & 0.429 ($-$0.418, 0.923), $n=8$ & 0.690 ($-$0.038, 1.000), $n=8$\\
+Item $\rho$, $p$(acted) with people's accuracy & $-$0.048 ($-$0.728, 1.000), $n=8$ & 0.190 ($-$0.684, 0.918), $n=8$\\
+E4 $r$, $p$(acted label) & 0.167 ($-$0.620, 1.000), $n=8$ & 0.286 ($-$0.644, 0.924), $n=8$\\
+E4 JS divergence (bits) & $-$0.786 ($-$1.000, $-$0.136), $n=8$ & $-$0.595 ($-$1.000, 0.263), $n=8$\\
+E4 modal agreement & 0.857 (0.280, 1.000), $n=8$ & 0.714 ($-$0.089, 1.000), $n=8$\\
+E4 error consistency & 0.786 (0.114, 1.000), $n=8$ & 0.762 ($-$0.111, 1.000), $n=8$\\
+Stage 2 residual pattern score, crop & $-$0.095 ($-$0.919, 0.795), $n=8$ & 0.048 ($-$0.854, 0.802), $n=8$\\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
