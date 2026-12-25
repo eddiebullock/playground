@@ -2,7 +2,18 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-12-25, 22:42 UTC (the Mac's and the cluster's clock)
+**Updated:** 2026-12-25, 23:15 UTC (the Mac's and the cluster's clock)
+
+## Hand-off, 2026-12-25 (23:15 UTC): E19 and E29 analysed; E25 addition (r) queued; residual CEA's single-cue blind spot
+
+- **Blind spot.** A near-deterministic single-cue rule becomes the system's own mean profile, which R removes (appendix, "Algebra of R", part c). Synthetic AU12 and AU6 copies against the S2 target: residual CEA .68 and .57 (WC), .59 and .59 (EA); raw CEA .90 and .52, .86 and .49; Happy-row cosine .90 and -.07, .84 and .09. E28's addition (22:47 UTC, DECISIONS) adds Reading 2b (raw CEA) and 2c (Happy-row cosine) and a figure table before any E28 cell exists. The paper says so in Section 5 and in the methods appendix.
+- **E29** (row 134; `research/reproduction/icml_e29_cue_rows.json`, pinned): in every Aligned basic-emotion outcome the Happy row follows people's (cosine .62 to .72). Four have AU13, not AU12, as the largest Happy effect (Gemma 4 E4B and E2B on basic WC, Gemma 4 E4B and Pixtral on the second sample). Surprise rows .64 to .81 (AU27 the top family in nine of ten); sadness rows -.15 to .64.
+- **E19** (row 125; cells in git-ignored `results/icml_e19/`, 32 sha256 checked; `icml_e19_prototype_probe.json` and `icml_e19_pull_manifest.json`, pinned): Gemma 4 31B reads four of six rendered prototypes (accuracy .71) and meets the rule; Qwen3-VL-32B reads three (four under W1). W1 and W2 each raise five of eight models, none fall. No model reads anger. `stretch_proposed` is true: **WP8 (Gemma 4 31B through Stage 3, 60 to 100 GPU-hours) is the author's decision and has not started.** `\EnineteenSentence` is generated.
+- **E25 addition (r)** (DECISIONS, 23:03 UTC, before any E25 cell existed): the two larger models also score avatar-12 (descriptive Reading 5; Readings 2 and 3 stay on the eight A10 models). Jobs `e25av_gemma4_31b_0` to `_4` (42818676 to 42818680) and `e25av_qwen3vl_32b_0` to `_7` (42818681, 42818715, 42818716, 42818777 to 42818781), nice 50, recorded in `ext/e25_arm_jobs.txt`.
+- **E25(m) recovery**: the rerun matched run 1 byte for byte; `icml_e25_recovery.json` is pinned.
+- **Cluster at 23:11 UTC.** E25 and E26 renders complete. Estimated starts: E26 trains 26 Dec 15:15 (human) and 16:00 (shuffled); E27 trains 26 Dec 20:50; E28 trains 26 Dec 22:55 to 27 Dec 00:50; E25 photo render 26 Dec 14:20. The CPU smoke jobs (icelake, 1 to 1.5 h) show 27 Dec 23:15, but the renders on the same partition waited only 15 to 60 minutes. 242 of the study's jobs are queued; the author's swm jobs were not touched.
+- **Commits:** bccf767c to d00d6af3 on `icml2027-review`, pushed, not yet in a PR.
+- **Next:** an independent AC-and-three-reviewers read of main_v3 is running; verify and fix its findings; PR and merge; the smoke results; pull and analyse E25 to E28 when their cells exist.
 
 ## Hand-off, 2026-12-25 (22:42 UTC): E25 to E28 defined and queued; restructured draft (main_v3.tex)
 
