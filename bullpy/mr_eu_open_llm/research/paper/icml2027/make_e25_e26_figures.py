@@ -11,6 +11,9 @@ the middle half of individual observers. fig_e26: residual CEA of the untuned an
 Qwen3-VL-4B models on held-out configurations (photographs and avatars), against the held-out observers.
 fig_e27: the planted shortcut (E27): agreement with the human fine-tune on prototypical expressions beside
 residual CEA on held-out randomised configurations, for the second seed and the shortcut copy.
+fig_teaser: E28's copies of one VLM taught to call Happy on AU12 or on AU06: accuracy on prototypical expressions,
+the probability of Happy on held-out randomised avatars by which smile cue is present, and the AU12-minus-AU06
+difference under residual CEA, raw CEA and the Happy-row cosine.
 """
 
 from __future__ import annotations
@@ -33,6 +36,7 @@ import make_figures as mf  # noqa: E402  (style and palette of the paper's figur
 E25 = ROOT / "research/reproduction/icml_e25_photoreal.json"
 E26 = ROOT / "research/reproduction/icml_e26_finetune.json"
 E27 = ROOT / "research/reproduction/icml_e27_shortcut.json"
+E28 = ROOT / "research/reproduction/icml_e28_cooccur.json"
 OUT = ROOT / "research/paper/icml2027/latex"
 BOUND = 0.30
 MODELS = (("gemma4", "Gemma 4 E4B"), ("qwen3vl", "Qwen3-VL-8B"), ("molmo2", "Molmo2-O-7B"),
@@ -222,6 +226,79 @@ def draw_e27(s, demo=False):
     return fig
 
 
+TEASER_COLOUR = {"human": mf.INK2, "smile12": mf.BLUE, "smile6": mf.ORANGE, "shortcut": mf.AQUA}
+TEASER_NAMES = {"human": "People's answers", "smile12": "Happy on AU12", "smile6": "Happy on AU6",
+                "shortcut": "Planted AU17 rule"}
+TEASER_GROUPS = (("neither", "Neither"), ("au06_only", "AU6\nonly"), ("au12_only", "AU12\nonly"), ("both", "Both"))
+TEASER_STATS = (("residual", "Residual CEA"), ("raw", "Raw CEA"), ("happy_row", "Happy-row\ncosine"))
+
+
+def draw_teaser(s, demo=False, carrier="avatar"):
+    """E28 in three panels. (a) Accuracy on prototypical expressions (circles avatars, squares photographs).
+    (b) Mean probability of Happy on held-out randomised avatars, by whether AU6, AU12, both or neither is
+    present (basic WC design). (c) The AU12 copy minus the AU6 copy on held-out avatars, with 95% intervals,
+    under each statistic against held-out observers (filled WC, hollow EA)."""
+    mf.style()
+    fig, (a, b, c) = plt.subplots(1, 3, figsize=(6.75, 2.15), gridspec_kw={"width_ratios": [1.0, 1.15, 1.15]})
+    copies = ("human", "smile12", "smile6", "shortcut")
+    for r, cond in enumerate(copies):
+        for k, (pc, marker) in enumerate((("avatar", "o"), ("photo", "s"))):
+            v = entry(s, "prototypes", pc, "accuracy", cond)
+            if v is None:
+                continue
+            a.plot([v], [r + (-0.15 if k == 0 else 0.15)], marker, color=TEASER_COLOUR[cond], markersize=3.8,
+                   markerfacecolor=TEASER_COLOUR[cond] if k == 0 else mf.SURFACE)
+    a.set_yticks(range(len(copies)))
+    a.set_yticklabels([TEASER_NAMES[x] for x in copies])
+    a.set_ylim(len(copies) - 0.4, -0.6)
+    a.set_xlim(0, 1.02)
+    a.set_xlabel("Accuracy on prototypes\n(filled avatars, hollow photographs)", fontsize=6.5)
+    a.tick_params(axis="y", length=0)
+    a.spines["left"].set_visible(False)
+    a.set_title("(a) Answers", fontsize=7, loc="left")
+    top = 0.0
+    for j, cond in enumerate(("human", "smile12", "smile6")):
+        g = entry(s, "figure_table", cond, carrier, "basic_WC")
+        if g is None:
+            continue
+        ys = [g[k]["mean_happy"] for k, _ in TEASER_GROUPS]
+        if any(y is None for y in ys):
+            continue
+        top = max(top, max(ys))
+        b.bar([x + (j - 1) * 0.27 for x in range(len(TEASER_GROUPS))], ys, width=0.27, color=TEASER_COLOUR[cond],
+              edgecolor=mf.SURFACE, linewidth=0.8, label=TEASER_NAMES[cond], zorder=2)
+    b.set_xticks(range(len(TEASER_GROUPS)))
+    b.set_xticklabels([name for _, name in TEASER_GROUPS], fontsize=6.3)
+    b.set_ylim(0, top * 1.55 if top > 0 else 1.0)
+    b.set_ylabel("P(Happy)", fontsize=6.5)
+    b.set_xlabel("Smile cues present (randomised avatars)", fontsize=6.5)
+    b.legend(frameon=False, fontsize=5.8, loc="upper left", handlelength=1.4)
+    b.set_title("(b) Which cue moves Happy", fontsize=7, loc="left")
+    c.axvline(0, color=mf.MUTED, linewidth=0.6)
+    for r, (kind, _name) in enumerate(TEASER_STATS):
+        for k, ds in enumerate(("basic_WC", "basic_EA")):
+            if kind == "residual":
+                d = entry(s, "paired", "e28_reading_2_smile12_minus_smile6", f"{carrier}:{ds}")
+            else:
+                d = entry(s, "paired_raw_and_happy_row", kind, "smile12_minus_smile6", f"{carrier}:{ds}")
+            if d is None:
+                continue
+            y = r + (-0.15 if k == 0 else 0.15)
+            c.plot(d["ci"], [y, y], color=mf.INK, linewidth=1.0, solid_capstyle="round")
+            c.plot([d["difference"]], [y], "o" if k == 0 else "s", color=mf.INK, markersize=3.4,
+                   markerfacecolor=mf.INK if k == 0 else mf.SURFACE)
+    c.set_yticks(range(len(TEASER_STATS)))
+    c.set_yticklabels([name for _, name in TEASER_STATS])
+    c.set_ylim(len(TEASER_STATS) - 0.4, -0.6)
+    c.set_xlabel("AU12 copy minus AU6 copy\n(filled WC, hollow EA observers)", fontsize=6.5)
+    c.tick_params(axis="y", length=0)
+    c.spines["left"].set_visible(False)
+    c.set_title("(c) What each statistic sees", fontsize=7, loc="left")
+    fig.subplots_adjust(left=0.13, right=0.99, bottom=0.3, top=0.88, wspace=0.75)
+    stamp(fig, demo)
+    return fig
+
+
 def demo_e27():
     t = lambda v: {"residual_cea": v, "ci": [v - 0.06, v + 0.06]}  # noqa: E731
     s = {"s2": {ds: {"observers_leave_one_out": {"q25": 0.65, "q75": 0.78}} for ds in ("basic_WC", "basic_EA")},
@@ -265,6 +342,24 @@ def demo_e26():
     return s
 
 
+def demo_teaser():
+    """Made-up numbers in the shape of E28's summary, only to check the layout."""
+    groups = {"human": (0.01, 0.03, 0.30, 0.55), "smile12": (0.01, 0.01, 0.60, 0.62), "smile6": (0.01, 0.58, 0.01, 0.60)}
+    s = {"prototypes": {pc: {"accuracy": {"human": 0.78 - d, "smile12": 0.76 - d, "smile6": 0.75 - d, "shortcut": 0.77 - d}}
+                        for pc, d in (("avatar", 0.0), ("photo", 0.05))},
+         "figure_table": {m: {"avatar": {"basic_WC": {k: {"mean_happy": v, "n_rows": 100}
+                                                      for (k, _), v in zip(TEASER_GROUPS, vals)}}}
+                          for m, vals in groups.items()},
+         "paired": {"e28_reading_2_smile12_minus_smile6": {"avatar:basic_WC": {"difference": 0.06, "ci": [-0.05, 0.17]},
+                                                            "avatar:basic_EA": {"difference": 0.02, "ci": [-0.08, 0.12]}}},
+         "paired_raw_and_happy_row": {
+             "raw": {"smile12_minus_smile6": {"avatar:basic_WC": {"difference": 0.35, "ci": [0.22, 0.47]},
+                                              "avatar:basic_EA": {"difference": 0.33, "ci": [0.2, 0.45]}}},
+             "happy_row": {"smile12_minus_smile6": {"avatar:basic_WC": {"difference": 0.9, "ci": [0.7, 1.05]},
+                                                    "avatar:basic_EA": {"difference": 0.7, "ci": [0.5, 0.88]}}}}}
+    return s
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, default=OUT)
@@ -273,7 +368,7 @@ def main(argv=None):
     jobs = []
     if args.demo:
         jobs = [("fig_carriers_demo", draw_carriers(demo_e25(), True)), ("fig_e26_demo", draw_e26(demo_e26(), True)),
-                ("fig_e27_demo", draw_e27(demo_e27(), True))]
+                ("fig_e27_demo", draw_e27(demo_e27(), True)), ("fig_teaser_demo", draw_teaser(demo_teaser(), True))]
     else:
         if E25.exists():
             jobs.append(("fig_carriers", draw_carriers(json.loads(E25.read_text()))))
@@ -281,6 +376,8 @@ def main(argv=None):
             jobs.append(("fig_e26", draw_e26(json.loads(E26.read_text()))))
         if E27.exists():
             jobs.append(("fig_e27", draw_e27(json.loads(E27.read_text()))))
+        if E28.exists():
+            jobs.append(("fig_teaser", draw_teaser(json.loads(E28.read_text()))))
     args.out.mkdir(parents=True, exist_ok=True)
     for name, fig in jobs:
         for ext in ("pdf", "png"):
