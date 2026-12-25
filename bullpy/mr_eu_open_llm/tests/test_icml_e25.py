@@ -105,6 +105,9 @@ def test_row_shares_sum_to_the_residual_cosine():
     assert out["total"] == pytest.approx(A.residual12(M, H, an), abs=1e-12)
     assert sum(out["rows"].values()) == pytest.approx(out["total"], abs=1e-12)
     assert out["hard_contribution"] == pytest.approx(sum(out["rows"][e] for e in ("anger", "disgust", "fear")))
+    assert sum(out["families"].values()) == pytest.approx(out["total"], abs=1e-12)
+    assert set(A.UPPER12) | set(A.LOWER12) == set(e25.MF_FAMILIES) and not set(A.UPPER12) & set(A.LOWER12)
+    assert out["upper_contribution"] == pytest.approx(sum(out["families"][f] for f in A.UPPER12))
 
 
 def test_restrict_picks_the_twelve_families_in_order():

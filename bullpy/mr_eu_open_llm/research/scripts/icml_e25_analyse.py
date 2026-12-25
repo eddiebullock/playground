@@ -73,18 +73,27 @@ def defined(tau12: np.ndarray) -> bool:
     return bool(np.linalg.norm(tau12) >= DEGENERATE_NORM)
 
 
+UPPER12 = ("AU01", "AU02", "AU04", "AU05", "AU06")          # E16's upper face, within the twelve
+LOWER12 = ("AU09", "AU12", "AU15", "AU17", "AU20", "AU25", "AU26")
+
+
 def row_shares(tau12: np.ndarray, human12: np.ndarray, labels: Sequence[str], an) -> Dict[str, Any]:
-    """E16's row decomposition on twelve families: each option row's contribution to the residual cosine."""
+    """E16's decomposition on twelve families: each option row's and each family's contribution to the
+    residual cosine, and the upper face's share (E25(f), added before any E25 cell existed)."""
     RM, RH = an.remove_common(np.asarray(tau12, float)), an.remove_common(np.asarray(human12, float))
     size = float(np.linalg.norm(RM) * np.linalg.norm(RH))
     if size == 0:
-        return {"total": None, "rows": {}, "hard_share": None}
+        return {"total": None, "rows": {}, "hard_share": None, "families": {}, "upper_share": None}
     contributions = (RM * RH).sum(axis=1) / size
+    columns = (RM * RH).sum(axis=0) / size
     total = float(contributions.sum())
     rows = {lab: float(contributions[k]) for k, lab in enumerate(labels)}
+    families = {f: float(columns[j]) for j, f in enumerate(e25.MF_FAMILIES)}
     hard = float(sum(rows.get(e, 0.0) for e in HARD_ROWS))
+    upper = float(sum(families[f] for f in UPPER12))
     return {"total": total, "rows": rows, "hard_contribution": hard,
-            "hard_share": hard / total if total else None}
+            "hard_share": hard / total if total else None,
+            "families": families, "upper_contribution": upper, "upper_share": upper / total if total else None}
 
 
 def grouped_draw(groups: np.ndarray, rng: np.random.Generator) -> np.ndarray:
@@ -217,7 +226,8 @@ def avatar_fits(an, d) -> Tuple[Dict[str, Dict[str, Any]], List[Path]]:
                 raise SystemExit(f"{model} {dataset}: the avatar fit gives {got!r}, the stored value is {stored!r}")
             tau12, human12 = restrict(tau, an), restrict(human, an)
             out.setdefault(model, {})[dataset] = {"residual_cea_25": got, "residual_cea": residual12(tau12, human12, an),
-                                                  "defined": defined(tau12), "norm": float(np.linalg.norm(tau12))}
+                                                  "defined": defined(tau12), "norm": float(np.linalg.norm(tau12)),
+                                                  "rows": row_shares(tau12, human12, list(d.HUMAN_LABELS[task]), an)}
     return out, inputs
 
 
@@ -346,6 +356,9 @@ def run_analyse(output: Path = e25.SUMMARY) -> Dict[str, Any]:
     human12 = {ds: restrict(an.human_matrix(store, ds)[0], an) for ds in DATASETS}
     summary["human_reference"] = {task: residual12(human12[f"{task}_WC"], human12[f"{task}_EA"], an)
                                   for task in ("basic", "conversational")}
+    summary["human_reference_regions"] = {
+        task: row_shares(human12[f"{task}_WC"], human12[f"{task}_EA"], list(d.HUMAN_LABELS[task]), an)
+        for task in ("basic", "conversational")}
     avatar, avatar_inputs = avatar_fits(an, d)
     inputs += avatar_inputs
     import scripts.a10_analyse  # noqa: F401  (A10.6's avatar reading, from its stored summary)
