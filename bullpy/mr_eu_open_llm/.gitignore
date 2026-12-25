@@ -110,6 +110,8 @@ results/a10/**/scores_*.jsonl
 !results/a10/summary/*.json
 !results/a10/molmo2/*.json
 !results/a10/prototypes/manifest.csv
+# Exploratory E19 (DECISIONS 2026-12-25, row 125): cells and run records stay off git; the summary is in research/reproduction.
+results/icml_e19/
 
 !results/figures/study3/*.png
 !results/figures/study3/*.pdf

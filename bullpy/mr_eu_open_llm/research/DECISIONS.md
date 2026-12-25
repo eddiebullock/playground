@@ -1386,3 +1386,63 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   The change does not depend on any result.
 - **Disclosure.** Decisions table row 124.
 - **Withdrawn, 2026-12-23 about 14:35 UTC, before any piece ran.** The feeder took one index out of its array (42722832_11, Qwen3-VL-2B, A9) and then could not submit: `intr` takes one job per user, and the author's own job from another project held it (started about 14:00). Using `intr` would compete with the author's own work, which the runbook rules out. So the feeder was stopped with no `intr` job submitted. 42722832_11 was resubmitted alone on the ordinary queue with its array's settings (job 42740387; same script, step, shard and six-hour limit). Stage B runs on the ordinary queue only, in the GPU order, as before. Nothing else changed.
+
+## 2026-12-25: Exploratory E19, whether the rendered prototypes are readable to larger models and under other wordings, defined before it runs (post hoc; after every confirmatory result and every A10 summary was read; labelled exploratory wherever it appears)
+
+- **Why.** A third round of independent ICML-style reviews of the draft (three reviewers, 2026-12-25, each 3 of 6, weak reject; `research/paper/icml2027/IMPROVEMENT_PROMPT.md` Part 1) put Stage 3's stimuli first among their concerns. A10.6's positive control failed for every vision-language model, and the frozen prompt says "Analyze video frames only" for still renders. Two questions need GPU time, but only minutes per model:
+  - (a) Do the two larger models in the families already tested read the rendered prototypes?
+  - (b) Does the frozen instruction suppress reading?
+- **What was known when this entry was written.**
+  - Every A1 to A9 result, E1 to E15, and every A10 summary (A10.1, A10.2 Stage A and Stage B, A10.3, A10.5, A10.6, A10.7).
+  - In particular, A10.6's readings under the frozen wording:
+    - accuracy .000 to .542;
+    - emotions read: Gemma 4 E4B 3; Qwen3-VL-8B, Qwen3-VL-2B, Qwen3-VL-4B, Gemma 4 E2B and Pixtral-12B 2; InternVL3.5-8B 1; Molmo2 0;
+    - no model reads anger or fear;
+    - the neutral abstain share .875 to 1.0;
+    - the classifier reads 4.
+  - A10.5's result on the face crop: all six model-wording pairs face dependent.
+  - A8's crop result for the two larger models (delta .329 and .316).
+  - Not known: any response of Gemma 4 31B or Qwen3-VL-32B to any render, and any model's response to any render under W1 or W2.
+- **Models and wordings.**
+  - (a) Gemma 4 31B (instruction-tuned) and Qwen3-VL-32B (Instruct), the weights A8 used, under the frozen wording, W1 and W2. They run through the generic runner (`cuealign/hf_runner.py`), as A10's panel models do. The runner passed A10's GPU equivalence check exactly on the locked model of each family. Each run records the weights' folder hashes and library versions, and refuses an input that starts with two BOS tokens.
+  - (b) The eight vision-language models of A10.6, under W1 and W2, each scored as A10.6 scored it:
+    - the three locked models through the study's adapter and A4's scoring (Molmo2 in its own environment);
+    - the five panel models through the generic runner with A10's scoring check.
+  - The frozen wording for the eight is A10.6 itself and is not rerun.
+  - W1 and W2 are A10.5's two instructions (`scripts/a10_design.py`, `WORDINGS`), applied by `scripts/a10_run.py`'s `wording_prompt`: only the two instruction lines change; the option block, prefill and scoring stay as frozen.
+- **Stimuli and cells.**
+  - A10.6's 56 pinned renders (48 prototypes, six emotions on eight identities, and eight neutral faces), refused unless the tar is the pinned one (`a10_run.pinned_renders`).
+  - Every rotation of the basic task, readout mcq: 336 cells per model and wording, from `a10_run.prototype_cells`.
+  - On GPU, bfloat16, on the ordinary queue (never `intr` while the author's job holds it).
+  - Cells go to `results/icml_e19/cells_<model>_<wording>.jsonl`, which is git-ignored. A pull manifest records their sha256.
+- **Analysis.**
+  - For each model and wording with all 336 cells, the frozen `scripts/a10_analyse.py` function `prototype_reading` gives:
+    - accuracy over the 48 prototypes, with ties counted as wrong;
+    - the one-sided binomial P against 1/6;
+    - the identities correct for each emotion;
+    - emotions read (at least five of eight identities);
+    - the neutral abstain share.
+  - Also reported: the mean probability on the abstain option over the 48 prototypes.
+  - Holm runs across the models scored within each wording: ten for W1 and for W2, two for the frozen wording.
+  - "Meets A10.6's rule" means Holm P < .05 and at least four emotions read.
+  - Nothing enters A10.6's family or changes its summary.
+- **Readings, fixed now (descriptive).**
+  1. **Larger models.** For each larger model, the paper reports, under the frozen wording:
+     - whether it meets A10.6's rule;
+     - its emotions read beside its smaller sibling's (Gemma 4 E4B 3, Qwen3-VL-8B 2).
+  2. **Wording.**
+     - For each of W1 and W2, compute over the eight models of (b) the median change in accuracy from A10.6 and the number of models whose emotions read rose and fell.
+     - "The frozen wording suppressed reading" is said only if both medians are at least +.10.
+     - "Wording made little difference" is said only if both lie within plus or minus .05.
+     - Otherwise the result is "mixed".
+  3. **Anger and fear.** Whether any model, under any wording, reads anger or fear on at least five of eight identities.
+  4. **Stretch work.** If Gemma 4 31B reads at least three emotions under the frozen wording, running it through Stage 3's basic-emotion datasets is proposed to the author (`IMPROVEMENT_PROMPT.md`, 2.9). It is not run without the author's agreement.
+- **Code and outputs.**
+  - `research/scripts/icml_exploratory_e19_probe.py`:
+    - `score`, on the cluster, imports A10's runner, never editing it;
+    - `analyse`, on the Mac, imports the frozen reading function.
+  - Its tests, and the job script `slurm_jobs/icml_e19_probe.sh`, in which no account appears.
+  - Summary `research/reproduction/icml_e19_prototype_probe.json`, with the sha256 of the script and of every input, pinned in `scripts/reproduce.py`.
+- **Cost.** About 336 cells per model and wording: minutes for the small models, under an hour for each larger one. Three to six A100-hours in all.
+- **Class.** Exploratory, added after the confirmatory results were read. Nothing in the frozen claims changes.
+- **Disclosure.** Decisions table row 125; the ICML appendix, "Exploratory analyses".
