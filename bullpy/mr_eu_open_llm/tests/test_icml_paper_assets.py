@@ -63,6 +63,32 @@ def test_figure_rows_match_locked_decisions():
     assert refs["basic_WC"] == 0.780 and refs["conversational_WC"] == 0.732 and refs["liu_WC"] == 0.690
 
 
+
+def test_all_model_figure_reads_every_locked_outcome():
+    """fig_all: 8 models x 5 datasets; the eligible models' rows are the preregistered decisions,
+    A10.2's counts are its table's, and the undefined matrices are E16's five."""
+    figs = _load("make_icml_figures")
+    rows, anchors = figs.load_all()
+    assert len(rows) == 40
+    labels = {"Basic, WC": "basic_WC", "Basic, EA": "basic_EA", "Basic, 2nd sample": "liu_WC",
+              "Conv., WC": "conversational_WC", "Conv., EA": "conversational_EA"}
+    models = {"Gemma 4": "gemma4", "Qwen3-VL": "qwen3vl"}
+    locked = {(labels[ds], models[m]): dec for ds, m, _, _, dec in REGISTRY_STAGE3}
+    for r in rows:
+        if r["model"] in models.values():
+            assert r["outcome"] == locked[(r["dataset"], r["model"])] and r["basis"] == "preregistered"
+    panel = [r["outcome"] for r in rows if r["basis"] == "A10 gates"]
+    assert (panel.count("Aligned"), panel.count("Not aligned"), panel.count("Inconclusive")) == (7, 8, 10)
+    assert {r["outcome"] for r in rows if r["model"] == "molmo2"} == {"Inconclusive"}
+    undefined = {(r["dataset"], r["model"]) for r in rows if not r["defined"]}
+    assert undefined == {("conversational_WC", "qwen3vl"), ("conversational_EA", "qwen3vl"),
+                         ("conversational_WC", "qwen3vl_4b"), ("conversational_EA", "qwen3vl_4b"),
+                         ("liu_WC", "molmo2")}
+    assert round(anchors["basic_WC"]["human"], 3) == 0.780 and round(anchors["liu_WC"]["human"], 3) == 0.690
+    assert anchors["liu_WC"]["observers_iqr"] is None and anchors["conversational_EA"]["prototype"] is None
+    assert round(anchors["basic_EA"]["prototype"], 3) == 0.438  # E11's textbook prototype value, recomputed by E16
+    assert anchors["conversational_WC"]["classifier"] is None and round(anchors["basic_WC"]["classifier"]["cea"], 2) == 0.15
+
 def test_generated_tex_is_current():
     """tables_generated.tex must be what the script writes now (rebuild if this fails)."""
     tables = _load("make_icml_tables")
@@ -178,3 +204,25 @@ def test_every_citation_and_reference_resolves():
     labels = {l for s in sources for l in re.findall(r"\\label\{([^}]+)\}", s)}
     refs = {k.strip() for s in sources for m in re.finditer(r"\\[cC]ref\{([^}]+)\}", s) for k in m.group(1).split(",")}
     assert not refs - labels
+
+
+def test_e16_e17_tables_and_macros_read_the_outputs():
+    """E16 and E17 (exploratory, DECISIONS rows 126 and 127): the appendix tables list every Aligned outcome, and the
+    main-text macros carry the values read from the outputs on 2026-12-25 (a drift in either output fails here)."""
+    import json
+    tables = _load("make_icml_tables")
+    d = {k: json.loads(p.read_text()) for k, p in tables.SOURCES.items()}
+    assert tables.table_e16(d).count("& Aligned &") == 11
+    assert tables.table_e17(d).count("\\\\") >= 12
+    e16 = tables.macros_e16(d)
+    for want in (r"\EsixteenCarried}{nine of ten}", r"\EsixteenNothing}{eight of ten}", r"\EsixteenNothingMax}{0.028}",
+                 r"\EsixteenRead}{0.54 to 0.72}", r"\EsixteenClassifierSurprise}{three of three}",
+                 r"\EsixteenUndefined}{five}", r"\EsixteenUpper}{$-$1 to 33\%}",
+                 r"\EsixteenHumanUpper}{25\% and 19\%}"):
+        assert want in e16
+    e17 = tables.macros_e17(d)
+    for want in (r"\EseventeenStrict}{ten of eleven}", r"\EseventeenStrictFails}{Gemma 4 E2B on basic WC}",
+                 r"\EseventeenJoint}{five of seven}", r"\EseventeenFaceFails}{Gemma 4 E2B on basic WC}",
+                 r"\EseventeenFirmCap}{Five}", r"\EseventeenShift}{0.10 to 0.28}",
+                 r"\EseventeenShiftMedian}{0.19}", r"\EseventeenShiftModels}{seven}"):
+        assert want in e17

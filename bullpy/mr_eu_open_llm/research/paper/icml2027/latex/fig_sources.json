@@ -1,12 +1,20 @@
 {
  "script": "research/paper/icml2027/make_icml_figures.py",
- "script_sha256": "8d6440b9f7713937ab5aff89282c12ab5afe3fe804a78656e3e57fa45b68d06f",
+ "script_sha256": "85b47c9f94bb6e170fa105672f1d35e40dafdf56d0fb3f6620d3fb245193f017",
  "inputs": {
   "results/a4/summary.json": "08148303f2eb6bc98b694fdc4776da2fd0f800b634cfcc1d5584c66714ee36af",
   "results/a9/summary.json": "1d1a99959e79f58c52a36284819cce13c317cb54d1a27184273bce07cb3e4a7f",
-  "research/reproduction/icml_e3_answer_ceiling.json": "d434bee424680a58747e7393a1635727243a9ec8e4da5b51c9eb867f572c730f"
+  "research/reproduction/icml_e3_answer_ceiling.json": "d434bee424680a58747e7393a1635727243a9ec8e4da5b51c9eb867f572c730f",
+  "results/a10/summary/molmo2_a4.json": "9ad291c04dc7214aa021a57e7b24c7c3e33ab4c420b1ab275dd56d4d7ce44c2a",
+  "results/a10/summary/molmo2_a9.json": "4b47e7cb951dfe6d41f89f0c1df4ace4c7aef1db90b52fd511f44793685a6da7",
+  "results/a10/summary/stage_b_a4.json": "99885dfd15f7a5a4895d59f19f6c19609e4fa31415191e70a37f32d161e7bb94",
+  "results/a10/summary/stage_b_a9.json": "5df1da7fdcfea2247f28ad99949aea44091721c1da04d4de22b25533e0bd7801",
+  "results/a10/summary/classifier.json": "bbda13200af423fba0718aa679b65314ceaf7ff72be74c46f9000fa28d422107",
+  "research/reproduction/icml_e11_cea_anchors.json": "2c44c9231e710cc17998b5d48f0b4ba890f306c86936e89887d135804662c680",
+  "research/reproduction/icml_e16_decomposition.json": "6636a18d6b7b7f9f92ab4a6707d0c64a3420ab6ae4a651f604f5e7416ced353e"
  },
  "figures": {
+  "fig_all": "residual CEA for all eight models (A4, A9, A10.1, A10.2) with the E11, E16 and A10.7 anchors",
   "fig_cea": "residual CEA, A4 and A9 frozen summaries",
   "fig_gap": "E3 noise-corrected answer r against residual CEA (exploratory)"
  },
@@ -171,5 +179,549 @@
     0.015283025176003565
    ]
   }
- ]
+ ],
+ "rows_all": [
+  {
+   "dataset": "basic_WC",
+   "model": "gemma4",
+   "cea": 0.3856143472162388,
+   "ci": [
+    0.3718772532324666,
+    0.3966415975741862
+   ],
+   "outcome": "Aligned",
+   "basis": "preregistered",
+   "defined": true
+  },
+  {
+   "dataset": "basic_WC",
+   "model": "qwen3vl",
+   "cea": 0.03627522548418466,
+   "ci": [
+    0.010477643939621705,
+    0.06524414436987372
+   ],
+   "outcome": "Inconclusive",
+   "basis": "preregistered",
+   "defined": true
+  },
+  {
+   "dataset": "basic_WC",
+   "model": "molmo2",
+   "cea": -0.08618315997762337,
+   "ci": [
+    -0.11998128732760507,
+    -0.04779570122465186
+   ],
+   "outcome": "Inconclusive",
+   "basis": "descriptive",
+   "defined": true
+  },
+  {
+   "dataset": "basic_WC",
+   "model": "qwen3vl_2b",
+   "cea": 0.1491534428065527,
+   "ci": [
+    0.12292675851027501,
+    0.17278694361978528
+   ],
+   "outcome": "Not aligned",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "basic_WC",
+   "model": "qwen3vl_4b",
+   "cea": 0.05912871427549671,
+   "ci": [
+    0.042499754074459384,
+    0.07435918272325426
+   ],
+   "outcome": "Inconclusive",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "basic_WC",
+   "model": "gemma4_e2b",
+   "cea": 0.32171486264811977,
+   "ci": [
+    0.29769444534520595,
+    0.33857670516091165
+   ],
+   "outcome": "Aligned",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "basic_WC",
+   "model": "pixtral_12b",
+   "cea": 0.26571189418674535,
+   "ci": [
+    0.2505598501802923,
+    0.279092608541317
+   ],
+   "outcome": "Not aligned",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "basic_WC",
+   "model": "internvl35_8b",
+   "cea": 0.3017194972940225,
+   "ci": [
+    0.26810767892272375,
+    0.32849456374652664
+   ],
+   "outcome": "Inconclusive",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "basic_EA",
+   "model": "gemma4",
+   "cea": 0.5163415968055479,
+   "ci": [
+    0.49726908201721737,
+    0.5353327325541948
+   ],
+   "outcome": "Aligned",
+   "basis": "preregistered",
+   "defined": true
+  },
+  {
+   "dataset": "basic_EA",
+   "model": "qwen3vl",
+   "cea": 0.26432146252729166,
+   "ci": [
+    0.2189510186693586,
+    0.29880052491869774
+   ],
+   "outcome": "Inconclusive",
+   "basis": "preregistered",
+   "defined": true
+  },
+  {
+   "dataset": "basic_EA",
+   "model": "molmo2",
+   "cea": 0.23161858313759326,
+   "ci": [
+    0.16623585094393856,
+    0.25204010039262587
+   ],
+   "outcome": "Inconclusive",
+   "basis": "descriptive",
+   "defined": true
+  },
+  {
+   "dataset": "basic_EA",
+   "model": "qwen3vl_2b",
+   "cea": 0.4181030120656179,
+   "ci": [
+    0.38200040939399094,
+    0.4364723961573678
+   ],
+   "outcome": "Aligned",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "basic_EA",
+   "model": "qwen3vl_4b",
+   "cea": 0.19960340542154612,
+   "ci": [
+    0.17151324426059633,
+    0.22164358306891896
+   ],
+   "outcome": "Inconclusive",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "basic_EA",
+   "model": "gemma4_e2b",
+   "cea": 0.43583360497293294,
+   "ci": [
+    0.4132781105665811,
+    0.45738071780742245
+   ],
+   "outcome": "Aligned",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "basic_EA",
+   "model": "pixtral_12b",
+   "cea": 0.35335107732072774,
+   "ci": [
+    0.32514027540290824,
+    0.3772459082146214
+   ],
+   "outcome": "Aligned",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "basic_EA",
+   "model": "internvl35_8b",
+   "cea": 0.5236851151522535,
+   "ci": [
+    0.4922774065226455,
+    0.5489540448161682
+   ],
+   "outcome": "Inconclusive",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "liu_WC",
+   "model": "gemma4",
+   "cea": 0.48292308858896416,
+   "ci": [
+    0.46926962839408504,
+    0.495537800445369
+   ],
+   "outcome": "Aligned",
+   "basis": "preregistered",
+   "defined": true
+  },
+  {
+   "dataset": "liu_WC",
+   "model": "qwen3vl",
+   "cea": 0.22965072834876304,
+   "ci": [
+    0.1890053840737414,
+    0.2688916781318215
+   ],
+   "outcome": "Not aligned",
+   "basis": "preregistered",
+   "defined": true
+  },
+  {
+   "dataset": "liu_WC",
+   "model": "molmo2",
+   "cea": 0.20307625031999818,
+   "ci": [
+    0.13044052163441963,
+    0.2660213877142985
+   ],
+   "outcome": "Inconclusive",
+   "basis": "descriptive",
+   "defined": false
+  },
+  {
+   "dataset": "liu_WC",
+   "model": "qwen3vl_2b",
+   "cea": 0.3997165392159571,
+   "ci": [
+    0.36776828616204754,
+    0.4257983105176285
+   ],
+   "outcome": "Aligned",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "liu_WC",
+   "model": "qwen3vl_4b",
+   "cea": 0.3358715820140096,
+   "ci": [
+    0.2993822826565481,
+    0.36737266540872904
+   ],
+   "outcome": "Inconclusive",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "liu_WC",
+   "model": "gemma4_e2b",
+   "cea": 0.4621490918718741,
+   "ci": [
+    0.44300259529499475,
+    0.4777959610828962
+   ],
+   "outcome": "Aligned",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "liu_WC",
+   "model": "pixtral_12b",
+   "cea": 0.45076534172917915,
+   "ci": [
+    0.428648162485415,
+    0.467558341287612
+   ],
+   "outcome": "Aligned",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "liu_WC",
+   "model": "internvl35_8b",
+   "cea": 0.47371200530046664,
+   "ci": [
+    0.4112039163872821,
+    0.5209071930278633
+   ],
+   "outcome": "Inconclusive",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "conversational_WC",
+   "model": "gemma4",
+   "cea": 0.025086995578356933,
+   "ci": [
+    -0.007141820616816625,
+    0.05216720322124174
+   ],
+   "outcome": "Not aligned",
+   "basis": "preregistered",
+   "defined": true
+  },
+  {
+   "dataset": "conversational_WC",
+   "model": "qwen3vl",
+   "cea": -0.2161196618555733,
+   "ci": [
+    -0.2790712076818071,
+    -0.0965619199697234
+   ],
+   "outcome": "Inconclusive",
+   "basis": "preregistered",
+   "defined": false
+  },
+  {
+   "dataset": "conversational_WC",
+   "model": "molmo2",
+   "cea": -0.024749654674255273,
+   "ci": [
+    -0.06950726329703255,
+    0.02038510139867065
+   ],
+   "outcome": "Inconclusive",
+   "basis": "descriptive",
+   "defined": true
+  },
+  {
+   "dataset": "conversational_WC",
+   "model": "qwen3vl_2b",
+   "cea": 0.011073356252818009,
+   "ci": [
+    -0.040267524487897784,
+    0.06709915885358625
+   ],
+   "outcome": "Not aligned",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "conversational_WC",
+   "model": "qwen3vl_4b",
+   "cea": 0.19461122884096602,
+   "ci": [
+    0.14798170136283123,
+    0.2342619025443508
+   ],
+   "outcome": "Inconclusive",
+   "basis": "A10 gates",
+   "defined": false
+  },
+  {
+   "dataset": "conversational_WC",
+   "model": "gemma4_e2b",
+   "cea": 0.08438340848184653,
+   "ci": [
+    0.06573154389188675,
+    0.10500390402654923
+   ],
+   "outcome": "Not aligned",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "conversational_WC",
+   "model": "pixtral_12b",
+   "cea": 0.13090741772700418,
+   "ci": [
+    0.10057171845200251,
+    0.16169645866910237
+   ],
+   "outcome": "Not aligned",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "conversational_WC",
+   "model": "internvl35_8b",
+   "cea": 0.07615853462846359,
+   "ci": [
+    0.019094138511428528,
+    0.1416646059926716
+   ],
+   "outcome": "Inconclusive",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "conversational_EA",
+   "model": "gemma4",
+   "cea": 0.3694127300520648,
+   "ci": [
+    0.3481300317080619,
+    0.38501432102104877
+   ],
+   "outcome": "Aligned",
+   "basis": "preregistered",
+   "defined": true
+  },
+  {
+   "dataset": "conversational_EA",
+   "model": "qwen3vl",
+   "cea": 0.0632072470770941,
+   "ci": [
+    -0.11285330172228562,
+    0.19845160319861546
+   ],
+   "outcome": "Inconclusive",
+   "basis": "preregistered",
+   "defined": false
+  },
+  {
+   "dataset": "conversational_EA",
+   "model": "molmo2",
+   "cea": 0.03358524218312103,
+   "ci": [
+    -0.0033733848667640122,
+    0.07537851777937331
+   ],
+   "outcome": "Inconclusive",
+   "basis": "descriptive",
+   "defined": true
+  },
+  {
+   "dataset": "conversational_EA",
+   "model": "qwen3vl_2b",
+   "cea": 0.16147704892953568,
+   "ci": [
+    0.10982512177066071,
+    0.2059528365378676
+   ],
+   "outcome": "Not aligned",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "conversational_EA",
+   "model": "qwen3vl_4b",
+   "cea": 0.053756443780862265,
+   "ci": [
+    -0.14135902406455575,
+    0.09217362219979171
+   ],
+   "outcome": "Inconclusive",
+   "basis": "A10 gates",
+   "defined": false
+  },
+  {
+   "dataset": "conversational_EA",
+   "model": "gemma4_e2b",
+   "cea": 0.04122686043697158,
+   "ci": [
+    0.014176012723865962,
+    0.06249536240053846
+   ],
+   "outcome": "Not aligned",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "conversational_EA",
+   "model": "pixtral_12b",
+   "cea": 0.18879587595886646,
+   "ci": [
+    0.1460959363065977,
+    0.2279200172158743
+   ],
+   "outcome": "Not aligned",
+   "basis": "A10 gates",
+   "defined": true
+  },
+  {
+   "dataset": "conversational_EA",
+   "model": "internvl35_8b",
+   "cea": 0.25725271512909764,
+   "ci": [
+    0.22768544239458685,
+    0.28249657182083443
+   ],
+   "outcome": "Inconclusive",
+   "basis": "A10 gates",
+   "defined": true
+  }
+ ],
+ "anchors_all": {
+  "basic_WC": {
+   "human": 0.7795698666450647,
+   "observers_iqr": [
+    0.581638212649944,
+    0.7023990236523444
+   ],
+   "prototype": 0.5001396780609476,
+   "classifier": {
+    "cea": 0.14578399948757323,
+    "ci": [
+     0.1241207361756194,
+     0.16259708005607595
+    ]
+   }
+  },
+  "basic_EA": {
+   "human": 0.7795698666450647,
+   "observers_iqr": [
+    0.5837733312590933,
+    0.7521115194792974
+   ],
+   "prototype": 0.4379103751144445,
+   "classifier": {
+    "cea": 0.24408648542755143,
+    "ci": [
+     0.22198750323859992,
+     0.2621929645898333
+    ]
+   }
+  },
+  "liu_WC": {
+   "human": 0.6901,
+   "observers_iqr": null,
+   "prototype": 0.48768385259966274,
+   "classifier": {
+    "cea": 0.35715555053766285,
+    "ci": [
+     0.3351615827675828,
+     0.37712977447222634
+    ]
+   }
+  },
+  "conversational_WC": {
+   "human": 0.7323097667078874,
+   "observers_iqr": [
+    0.6248651670451184,
+    0.7387013819010816
+   ],
+   "prototype": null,
+   "classifier": null
+  },
+  "conversational_EA": {
+   "human": 0.7323097667078874,
+   "observers_iqr": [
+    0.6220873687580044,
+    0.7149688241399601
+   ],
+   "prototype": null,
+   "classifier": null
+  }
+ }
 }

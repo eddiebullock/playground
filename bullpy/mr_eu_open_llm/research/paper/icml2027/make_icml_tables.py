@@ -14,6 +14,8 @@ import hashlib
 import json
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[3]
 REPRO = ROOT / "research" / "reproduction"
 SOURCES = {
@@ -39,6 +41,9 @@ SOURCES = {
     "e13": REPRO / "icml_e13_cross_group.json",
     "e14": REPRO / "icml_e14_observer_intervals.json",
     "e15": REPRO / "icml_e15_full_correction.json",
+    "e16": REPRO / "icml_e16_decomposition.json",
+    "e17": REPRO / "icml_e17_firmness.json",
+    "e17c": REPRO / "icml_e17c_leave_one_face_out.json",
     "delivery_gemma4": REPRO / "input_delivery_gemma4.json",
     "delivery_qwen3vl": REPRO / "input_delivery_qwen3vl.json",
     "delivery_molmo2": REPRO / "input_delivery_molmo2.json",
@@ -95,7 +100,7 @@ def stage3_rows(d):
 def table_stage3(d):
     body = "\n".join(stage3_rows(d))
     return rf"""\begin{{table*}}[!htbp]
-\caption{{Stage 3, every model and dataset, as the frozen analyses wrote them. Bound: the interval's upper end over $\sqrt{{\mathrm{{rel}}_S}}$, which must fall below 0.30 for Not aligned. Holm $P$ is within each amendment's family of two models. Raw CEA is secondary. Gates: those not passed.}}
+\caption{{Stage 3, every model and dataset, as the frozen analyses wrote them. Bound: the interval's upper end over $\sqrt{{\mathrm{{rel}}_S}}$, which must fall below 0.30 for Not aligned. Holm $P$ is within each amendment's family of two models. Raw CEA is secondary. Gates: those not passed. Qwen3-VL's conversational values come from effect matrices with no response variation and are undefined (\cref{{tab:e16}}); they are shown as computed.}}
 \label{{tab:stage3-full}}
 \centering\small
 \begin{{adjustbox}}{{max width=\linewidth}}
@@ -203,7 +208,7 @@ def table_e5(d):
                         f"{f3(max(singles))} & {above} of {len(singles)} & {e['decision_locked']}\\\\")
     body = "\n".join(rows)
     return rf"""\begin{{table}}[!htbp]
-\caption{{E5 (exploratory): residual CEA from one option order at a time, with the frozen fit, ridge, human matrix and common-profile removal, against the locked value from the mean over all orders. Last numeric column: single orders at or above 0.30.}}
+\caption{{E5 (exploratory): residual CEA from one option order at a time, with the frozen fit, ridge, human matrix and common-profile removal, against the locked value from the mean over all orders. Last numeric column: single orders at or above 0.30. Qwen3-VL's conversational values come from effect matrices with no response variation and are undefined (\cref{{tab:e16}}); they are shown as computed.}}
 \label{{tab:e5}}
 \centering\small\setlength{{\tabcolsep}}{{3pt}}
 \begin{{adjustbox}}{{max width=\linewidth}}
@@ -430,7 +435,7 @@ def table_e8(d):
     body = "\n".join(rows)
     heads = " & ".join(f"{float(b):.2f}" for b in d["e8"]["bounds"])
     return rf"""\begin{{table}}[!htbp]
-\caption{{E8 (exploratory): the Stage~3 outcome if the bound $c$ had been set elsewhere, every other input locked. A: Aligned; N: Not aligned on these renders; I: Inconclusive. Upper: the interval's upper end over $\sqrt{{\mathrm{{rel}}_S}}$. The 0.30 column is the preregistered rule and reproduces every locked decision.}}
+\caption{{E8 (exploratory): the Stage~3 outcome if the bound $c$ had been set elsewhere, every other input locked. A: Aligned; N: Not aligned on these renders; I: Inconclusive. Upper: the interval's upper end over $\sqrt{{\mathrm{{rel}}_S}}$. The 0.30 column is the preregistered rule and reproduces every locked decision. Qwen3-VL's conversational values come from effect matrices with no response variation and are undefined (\cref{{tab:e16}}); they are shown as computed.}}
 \label{{tab:e8}}
 \centering\small\setlength{{\tabcolsep}}{{4pt}}
 \begin{{tabular}}{{@{{}}llcccccccc@{{}}}}
@@ -476,7 +481,38 @@ Dataset & $n$ & Median (quartiles) & Range & Gemma 4 & Qwen3-VL & Prototypes\\
 
 
 SUBSETS = (("without_AU22_AU27", "Without AU22, 27"), ("flagged_families", "Unconfirmed only"),
-           ("confirmed_families", "Confirmed only"))
+           ("confirmed_families", "Confirmed only"), ("without_other", "Without abstain row"))
+# Every sensitivity analysis PREREG_A4 ("Sensitivity") and PREREG_A9 list, as the summaries store them, with the
+# phrase the main text uses for each (2026-12-25: the amplitude sets, the direct contrast and the abstain row were
+# computed in the locked summaries but missing from the paper).
+SENS_PHRASE = {"without_AU22_AU27": "without the two approximated AUs", "flagged_families": "on the 21 unconfirmed families",
+               "confirmed_families": "on the four confirmed families alone", "without_other": "without the abstain row",
+               "direct": "in the direct one-AU contrast", "0.75x": "at 0.75 times amplitude",
+               "1x_same": "at 1 times amplitude on the same configurations", "1.25x": "at 1.25 times amplitude",
+               "presence": "with AUs coded as present or absent", "frame_max": "on the single frame of largest activation"}
+
+
+def sensitivity_values(d, ds: str, m: str) -> dict:
+    """Every preregistered sensitivity value (residual CEA) of one locked model on one dataset; None where the
+    design does not run it (amplitude sets on the EA datasets only, the direct contrast on A4, presence and
+    frame_max on the second sample)."""
+    if ds == "liu_WC":
+        e = d["a9"]["models"][m]
+    else:
+        e = d["a4"]["datasets"][ds][m]
+    out = {k: e["sensitivities"][k]["residual"] for k, _ in SUBSETS}
+    out["direct"] = e.get("direct_cfa_residual") if ds != "liu_WC" else None
+    scale = d["a4"]["models"][m]["scale"]
+    for key, name in (("0.75x", "0.75x"), ("1x_same", "1x_same_configs"), ("1.25x", "1.25x")):
+        out[key] = scale.get(f"{ds}_{name}_residual") if ds != "liu_WC" else None
+    for key in ("presence", "frame_max"):
+        out[key] = e["sensitivities"][key]["residual"] if ds == "liu_WC" else None
+    return out
+
+
+SENS_COLUMNS = (*[k for k, _ in SUBSETS], "direct", "0.75x", "1x_same", "1.25x", "presence", "frame_max")
+SENS_HEADS = ("w/o AU22, 27", "Unconf.", "Conf.", "w/o abstain", "Direct", "0.75$\\times$", "1$\\times$ same", "1.25$\\times$",
+              "Presence", "Frame max")
 
 
 def table_subsets(d):
@@ -484,22 +520,51 @@ def table_subsets(d):
     for ds in ORDER:
         for m in STAGE3:
             e = d["a9"]["models"][m] if ds == "liu_WC" else d["a4"]["datasets"][ds][m]
-            cells = " & ".join(f3(e["sensitivities"][k]["residual"]) for k, _ in SUBSETS)
+            vals = sensitivity_values(d, ds, m)
+            cells = " & ".join("--" if vals[k] is None else f3(vals[k]) for k in SENS_COLUMNS)
             rows.append(f"{DATASET[ds]} & {MODEL[m]} & {f3(e['residual']['cfa'])} & {cells}\\\\")
     body = "\n".join(rows)
-    heads = " & ".join(h for _, h in SUBSETS)
+    heads = " & ".join(SENS_HEADS)
     return rf"""\begin{{table}}[!htbp]
-\caption{{Stage~3 sensitivity analyses of the frozen analyses (preregistered, descriptive): residual CEA on subsets of the 25 AU families, each with the mean profile of the full matrix removed. Confirmed: the four families a detector confirmed in the renders (AU1, 5, 25 and 26); unconfirmed: the other 21; AU22 and AU27 are approximated by the renderer.}}
+\caption{{Stage~3: every preregistered sensitivity analysis of the frozen analyses (descriptive), on residual CEA. Subsets of the 25 AU families take the mean profile from the full matrix: without the two AUs the renderer approximates (AU22, AU27); the 21 families a detector did not confirm; the four it confirmed (AU1, 5, 25 and 26); without the abstain row. Direct: the one-AU contrast against the same identity's neutral face, at amplitude 1. Amplitude sets (EA datasets only): the same configurations rendered at 0.75, 1 and 1.25 times their amplitudes. Presence and frame max (second sample only): AUs coded as present or absent, and the single frame of largest activation. Values for Qwen3-VL's conversational datasets come from effect matrices with no response variation and are undefined (\cref{{tab:e16}}).}}
 \label{{tab:subsets}}
-\centering\small\setlength{{\tabcolsep}}{{4pt}}
-\begin{{tabular}}{{@{{}}llcccc@{{}}}}
+\centering\small\setlength{{\tabcolsep}}{{3pt}}
+\begin{{adjustbox}}{{max width=\linewidth}}
+\begin{{tabular}}{{@{{}}llccccccccccc@{{}}}}
 \toprule
 Dataset & Model & All 25 & {heads}\\
 \midrule
 {body}
 \bottomrule
 \end{{tabular}}
+\end{{adjustbox}}
 \end{{table}}"""
+
+
+def macros_sensitivity(d):
+    """Main-text macros: for each locked Aligned outcome, the preregistered sensitivity analyses below the bound."""
+    bound = 0.30
+    names = {"basic_WC": "basic WC", "basic_EA": "basic EA", "liu_WC": "the second sample", "conversational_EA": "conversational EA",
+             "conversational_WC": "conversational WC"}
+    holds, falls = [], []
+    for ds in ORDER:
+        e = d["a9"]["models"]["gemma4"] if ds == "liu_WC" else d["a4"]["datasets"][ds]["gemma4"]
+        if e["decision"] != "Aligned":
+            continue
+        vals = sensitivity_values(d, ds, "gemma4")
+        # the 1x fit on the same configurations is the amplitude sets' reference, not a sensitivity of its own
+        below = [(k, v) for k in SENS_COLUMNS if k != "1x_same" and (v := vals[k]) is not None and v < bound]
+        if not below:
+            holds.append(names[ds])
+        else:
+            falls.append(names[ds] + " falls below it " + ", ".join(f"{SENS_PHRASE[k]} ({v:.3f})" for k, v in below))
+    def join(xs):
+        return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+    text = (f"{join(holds)} stay above the bound in every one" if len(holds) > 1 else f"{join(holds)} stays above the bound in every one")
+    lines = {"SensGemmaHolds": text, "SensGemmaFalls": "; ".join(falls)}
+    conv = sensitivity_values(d, "conversational_EA", "gemma4")
+    lines["SensGemmaConvScale"] = f"{conv['0.75x']:.3f}, {conv['1x_same']:.3f} and {conv['1.25x']:.3f}"
+    return "\n".join(rf"\newcommand{{\{k}}}{{{v}}}" for k, v in lines.items())
 
 
 def macros_review(d):
@@ -616,7 +681,7 @@ def table_e14_e15(d):
     rh = "; ".join(f"{DATASET[ds]} {f3(hr['second_sample' if ds == 'liu_WC' else ds]['r_h'])}"
                    for ds in ORDER)
     return rf"""\begin{{table*}}[!htbp]
-\caption{{E14 and E15 (exploratory): the human side of the uncertainty. Locked: the preregistered stimulus-bootstrap 95\% interval, conditional on the human matrix. Joint: stimuli and observers both resampled ({e14['draws']:,} draws; observers within their stimulus set); observers: observers only, the model's matrix fixed. The second sample is not resampled over observers (its subject-level fits are not part of the locked pipeline). Last two columns: the Not aligned quantity, the interval's upper end over $\sqrt{{\mathrm{{rel}}_S}}$ as frozen, and over $\sqrt{{\mathrm{{rel}}_S\mathrm{{rel}}_H}}$, with $\mathrm{{rel}}_H$ the human residual matrix's split-half reliability ({rh}). Both Not aligned outcomes hold with human reliability included.}}
+\caption{{E14 and E15 (exploratory): the human side of the uncertainty. Locked: the preregistered stimulus-bootstrap 95\% interval, conditional on the human matrix. Joint: stimuli and observers both resampled ({e14['draws']:,} draws; observers within their stimulus set); observers: observers only, the model's matrix fixed. The second sample is not resampled over observers (its subject-level fits are not part of the locked pipeline). Last two columns: the Not aligned quantity, the interval's upper end over $\sqrt{{\mathrm{{rel}}_S}}$ as frozen, and over $\sqrt{{\mathrm{{rel}}_S\mathrm{{rel}}_H}}$, with $\mathrm{{rel}}_H$ the human residual matrix's split-half reliability ({rh}). Both Not aligned outcomes hold with human reliability included. Qwen3-VL's conversational values come from effect matrices with no response variation and are undefined (\cref{{tab:e16}}); they are shown as computed.}}
 \label{{tab:e14}}
 \centering\small\setlength{{\tabcolsep}}{{4pt}}
 \begin{{tabular}}{{@{{}}lllccccc@{{}}}}
@@ -717,9 +782,228 @@ Study & Stimuli & Target position & One option set & Delivery & Face dependence\
 \end{{table}}"""
 
 
+E16_DATASETS = (("basic_WC", "Basic, WC", "basic"), ("basic_EA", "Basic, EA", "basic"),
+                ("second_sample", "Basic, 2nd sample", "second_sample"),
+                ("conversational_WC", "Conv., WC", "conversational"), ("conversational_EA", "Conv., EA", "conversational"))
+E16_SYSTEMS = {"gemma4": "Gemma 4 E4B", "qwen3vl": "Qwen3-VL-8B", "molmo2": "Molmo2", "qwen3vl_2b": "Qwen3-VL-2B",
+               "qwen3vl_4b": "Qwen3-VL-4B", "gemma4_e2b": "Gemma 4 E2B", "pixtral_12b": "Pixtral-12B",
+               "internvl35_8b": "InternVL3.5-8B"}
+E16_ROW = {"happy": "happiness", "sadness": "sadness", "surprise": "surprise", "anger": "anger", "disgust": "disgust",
+           "fear": "fear", "bored": "bored", "interested": "interested", "confused": "confused", "thinking": "thinking",
+           "other": "other"}
+
+
+def _carry(c):
+    return f"{', '.join(E16_ROW[r] for r in c['rows'])} ({c['share']:.2f})"
+
+
+def table_e16(d):
+    """E16: which emotion rows and which face regions carry each Aligned outcome, with people's split beside it."""
+    e16 = d["e16"]
+    rows = []
+    for key, label, human_key in E16_DATASETS:
+        ds = e16["datasets"][key]
+        h = e16["human_reference_by_region"][human_key]
+        adf = (f3(sum(h["rows"][r]["contribution"] for r in ("anger", "disgust", "fear")))
+               if "anger" in h["rows"] else "")
+        block = [f"{label} & People & & {f3(h['residual_cea'])} & & {adf} & {f3(h['regions']['upper'])} & "
+                 f"{f3(h['regions']['lower'])} & & \\\\"]
+        if "basic" in human_key or human_key == "second_sample":
+            pm = ds["prototype_matrix"]
+            block.append(f" & Prototype matrix & & {f3(pm['residual_cea'])} & & "
+                         f"{f3(sum(pm['rows'][r]['contribution'] for r in ('anger', 'disgust', 'fear')))} & "
+                         f"{f3(pm['regions']['upper'])} & {f3(pm['regions']['lower'])} & & \\\\")
+        for m, name in E16_SYSTEMS.items():
+            c = ds["models"][m]
+            if not (c["defined"] and c["stored_outcome"].startswith("Aligned")):
+                continue
+            rv = c.get("read_vs_unread")
+            a = c.get("anger_disgust_fear")
+            block.append(f" & {name} & Aligned & {f3(c['residual_cea'])} & {_carry(c['carry_set'])} & "
+                         f"{f3(a['joint_contribution']) if a else ''} & {f3(c['regions']['upper'])} & "
+                         f"{f3(c['regions']['lower'])} & {f3(rv['residual_cea_read_rows']) if rv else ''} & "
+                         f"{f3(rv['residual_cea_unread_rows']) if rv and rv['residual_cea_unread_rows'] is not None else ''}\\\\")
+        if "classifier" in ds:
+            c = ds["classifier"]
+            rv = c["read_vs_unread"]
+            block.append(f" & Classifier & & {f3(c['residual_cea'])} & & "
+                         f"{f3(sum(c['rows'][r]['contribution'] for r in ('anger', 'disgust', 'fear')))} & "
+                         f"{f3(c['regions']['upper'])} & {f3(c['regions']['lower'])} & "
+                         f"{f3(rv['residual_cea_read_rows'])} & {f3(rv['residual_cea_unread_rows'])}\\\\")
+        rows.append("\n".join(block))
+    undefined = sorted({(E16_SYSTEMS[m], lab) for key, lab, _ in E16_DATASETS
+                        for m, c in e16["datasets"][key]["models"].items() if not c["defined"]})
+    und = "; ".join(f"{m}, {lab}" for m, lab in undefined)
+    return rf"""\begin{{table}}[!htbp]
+\caption{{E16 (exploratory): what each Aligned outcome rests on. Residual CEA is a sum of contributions, one per emotion row and one per AU family, of the products of the two centred, normalised residual matrices; the columns split it. \emph{{Carried by}}: the fewest rows whose contributions reach 80\% of the value, with their share (above 1 when the other rows sum below zero). \emph{{Anger, disgust, fear}}: the three rows' joint contribution; the rule fixed in advance calls a joint contribution within $\pm0.05$ ``almost nothing''. \emph{{Upper, lower face}}: the contributions of the seven upper-face families (AU1, 2, 4, 5, 6, 7, 43) and the 18 lower-face ones. \emph{{Read, not read}}: residual CEA on the rows of the emotions the system read on the rendered prototypes (positive control) and on the others. People: agreement between the two observer groups (2nd sample: with the first sample's WC group); prototype matrix: the textbook prototype matrix against people. Undefined, because the model's effect matrix has no response variation (norm below 0.01): {und}; their locked outcomes stand. Every value for every system and dataset is in the output file.}}
+\label{{tab:e16}}
+\centering\small\setlength{{\tabcolsep}}{{3.5pt}}
+\begin{{adjustbox}}{{max width=\linewidth}}
+\begin{{tabular}}{{@{{}}lllcp{{0.22\linewidth}}ccccc@{{}}}}
+\toprule
+Dataset & System & Outcome & Residual CEA & Carried by (share) & \shortstack{{Anger, disgust,\\fear}} & Upper face & Lower face & Read & Not read\\
+\midrule
+{(chr(10) + chr(92) + "midrule" + chr(10)).join(rows)}
+\bottomrule
+\end{{tabular}}
+\end{{adjustbox}}
+\end{{table}}"""
+
+
+NUMBER_WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+                "thirteen", "fourteen", "fifteen")
+
+
+def _words(n):
+    return NUMBER_WORDS[n] if n < len(NUMBER_WORDS) else str(n)
+
+
+def macros_e16(d):
+    """Main-text macros from E16 (exploratory): what the Aligned outcomes on basic emotions rest on."""
+    e16 = d["e16"]
+    basic = ("basic_WC", "basic_EA", "second_sample")
+    aligned = [(key, m, c) for key in basic for m, c in e16["datasets"][key]["models"].items()
+               if c["defined"] and c["stored_outcome"].startswith("Aligned")]
+    nothing = [x for x in aligned if x[2]["anger_disgust_fear"]["adds_almost_nothing"]]
+    joint = [abs(c["anger_disgust_fear"]["joint_contribution"]) for _, _, c in nothing]
+    carried = [x for x in aligned if set(x[2]["carry_set"]["rows"]) <= {"happy", "surprise", "sadness"}]
+    read = [c["read_vs_unread"]["residual_cea_read_rows"] for _, _, c in aligned]
+    unread = [c["read_vs_unread"]["residual_cea_unread_rows"] for _, _, c in aligned
+              if c["read_vs_unread"]["residual_cea_unread_rows"] is not None]
+    # (after the fourth review, 2026-12-25) shares of each value, not absolute contributions, which have different totals
+    upper = [c["regions"]["upper"] / c["residual_cea"] for _, _, c in aligned]
+    human = e16["human_reference_by_region"]
+    adf_h = {k: sum(human[k]["rows"][r]["contribution"] for r in ("anger", "disgust", "fear")) for k in ("basic", "second_sample")}
+    clf = {key: e16["datasets"][key]["classifier"] for key in basic}
+    below = sum(c["furthest_below_gemma4"] == "surprise" for c in clf.values())
+    clf_s = [c["rows"]["surprise"]["contribution"] for c in clf.values()]
+    gem_s = [e16["datasets"][key]["models"]["gemma4"]["rows"]["surprise"]["contribution"] for key in basic]
+    undefined = sum(not c["defined"] for key in e16["datasets"] for c in e16["datasets"][key]["models"].values())
+    lines = {
+        "EsixteenAligned": _words(len(aligned)),
+        "EsixteenCarried": f"{_words(len(carried))} of {_words(len(aligned))}",
+        "EsixteenNothing": f"{_words(len(nothing))} of {_words(len(aligned))}",
+        "EsixteenNothingMax": f"{max(joint):.3f}",
+        "EsixteenHumanADF": f"{adf_h['basic']:.2f} of 0.78 between the observer groups and {adf_h['second_sample']:.2f} of 0.69 for the second sample",
+        "EsixteenRead": f"{min(read):.2f} to {max(read):.2f}",
+        "EsixteenUnread": f"{f3(min(unread))} to {f3(max(unread))}".replace(".000", ""),
+        "EsixteenUpper": f"{round(100 * min(upper))} to {round(100 * max(upper))}\\%".replace("-", "$-$"),
+        "EsixteenHumanUpper": (f"{round(100 * human['basic']['regions']['upper'] / human['basic']['residual_cea'])}\\% and "
+                               f"{round(100 * human['second_sample']['regions']['upper'] / human['second_sample']['residual_cea'])}\\%"),
+        "EsixteenClassifierSurprise": f"{_words(below)} of three",
+        "EsixteenClassifierSurpriseValues": f"{min(clf_s):.3f} to {max(clf_s):.3f}, against {min(gem_s):.3f} to {max(gem_s):.3f}",
+        "EsixteenUndefined": _words(undefined),
+    }
+    return "\n".join(rf"\newcommand{{\{k}}}{{{v}}}" for k, v in lines.items())
+
+
+E17_ORDER = (("basic_WC", "Basic, WC"), ("basic_EA", "Basic, EA"), ("second_sample", "Basic, 2nd sample"),
+             ("conversational_WC", "Conv., WC"), ("conversational_EA", "Conv., EA"))
+
+
+def _e17_aligned(d):
+    """Every Aligned outcome, locked or A10, with E17's and E17(c')'s values beside it."""
+    e17, e17c = d["e17"], d["e17c"]
+    out = []
+    for key, label in E17_ORDER:
+        for m, name in E16_SYSTEMS.items():
+            b = e17["datasets"][key]["models"][m]
+            if b.get("outcome") != "Aligned":
+                continue
+            c = e17c["datasets"].get(key, {}).get("models", {}).get(m, {})
+            out.append({"key": key, "label": label, "model": m, "name": name, "cea": b["residual_cea"], "ci": b["ci"],
+                        "strict": b["strict_aligned"], "joint": b.get("joint_ci"),
+                        "face_min": c.get("leave_one_face_out_min"),
+                        "gender_min": (min(c["as_run_e17c"].values()) if c and key.endswith("_EA") else None)})
+    return out
+
+
+def table_e17(d):
+    """E17 (exploratory): how firm each Aligned outcome is."""
+    rows = []
+    for r in _e17_aligned(d):
+        joint = ci(r["joint"]) if r["joint"] else "--"
+        face = f3(r["face_min"]) if r["face_min"] is not None else "--"
+        gender = f3(r["gender_min"]) if r["gender_min"] is not None else ""
+        rows.append(f"{r['label']} & {r['name']} & {f3(r['cea'])} & {ci(r['ci'])} & {'yes' if r['strict'] else 'no'} & "
+                    f"{joint} & {face} & {gender}\\\\")
+    s = d["e17"]["summary"]
+    shift = _defined_shift(d)
+    proto = s["prototype_residual_cea_of_human_target"]
+    return rf"""\begin{{table}}[!htbp]
+\caption{{E17 (exploratory): how firm each Aligned outcome is, locked or decided under A10's gates. \emph{{Strict}}: the stimulus-bootstrap interval's lower end is at least 0.30. \emph{{Joint interval}}: stimuli and observers resampled (E14's method; for the two eligible models, E14's own intervals); none exists for the second sample, whose observer fits are not in the locked pipeline. \emph{{Leave one face out}}: the smallest residual CEA when the model's matrix is refitted without one of the dataset's four synthetic faces (E17(c'), DECISIONS row 127). \emph{{One gender out}}: E17(c) as run, which on the EA datasets left out both faces of one gender (row 127). On the second sample, every model with both matrices defined exceeds its basic WC value by {f3(min(shift.values()))} to {f3(max(shift.values()))} (median {f3(float(np.median(list(shift.values()))))}; Molmo2's second-sample matrix is undefined), while the two human targets sit equally near the prototype matrix ({f3(proto['basic_WC'])} and {f3(proto['second_sample'])}).}}
+\label{{tab:e17}}
+\centering\small\setlength{{\tabcolsep}}{{4pt}}
+\begin{{tabular}}{{@{{}}llcccccc@{{}}}}
+\toprule
+Dataset & Model & Residual CEA & 95\% CI & Strict & Joint interval & Leave one face out & One gender out\\
+\midrule
+{chr(10).join(rows)}
+\bottomrule
+\end{{tabular}}
+\end{{table}}"""
+
+
+def _defined_shift(d):
+    """E17(d)'s second-sample shift, for models whose basic WC and second-sample matrices are both defined (E16)."""
+    e16 = d["e16"]["datasets"]
+    return {m: v for m, v in d["e17"]["summary"]["second_sample_minus_basic_WC"].items()
+            if e16["basic_WC"]["models"][m]["defined"] and e16["second_sample"]["models"][m]["defined"]}
+
+
+def _names(items):
+    items = list(items)
+    if not items:
+        return "none"
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def macros_e17(d):
+    """Main-text macros from E17 and E17(c') (exploratory)."""
+    al = _e17_aligned(d)
+    where = {"basic_WC": "basic WC", "basic_EA": "basic EA", "second_sample": "the second sample",
+             "conversational_EA": "conversational EA", "conversational_WC": "conversational WC"}
+    def who(r):
+        return f"{r['name']} on {where[r['key']]}"
+    strict_fail = [who(r) for r in al if not r["strict"]]
+    with_joint = [r for r in al if r["joint"]]
+    joint_fail = [who(r) for r in with_joint if r["joint"][0] < 0.30]
+    face_fail = [who(r) for r in al if r["face_min"] is not None and r["face_min"] < 0.30]
+    gender_fail = [f"{who(r)} ({f3(r['gender_min'])})" for r in al
+                   if r["gender_min"] is not None and r["gender_min"] < 0.30 and not (r["face_min"] < 0.30)]
+    firm = [r for r in al if r["strict"] and r["joint"] and r["joint"][0] >= 0.30 and r["face_min"] >= 0.30]
+    shift = _defined_shift(d)
+    lines = {
+        "EseventeenAligned": _words(len(al)),
+        "EseventeenStrict": f"{_words(len(al) - len(strict_fail))} of {_words(len(al))}",
+        "EseventeenStrictFails": _names(strict_fail),
+        "EseventeenJoint": f"{_words(len(with_joint) - len(joint_fail))} of {_words(len(with_joint))}",
+        "EseventeenJointFails": _names(joint_fail),
+        "EseventeenFaceFails": _names(face_fail),
+        "EseventeenGenderFails": _names(gender_fail),
+        "EseventeenFirm": f"{_words(len(firm))}",
+        "EseventeenFirmCap": f"{_words(len(firm)).capitalize()}",
+        "EseventeenFirmList": _names([who(r) for r in firm]),
+        "EseventeenShift": f"{min(shift.values()):.2f} to {max(shift.values()):.2f}",
+        "EseventeenShiftMedian": f"{float(np.median(list(shift.values()))):.2f}",
+        "EseventeenShiftModels": _words(len(shift)),
+    }
+    return "\n".join(rf"\newcommand{{\{k}}}{{{v}}}" for k, v in lines.items())
+
+
+E19_OUTPUT = REPRO / "icml_e19_prototype_probe.json"  # optional: E19 runs on the cluster and may land late
+
+
+def macros_e19():
+    """The main-text sentence on E19 (exploratory); empty until its output exists."""
+    if not E19_OUTPUT.exists():
+        return r"\newcommand{\EnineteenSentence}{}"
+    raise SystemExit("E19's output exists: write its sentence in macros_e19 before building")
+
+
 def main():
     d = {k: json.loads(p.read_text()) for k, p in SOURCES.items()}
-    for k in ("e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15"):
+    for k in ("e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e17c"):
         if d[k].get("exploratory") is not True:
             raise SystemExit(f"{k} is not marked exploratory")
     head = ["% Generated by research/paper/icml2027/make_icml_tables.py. Do not edit by hand.",
@@ -729,9 +1013,9 @@ def main():
               "TabEthree": table_e3(d), "TabEfive": table_e5(d), "TabEsix": table_e6(d), "TabEseven": table_e7(d),
               "TabAtwo": table_a2(d), "TabNatural": table_natural(d), "TabEeight": table_e8(d),
               "TabEeleven": table_e11(d), "TabSubsets": table_subsets(d),
-              "TabEtwelve": table_e12_e13(d), "TabEfourteen": table_e14_e15(d),
+              "TabEtwelve": table_e12_e13(d), "TabEfourteen": table_e14_e15(d), "TabEsixteen": table_e16(d), "TabEseventeen": table_e17(d),
               "TabLit": table_lit(list(csv.DictReader(LIT_CSV.open(encoding="utf-8"))))}
-    parts = [macros_e2(d), macros_e6_e7(d), macros_compute(d), macros_review(d), macros_e12_e15(d)] + [f"\\newcommand{{\\{name}}}{{%\n{body}}}" for name, body in tables.items()]
+    parts = [macros_e2(d), macros_e6_e7(d), macros_compute(d), macros_review(d), macros_e12_e15(d), macros_sensitivity(d), macros_e16(d), macros_e17(d), macros_e19()] + [f"\\newcommand{{\\{name}}}{{%\n{body}}}" for name, body in tables.items()]
     OUT.write_text("\n".join(head) + "\n\n".join(parts) + "\n")
     print("wrote", OUT.relative_to(ROOT))
 

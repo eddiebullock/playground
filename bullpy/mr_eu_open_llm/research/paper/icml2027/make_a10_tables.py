@@ -166,7 +166,8 @@ def table_stage_b(sa4: Optional[Mapping[str, Any]], sa9: Optional[Mapping[str, A
                  "A10.2, Stage B: Stage 3 on the panel, with A4's and A9's frozen estimator, gates and rule under "
                  "A10's labels. Bound: the interval's upper end over $\\sqrt{\\mathrm{rel}_S}$. Holm $P$ is across the "
                  "five panel models within a dataset. Gates: those not passed; Stage A is the face-swap gate of "
-                 "Table~\\ref{tab:a10-stage-a}." + note,
+                 "Table~\\ref{tab:a10-stage-a}. Qwen3-VL-4B's conversational values come from effect matrices with no "
+                 "response variation and are undefined (E16, Table~\\ref{tab:e16}); they are shown as computed." + note,
                  "llccccccl",
                  r"Dataset & Model & Signal $P$ & Residual CEA (95\% CI) & $\mathrm{rel}_S$ & Bound & Holm $P$ & Gates failed & Decision",
                  stage_b_rows(sa4, sa9))
@@ -203,7 +204,9 @@ def table_molmo2(m4: Optional[Mapping[str, Any]], m9: Optional[Mapping[str, Any]
                  + "Rule reading: A4's rule without the "
                  "white-box gates G2 to G4, which Molmo2 fails, and with Molmo2's $P$ Holm-adjusted beside Gemma 4's "
                  "and Qwen3-VL's, the family A4 would have had with Molmo2 eligible. It is not a decision; the locked "
-                 "decisions are unchanged, and Gemma 4's and Qwen3-VL's rows are in Table~\\ref{tab:stage3-full}.",
+                 "decisions are unchanged, and Gemma 4's and Qwen3-VL's rows are in Table~\\ref{tab:stage3-full}. "
+                 "Its second-sample value comes from an effect matrix with no response variation and is undefined "
+                 "(E16, Table~\\ref{tab:e16}); it is shown as computed.",
                  "lcccccl", r"Dataset & Residual CEA (95\% CI) & $\mathrm{rel}_S$ & Bound & Holm $P$ & Gates failed & Rule reading",
                  rows)
 
@@ -505,6 +508,13 @@ def macros(s: Mapping[str, Any], locked: Optional[Mapping[str, Mapping[str, floa
         # paper's natural-item diagnostic, and own-face accuracy
         wc = s["cross_model"]["correlations"]["basic_WC"]
         for name, measure in (("Pattern", "crop_residual_pattern_score"), ("Accuracy", "accuracy_real")):
+            rho = wc[measure].get("rho")
+            out.append(rf"\newcommand{{\AtenCross{name}}}{{{'--' if missing(rho) else f2(rho)}}}")
+        # (2026-12-25, ICML review, IMPROVEMENT_PROMPT WP7 item 1) every measure, so that the text reports all of them
+        # and not accuracy alone: error consistency, divergence, the face-swap delta and the two item-level correlations
+        for name, measure in (("ErrorConsistency", "error_consistency"), ("Divergence", "mean_js_divergence_bits"),
+                              ("Delta", "delta_real_minus_mismatch"), ("ItemRho", "rho_ptarget_human"),
+                              ("ItemR", "r_p_acted_label")):
             rho = wc[measure].get("rho")
             out.append(rf"\newcommand{{\AtenCross{name}}}{{{'--' if missing(rho) else f2(rho)}}}")
     return out
