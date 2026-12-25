@@ -1698,3 +1698,90 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
     - Reading 1: even with the crop frame's own AUs, the cue analysis did not track Stage 3 (rho 0.02, -0.85 to 0.84; basic EA 0.29, -0.64 to 0.92).
     - Reading 2: Molmo2's residual score is 0.25, permutation P = 0.024, so the cue analysis still passes the model at chance.
     - Reading 3: d = 0.83 (-0.13 to 1.67), bootstrap P = 0.055. Williams's t (one-sided P = 0.041) disagrees, and the paper says so.
+
+## 2026-12-25 (about 20:00 UTC): Exploratory E25, Stage 3 on photographs edited by action unit instead of avatars, defined before any model scores a render (post hoc; after every confirmatory result, every A10 summary and E16 to E24 were read; labelled exploratory wherever it appears)
+
+- **Why.** Every review of the ICML draft ranked the same problem first: Stage 3's stimuli are not shown to carry the categories for the systems tested.
+  - The FACSHuman avatars are bald, static and rasterised by our own renderer. A detector confirms 4 of 25 families (V1). No vision-language model read anger or fear from the rendered prototypes (A10.6; at most three emotions read).
+  - So negative Stage 3 outcomes stay hedged, and reviewers ask whether alignment is limited by the models or by the renders.
+  - On 2026-12-25 the author asked for whatever would most raise the paper's chance of acceptance, including new studies. E25 asks whether Stage 3's results hold, change or become interpretable on a carrier that models can read.
+- **What was known when this entry was written.**
+  - Every A1 to A10 result and E1 to E24.
+  - MagicFace's paper, code and model card; the London set's licence (CC BY 4.0, DataCite) and its consent statement ("used in lab-based and web-based studies in their original or altered forms and to illustrate research").
+  - The implementer viewed the London set's neutral front photographs of 21 candidates (all nine East Asian faces and the first six White women and men by id), to apply the identity rule below. No edited image existed.
+  - The E25 manifest was built (below) and the validation renders (neutral, prototype, ladder) were submitted to the queue. No model has scored any E25 render, and none will before this entry is committed.
+- **Carrier.**
+  - **Photographs.** Face Research Lab London Set (DeBruine and Jones 2017, figshare 10.6084/m9.figshare.5047666, CC BY 4.0), neutral front photographs. Rule: in each group (White women, White men, East Asian women, East Asian men), the two lowest face ids aged 18 to 40 with both eyebrows uncovered and no glasses, judged on the neutral photograph alone. This gives 001, 002 (White women), 004, 012 (White men), 030, 034 (East Asian women) and 005, 045 (East Asian men).
+  - **Editor.** MagicFace (Wei et al., IEEE Transactions on Multimedia 2026; code `weimengting/MagicFace` at commit 5031f707, Apache-2.0; weights `mengtingwei/magicface`), run as shipped:
+    - its own preprocessing (`utils/preprocess.py`, `utils/retrieve_bg.py`) for each photograph's 512 by 512 crop and its background-and-contour image;
+    - Stable Diffusion 1.5's VAE and text encoder; 50 UniPC steps; its default guidance; its prompt;
+    - fp16; one fixed seed per render, derived from the render's id.
+  - **AUs.** MagicFace moves twelve AUs, DISFA's: 1, 2, 4, 5, 6, 9, 12, 15, 17, 20, 25 and 26. Each configuration keeps the families among these twelve and drops the rest. A lateral family is rendered on both sides at its larger side's amplitude. MagicFace's intensity is 5 times the generator's amplitude, so amplitude 1, the generator's maximum, is intensity 5, the top of the FACS A-to-E scale on which DISFA codes. The factor was fixed before any render and is not tuned.
+  - **Identities by dataset.** As A4: White photographs for the WC datasets and East Asian ones for the EA datasets. A4's avatar identity maps one to one to a photograph of the same gender (female_a to 001, female_b to 002, male_a to 004, male_b to 012, ea_female seeds 0 and 1 to 030 and 034, ea_male seeds 0 and 1 to 005 and 045).
+- **Manifest** (`research/reproduction/icml_e25_manifest.csv`, sha256 0f4a26b6b6e47ae16576080ad607aa0aa6d30c6895fdc0ae1e0e2d3deec0ab20, made by `research/scripts/icml_e25_photoreal.py manifest` from A4's pinned manifest):
+  - **main:** A4's 11,625 main-set configurations on the four datasets, each on its photograph. Because dropped families no longer distinguish configurations, they collapse to 4,595 distinct renders. 13.5% of configurations keep no family and are rendered as the unedited photograph passed through the editor.
+  - **replicate:** a second render, with another seed, of the first 50 main configurations per dataset by id (102 distinct renders).
+  - **prototype:** A10.6's six prototypes at amplitude 1 on all eight photographs, less the families MagicFace cannot move (anger loses AU07 and AU23, disgust loses AU10 and AU16).
+  - **neutral:** each photograph through the editor with every intensity 0.
+  - **ladder:** each of the twelve families alone at amplitudes 0.25, 0.5 and 1 on all eight photographs.
+
+  4,876 distinct renders in all.
+- **Systems.**
+  - The eight models of A10 (Gemma 4 E4B, Qwen3-VL-8B, Molmo2, and the five panel models).
+  - Gemma 4 31B and Qwen3-VL-32B, through E19's loader.
+  - Scoring is A4's: the frozen prompt, A4's options, A4's complete rotation sets, exact option probabilities. The loaders are E19's `load_scorer`: study adapters and A4's scoring for the three locked models; the generic runner with A10's scoring check for the panel; the generic runner for the larger models.
+  - Main and replicate renders take their dataset's task. Prototypes and neutral faces take the basic task, as in A10.6. The ladder takes both tasks.
+  - A scoring job refuses unless it is given the commit that defines E25.
+- **Checks without a model (V1').**
+  - LibreFace (as A4's V1 and E24) on every validation render. Its twelve intensity outputs are DISFA's AUs, the same twelve MagicFace moves.
+  - Statistics:
+    - per family, the share of photographs whose detected intensity rises across amplitudes 0.25, 0.5 and 1 (A4's `detector_gate` criterion);
+    - the number of families with a share of at least 0.70;
+    - the mean change of every detector output from the neutral render to amplitude 1 (a 12 by 12 matrix), reported for specificity.
+  - **Caveat, stated with the result.** MagicFace and LibreFace both learned DISFA's AUs, so agreement between them is weaker evidence than for an independent detector. The models' own reading of the prototypes is the test that matters.
+- **E25(a), readability.**
+  - A10.6's frozen reading (`a10_analyse.prototype_reading`) on the 48 prototype renders and 8 neutral renders, for each model: accuracy, binomial P against 1/7, per-emotion identities correct, and emotions read (correct on at least 5 of 8 photographs).
+  - **Reading 1, fixed now.**
+    - If any vision-language model reads at least four emotions, or reads anger, disgust or fear, the paper says the photographs are readable where the avatars were not, and names the emotions.
+    - If none reads more than on the avatars, the paper says the carrier was not what limited reading.
+- **E25(b), cue effect alignment on twelve families.**
+  - **Model matrices.** For each model and each of A4's four datasets:
+    - each render's response is the frozen `stimulus_responses` (mean over the rotation set), assigned to every main configuration it renders;
+    - the matrix is the frozen `design` and `fit_tau` on the rendered configuration (A4's 33 columns; dropped families are 0 throughout), at the human ridge strength;
+    - it is then restricted to the twelve families.
+  - **Human matrices.** The locked human matrix (`human_matrix`), restricted to the twelve families.
+  - **Statistic.** Residual CEA on the twelve families: `remove_common` is applied after the restriction, then `cosine`.
+    - A matrix with Frobenius norm below 0.01 is undefined (E16(e)).
+    - Percentile interval from 2,000 bootstrap draws over distinct renders, all configurations of a drawn render kept together, seed 20261225.
+    - Cue-shuffle P (`cue_null_p`, 9,999 shuffles) on the twelve families.
+    - Split-half reliability over distinct renders (20 splits).
+  - **Outcome (descriptive, no Holm).** A4's three-way rule at the 0.30 bound:
+    - Aligned: value at least 0.30, interval's lower end above 0, and cue-shuffle P below 0.05;
+    - Not aligned: the interval's upper end, divided by the square root of the split-half reliability, below 0.30;
+    - otherwise Inconclusive.
+
+    A4's V4 gate applies (mean abstain mass at most 0.90, no option above 0.95); a model that fails it is Inconclusive.
+  - **Avatar comparison.** The same twelve-family statistic is computed for every model and dataset from its locked or A10 avatar cells. The fit is the frozen one on all 33 columns, restricted to the twelve families afterwards, against the same human twelve-family matrix. The script stops unless the avatar fit, unrestricted, reproduces each stored residual CEA to within 1e-9.
+  - **Human reference.** The residual CEA between the WC and EA twelve-family human matrices, for each task.
+  - **Reading 2 (carrier), fixed now.** Over the model and dataset pairs defined on both carriers, take the median of the photograph value minus the avatar value.
+    - If the median is at least +0.10, the paper says alignment was limited by the avatars.
+    - If its absolute value is at most 0.05, the paper says the carrier changes little.
+    - Otherwise the paper reports the shift as it is.
+
+    The counts of Aligned, Not aligned and Inconclusive outcomes on each carrier are reported beside it.
+  - **Reading 3 (ranking).** Spearman's rho across models between photograph and avatar values, on basic WC and basic EA, reported as it is.
+- **E25(c), which emotions the alignment rests on.**
+  - E16's row decomposition of each photograph value: each option row's share of the residual cosine.
+  - **Reading 4, fixed now.** If the anger, disgust and fear rows together carry at least 25% of an Aligned photograph value in any model, the paper says that on photographs alignment reaches those emotions, and names the models. Otherwise it says alignment still rests on happiness, surprise and sadness.
+- **E25(d), the link with accuracy.** Spearman's rho of own-face crop accuracy (A10.3's table) against the photograph values on basic WC and basic EA, with A10.3's bootstrap over models (10,000 draws, seed 20261213), for the eight A10 models. Reported as it is. The larger models have no crop accuracy and are left out.
+- **E25(e), render noise.** For each model, A4's replicate check (`replicate_check`) on the replicate pairs, reported as it is.
+- **Not in E25.**
+  - The second sample (A9). Its configurations are not rendered here.
+  - Any change to a locked number, class or Holm family.
+- **Missing cells.** If a model lacks complete cells for a dataset when the analysis runs, that model and dataset are reported as missing. Nothing is imputed, and the readings use the pairs that are complete.
+- **Outputs.**
+  - Renders, cells and detector rows stay on the cluster or in git-ignored `results/icml_e25/`.
+  - Committed records: the manifest; `research/reproduction/icml_e25_identities.json` (the photographs' and preprocessed images' hashes); a pull manifest; and `research/reproduction/icml_e25_photoreal.json`.
+  - The edited photographs are not released. They are altered images of real people, and the London set's consent covers research use and illustration, so the paper may show a few as figures with attribution.
+- **Class.** Exploratory analysis added after the confirmatory results were read. Nothing in the frozen claims changes.
+- **Disclosure.** Decisions table row 130; the ICML paper and appendix.
