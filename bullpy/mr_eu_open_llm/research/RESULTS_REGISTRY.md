@@ -1011,3 +1011,15 @@ Each part rerun to a scratch file is byte-identical. E24's rows were pulled once
 | E24 Molmo2 (reading 2) | residual score .248, P .024; raw .339, P .004 | verified | same | same, `readings.2_molmo2` | the cue analysis still passes the model at chance |
 | E24 paired difference (reading 3) | basic WC d = .83 (-.13 to 1.67), P .055; Williams P .041 (disagrees) | verified | same | same, `cross_model.basic_WC.paired_with_accuracy` | |
 | Abstract and Sections 5.2, 5.3, 6: E21 to E24 sentences | "not once abstention or the least accurate model was set aside"; "(above the bound also without abstention)"; "rests partly on abstention and on Molmo2"; "eight of the eleven ... Gemma 4 E4B's on basic WC falling to 0.281"; "not because its responses average four faces" | verified | `research/paper/icml2027/make_icml_tables.py` (`macros_e21` to `macros_e24`) | `latex/tables_generated.tex` | Tables 23 to 26 in the appendix |
+
+## ICML exploratory analysis E29 (2026-12-25)
+
+Defined in DECISIONS 2026-12-25 (row 134) before it ran, after E28's synthetic check showed that residual CEA discounts a cue's weight along the system's own mean profile. Script `research/scripts/icml_exploratory_e29.py`, committed with its tests (`tests/test_icml_e29.py`) at `e39698e7` before the run. Every rebuilt matrix reproduced its stored residual CEA within 1e-9 (E16's check). A second run to a scratch file was byte-identical.
+
+| claim | value | status | script | output file | notes |
+|---|---|---|---|---|---|
+| E29 Happy row of the Aligned basic-emotion outcomes | raw row cosine with people's .62 to .72 in all 10; largest positive Happy effect AU12, as people's, in 6 (reading 1) | verified | `python research/scripts/icml_exploratory_e29.py` | `research/reproduction/icml_e29_cue_rows.json` (`c7dc938d`) `readings`, `statements` | every model, Aligned or not, has a Happy row cosine of .51 to .74 on the basic sets |
+| E29 reading 2 (flagged by the rule) | Gemma 4 E4B basic WC and second sample, Gemma 4 E2B basic WC, Pixtral-12B second sample: largest Happy effect AU13 (sharp lip puller), not AU12; their Happy row cosines .62 to .72 | verified | same | same, `statements.reading_2` | the rule fixed in advance flags them; they are named in the paper |
+| E29 reading 3 | surprise rows .64 to .81, largest effect AU27 as people's in 9 of 10 (Qwen3-VL-2B second sample AU26); sadness rows -.15 to .64, largest effect as people's only on basic WC (AU43) | verified | same | same, `readings.<model>:<set>.surprise`, `.sadness` | |
+| E29 raw CEA of the Aligned outcomes | .20 (Qwen3-VL-2B second sample) to .45; residual .32 to .52 | verified | same | same, `datasets.<set>.<model>.raw_cea` | raw is lower than residual for Qwen3-VL-2B (.26 and .20 against .42 and .40) |
+

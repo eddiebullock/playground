@@ -840,6 +840,10 @@ PINS: Dict[str, str] = {
     # Run twice with the committed script (sha256 b9f47de1...); the two outputs were byte-identical.
     "research/reproduction/icml_e25_recovery.json":
         "2ce1d6665f0217ed5b991fcb612126c873d1ed81500824e14b2f332815eb2d83",
+    # Added 2026-12-25: exploratory E29 (DECISIONS row 134), by research/scripts/icml_exploratory_e29.py (committed at
+    # e39698e7 before the run; a second run to a scratch file was byte-identical).
+    "research/reproduction/icml_e29_cue_rows.json":
+        "c7dc938db7f8e5d8ba1e12505c1b8877470294e284eec7f69b394f3b980c765f",
     # A10's freeze records (2026-12-22): made on the cluster from the panel weights, renders and A3's clips
     "research/reproduction/a10_downloads/qwen3vl_2b.json":
         "6f14292aff9b8d7915ea321bb8dfc156992f531f5a975b3edc529ae0fede0ead",
@@ -1006,6 +1010,8 @@ ICML_EXPLORATORY = [R + f for f in (
     "icml_e24_crop_frame.json",
     # Exploratory E25(m) (row 130, addition (m)), by research/scripts/icml_e25_analyse.py recovery.
     "icml_e25_recovery.json",
+    # Exploratory E29 (row 134), by research/scripts/icml_exploratory_e29.py.
+    "icml_e29_cue_rows.json",
 )]
 
 # A8, ended for this paper after Phase A on 2026-11-23 (DECISIONS 2026-11-23, row 105): the single pull's manifest and every
