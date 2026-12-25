@@ -46,6 +46,7 @@ A4_HUMAN = ROOT / "research/reproduction/human_au_effects.json"
 A9_HUMAN = ROOT / "research/reproduction/a9_human_target.json"
 E11_OUTPUT = ROOT / "research/reproduction/icml_e11_cea_anchors.json"
 E14_OUTPUT = ROOT / "research/reproduction/icml_e14_observer_intervals.json"
+E17_OUTPUT = ROOT / "research/reproduction/icml_e17_firmness.json"
 SNOEK_ZIP = ROOT / "data/external/snoek_au/au_emotion_data.zip"
 MOLMO2_A4 = ROOT / "results/a10/molmo2/a4_summary.json"
 MOLMO2_A9 = ROOT / "results/a10/molmo2/a9_summary.json"
@@ -168,6 +169,8 @@ def a4_fits(datasets: Sequence[str]) -> Tuple[Any, Any, Dict[str, Dict[str, Dict
             entry = stored(m, dataset)
             fits[dataset][m] = {"tau": tau, "human": human, "lam": float(lam), "P": P, "X_au": X_au, "gender": gender,
                                 "identity": [r["identity"] for r in kept], "labels": list(d.HUMAN_LABELS[task]),
+                                # (E17(c'), DECISIONS row 127) a face is the pair of label and seed: EA labels name a gender
+                                "face": [f"{r['identity']}/{r['seed']}" for r in kept],
                                 "stored": entry, "gap": check(f"A4 {dataset} {m}", tau, human, entry["residual_cea"], an)}
     return an, d, fits, inputs
 
@@ -422,6 +425,59 @@ def leave_one_identity_out(fit: Mapping[str, Any], an) -> Dict[str, float]:
     return out
 
 
+def leave_one_face_out(fit: Mapping[str, Any], an) -> Dict[str, float]:
+    """E17(c'): as leave_one_identity_out, but a face is the pair (identity label, seed)."""
+    face = np.asarray(fit["face"])
+    out = {}
+    for who in sorted(set(face)):
+        keep = face != who
+        tau = an.fit_tau(fit["P"][keep], fit["X_au"][keep], fit["gender"][keep], fit["lam"])
+        out[str(who)] = e1215.residual_cea(tau, fit["human"], an.remove_common, an.cosine)
+    return out
+
+
+def run_e17c(output: Path | None = None) -> Dict[str, Any]:
+    """E17(c') (DECISIONS row 127): leave one face out on A4's four datasets; WC values must reproduce E17(c)'s."""
+    an, d = e1215.frozen_a4()
+    datasets = tuple(d.DATASETS)
+    _an, _d, a4, a4_inputs = a4_fits(datasets)
+    e17 = load(E17_OUTPUT)
+    out: Dict[str, Any] = {}
+    for dataset in datasets:
+        models = {}
+        for m in MODELS:
+            fit = a4[dataset][m]
+            as_run = e17["datasets"][dataset]["models"][m]
+            if not as_run["defined"]:
+                models[m] = {"defined": False, "note": "undefined under E16(e); skipped"}
+                continue
+            loo = leave_one_face_out(fit, an)
+            if dataset.endswith("_WC"):
+                old = {k.split("/")[0]: v for k, v in loo.items()}
+                if set(old) != set(as_run["leave_one_identity_out"]) or any(
+                        abs(old[k] - as_run["leave_one_identity_out"][k]) > 1e-12 for k in old):
+                    raise SystemExit(f"E17(c') does not reproduce E17(c) on {dataset} {m}")
+            models[m] = {"defined": True, "outcome": as_run["outcome"], "residual_cea": as_run["residual_cea"],
+                         "leave_one_face_out": loo, "leave_one_face_out_min": float(min(loo.values())),
+                         "leave_one_face_out_below_bound": bool(min(loo.values()) < BOUND),
+                         "as_run_e17c": as_run["leave_one_identity_out"],
+                         "as_run_e17c_is": "leave one identity out" if dataset.endswith("_WC") else
+                                           "leave one gender (two faces) out"}
+        out[dataset] = {"models": models}
+    aligned = [(ds, m) for ds, v in out.items() for m, b in v["models"].items() if b.get("outcome") == "Aligned"]
+    summary = {"aligned_outcomes_on_a4": [f"{ds}/{m}" for ds, m in aligned],
+               "leave_one_face_out_falls_below_bound": [f"{ds}/{m}" for ds, m in aligned
+                                                        if out[ds]["models"][m]["leave_one_face_out_below_bound"]],
+               "wc_reproduces_e17c": True}
+    payload = header("E17(c'): leave one face out (label and seed) on A4's four datasets, correcting E17(c), which "
+                     "left out a gender on the EA datasets", [E17_OUTPUT, A4_SUMMARY, A4_MANIFEST, A4_HUMAN, MOLMO2_A4,
+                                                              STAGE_B_A4, *a4_inputs])
+    payload.update(bound=BOUND, defined_in="DECISIONS 2026-12-25, row 127", readings="descriptive; reading (c) of row 126",
+                   datasets=out, summary=summary)
+    payload["path"] = str(ie.write("icml_e17c_leave_one_face_out.json", payload, output))
+    return payload
+
+
 def run_e17(output: Path | None = None, draws: int = E17_DRAWS) -> Dict[str, Any]:
     an, d = e1215.frozen_a4()
     datasets = tuple(d.DATASETS)
@@ -498,12 +554,14 @@ def run_e17(output: Path | None = None, draws: int = E17_DRAWS) -> Dict[str, Any
 
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("analysis", choices=("e16", "e17"))
+    parser.add_argument("analysis", choices=("e16", "e17", "e17c"))
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--draws", type=int, default=E17_DRAWS)
     args = parser.parse_args(argv)
     if args.analysis == "e16":
         run_e16(args.output)
+    elif args.analysis == "e17c":
+        run_e17c(args.output)
     else:
         run_e17(args.output, args.draws)
 

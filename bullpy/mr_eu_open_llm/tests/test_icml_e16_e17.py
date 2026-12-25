@@ -90,3 +90,27 @@ def test_e17_output():
     assert out["defined_in"] == e.DECISION and out["draws"] == e.E17_DRAWS and out["seed"] == 42
     s = out["summary"]
     assert set(s["strict_survivors"]) <= set(s["aligned_outcomes"])
+
+
+E17C = ROOT / "research" / "reproduction" / "icml_e17c_leave_one_face_out.json"
+
+
+@pytest.mark.skipif(not E17C.exists(), reason="E17(c') not run")
+def test_e17c_output():
+    """E17(c') (DECISIONS row 127): four faces per A4 dataset; on WC sets it equals E17(c) as run."""
+    out = json.loads(E17C.read_text())
+    e17 = json.loads(E17.read_text())
+    assert out["exploratory"] is True and "row 127" in out["defined_in"]
+    for dataset, entry in out["datasets"].items():
+        for m, b in entry["models"].items():
+            if not b["defined"]:
+                continue
+            assert len(b["leave_one_face_out"]) == 4
+            assert b["leave_one_face_out_min"] == min(b["leave_one_face_out"].values())
+            as_run = e17["datasets"][dataset]["models"][m]["leave_one_identity_out"]
+            if dataset.endswith("_WC"):
+                assert {k.split("/")[0]: v for k, v in b["leave_one_face_out"].items()} == pytest.approx(as_run, abs=1e-12)
+            else:
+                assert set(as_run) == {"ea_female", "ea_male"}  # what E17(c) left out on EA: a gender
+    falls = set(out["summary"]["leave_one_face_out_falls_below_bound"])
+    assert falls <= set(out["summary"]["aligned_outcomes_on_a4"])

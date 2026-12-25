@@ -789,6 +789,14 @@ PINS: Dict[str, str] = {
         "633ce66127aa47a458663edc272c54c20ab5482a96b005b019e8a229789d74ec",
     "research/reproduction/icml_e15_full_correction.json":
         "90150e17a66869a9cbca5bffa586052ddb3b8813ed7fe7b24313f1eae77b0348",
+    # Added 2026-12-25: exploratory E16 and E17 (DECISIONS 2026-12-25, row 126), by research/scripts/icml_exploratory_e16_e17.py
+    # at commit 717e2797, and the correction E17(c') (row 127) by the same script after it.
+    "research/reproduction/icml_e16_decomposition.json":
+        "6636a18d6b7b7f9f92ab4a6707d0c64a3420ab6ae4a651f604f5e7416ced353e",
+    "research/reproduction/icml_e17_firmness.json":
+        "c5b9972a8e29eacc93dfc68ee7df0d8f43ecd05b195e7f6130044dd1ac9e30b2",
+    "research/reproduction/icml_e17c_leave_one_face_out.json":
+        "4085ab235a5ea78e87f7a972c20f1e4e8fb6117a89c6630b4d85233647406e24",
     # A10's freeze records (2026-12-22): made on the cluster from the panel weights, renders and A3's clips
     "research/reproduction/a10_downloads/qwen3vl_2b.json":
         "6f14292aff9b8d7915ea321bb8dfc156992f531f5a975b3edc529ae0fede0ead",
@@ -940,6 +948,10 @@ ICML_EXPLORATORY = [R + f for f in (
     "icml_e13_cross_group.json",
     "icml_e14_observer_intervals.json",
     "icml_e15_full_correction.json",
+    # Exploratory E16, E17 (row 126) and E17(c') (row 127), by research/scripts/icml_exploratory_e16_e17.py.
+    "icml_e16_decomposition.json",
+    "icml_e17_firmness.json",
+    "icml_e17c_leave_one_face_out.json",
 )]
 
 # A8, ended for this paper after Phase A on 2026-11-23 (DECISIONS 2026-11-23, row 105): the single pull's manifest and every
