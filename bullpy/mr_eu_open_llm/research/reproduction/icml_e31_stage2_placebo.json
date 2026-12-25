@@ -1,0 +1,287 @@
+{
+ "what": "E31: the Stage 2 crop route on the crop's mismatch condition (another clip's face, the item's own cues)",
+ "exploratory": true,
+ "defined_in": "DECISIONS 2026-12-25 (written from 23:20 UTC), exploratory E31 (decisions table row 135)",
+ "script": "research/scripts/icml_exploratory_e31.py",
+ "script_sha256": "5bd4b7ea1b75cba2fc0bc67f69eb5962979de382769ba672103055e34cf7500b",
+ "input_sha256": {
+  "data/eu_emotions_human_entropy.json": "f9d91b4e47816fd01b773f0a63f8fff39c7e0cfa2c56a2136b1f52ba5cc33744",
+  "research/reproduction/icml_e10_stage2_residual.json": "014276074e58b72770e1255a702af389a1abddc0aaffbf454f3e4055ce8c0515",
+  "results/a10/summary/cross_model.json": "f484164ac4f2a2a0ebbef695d656a0fcfb96669bb53127f90a3b90dcd2078784",
+  "results/face_input_validity/cells_qwen3vl.jsonl": "a3f302b3b150180facff87348f710f12e4927e7b04f2349e3b95b834434bc7e6",
+  "results/face_input_validity/cells_gemma4.jsonl": "05eec2d4f822eb3357f5333efcb10fb289a5686ed848c0b4c60f3e402b9af685",
+  "results/face_input_validity/cells_molmo2.jsonl": "cd80b5c528bdb04acd8a7d256b9199b8cb7d2a1f809513aae9d9e585dd3ea6be"
+ },
+ "note": "slopes are within category (category intercepts, cues residualised on category and actor); the crop uses the composite input's cue tables, as E10 does",
+ "alpha": 0.05,
+ "models": {
+  "qwen3vl": {
+   "real": {
+    "n_clips": 243,
+    "lam": 10.0,
+    "raw": {
+     "score": 0.467221419845765,
+     "p": 0.0002,
+     "null_sd": 0.13021981036526578
+    },
+    "residual": {
+     "score": 0.5491306800269713,
+     "p": 0.0004,
+     "null_sd": 0.1496879159572877,
+     "n_null": 4999
+    }
+   },
+   "placebo": {
+    "n_clips": 243,
+    "lam": 10.0,
+    "raw": {
+     "score": 0.14478742724478572,
+     "p": 0.1164,
+     "null_sd": 0.12035420548523298
+    },
+    "residual": {
+     "score": 0.14793917164136022,
+     "p": 0.15,
+     "null_sd": 0.13886674092407136,
+     "n_null": 4999
+    }
+   },
+   "real_reproduces_stored": true
+  },
+  "gemma4": {
+   "real": {
+    "n_clips": 243,
+    "lam": 10.0,
+    "raw": {
+     "score": 0.46919159045842757,
+     "p": 0.0002,
+     "null_sd": 0.1333961792925386
+    },
+    "residual": {
+     "score": 0.39210781894763574,
+     "p": 0.0034,
+     "null_sd": 0.14786154403982824,
+     "n_null": 4999
+    }
+   },
+   "placebo": {
+    "n_clips": 243,
+    "lam": 10.0,
+    "raw": {
+     "score": 0.07035297873129023,
+     "p": 0.2708,
+     "null_sd": 0.11499358559597632
+    },
+    "residual": {
+     "score": -0.016428083653415925,
+     "p": 0.5312,
+     "null_sd": 0.13676701779446587,
+     "n_null": 4999
+    }
+   },
+   "real_reproduces_stored": true
+  },
+  "molmo2": {
+   "real": {
+    "n_clips": 243,
+    "lam": 10.0,
+    "raw": {
+     "score": 0.38163723546173156,
+     "p": 0.0018,
+     "null_sd": 0.14326204691056543
+    },
+    "residual": {
+     "score": 0.26341626485048303,
+     "p": 0.0146,
+     "null_sd": 0.1201858391282828,
+     "n_null": 4999
+    }
+   },
+   "placebo": {
+    "n_clips": 243,
+    "lam": 10.0,
+    "raw": {
+     "score": -0.030413044136067505,
+     "p": 0.5846,
+     "null_sd": 0.1251669305823519
+    },
+    "residual": {
+     "score": -0.03944770334444212,
+     "p": 0.6424,
+     "null_sd": 0.09313257145626672,
+     "n_null": 4999
+    }
+   },
+   "real_reproduces_stored": true
+  },
+  "qwen3vl_2b": {
+   "real": {
+    "n_clips": 243,
+    "lam": 10.0,
+    "raw": {
+     "score": 0.4282012547990232,
+     "p": 0.0002,
+     "null_sd": 0.12830118925483902
+    },
+    "residual": {
+     "score": 0.41352558034007697,
+     "p": 0.001,
+     "null_sd": 0.14008127974075918,
+     "n_null": 4999
+    }
+   },
+   "placebo": {
+    "n_clips": 243,
+    "lam": 10.0,
+    "raw": {
+     "score": 0.012860361186076303,
+     "p": 0.4512,
+     "null_sd": 0.12260125871001155
+    },
+    "residual": {
+     "score": 0.04958871337037457,
+     "p": 0.3548,
+     "null_sd": 0.13700907457522238,
+     "n_null": 4999
+    }
+   },
+   "real_reproduces_stored": true
+  },
+  "qwen3vl_4b": {
+   "real": {
+    "n_clips": 243,
+    "lam": 10.0,
+    "raw": {
+     "score": 0.36469469923301745,
+     "p": 0.0012,
+     "null_sd": 0.1267671927053487
+    },
+    "residual": {
+     "score": 0.42000288257515367,
+     "p": 0.0008,
+     "null_sd": 0.14313158941593085,
+     "n_null": 4999
+    }
+   },
+   "placebo": {
+    "n_clips": 243,
+    "lam": 10.0,
+    "raw": {
+     "score": 0.058060748774550294,
+     "p": 0.3298,
+     "null_sd": 0.12242029066342525
+    },
+    "residual": {
+     "score": 0.07545519445455251,
+     "p": 0.274,
+     "null_sd": 0.13026619179745352,
+     "n_null": 4999
+    }
+   },
+   "real_reproduces_stored": true
+  },
+  "gemma4_e2b": {
+   "real": {
+    "n_clips": 243,
+    "lam": 10.0,
+    "raw": {
+     "score": 0.36516864211633676,
+     "p": 0.0012,
+     "null_sd": 0.12225923179452143
+    },
+    "residual": {
+     "score": 0.3563088646836428,
+     "p": 0.0056,
+     "null_sd": 0.13904657075766216,
+     "n_null": 4999
+    }
+   },
+   "placebo": {
+    "n_clips": 243,
+    "lam": 10.0,
+    "raw": {
+     "score": 0.1046567465896076,
+     "p": 0.1726,
+     "null_sd": 0.10995817770506644
+    },
+    "residual": {
+     "score": 0.07865290872107229,
+     "p": 0.2784,
+     "null_sd": 0.13440779265170527,
+     "n_null": 4999
+    }
+   },
+   "real_reproduces_stored": true
+  },
+  "pixtral_12b": {
+   "real": {
+    "n_clips": 243,
+    "lam": 10.0,
+    "raw": {
+     "score": 0.45177586767223593,
+     "p": 0.0002,
+     "null_sd": 0.12303511363512358
+    },
+    "residual": {
+     "score": 0.4616794873135053,
+     "p": 0.0006,
+     "null_sd": 0.13922173829636028,
+     "n_null": 4999
+    }
+   },
+   "placebo": {
+    "n_clips": 243,
+    "lam": 10.0,
+    "raw": {
+     "score": 0.06904283859335873,
+     "p": 0.2618,
+     "null_sd": 0.11253073269321769
+    },
+    "residual": {
+     "score": 0.036268590052239695,
+     "p": 0.372,
+     "null_sd": 0.12362852606156889,
+     "n_null": 4999
+    }
+   },
+   "real_reproduces_stored": true
+  },
+  "internvl35_8b": {
+   "real": {
+    "n_clips": 243,
+    "lam": 10.0,
+    "raw": {
+     "score": 0.4948556951471112,
+     "p": 0.0002,
+     "null_sd": 0.13814396209557436
+    },
+    "residual": {
+     "score": 0.4829988452992599,
+     "p": 0.0002,
+     "null_sd": 0.14875872607675258,
+     "n_null": 4999
+    }
+   },
+   "placebo": {
+    "n_clips": 243,
+    "lam": 10.0,
+    "raw": {
+     "score": 0.12663054506379726,
+     "p": 0.147,
+     "null_sd": 0.12188606615231616
+    },
+    "residual": {
+     "score": 0.023992296428788275,
+     "p": 0.4118,
+     "null_sd": 0.12717912891805716,
+     "n_null": 4999
+    }
+   },
+   "real_reproduces_stored": true
+  }
+ },
+ "reading": {
+  "placebo_passes": [],
+  "text": "the natural-item score depends on the face shown; Proposition 1 in practice is dropped for Molmo2, since within-category slopes are separate from accuracy by construction"
+ }
+}

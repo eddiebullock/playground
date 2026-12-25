@@ -1,0 +1,136 @@
+{
+ "what": "E19 cells pulled once from CSD3 (results/icml_e19 there) into the git-ignored results/icml_e19/",
+ "defined_in": "DECISIONS 2026-12-25, exploratory E19 (decisions table row 125)",
+ "pulled_utc": "2026-12-25T22:56:29Z",
+ "jobs": "42807111 to 42807120, all COMPLETED",
+ "files": {
+  "cells_gemma4_31b_W1.jsonl": {
+   "sha256": "58d0c61d01b4c8179791283fab563d0514d3fc8b13e9d2db5976ee89f8ea759f",
+   "cluster_sha256_matches": true
+  },
+  "cells_gemma4_31b_W2.jsonl": {
+   "sha256": "0a02478435656c0c3ef75f973a251b901f2ba8b97c69d64be82bab22bd5441fc",
+   "cluster_sha256_matches": true
+  },
+  "cells_gemma4_31b_frozen.jsonl": {
+   "sha256": "9ef02b3280cbfdf0e4678b909a63ba7b83edffebcb0cf4c296679bec0b356758",
+   "cluster_sha256_matches": true
+  },
+  "cells_gemma4_W1.jsonl": {
+   "sha256": "a5d9a1a3687ddd495cfdaeafed8b5ef00e15105273fb46b18e096075d6dbab01",
+   "cluster_sha256_matches": true
+  },
+  "cells_gemma4_W2.jsonl": {
+   "sha256": "39fef2f71fc020f25695dc473f0577e4546017a03987b197e64f54871c25341d",
+   "cluster_sha256_matches": true
+  },
+  "cells_gemma4_e2b_W1.jsonl": {
+   "sha256": "9ab01bd169271c12460cbc9b266f4ed9323a5f42943f3cc1fc83b32e52ad6fca",
+   "cluster_sha256_matches": true
+  },
+  "cells_gemma4_e2b_W2.jsonl": {
+   "sha256": "b47e8f4bf2323b5fe0864a683e3234158031a24aae222b735e576be98d766835",
+   "cluster_sha256_matches": true
+  },
+  "cells_internvl35_8b_W1.jsonl": {
+   "sha256": "cb2de1641a4cd2903c1ae1be7b978c868ef386aa9d06dd0160aaf3252c8cf3b6",
+   "cluster_sha256_matches": true
+  },
+  "cells_internvl35_8b_W2.jsonl": {
+   "sha256": "dcd60bb35a1e37aa84a973ea40eaf6639e2cdcb476922160ecbf9ab6ae8a1f59",
+   "cluster_sha256_matches": true
+  },
+  "cells_molmo2_W1.jsonl": {
+   "sha256": "62f2592ffc71b3242834d36699163bd63ae07b8f911fe633c9ee5e3c97fa2bc0",
+   "cluster_sha256_matches": true
+  },
+  "cells_molmo2_W2.jsonl": {
+   "sha256": "ad6e91ebd53d914ac0e23be0227e1bbc50c42f5b4bf3577839c9f3a6aabfdaf8",
+   "cluster_sha256_matches": true
+  },
+  "cells_pixtral_12b_W1.jsonl": {
+   "sha256": "234a614b7db7cfe2f07fa0acc029f1ca651a642ac25d923372bb10f752b334b8",
+   "cluster_sha256_matches": true
+  },
+  "cells_pixtral_12b_W2.jsonl": {
+   "sha256": "57791ca9a3ff81ea278a3c1193efdabed3df882d7a043f14bd999de3ba20cb57",
+   "cluster_sha256_matches": true
+  },
+  "cells_qwen3vl_2b_W1.jsonl": {
+   "sha256": "2cdcfb838f9fea5e644942eb196b4e6ed0cfd2bf0e8e128e5fbd0a5cea636a03",
+   "cluster_sha256_matches": true
+  },
+  "cells_qwen3vl_2b_W2.jsonl": {
+   "sha256": "3a995ee9432c347eb343a2147234f7edf3d19be5efe7678ee6bf1c93ad94ac0d",
+   "cluster_sha256_matches": true
+  },
+  "cells_qwen3vl_32b_W1.jsonl": {
+   "sha256": "e591a67a03d2daf488d45006e9330ecff616a1ff1b46aae553f5da2d9aba7c97",
+   "cluster_sha256_matches": true
+  },
+  "cells_qwen3vl_32b_W2.jsonl": {
+   "sha256": "44a91f7f187c6b52fcda197eb74ac2c327f517bbe6c131e2e36ef40c13dd5b53",
+   "cluster_sha256_matches": true
+  },
+  "cells_qwen3vl_32b_frozen.jsonl": {
+   "sha256": "552b897af6085b9729260de97b54e7da044606ffee3bc1278711838488ad8539",
+   "cluster_sha256_matches": true
+  },
+  "cells_qwen3vl_4b_W1.jsonl": {
+   "sha256": "86b1ceda359fe2f7a6196fe99e2bb34742d679203c1c6b6078f34aee9b14e1e9",
+   "cluster_sha256_matches": true
+  },
+  "cells_qwen3vl_4b_W2.jsonl": {
+   "sha256": "6de0a655ce8048dfafb697787d0f1f38f4c0e5d7420faceeebd71fb706034d81",
+   "cluster_sha256_matches": true
+  },
+  "cells_qwen3vl_W1.jsonl": {
+   "sha256": "dc47f27e92e8827f5121cefb2eaed42fb26fd7df5f71f3a4173ccf373dd89d36",
+   "cluster_sha256_matches": true
+  },
+  "cells_qwen3vl_W2.jsonl": {
+   "sha256": "39f75954717b0c0f7eaa29967fcc45b81655c126f055482b7c119718ec80640c",
+   "cluster_sha256_matches": true
+  },
+  "source_gemma4.json": {
+   "sha256": "0247b9becc57462944a2207c552c33d9ebade57e81360168136a074c0b5db491",
+   "cluster_sha256_matches": true
+  },
+  "source_gemma4_31b.json": {
+   "sha256": "52a3f79cd6a8ef458d981c55554230ffb15c07b9490b22c9af2bfb9c89daf52b",
+   "cluster_sha256_matches": true
+  },
+  "source_gemma4_e2b.json": {
+   "sha256": "7e0c034f65ee6f31a1e28a883f5456302f0b8161a745260cfd12efa64151f113",
+   "cluster_sha256_matches": true
+  },
+  "source_internvl35_8b.json": {
+   "sha256": "2abfb85b50bf7d24ff0cb559e14ef183cfc61aa6944b43914309101489d27f5d",
+   "cluster_sha256_matches": true
+  },
+  "source_molmo2.json": {
+   "sha256": "7ed05145bf6066222953c6ea75494f38b00446b29e607815f8412589e995a408",
+   "cluster_sha256_matches": true
+  },
+  "source_pixtral_12b.json": {
+   "sha256": "a8ed8204cdf34ce1a02313052071a8dc06bc879456bcd2675987a1ca2c21ff04",
+   "cluster_sha256_matches": true
+  },
+  "source_qwen3vl.json": {
+   "sha256": "35085797028265ca33dc1772cb40809f0b73b56571abfd964ee34ce820ec87c6",
+   "cluster_sha256_matches": true
+  },
+  "source_qwen3vl_2b.json": {
+   "sha256": "92bfdfd5b7f7395ff2e69eb89e2eaa4200ede472e22477e5d898076029005738",
+   "cluster_sha256_matches": true
+  },
+  "source_qwen3vl_32b.json": {
+   "sha256": "49a66d0e0bcf6fa7f480aa5226073f051e189af857f37e6aafdf3dd9f6dfdd15",
+   "cluster_sha256_matches": true
+  },
+  "source_qwen3vl_4b.json": {
+   "sha256": "d32cfdd52bed83e976bfe642732db2f1c724f3dd6f4cf4dc783eb9d8a8815a3b",
+   "cluster_sha256_matches": true
+  }
+ }
+}

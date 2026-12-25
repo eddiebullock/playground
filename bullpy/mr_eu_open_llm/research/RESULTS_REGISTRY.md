@@ -1011,3 +1011,38 @@ Each part rerun to a scratch file is byte-identical. E24's rows were pulled once
 | E24 Molmo2 (reading 2) | residual score .248, P .024; raw .339, P .004 | verified | same | same, `readings.2_molmo2` | the cue analysis still passes the model at chance |
 | E24 paired difference (reading 3) | basic WC d = .83 (-.13 to 1.67), P .055; Williams P .041 (disagrees) | verified | same | same, `cross_model.basic_WC.paired_with_accuracy` | |
 | Abstract and Sections 5.2, 5.3, 6: E21 to E24 sentences | "not once abstention or the least accurate model was set aside"; "(above the bound also without abstention)"; "rests partly on abstention and on Molmo2"; "eight of the eleven ... Gemma 4 E4B's on basic WC falling to 0.281"; "not because its responses average four faces" | verified | `research/paper/icml2027/make_icml_tables.py` (`macros_e21` to `macros_e24`) | `latex/tables_generated.tex` | Tables 23 to 26 in the appendix |
+
+## ICML exploratory analysis E29 (2026-12-25)
+
+Defined in DECISIONS 2026-12-25 (row 134) before it ran, after E28's synthetic check showed that residual CEA discounts a cue's weight along the system's own mean profile. Script `research/scripts/icml_exploratory_e29.py`, committed with its tests (`tests/test_icml_e29.py`) at `e39698e7` before the run. Every rebuilt matrix reproduced its stored residual CEA within 1e-9 (E16's check). A second run to a scratch file was byte-identical.
+
+| claim | value | status | script | output file | notes |
+|---|---|---|---|---|---|
+| E29 Happy row of the Aligned basic-emotion outcomes | raw row cosine with people's .62 to .72 in all 10; largest positive Happy effect AU12, as people's, in 6 (reading 1) | verified | `python research/scripts/icml_exploratory_e29.py` | `research/reproduction/icml_e29_cue_rows.json` (`c7dc938d`) `readings`, `statements` | every model, Aligned or not, has a Happy row cosine of .51 to .74 on the basic sets |
+| E29 reading 2 (flagged by the rule) | Gemma 4 E4B basic WC and second sample, Gemma 4 E2B basic WC, Pixtral-12B second sample: largest Happy effect AU13 (sharp lip puller), not AU12; their Happy row cosines .62 to .72 | verified | same | same, `statements.reading_2` | the rule fixed in advance flags them; they are named in the paper |
+| E29 reading 3 | surprise rows .64 to .81, largest effect AU27 as people's in 9 of 10 (Qwen3-VL-2B second sample AU26); sadness rows -.15 to .64, largest effect as people's only on basic WC (AU43) | verified | same | same, `readings.<model>:<set>.surprise`, `.sadness` | |
+| E29 raw CEA of the Aligned outcomes | .20 (Qwen3-VL-2B second sample) to .45; residual .32 to .52 | verified | same | same, `datasets.<set>.<model>.raw_cea` | raw is lower than residual for Qwen3-VL-2B (.26 and .20 against .42 and .40) |
+
+## ICML exploratory analysis E19 (2026-12-25)
+
+Defined in DECISIONS 2026-12-25 (row 125) before any cell was scored. Ten jobs on CSD3 (42807111 to 42807120), all completed. The 32 files were pulled once into the git-ignored `results/icml_e19/`, and every sha256 matches the cluster's (`research/reproduction/icml_e19_pull_manifest.json`, `667ad89f`). `research/scripts/icml_exploratory_e19_probe.py analyse` was run once; a second run gave the same bytes.
+
+| claim | value | status | script | output file | notes |
+|---|---|---|---|---|---|
+| E19(a) Gemma 4 31B, frozen wording | accuracy .71 (34 of 48), four emotions read (disgust, happiness, sadness, surprise); meets A10.6's rule (Holm P 2.2e-18) | verified | `python research/scripts/icml_exploratory_e19_probe.py analyse` | `research/reproduction/icml_e19_prototype_probe.json` (`89ed3954`) `readings.gemma4_31b.frozen` | anger and fear on one of eight identities each |
+| E19(a) Qwen3-VL-32B, frozen wording | accuracy .65, three emotions read; does not meet the rule (four needed) | verified | same | same, `readings.qwen3vl_32b.frozen` | meets it under W1 (four) |
+| E19(b) wordings | W1: five of eight models read more emotions, none fewer, median accuracy change +.125; W2: five more, none fewer, +.094; reading "mixed" | verified | same | same, `summary.wording` | |
+| E19 anger and fear | anger read by no model under any wording; fear by Pixtral-12B and Qwen3-VL-4B under W1 and W2 | verified | same | same, `summary.anger_or_fear_read_by` | |
+| E19 stretch | Gemma 4 31B reads at least three emotions: WP8 goes to the author | verified | same | same, `summary.stretch_proposed` | WP8 does not start without the author |
+| Main text and appendix: E19 sentence | `\EnineteenSentence` (make_icml_tables.py `macros_e19`), and main_v3's readability sentence | verified | `research/paper/icml2027/make_icml_tables.py` | `latex/tables_generated.tex` | |
+
+
+## ICML exploratory analysis E31 (2026-12-25)
+
+Defined in DECISIONS 2026-12-25 (written from 23:20 UTC; row 135) before it ran, after an independent review of main_v3. Script `research/scripts/icml_exploratory_e31.py`, committed with its tests (`tests/test_icml_e31.py`) at `9010d371` before the run. The real crop route reproduced every stored score (E10 for the three locked models, raw and residual; A10.3 for the five panel models, residual) within 1e-9. A second run was byte-identical.
+
+| claim | value | status | script | output file | notes |
+|---|---|---|---|---|---|
+| E31 Stage 2 placebo (another clip's face, the item's own cues) | no model's placebo score has P < .05: raw -.03 to .15, residual -.04 to .15, every P >= .12 | verified | `python research/scripts/icml_exploratory_e31.py` | `research/reproduction/icml_e31_stage2_placebo.json` (`7e1cd1c6`) `models.<m>.placebo`, `reading` | the reading fixed in advance: the score depends on the face shown; "Proposition 1 in practice" is dropped for Molmo2 |
+| E31 real crop route (reproduced) | raw .37 to .50, residual .26 to .55, every P <= .015 | verified | same | same, `models.<m>.real` | slopes within category; the crop uses the composite input's cue tables (E10) |
+| Paper (main_v3): placebo sentence and appendix table | `\EthirtyonePlacebo`, `\EthirtyoneReal`, `\TabEthirtyone` | verified | `research/paper/icml2027/make_v3_tables.py` | `latex/tables_v3.tex` | |

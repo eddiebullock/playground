@@ -731,8 +731,7 @@ def run_score_arm(args: argparse.Namespace) -> None:
         cells = list(planned_cells_b(read_manifest(), read_manifest(MANIFEST_B), args.shard, args.n_shards))
         store: Renders = Renders()
     else:
-        if args.model in e19.LARGE:
-            raise SystemExit("Avatar-12 is scored by the eight A10 models only (row 130 addition (j)).")
+        # addition (r), 2026-12-25 23:03 UTC: the two larger models (E19's LARGE) also score avatar-12
         cells = list(planned_cells_avatar(read_manifest(MANIFEST_AVATAR), args.shard, args.n_shards))
         store = AvatarRenders()
     out = arm_cells_path(args.model, args.arm, args.shard)

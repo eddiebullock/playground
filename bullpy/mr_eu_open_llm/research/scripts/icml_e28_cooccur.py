@@ -395,6 +395,63 @@ def effect_on_happy(P, X, gender, groups, lam, family: str, an, rng, draws: int)
     return {"effect": value(np.arange(len(P))), "ci": A.interval(np.array([value(A.grouped_draw(groups, rng)) for _ in range(draws)]))}
 
 
+def statistic(kind: str, tau12: np.ndarray, human12: np.ndarray, an) -> float:
+    """The three statistics of Readings 2, 2b and 2c (addition of 22:47 UTC): residual CEA, raw CEA, Happy-row cosine."""
+    import icml_e25_analyse as A
+    from scripts import a4_design as d
+
+    if kind == "residual":
+        return A.residual12(tau12, human12, an)
+    if kind == "raw":
+        return float(an.cosine(tau12, human12))
+    if kind == "happy_row":
+        row = list(d.HUMAN_LABELS["basic"]).index("happy")
+        a, b = np.asarray(tau12, float)[row], np.asarray(human12, float)[row]
+        na, nb = np.linalg.norm(a), np.linalg.norm(b)
+        return float(a @ b / (na * nb)) if na > 0 and nb > 0 else float("nan")
+    raise ValueError(kind)
+
+
+def paired_stat(kind: str, P1, P2, X, gender, groups, lam, H, an, rng, draws: int) -> Dict[str, Any]:
+    """statistic(P1) - statistic(P2) against one target on the same render draws (E26's paired design)."""
+    import icml_e25_analyse as A
+
+    def value(P, i):
+        return statistic(kind, A.restrict(an.fit_tau(P[i], X[i], gender[i], lam), an), H, an)
+
+    everything = np.arange(len(P1))
+    diffs = []
+    for _ in range(draws):
+        i = A.grouped_draw(groups, rng)
+        diffs.append(value(P1, i) - value(P2, i))
+    return {"difference": value(P1, everything) - value(P2, everything), "ci": A.interval(np.array(diffs))}
+
+
+def single_stat(kind: str, P, X, gender, groups, lam, H, an, rng, draws: int) -> Dict[str, Any]:
+    import icml_e25_analyse as A
+
+    def value(i):
+        return statistic(kind, A.restrict(an.fit_tau(P[i], X[i], gender[i], lam), an), H, an)
+
+    return {"value": value(np.arange(len(P))), "ci": A.interval(np.array([value(A.grouped_draw(groups, rng)) for _ in range(draws)]))}
+
+
+def happy_by_group(P: np.ndarray, X: np.ndarray, an) -> Dict[str, Any]:
+    """Mean probability of Happy on held-out renders by AU06 and AU12 presence, and by AU17 presence (for a figure)."""
+    from scripts import a4_design as d
+
+    happy = list(d.HUMAN_LABELS["basic"]).index("happy")
+    fam = np.array([c[:4] for c in an.hae.AU_COLS])
+
+    def has(f):
+        return X[:, fam == f].max(1) > 0
+
+    a6, a12, a17 = has("AU06"), has("AU12"), has("AU17")
+    groups = {"neither": ~a6 & ~a12, "au06_only": a6 & ~a12, "au12_only": ~a6 & a12, "both": a6 & a12,
+              "au17_absent": ~a17, "au17_present": a17}
+    return {k: {"mean_happy": float(P[m, happy].mean()) if m.any() else None, "n_rows": int(m.sum())} for k, m in groups.items()}
+
+
 def s1_target(an, store) -> Dict[str, np.ndarray]:
     """S1's twelve-family matrix per basic dataset, by the steps of E26's S2 target (the observers trained on)."""
     import human_au_effects as hae
@@ -476,6 +533,12 @@ def run_analyse(output: Path = SUMMARY) -> Dict[str, Any]:
     effects: Dict[str, Any] = {}
     paired: Dict[str, Any] = {}
     abstention: Dict[str, Any] = {}
+    paired_other: Dict[str, Any] = {}  # Readings 2b and 2c (addition of 22:47 UTC)
+    happy_rows: Dict[str, Any] = {}
+    figure_table: Dict[str, Any] = {}
+    other_pairs = (("smile12", "smile6", "smile12_minus_smile6"), ("human", "shortcut", "human_minus_shortcut"),
+                   ("human", "shortcut50", "human_minus_shortcut50"), ("human", "shortcut25", "human_minus_shortcut25"))
+    rule_models = ("base", "human", "smile12", "smile6", "shortcut", "shortcut50", "shortcut25")
     pairs = (("smile12", "smile6", "e28_reading_2_smile12_minus_smile6"), ("human", "shortcut50", "dose_human_minus_shortcut50"),
              ("human", "shortcut25", "dose_human_minus_shortcut25"), ("shuffled", "shuffled2", "shuffled_minus_shuffled2"),
              ("human", "shuffled2", "e26_reading_1_with_second_shuffled_seed"))
@@ -495,11 +558,21 @@ def run_analyse(output: Path = SUMMARY) -> Dict[str, Any]:
                 if model in ("human", "seed2", "smile12", "smile6", "shortcut", "shortcut25", "shortcut50", "base"):
                     effects.setdefault(model, {}).setdefault(carrier, {})[ds] = {
                         f: effect_on_happy(P, X, gender, groups, lam, f, an, rng, 500) for f in ("AU06", "AU12", "AU17")}
+                if model in rule_models:
+                    happy_rows.setdefault(model, {}).setdefault(carrier, {})[ds] = single_stat(
+                        "happy_row", P, X, gender, groups, lam, T["S2"], an, rng, 500)
+                    figure_table.setdefault(model, {}).setdefault(carrier, {})[ds] = happy_by_group(P, X, an)
             for a, b, name in pairs:
                 if a in design and b in design:
                     P1, X, gender, groups = design[a]
                     paired.setdefault(name, {})[f"{carrier}:{ds}"] = e26.paired(
                         P1, design[b][0], X, gender, groups, lam, T["S2"], T["S2"], an, rng, A.BOOTSTRAP_DRAWS)
+            for a, b, name in other_pairs:
+                if a in design and b in design:
+                    P1, X, gender, groups = design[a]
+                    for kind in ("raw", "happy_row"):
+                        paired_other.setdefault(kind, {}).setdefault(name, {})[f"{carrier}:{ds}"] = paired_stat(
+                            kind, P1, design[b][0], X, gender, groups, lam, T["S2"], an, rng, A.BOOTSTRAP_DRAWS)
             if "human" in design:  # E26 addition (u): the same fine-tune against the observers it was trained on
                 P1, X, gender, groups = design["human"]
                 paired.setdefault("e26_human_s1_minus_s2", {})[f"{carrier}:{ds}"] = e26.paired(
@@ -539,7 +612,11 @@ def run_analyse(output: Path = SUMMARY) -> Dict[str, Any]:
             natural_answers[model] = answers_of(cells, an)
     protos = proto_pairs(proto_answers, rows_proto, labels, rng)
     natural = natural_table(natural_answers, rows_nat, labels, rng) if natural_answers else None
-    readings = {"e28_reading_1": {c: reading_1_pair(b, "smile12_vs_smile6") for c, b in protos.items()},
+    readings = {"e28_reading_2b_raw": {name: {k: e26.passes(v) for k, v in block.items()}
+                                       for name, block in paired_other.get("raw", {}).items()},
+                "e28_reading_2c_happy_row": {k: e26.passes(v) for k, v in
+                                             paired_other.get("happy_row", {}).get("smile12_minus_smile6", {}).items()},
+                "e28_reading_1": {c: reading_1_pair(b, "smile12_vs_smile6") for c, b in protos.items()},
                 "e27_reading_1_dose50": {c: reading_1_pair(b, "shortcut50_vs_human") for c, b in protos.items()},
                 "e27_reading_1_dose25": {c: reading_1_pair(b, "shortcut25_vs_human") for c, b in protos.items()},
                 "prototype_floor": {c: b.get("human_above_floor") for c, b in protos.items()}}
@@ -557,8 +634,12 @@ def run_analyse(output: Path = SUMMARY) -> Dict[str, Any]:
                                                  "are told apart by CEA, which ranks the AU12 copy, as people use AU12, higher")
             elif e26.passes({"difference": -r2["difference"], "ci": [-r2["ci"][1], -r2["ci"][0]]}):
                 statements[f"{carrier}:{ds}"] = "CEA tells the copies apart, but ranks the AU06 copy higher"
+            elif e26.passes(paired_other.get("raw", {}).get("smile12_minus_smile6", {}).get(f"{carrier}:{ds}")):
+                statements[f"{carrier}:{ds}"] = ("residual CEA, which discounts an effect carried by one response profile, did not "
+                                                 "tell the copies apart; raw CEA and the Happy row did")
             else:
                 statements[f"{carrier}:{ds}"] = "CEA did not tell the AU12 and AU06 copies apart on this carrier"
+    summary.update(paired_raw_and_happy_row=paired_other, happy_rows=happy_rows, figure_table=figure_table)
     summary.update(missing=missing, estimates=estimates, happy_effects=effects, paired=paired, abstention=abstention,
                    insample=insample, prototypes=protos, natural=natural, readings=readings, statements=statements)
     for model in CONDITIONS:

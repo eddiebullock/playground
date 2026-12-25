@@ -835,6 +835,26 @@ PINS: Dict[str, str] = {
     # research/scripts/icml_e28_cooccur.py manifest from the EU-Emotion manifest and E24's crop-frame rows.
     "research/reproduction/icml_e28_natural.csv":
         "fa9e126047ab48e7c50375a533d562adbc1c30b7534d0da633482ab6c9ab6eea",
+    # Added 2026-12-25: exploratory E25(m), recovery on the photograph design (DECISIONS row 130, addition (m)), by
+    # research/scripts/icml_e25_analyse.py recovery from the public Snoek data (synthetic observers; no model, no render).
+    # Run twice with the committed script (sha256 b9f47de1...); the two outputs were byte-identical.
+    "research/reproduction/icml_e25_recovery.json":
+        "2ce1d6665f0217ed5b991fcb612126c873d1ed81500824e14b2f332815eb2d83",
+    # Added 2026-12-25: exploratory E29 (DECISIONS row 134), by research/scripts/icml_exploratory_e29.py (committed at
+    # e39698e7 before the run; a second run to a scratch file was byte-identical).
+    "research/reproduction/icml_e29_cue_rows.json":
+        "c7dc938db7f8e5d8ba1e12505c1b8877470294e284eec7f69b394f3b980c765f",
+    # Added 2026-12-25: exploratory E31 (DECISIONS row 135), by research/scripts/icml_exploratory_e31.py (committed at
+    # 9010d371 before the run; a second run was byte-identical).
+    "research/reproduction/icml_e31_stage2_placebo.json":
+        "7e1cd1c615ceccb1ad5132d1404ba3bb5147d323e6fe91f28ea01ee85cc2558f",
+    # Added 2026-12-25: exploratory E19 (DECISIONS row 125), by research/scripts/icml_exploratory_e19_probe.py analyse from
+    # the cells pulled once from CSD3 (pull manifest beside it; every sha256 matches the cluster's); a second run gave the
+    # same bytes.
+    "research/reproduction/icml_e19_prototype_probe.json":
+        "89ed3954fd9ff327cfbeef61a7c84214d11e278528abd9ca84a65aac725837f3",
+    "research/reproduction/icml_e19_pull_manifest.json":
+        "667ad89fd7dea5eee8bc182a3670358a0b2a1ea57f2f459aece19f4388fc0ae5",
     # A10's freeze records (2026-12-22): made on the cluster from the panel weights, renders and A3's clips
     "research/reproduction/a10_downloads/qwen3vl_2b.json":
         "6f14292aff9b8d7915ea321bb8dfc156992f531f5a975b3edc529ae0fede0ead",
@@ -999,6 +1019,15 @@ ICML_EXPLORATORY = [R + f for f in (
     "icml_e22_cross_model.json",
     "icml_e23_one_face.json",
     "icml_e24_crop_frame.json",
+    # Exploratory E25(m) (row 130, addition (m)), by research/scripts/icml_e25_analyse.py recovery.
+    "icml_e25_recovery.json",
+    # Exploratory E29 (row 134), by research/scripts/icml_exploratory_e29.py.
+    "icml_e29_cue_rows.json",
+    # Exploratory E19 (row 125), by research/scripts/icml_exploratory_e19_probe.py analyse from cells pulled from CSD3.
+    "icml_e19_prototype_probe.json",
+    "icml_e19_pull_manifest.json",
+    # Exploratory E31 (row 135), by research/scripts/icml_exploratory_e31.py.
+    "icml_e31_stage2_placebo.json",
 )]
 
 # A8, ended for this paper after Phase A on 2026-11-23 (DECISIONS 2026-11-23, row 105): the single pull's manifest and every

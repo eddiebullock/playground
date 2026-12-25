@@ -2,7 +2,49 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-12-25, 18:30 UTC (the Mac's and the cluster's clock; the "about 20:00 UTC" in the hand-off below was a wrong estimate, written earlier)
+**Updated:** 2026-12-25, 23:50 UTC (the Mac's and the cluster's clock)
+
+## Hand-off, 2026-12-25 (23:50 UTC): the paper reframed around the metric test; E30 to E33 defined; E31 run; E32 and E33 queued
+
+- **Independent review of main_v3 (23:15).** About 10% as drafted; 30 to 40% if the fine-tuning results come out cleanly and the paper is reframed around them. Its text errors are fixed in main_v3 and appendix_v3.
+- **Reframe.** New title, "Agreement Is Not Cue Use: Testing Human-Alignment Metrics on Vision-Language Models with Known Facial Cue Use". The question is whether behavioural alignment metrics can tell which cues a model uses; copies of Qwen3-VL-4B fine-tuned on known cue rules (E26 to E28) are the ground truth, E30 scores every metric on every pair of copies (main Table 1, pending), and the ten-VLM study is the application. Proposition 3 states residual CEA's single-cue blind spot and the raw-CEA decomposition. `appendix_v3.tex` forks `appendix.tex`; `main.tex` and `appendix.tex` are untouched.
+- **New exploratory analyses** (DECISIONS entry of 25 Dec from 23:20 UTC; decisions rows 135 and 136; each script committed before it ran):
+  - E30, the metric table (`research/scripts/icml_e30_metric_table.py`), waits for the E26 to E28 cells;
+  - E31, Stage 2 placebo (`icml_e31_stage2_placebo.json`, pinned): with another clip's face, no model's natural-item pattern score passes (-.04 to .15, every P >= .12), against .26 to .55 (every P <= .015) with the real face. The score depends on the face shown; "Proposition 1 in practice" is dropped for Molmo2;
+  - E32, Stage 3 under the neutral W1 wording for Gemma 4 E4B, Qwen3-VL-8B, Qwen3-VL-4B and InternVL3.5-8B (basic WC and EA);
+  - E33, Gemma 4 31B on avatars under the frozen wording (the reduced WP8). Started on the author's broad mandate of 25 Dec ("different studies are fine"); the morning report flags it.
+- **Cluster at 23:42 UTC.** 270 of the author's jobs queued in all. Estimated starts: E25 photo render 26 Dec 13:55; E26 trains 14:05 (permuted 22:20); E27 trains 18:17; E28 trains 20:00 to 21:05; E32 and E33 (42819489 to 42819518, nice 20, logged in `ext/e32_jobs.txt`) 27 Dec 00:20 to 04:00; e25av at nice 50 from 27 Dec 05:25. Manifest-B render and scoring jobs (42813830 to 42813844) were set to nice 10 and the larger models' photo scoring (42813334 to 42813395) to nice 5, logged in `ext/e25_arm_jobs.txt`. The author's swm jobs were not touched.
+- **Tables.** `research/paper/icml2027/make_v3_tables.py` writes `latex/tables_v3.tex` (E29, E31, the E30 table shell, E32 and E33 sentences).
+- **Next:** smoke results; pull and analyse E25 to E28, E30 and E32 when their cells exist; run `make_v3_tables.py`; fill main_v3; draw `fig_teaser` and `fig_carriers`.
+
+## Hand-off, 2026-12-25 (23:15 UTC): E19 and E29 analysed; E25 addition (r) queued; residual CEA's single-cue blind spot
+
+- **Blind spot.** A near-deterministic single-cue rule becomes the system's own mean profile, which R removes (appendix, "Algebra of R", part c). Synthetic AU12 and AU6 copies against the S2 target: residual CEA .68 and .57 (WC), .59 and .59 (EA); raw CEA .90 and .52, .86 and .49; Happy-row cosine .90 and -.07, .84 and .09. E28's addition (22:47 UTC, DECISIONS) adds Reading 2b (raw CEA) and 2c (Happy-row cosine) and a figure table before any E28 cell exists. The paper says so in Section 5 and in the methods appendix.
+- **E29** (row 134; `research/reproduction/icml_e29_cue_rows.json`, pinned): in every Aligned basic-emotion outcome the Happy row follows people's (cosine .62 to .72). Four have AU13, not AU12, as the largest Happy effect (Gemma 4 E4B and E2B on basic WC, Gemma 4 E4B and Pixtral on the second sample). Surprise rows .64 to .81 (AU27 the top family in nine of ten); sadness rows -.15 to .64.
+- **E19** (row 125; cells in git-ignored `results/icml_e19/`, 32 sha256 checked; `icml_e19_prototype_probe.json` and `icml_e19_pull_manifest.json`, pinned): Gemma 4 31B reads four of six rendered prototypes (accuracy .71) and meets the rule; Qwen3-VL-32B reads three (four under W1). W1 and W2 each raise five of eight models, none fall. No model reads anger. `stretch_proposed` is true: **WP8 (Gemma 4 31B through Stage 3, 60 to 100 GPU-hours) is the author's decision and has not started.** `\EnineteenSentence` is generated.
+- **E25 addition (r)** (DECISIONS, 23:03 UTC, before any E25 cell existed): the two larger models also score avatar-12 (descriptive Reading 5; Readings 2 and 3 stay on the eight A10 models). Jobs `e25av_gemma4_31b_0` to `_4` (42818676 to 42818680) and `e25av_qwen3vl_32b_0` to `_7` (42818681, 42818715, 42818716, 42818777 to 42818781), nice 50, recorded in `ext/e25_arm_jobs.txt`.
+- **E25(m) recovery**: the rerun matched run 1 byte for byte; `icml_e25_recovery.json` is pinned.
+- **Cluster at 23:11 UTC.** E25 and E26 renders complete. Estimated starts: E26 trains 26 Dec 15:15 (human) and 16:00 (shuffled); E27 trains 26 Dec 20:50; E28 trains 26 Dec 22:55 to 27 Dec 00:50; E25 photo render 26 Dec 14:20. The CPU smoke jobs (icelake, 1 to 1.5 h) show 27 Dec 23:15, but the renders on the same partition waited only 15 to 60 minutes. 242 of the study's jobs are queued; the author's swm jobs were not touched.
+- **Commits:** bccf767c to d00d6af3 on `icml2027-review`, pushed, not yet in a PR.
+- **Next:** an independent AC-and-three-reviewers read of main_v3 is running; verify and fix its findings; PR and merge; the smoke results; pull and analyse E25 to E28 when their cells exist.
+
+## Hand-off, 2026-12-25 (22:42 UTC): E25 to E28 defined and queued; restructured draft (main_v3.tex)
+
+- **Why.** The author asked for whatever would most raise the chance of acceptance, including new studies. Reviews put it at about 20%; the plan is `research/paper/icml2027/REWRITE_PLAN.md`.
+- **New exploratory studies** (DECISIONS rows 130 to 133; each defined, scripted and tested before any model scored or trained):
+  - E25: Stage 3 on MagicFace-edited London Set photographs (12 AU families), with avatar-12 and recovery (m);
+  - E26: Qwen3-VL-4B fine-tuned on human, shuffled and permuted-cue labels, scored on held-out configurations and observers;
+  - E27: a planted shortcut (AU17 labelled Happy) and a reseeded copy;
+  - E28: copies that call Happy on AU12 alone or AU06 alone, shortcut doses, a reseeded shuffled copy, natural EU-Emotion crops, equivalence tests, and E26 diagnostics.
+- **E25(m) recovery** (synthetic observers on the photograph design): human-like Aligned 100%; half-shared Aligned 68 to 77%; different cues Not aligned 82 to 94% (falsely Aligned 4 to 7%); prior-only Inconclusive 88 to 93%. A rerun with the committed code was in progress at 22:42; its output is committed only if it matches the first run.
+- **Cluster** (job IDs in `ext/e26_jobs.txt`, `ext/e27_jobs.txt`, `ext/e28_jobs.txt` on CSD3):
+  - E25 avatar renders: all 16 tasks completed. E25 photo renders (42813027, 42813230 to 42813241): pending, first estimated start 2026-12-26 14:20 UTC.
+  - Every GPU job waits on priority (fair share 0). At 22:40 the 28 E25 avatar-12 scoring jobs (`e25av_*`) were given nice 50, so the fine-tune trainings, which head longer chains, start first. Nothing else was changed.
+  - The CPU smoke jobs for E26 to E28 are pending too. If a smoke job fails, hold the dependent real jobs, fix, then release.
+  - E19: 9 of 10 jobs done at 22:39 (Pixtral running).
+- **Paper.** `research/paper/icml2027/latex/main_v3.tex` is the restructured draft. Pending results are shown in orange. The appendix adds `appendix_v3_moved.tex` and `appendix_v3_methods.tex`. The review's text errors are fixed and the disclosures restored. The main text ends on page 7.
+- **Merged:** PR #146. T3 settles this thread when a linked PR merges, so unsettle it after each merge.
+- **Next:** smoke results; E19 analysis; pull and analyse E25 to E28 when their cells exist; fill main_v3; a fresh review.
 
 ## Hand-off, 2026-12-25 (18:30 UTC): the four analyses the final review named, E21 to E24, run and in the paper
 
