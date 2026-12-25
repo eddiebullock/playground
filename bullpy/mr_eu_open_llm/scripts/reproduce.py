@@ -821,6 +821,12 @@ PINS: Dict[str, str] = {
         "8606a2b353b7fb0c0f2d1a4354265ef669993a6db60f27953a3cee4e434a18de",
     "research/reproduction/icml_e25_manifest_avatar.csv":
         "2e20530f2bb8c2292c8c0b10557ffedc06a912988aa31157dc2dd0c78a083948",
+    # Added 2026-12-26: exploratory E26's training and scoring manifests (DECISIONS row 131), made by
+    # research/scripts/icml_e26_finetune.py manifest from A4's and E25's manifests and the Snoek data.
+    "research/reproduction/icml_e26_train.csv":
+        "1646cf4e3473f68412bd7f30e7302734cfdc64b9ce8b33b1dee671cfb7e7cc3b",
+    "research/reproduction/icml_e26_eval.csv":
+        "034ea9adea887dc5f3fa2370c7950b5f3fa166b0cf4e7e2ec985a1f432600843",
     # A10's freeze records (2026-12-22): made on the cluster from the panel weights, renders and A3's clips
     "research/reproduction/a10_downloads/qwen3vl_2b.json":
         "6f14292aff9b8d7915ea321bb8dfc156992f531f5a975b3edc529ae0fede0ead",
@@ -1045,7 +1051,8 @@ A10_LATER_RECORDS = [
 ]
 
 # E25's design records (row 130): the photograph manifest, manifest B and avatar-12's manifest
-E25_DESIGN = [R + f for f in ("icml_e25_manifest.csv", "icml_e25_manifest_b.csv", "icml_e25_manifest_avatar.csv")]
+E25_DESIGN = [R + f for f in ("icml_e25_manifest.csv", "icml_e25_manifest_b.csv", "icml_e25_manifest_avatar.csv",
+                              "icml_e26_train.csv", "icml_e26_eval.csv")]
 
 # A10's summaries (results/a10/summary/), each made once by scripts/a10_analyse.py from cells kept off git
 A10_SUMMARIES = [
@@ -1135,9 +1142,11 @@ HASH_STEPS: List[Step] = [
          _hash_outs(A10_LATER_RECORDS, "A10 records made on the cluster after the freeze (equivalence on CPU), listed in "
                                        "the draft after a dated note; verified by hash, cannot be rerun from public inputs")),
     Step("hash_icml_e25_design", None, minutes=0.0, outputs=
-         _hash_outs(E25_DESIGN, "E25 design records (2026-12-25, row 130), made by research/scripts/icml_e25_photoreal.py "
-                                "(manifest, manifest_extra) from A4's manifest; verified by hash, rebuild with that script "
-                                "where A4's manifest is present (it compares and never rewrites)")),
+         _hash_outs(E25_DESIGN, "E25 and E26 design records (2026-12-25 and 26, rows 130 and 131), made by "
+                                "research/scripts/icml_e25_photoreal.py (manifest, manifest_extra) and "
+                                "research/scripts/icml_e26_finetune.py (manifest) from A4's manifest and the Snoek data; "
+                                "verified by hash, rebuild with those scripts where their inputs are present (they "
+                                "compare and never rewrite)")),
     Step("hash_a10_summaries", None, minutes=0.0, outputs=
          _hash_outs(A10_SUMMARIES, "A10 summaries, each made once by scripts/a10_analyse.py (single-threaded BLAS) "
                                    "from the part's cells, pulled from the cluster and kept off git; verified by "
