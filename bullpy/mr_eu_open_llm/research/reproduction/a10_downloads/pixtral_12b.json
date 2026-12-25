@@ -1,0 +1,27 @@
+{
+ "model": "pixtral_12b",
+ "repo": "mistral-experimental/pixtral-12b",
+ "revision": "c2756cbbb9422eba9f6c5c439a214b0392dfc998",
+ "licence_in_block": "Apache-2.0",
+ "files_sha256": {
+  "chat_template.json": "765af2de6e6013ac90dd0042324fb170d55f0e70403d78e66125c9d02f55ba20",
+  "config.json": "da97ae391681b319832fe8121f77bee3df837fdefdffd2223c772040b7d7b5cc",
+  "generation_config.json": "b10e074267ec10c1cfed2f0cdbb9edff3f03aa739b9cc493af6b94e20b4149dc",
+  "model-00001-of-00006.safetensors": "ea4644275d194e959b3fa47742b4719c80ebce63051a737f261c493cfb076a92",
+  "model-00002-of-00006.safetensors": "a040f77850fad5867332f08567e2331fd6ae9eb68f24d0d6584e6b2fba20cd7d",
+  "model-00003-of-00006.safetensors": "57e9ebe6f3c168415abe19c954fd4a23a93fbc0fedf1d16a38187bc5fa208299",
+  "model-00004-of-00006.safetensors": "8f98940380e57c4f9d567dfebe33de6d81076c91cdfbbf4955b80fd48e5969ba",
+  "model-00005-of-00006.safetensors": "e2a77995872e79c5d9d8d60395d50cee180ed5461a413de5acc37992a3533150",
+  "model-00006-of-00006.safetensors": "b8c9d03cd084f621896d137613209fcee96e2f528cbdb80723e1eea3c68cb176",
+  "model.safetensors.index.json": "6e50c1ff619bea918d144b00a7dc9282de73368cebef5d7c5f0c030bce62fbfc",
+  "preprocessor_config.json": "519f21adb05f945c2d380b550eaac6e84ebbb8a9be2a6f6e72d8f9242ba9d274",
+  "processor_config.json": "4ef9d7939b2bf2aaa39af0c6e57c31186c0efc24b1948d14047b90e143e676dc",
+  "special_tokens_map.json": "6fa06efa2785e450051989a6f8fb4416b10149ded485ddd3f127a40734f5cfd0",
+  "tokenizer.json": "fdb1cdb68da106563ceabbb28cdea566b7bec624d4520e48ee922a5335d948fb",
+  "tokenizer_config.json": "34960da695af0a4b38fb46e819cfc718099a2b9c3d85923c0a02e7dde0c760e3"
+ },
+ "weights_sha256": "34b9aa4a838a000448045e9958b920a94ee344d9f09f62c2d541008fef6c29ed",
+ "huggingface_hub": "1.17.0",
+ "design_sha256": "f7bd7bcad7ea0e564e603e094a4b9fec4facb9828ec7b02935f3c023165aed71",
+ "fetched_utc": "2026-12-22T17:14:26+00:00"
+}

@@ -1,0 +1,27 @@
+{
+ "model": "qwen3vl_2b",
+ "device": "cpu",
+ "design_sha256": "f7bd7bcad7ea0e564e603e094a4b9fec4facb9828ec7b02935f3c023165aed71",
+ "weights_sha256": "9ab1478ba4659a470e3758fff33ba7418d3d99c12890d976b956bf5a9eaf5deb",
+ "input_head": [
+  151644,
+  872,
+  198,
+  151652
+ ],
+ "environment": {
+  "architecture": "Qwen3VLForConditionalGeneration",
+  "transformers": "5.10.1",
+  "torch": "2.10.0+cu128",
+  "python": "3.10.4"
+ },
+ "strip_pixels": {
+  "runs": true,
+  "max_change_nats": 16.291302859049893
+ },
+ "grey": {
+  "runs": true,
+  "max_change_nats": 1.5638542175292969
+ },
+ "v2_input": "strip_pixels"
+}

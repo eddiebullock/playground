@@ -1,0 +1,165 @@
+{
+  "bootstrap": {
+    "draws": 10000,
+    "interval": "percentile 95%",
+    "seed": 42,
+    "unit": "actor"
+  },
+  "defined_in": "DECISIONS 2026-12-13, five exploratory analyses for the ICML version (decisions table row 107)",
+  "exploratory": true,
+  "input_sha256": {
+    "data/eu_emotions_human_entropy.json": "f9d91b4e47816fd01b773f0a63f8fff39c7e0cfa2c56a2136b1f52ba5cc33744",
+    "research/reproduction/face_input_validity_summary.json": "c1c64e6975b32356a3314268c054f0dee483ddf74b11cd66d03b2faf972e64a4",
+    "research/reproduction/rotation_summary.json": "81500bdd229f88c5aa4038736d4ccc0eb2e04080613dc95380cc8c3dd067072a"
+  },
+  "models_locked_copied": {
+    "gemma4": {
+      "composite_A1_accuracy_real": 0.4016460905349794,
+      "single_face_A3_accuracy_real": 0.37119341563786,
+      "single_face_A3_mean_target_probability_real": 0.3701274350113083
+    },
+    "molmo2": {
+      "composite_A1_accuracy_real": 0.16296296296296298,
+      "single_face_A3_accuracy_real": 0.07242798353909466,
+      "single_face_A3_mean_target_probability_real": 0.0837816228125463
+    },
+    "qwen3vl": {
+      "composite_A1_accuracy_real": 0.4691358024691358,
+      "single_face_A3_accuracy_real": 0.28230452674897116,
+      "single_face_A3_mean_target_probability_real": 0.2871527379345014
+    }
+  },
+  "people": {
+    "chance": 0.16666666666666666,
+    "crowd_modal_accuracy": 0.8806584362139918,
+    "crowd_modal_accuracy_ci": [
+      0.8482142857142857,
+      0.9098712446351931
+    ],
+    "items_with_tied_human_mode": 1,
+    "mean_none_of_the_above_share": 0.06662411486230514,
+    "mean_respondent_accuracy": 0.689112906356715,
+    "mean_respondent_accuracy_ci": [
+      0.658390723971301,
+      0.7175929486651039
+    ],
+    "n_actors": 17,
+    "n_items": 243,
+    "per_label": {
+      "Afraid": {
+        "crowd_modal_accuracy": 1.0,
+        "mean_respondent_accuracy": 0.784380078942579,
+        "n_items": 16
+      },
+      "Angry": {
+        "crowd_modal_accuracy": 0.8571428571428571,
+        "mean_respondent_accuracy": 0.5944462053033482,
+        "n_items": 14
+      },
+      "Ashamed": {
+        "crowd_modal_accuracy": 0.875,
+        "mean_respondent_accuracy": 0.6624743007243007,
+        "n_items": 8
+      },
+      "Bored": {
+        "crowd_modal_accuracy": 1.0,
+        "mean_respondent_accuracy": 0.7344044880711548,
+        "n_items": 9
+      },
+      "Disappointed": {
+        "crowd_modal_accuracy": 0.9,
+        "mean_respondent_accuracy": 0.6228595987595987,
+        "n_items": 10
+      },
+      "Disgusted": {
+        "crowd_modal_accuracy": 0.875,
+        "mean_respondent_accuracy": 0.7122717087717088,
+        "n_items": 16
+      },
+      "Excited": {
+        "crowd_modal_accuracy": 1.0,
+        "mean_respondent_accuracy": 0.8230287025842582,
+        "n_items": 9
+      },
+      "Frustrated": {
+        "crowd_modal_accuracy": 1.0,
+        "mean_respondent_accuracy": 0.781046747955839,
+        "n_items": 11
+      },
+      "Happy": {
+        "crowd_modal_accuracy": 1.0,
+        "mean_respondent_accuracy": 0.7647212262545596,
+        "n_items": 15
+      },
+      "Hurt": {
+        "crowd_modal_accuracy": 0.9,
+        "mean_respondent_accuracy": 0.6598313282313283,
+        "n_items": 10
+      },
+      "Interested": {
+        "crowd_modal_accuracy": 1.0,
+        "mean_respondent_accuracy": 0.7077221595403412,
+        "n_items": 11
+      },
+      "Jealous": {
+        "crowd_modal_accuracy": 0.2857142857142857,
+        "mean_respondent_accuracy": 0.2570893689465118,
+        "n_items": 7
+      },
+      "Joking": {
+        "crowd_modal_accuracy": 1.0,
+        "mean_respondent_accuracy": 0.9176977426977427,
+        "n_items": 9
+      },
+      "Kind": {
+        "crowd_modal_accuracy": 0.2222222222222222,
+        "mean_respondent_accuracy": 0.2289569151791374,
+        "n_items": 9
+      },
+      "Neutral": {
+        "crowd_modal_accuracy": 1.0,
+        "mean_respondent_accuracy": 0.8435807126395362,
+        "n_items": 17
+      },
+      "Proud": {
+        "crowd_modal_accuracy": 0.8181818181818182,
+        "mean_respondent_accuracy": 0.6516684224866044,
+        "n_items": 11
+      },
+      "Sad": {
+        "crowd_modal_accuracy": 1.0,
+        "mean_respondent_accuracy": 0.8028280690423549,
+        "n_items": 14
+      },
+      "Sneaky": {
+        "crowd_modal_accuracy": 1.0,
+        "mean_respondent_accuracy": 0.6613074198528743,
+        "n_items": 11
+      },
+      "Surprised": {
+        "crowd_modal_accuracy": 1.0,
+        "mean_respondent_accuracy": 0.8392329846910686,
+        "n_items": 18
+      },
+      "Unfriendly": {
+        "crowd_modal_accuracy": 0.2,
+        "mean_respondent_accuracy": 0.2408290624290624,
+        "n_items": 10
+      },
+      "Worried": {
+        "crowd_modal_accuracy": 1.0,
+        "mean_respondent_accuracy": 0.6922100999601,
+        "n_items": 8
+      }
+    },
+    "reading": "mean respondent accuracy is the analogue of a sampled answer's expected accuracy; crowd modal accuracy (the acted label holds the single largest share) is the analogue of an arg max",
+    "respondents_per_item": {
+      "max": 299,
+      "mean": 116.77777777777777,
+      "min": 57
+    }
+  },
+  "script": "research/scripts/icml_exploratory.py",
+  "script_sha256": "f38f05cc2d780b2ce0348a94979ae1ec3b7a0b4e4a1f52160467a58d6ded78c5",
+  "what": "E2: people's accuracy on the 243 EU-Emotion items (the public face-only norms; same six options; respondents saw the full silent clip under a different procedure), beside the models' locked accuracy"
+}

@@ -1,0 +1,223 @@
+{
+  "datasets": {
+    "basic_EA": {
+      "amendment": "A4",
+      "labels": [
+        "anger",
+        "disgust",
+        "fear",
+        "happy",
+        "sadness",
+        "surprise",
+        "other"
+      ],
+      "models": {
+        "gemma4": {
+          "locked_ci": [
+            0.49726908201721737,
+            0.5353327325541948
+          ],
+          "locked_decision": "Aligned",
+          "locked_r_s": 0.9937380002444924,
+          "locked_residual_cea": 0.5163415968055479,
+          "n_stimuli": 2323,
+          "prototype_removed_cea": 0.505331745274375,
+          "reading": null,
+          "rebuilt_gap": 1.1102230246251565e-16,
+          "residual_cea_with_prototype": 0.15405499880962054
+        },
+        "qwen3vl": {
+          "locked_ci": [
+            0.2189510186693586,
+            0.29880052491869774
+          ],
+          "locked_decision": "Inconclusive",
+          "locked_r_s": 0.9521722099546193,
+          "locked_residual_cea": 0.26432146252729166,
+          "n_stimuli": 2323,
+          "prototype_removed_cea": 0.2610858605962306,
+          "reading": null,
+          "rebuilt_gap": 1.1102230246251565e-16,
+          "residual_cea_with_prototype": 0.06886723269418867
+        }
+      },
+      "ridge_lambda": 0.1
+    },
+    "basic_WC": {
+      "amendment": "A4",
+      "labels": [
+        "anger",
+        "disgust",
+        "fear",
+        "happy",
+        "sadness",
+        "surprise",
+        "other"
+      ],
+      "models": {
+        "gemma4": {
+          "locked_ci": [
+            0.3718772532324666,
+            0.3966415975741862
+          ],
+          "locked_decision": "Aligned",
+          "locked_r_s": 0.9938110120830731,
+          "locked_residual_cea": 0.3856143472162388,
+          "n_stimuli": 4659,
+          "prototype_removed_cea": 0.35840374563867017,
+          "reading": null,
+          "rebuilt_gap": 1.1102230246251565e-16,
+          "residual_cea_with_prototype": 0.15829484550377973
+        },
+        "qwen3vl": {
+          "locked_ci": [
+            0.010477643939621705,
+            0.06524414436987372
+          ],
+          "locked_decision": "Inconclusive",
+          "locked_r_s": 0.9749003552322767,
+          "locked_residual_cea": 0.03627522548418466,
+          "n_stimuli": 4659,
+          "prototype_removed_cea": 0.01870377848782679,
+          "reading": null,
+          "rebuilt_gap": 2.7755575615628914e-17,
+          "residual_cea_with_prototype": 0.04017249997473895
+        }
+      },
+      "ridge_lambda": 0.1
+    },
+    "second_sample": {
+      "a9_design": "B",
+      "amendment": "A9",
+      "dataset_name": "liu_WC",
+      "labels": [
+        "anger",
+        "disgust",
+        "fear",
+        "happy",
+        "sadness",
+        "surprise",
+        "other"
+      ],
+      "models": {
+        "gemma4": {
+          "locked_ci": [
+            0.46926962839408504,
+            0.495537800445369
+          ],
+          "locked_decision": "Aligned",
+          "locked_r_s": 0.9926137820477894,
+          "locked_residual_cea": 0.48292308858896416,
+          "n_stimuli": 1200,
+          "prototype_removed_cea": 0.47483289157396236,
+          "reading": null,
+          "rebuilt_gap": 2.220446049250313e-16,
+          "residual_cea_with_prototype": 0.14981603473290445
+        },
+        "qwen3vl": {
+          "locked_ci": [
+            0.1890053840737414,
+            0.2688916781318215
+          ],
+          "locked_decision": "Not aligned",
+          "locked_r_s": 0.9728852784258387,
+          "locked_residual_cea": 0.22965072834876304,
+          "n_stimuli": 1200,
+          "prototype_removed_cea": 0.23000368170069224,
+          "reading": null,
+          "rebuilt_gap": 8.326672684688674e-17,
+          "residual_cea_with_prototype": 0.059902389295895454
+        }
+      },
+      "ridge_lambda": 1.0
+    }
+  },
+  "defined_in": "DECISIONS 2026-12-22, four further exploratory analyses E12 to E15 (decisions table row 113)",
+  "exploratory": true,
+  "human_scale": {
+    "basic_WC_vs_basic_EA": {
+      "prototype_removed_cea": 0.7200426204896853,
+      "residual_cea": 0.7795698666450646
+    },
+    "second_sample_vs_basic_WC": {
+      "prototype_removed_cea": 0.590311586749975,
+      "residual_cea": 0.6901781368057928
+    }
+  },
+  "input_sha256": {
+    "research/reproduction/a9_human_target.json": "3f93ccbe2506ad9e01d79c8f594da6eb0bcd33790d410fda2d3945aeaa526ab0",
+    "research/reproduction/human_au_effects.json": "58c0f082cbf6aa4827054188ac2fc47da58a254c38da2c7ac202e8f52399310c",
+    "research/reproduction/icml_e11_cea_anchors.json": "2c44c9231e710cc17998b5d48f0b4ba890f306c86936e89887d135804662c680",
+    "results/a4/cells_gemma4_0.jsonl": "dbac42772f825d51594cd7f0bf80419b1f97a008b150e1a2988995972d154880",
+    "results/a4/cells_gemma4_1.jsonl": "ad405fb28f68c177a92b3e38f8a58b6d2f84f6f839c19409b01b4a004e58f8c0",
+    "results/a4/cells_gemma4_10.jsonl": "446116f6ca4399dd902dd82a31ebf800f73e1641ca3d7999185a8b6c8ca18153",
+    "results/a4/cells_gemma4_11.jsonl": "dccbfa77e73ebf9991619320042a0773296540aa68a21aa44ce0ee2c85af373e",
+    "results/a4/cells_gemma4_2.jsonl": "ab5addeac996e234f6d26a083602e300c27952298f97d18ea99ef1379ad6ce39",
+    "results/a4/cells_gemma4_3.jsonl": "bedebf07a6a6b9c09d914ec7e2e2c3ba8bf4149bebee3dff9420078eb7aeb9ad",
+    "results/a4/cells_gemma4_4.jsonl": "aa95766b469bcd949e80524a0af8157468e023c854cd8055197498e7d1a818b4",
+    "results/a4/cells_gemma4_5.jsonl": "70d06743ed00bdd0d7407fb2c4595adcc7d3058ae74ce5efd06c345c741d5dc2",
+    "results/a4/cells_gemma4_6.jsonl": "7baffc58350d89ae26d7e8d5daeb715b503e4186df2c742713a9c8ab8cc2326c",
+    "results/a4/cells_gemma4_7.jsonl": "f377c7e7506d0ac9966a529a41b2929f2f5a86912793e1169cce296c1bc40073",
+    "results/a4/cells_gemma4_8.jsonl": "7d3275f1600b3c1f4e02355d81f05ec04aef71fe7f128c0e5a9473ce0560a9a9",
+    "results/a4/cells_gemma4_9.jsonl": "2ee1533fbdfa4969b85c0c633a0436c79bf072b87ebadbb8ed4a030ffe56b63a",
+    "results/a4/cells_qwen3vl_0.jsonl": "99e38b620934689bbde03b5e2474bcf04e83055324bf50a00663a0841528a93d",
+    "results/a4/cells_qwen3vl_1.jsonl": "4ab71fbf0a16c3d689553f253b5090a5d4c6619327e56b03da5f20263d93016e",
+    "results/a4/cells_qwen3vl_10.jsonl": "5908fa0191b569ba3e6debf6d7a00f034c5f2634ebdc557ecf173626f3c68d4a",
+    "results/a4/cells_qwen3vl_11.jsonl": "bfbb55e152d666b0c92802a14696c9a2e0667dba320475e70115e033464f3170",
+    "results/a4/cells_qwen3vl_2.jsonl": "e64e84f891d51edb2476f156a2900ceb93f348b65cd5f35ce5887f2e73a6011c",
+    "results/a4/cells_qwen3vl_3.jsonl": "93b0cd8a9033b2f13409e814a236c309b067d3208d7c81cd99f0cd17940e63ca",
+    "results/a4/cells_qwen3vl_4.jsonl": "57842a37abd6e5b35eda84409a2a55862c57c201f3bc611abafa97b837fa492a",
+    "results/a4/cells_qwen3vl_5.jsonl": "ed45b0dc24340413309eba293220cd5cefd0baccdf51ee9507069f16f4a1ab20",
+    "results/a4/cells_qwen3vl_6.jsonl": "5576331c864020f712b7af2eb0efdb270725c0b2e6785e9b5fcfcbc46a0fa169",
+    "results/a4/cells_qwen3vl_7.jsonl": "19bd1a41aec024fbf8fd6c852bb8559500a770c0b83c931894c480be9a3d19cc",
+    "results/a4/cells_qwen3vl_8.jsonl": "764eb8c451115b20aced2550aed7d5d52648b98c9196087c690ad3dfe0d2b306",
+    "results/a4/cells_qwen3vl_9.jsonl": "d5a2e5ad0485447d80c382fae4024300514567d388e0acf65f7614739949bb15",
+    "results/a4/manifest.csv": "2ef1161e895224d499b360144690a07c5440bb018105e9c2ffc762f68badd2d1",
+    "results/a4/summary.json": "08148303f2eb6bc98b694fdc4776da2fd0f800b634cfcc1d5584c66714ee36af",
+    "results/a9/cells_gemma4_0.jsonl": "34a3aa9ab8a2685292710b8cb1dd5b5a10546b7422233d2656ca407560d00e1a",
+    "results/a9/cells_gemma4_1.jsonl": "ebaed4ed04f1a894b574b3adcf93773d48feb62dee7cae52d28cf1774b61f42f",
+    "results/a9/cells_gemma4_10.jsonl": "8b2c7e28915beb497a36e8379d220bc6d6a052a1d58df11a01aa0b0f1eb69f0f",
+    "results/a9/cells_gemma4_11.jsonl": "fb4dc99c510e155848a93e0564e9f4bf528fe8b4f263adbe4edc4f4eb606f75b",
+    "results/a9/cells_gemma4_2.jsonl": "9ca4ad26c5e877446191b3f9016d4492d052863fe81ecb3b21518be946a69341",
+    "results/a9/cells_gemma4_3.jsonl": "f19bc93fde6499a6d4eccea7f64a3926801c0fc87fb6aa70dc14ee7b8afd2290",
+    "results/a9/cells_gemma4_4.jsonl": "be501db6035dfd135972b87ba12dfba45ef9c9eede038b0c43dadffe09e09e7e",
+    "results/a9/cells_gemma4_5.jsonl": "a1905b18c68136101eef180fc7c9a60832120b4bf7a056c2b6be81424c42b3a2",
+    "results/a9/cells_gemma4_6.jsonl": "7bb6b16170a8de3f342adc68a55798ef687a5734986a748897015d06ec211d08",
+    "results/a9/cells_gemma4_7.jsonl": "ae8954e253d3f4ee463577c1485cf88e113646e8543c23c4bf455ee84c1b3b12",
+    "results/a9/cells_gemma4_8.jsonl": "58df8e5bd744fd22de2de92eaefe9dfd04f67572afbc0e1e7f1840d8a2c6c06e",
+    "results/a9/cells_gemma4_9.jsonl": "745e88392b233df3345bcc1111adc4a4db689bb8c2ea71d20f61a690bac1dcc9",
+    "results/a9/cells_qwen3vl_0.jsonl": "634af85690addcc127e090d42a02cb8bd4be60a2412266c8f1e1d1320b9afedf",
+    "results/a9/cells_qwen3vl_1.jsonl": "de3ce0f2b829afe46efb7859c7236ed443b23ad5a6f4e2fbdb1c730433ba0da9",
+    "results/a9/cells_qwen3vl_10.jsonl": "d29fa21de40057b646655c6687a5ed0e8e66437f41f177a32129694c36387834",
+    "results/a9/cells_qwen3vl_11.jsonl": "30e8c774135fffe91b973d93338a0a3f794d485ee94f8e99784291fe786007b2",
+    "results/a9/cells_qwen3vl_2.jsonl": "9a68f9475360083b0faa394d6b6f5f88cb3ef29d2651770eab9a8eefc04a45a7",
+    "results/a9/cells_qwen3vl_3.jsonl": "4a639b9eadfe919d2c9befda53b06066530bf425e7e733e7129bce28401cd25e",
+    "results/a9/cells_qwen3vl_4.jsonl": "f8f34b5be1b0b4b31cab8a48740ce86618c9dd4ae348482a7f691ca23f0aacde",
+    "results/a9/cells_qwen3vl_5.jsonl": "2aff32c7b4727ebaf8a74941c08aa95ae581f14b416b3844614d8fab1b45f0f9",
+    "results/a9/cells_qwen3vl_6.jsonl": "1ab68a22506092fed8692d0d0cff185de1bd2b3c675a817911b2f17e949950c6",
+    "results/a9/cells_qwen3vl_7.jsonl": "b47149831cee41e8ef59ba1c5f7f0f221569936e27c4fecc7d37acb20d76e46b",
+    "results/a9/cells_qwen3vl_8.jsonl": "484ce6ba716e99f97a0a6e2456b2c2d4c554ed7e650c7da86c03cdbcd4757979",
+    "results/a9/cells_qwen3vl_9.jsonl": "3af32e74ea36cc47012cfb999dcf982ba3133b0d144883d6ef6de1444830b3fa",
+    "results/a9/manifest.csv": "4b2f04aee90a46723227429751bf7a068d36499bbd419279856113acb547250a",
+    "results/a9/summary.json": "1d1a99959e79f58c52a36284819cce13c317cb54d1a27184273bce07cb3e4a7f"
+  },
+  "operator": "p = R(P)/||R(P)||_F; A' = R(A) - <R(A), p>_F p; reported cos(M', H')",
+  "prototype_check_against_e11": {
+    "basic_EA": {
+      "e11_locked": 0.4379103751144445,
+      "gap": 3.3306690738754696e-16,
+      "residual_cea_with_human": 0.4379103751144448
+    },
+    "basic_WC": {
+      "e11_locked": 0.5001396780609476,
+      "gap": 2.220446049250313e-16,
+      "residual_cea_with_human": 0.5001396780609474
+    }
+  },
+  "prototype_source": "research/scripts/human_au_effects.py CLASSIC (written before any estimate), built by E11's prototype_matrix: 1 where a family is in a label's prototype, 0 elsewhere, \"other\" 0, each column centred over labels",
+  "reading_rule": "descriptive; where a model's locked decision is Aligned and its prototype-removed value is at or below .10, \"largely the prototype pattern\"; otherwise the value is reported without a label",
+  "script": "research/scripts/icml_exploratory_e12_e15.py",
+  "script_sha256": "7ad1382c0411c8f3426fefa2ff397afe751236df58a475f63968a53448331928",
+  "tolerance_rebuilt_residual_cea": 1e-09,
+  "what": "E12: each model's matrix against the textbook prototype matrix (residual CEA), and the residual CEA with the human matrix once the prototype pattern is also removed"
+}

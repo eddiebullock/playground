@@ -749,6 +749,107 @@ PINS: Dict[str, str] = {
         "7714672e89b509ec34049dbb7948dbeea4f145249fba2de7c414487ff020092c",
     "research/reproduction/a8/qwen3vl_32b/vision_gates_qwen3vl.json":
         "e289cdfcaa4314122633e5c5babd2a3de08d1fcf40efe450c6270a91f207367b",
+    # Added 2026-12-13: ICML track, exploratory E1 to E5 (DECISIONS 2026-12-13, row 107), made by
+    # research/scripts/icml_exploratory.py; pinned from the commits that added them (9f162b3, de9de88).
+    "research/reproduction/icml_e1_fixed_first.json":
+        "0bad2b4e951734daeef19c9d9129e554931126ead75bf247786092691eaf7176",
+    "research/reproduction/icml_e2_human_accuracy.json":
+        "eab0ab268aac38dc54e43bd570594dabd9d3fbd38301e0a85c9d2ede0afcd68d",
+    "research/reproduction/icml_e3_answer_ceiling.json":
+        "d434bee424680a58747e7393a1635727243a9ec8e4da5b51c9eb867f572c730f",
+    "research/reproduction/icml_e4_answer_metrics.json":
+        "f6eb02e4190e0eda2885755e3e10b8fef102ae9a5847dceb33c24e6c6b14d309",
+    "research/reproduction/icml_e5_rotation_cea.json":
+        "150c47b61b7e9b4a05ed1a5675febdb1173d856f5ce014bb192394a5431dfa52",
+    # Added 2026-12-13: exploratory E6 and E7 (DECISIONS 2026-12-13, row 108), made by
+    # research/scripts/icml_exploratory_e6_e7.py.
+    "research/reproduction/icml_e6_frame_order.json":
+        "b26ce4c92989700f0c5547a0d07b1ce5e297b4fa5e487ea4fd00b39a11e0da3d",
+    "research/reproduction/icml_e7_face_swap_sensitivity.json":
+        "c6592c07cd0983fe3044b9d6557592957063e099ac12b2adfd4a0c0d832eda79",
+    # Added 2026-12-13: compute accounting for the ICML version, by research/scripts/icml_compute.py from the
+    # mechanics fields (seconds, forwards) of the locked cells; no score is read.
+    "research/reproduction/icml_compute.json":
+        "5d0ebb3e2c7f4b85e3a6c4ca001d074dab1b726e98ba003fcad9d008d58f01dd",
+    # Added 2026-12-13: exploratory E8 to E11 (DECISIONS 2026-12-13, row 109), by research/scripts/icml_exploratory_e8_e11.py.
+    "research/reproduction/icml_e8_bound_sensitivity.json":
+        "dfee2ff12f49b2a8611fe2c37f611f7fb6ab7abfeabb73f921a8b4dfe4036f1e",
+    "research/reproduction/icml_e9_stage2_spectrum.json":
+        "f5956bf13bde8ede17ec7d836ffaeb4c5be23395895b9be63b8b7388347ef890",
+    "research/reproduction/icml_e10_stage2_residual.json":
+        "014276074e58b72770e1255a702af389a1abddc0aaffbf454f3e4055ce8c0515",
+    "research/reproduction/icml_e11_cea_anchors.json":
+        "2c44c9231e710cc17998b5d48f0b4ba890f306c86936e89887d135804662c680",
+    # Added 2026-12-22: exploratory E12 to E15 (DECISIONS 2026-12-22, row 113), by research/scripts/icml_exploratory_e12_e15.py.
+    "research/reproduction/icml_e12_prototype.json":
+        "9452a8f204c95e66acf0a441d545e38c7443663e0ca38d203fb89569c0aee940",
+    "research/reproduction/icml_e13_cross_group.json":
+        "931e3f7ced03ed25e17ab631186d6038f41fb27f2f9a26532383f8ffa4ca9e96",
+    "research/reproduction/icml_e14_observer_intervals.json":
+        "633ce66127aa47a458663edc272c54c20ab5482a96b005b019e8a229789d74ec",
+    "research/reproduction/icml_e15_full_correction.json":
+        "90150e17a66869a9cbca5bffa586052ddb3b8813ed7fe7b24313f1eae77b0348",
+    # A10's freeze records (2026-12-22): made on the cluster from the panel weights, renders and A3's clips
+    "research/reproduction/a10_downloads/qwen3vl_2b.json":
+        "6f14292aff9b8d7915ea321bb8dfc156992f531f5a975b3edc529ae0fede0ead",
+    "research/reproduction/a10_downloads/qwen3vl_4b.json":
+        "302e78ea289ec8d764b0cac2551c4828773de6c75f05f0c302cfa59d5c18f1b4",
+    "research/reproduction/a10_downloads/gemma4_e2b.json":
+        "177c21a9568b5e8c88444cc43ab463a172c98ab728bffb5ea7c05a11b50975d3",
+    "research/reproduction/a10_downloads/pixtral_12b.json":
+        "442cd910a0cdb93cb632540a41f57a13145c62d84edba55294fa4750096aaca5",
+    "research/reproduction/a10_downloads/internvl35_8b.json":
+        "89d7f947bca345528375e7210fbf7783fb1be0222030c0ef7ce65cf5d342f529",
+    "research/reproduction/a10_downloads/classifier.json":
+        "13a801acae1a16cf7168ce143482dbcb9167388e3174830b373b4da19caae902",
+    "research/reproduction/a10_equivalence/equivalence_qwen3vl_cuda.json":
+        "d974b163a0ec0af6ded2bcf327ac72f9a017030b30652455030aaa0ff327051e",
+    "research/reproduction/a10_equivalence/equivalence_gemma4_cuda.json":
+        "8c72796b4748e645e7407117765463a00b917e05076fef31fe286d2bbf8a1748",
+    "research/reproduction/a10_equivalence/pixels_qwen3vl_2b_cpu.json":
+        "d3d355b93aa06c5e50e36bdaa8476ff50c7ef03dff9ca6f5510b3d7e665bf21f",
+    "research/reproduction/a10_equivalence/pixels_qwen3vl_4b_cpu.json":
+        "89e354c31ce4efbce3779aeaa971bc844c61bc71c4c11e17dc99358f4f57705a",
+    "research/reproduction/a10_equivalence/pixels_gemma4_e2b_cpu.json":
+        "c18d1e94a8c97099f83a1ae52f623d8c73959b64574aa580891714d21cf85eee",
+    "research/reproduction/a10_equivalence/pixels_internvl35_8b_cpu.json":
+        "856c422317f706e1281d9fefdc0f49064c9cda642f3871fcd26592508e5fcdc2",
+    "research/reproduction/a10_equivalence/pixels_pixtral_12b_cuda.json":
+        "d4b16ce9528562ae8f7614cf4b6b536567a52204e7c7429659f40e71476d9169",
+    "research/reproduction/a10_equivalence/tokenizer_pixtral_12b.json":
+        "fb9fa157a17291269ca35607ef5d9bfaf94393ce73995ca8950dbcb109fe2e12",
+    "research/reproduction/a10_renders.json":
+        "0e17968fd3def14cf33bb60fe3161612afec69267ec88ac02b4de42ea8df96b2",
+    # A10 records made on the cluster after the freeze (2026-12-22, DECISIONS row 121)
+    "research/reproduction/a10_equivalence/equivalence_gemma4_cpu.json":
+        "c486ffe26f967662b3a6c51cd34c77df2c38b321a6eaf8f93e6bd4000a4bc60a",
+    "research/reproduction/a10_equivalence/equivalence_qwen3vl_cpu.json":
+        "35b715e99112a72c08f5f9d898fba2e5c04832265bdb3efec639793da77fa57e",
+    "research/reproduction/a10_molmo2_a4_first_attempt.json":
+        "1e181137bb3ddeaaa1d2b375aab27cee7374e86d6f88e79c56be760f32bf36f7",
+    # A10's summaries, each made once on the Mac by scripts/a10_analyse.py when its part's cells were complete
+    "results/a10/summary/classifier.json":
+        "bbda13200af423fba0718aa679b65314ceaf7ff72be74c46f9000fa28d422107",
+    "results/a10/summary/prototypes.json":
+        "ac59be016d978e91d777b28433bcb71b3846862a8a64c9d51ab9482188c0dc4f",
+    "results/a10/summary/molmo2_a4.json":
+        "9ad291c04dc7214aa021a57e7b24c7c3e33ab4c420b1ab275dd56d4d7ce44c2a",
+    "results/a10/molmo2/a4_summary.json":
+        "c04bf8f362f068bd436c9b268df392bd15b6898526ecd5bdde14f83da8e557b1",
+    "results/a10/summary/molmo2_a9.json":
+        "4b47e7cb951dfe6d41f89f0c1df4ace4c7aef1db90b52fd511f44793685a6da7",
+    "results/a10/molmo2/a9_summary.json":
+        "d49078585f52e0824d390bb06e9cd31921620cf359ad3107cd14016981d6720b",
+    "results/a10/summary/stage_a.json":
+        "90fa3ff7db0ac814360f39ca4aec4093b9a830398745e0c377b4ece969afdc03",
+    "results/a10/summary/wording.json":
+        "7049ed0e827ca8cd172e23f46eab9fe7c40830fb15b64ab60e18e82853726d6f",
+    "results/a10/summary/stage_b_a4.json":
+        "99885dfd15f7a5a4895d59f19f6c19609e4fa31415191e70a37f32d161e7bb94",
+    "results/a10/summary/stage_b_a9.json":
+        "5df1da7fdcfea2247f28ad99949aea44091721c1da04d4de22b25533e0bd7801",
+    "results/a10/summary/cross_model.json":
+        "f484164ac4f2a2a0ebbef695d656a0fcfb96669bb53127f90a3b90dcd2078784",
 }
 
 R = "research/reproduction/"
@@ -814,6 +915,33 @@ A7_RECORDS = [R + f for f in ("a7_pull_manifest.json", "a7_prerun.json", "a7_inp
 A9_RECORDS = [R + f for f in ("a9_pull_manifest.json", "a9_prerun.json", "a9_run_note.json")] + [
     "results/a9/summary.json"]
 
+# ICML track, 2026-12-13: exploratory E1 to E5, defined in DECISIONS before they ran (row 107), made by
+# research/scripts/icml_exploratory.py from A1's rotation files, A3's cells and A4's and A9's shards, which stay
+# off git, and from committed locked summaries.
+ICML_EXPLORATORY = [R + f for f in (
+    "icml_e1_fixed_first.json",
+    "icml_e2_human_accuracy.json",
+    "icml_e3_answer_ceiling.json",
+    "icml_e4_answer_metrics.json",
+    "icml_e5_rotation_cea.json",
+    # E6 and E7, defined in DECISIONS row 108, by research/scripts/icml_exploratory_e6_e7.py from A2's cells
+    # and A1's and A3's files.
+    "icml_e6_frame_order.json",
+    "icml_e7_face_swap_sensitivity.json",
+    # Compute accounting (mechanics only), by research/scripts/icml_compute.py.
+    "icml_compute.json",
+    # Exploratory E8 to E11 (row 109), by research/scripts/icml_exploratory_e8_e11.py.
+    "icml_e8_bound_sensitivity.json",
+    "icml_e9_stage2_spectrum.json",
+    "icml_e10_stage2_residual.json",
+    "icml_e11_cea_anchors.json",
+    # Exploratory E12 to E15 (row 113), by research/scripts/icml_exploratory_e12_e15.py.
+    "icml_e12_prototype.json",
+    "icml_e13_cross_group.json",
+    "icml_e14_observer_intervals.json",
+    "icml_e15_full_correction.json",
+)]
+
 # A8, ended for this paper after Phase A on 2026-11-23 (DECISIONS 2026-11-23, row 105): the single pull's manifest and every
 # file it copied (A3 summary and provenance, delivery, ladder, gate files without a verdict, launcher records, the final
 # full weights hash). The A3 cells stay on the cluster, with their sha256 in the manifest.
@@ -841,6 +969,49 @@ A8_RECORDS = [
     "research/reproduction/a8/qwen3vl_32b/preflight_full_hash_final.json",
     "research/reproduction/a8/qwen3vl_32b/readout_ladder_qwen3vl.json",
     "research/reproduction/a8/qwen3vl_32b/vision_gates_qwen3vl.json",
+]
+
+# A10, frozen 2026-12-22 (tag a10-freeze): the cluster records the design block was filled from and checked
+# against (downloads, runner equivalence on GPU, pixel checks, Pixtral's tokenizer check, the prototype renders).
+# Made from weights, renders and A3's clips, which stay off git.
+A10_FREEZE_RECORDS = [
+    "research/reproduction/a10_downloads/qwen3vl_2b.json",
+    "research/reproduction/a10_downloads/qwen3vl_4b.json",
+    "research/reproduction/a10_downloads/gemma4_e2b.json",
+    "research/reproduction/a10_downloads/pixtral_12b.json",
+    "research/reproduction/a10_downloads/internvl35_8b.json",
+    "research/reproduction/a10_downloads/classifier.json",
+    "research/reproduction/a10_equivalence/equivalence_qwen3vl_cuda.json",
+    "research/reproduction/a10_equivalence/equivalence_gemma4_cuda.json",
+    "research/reproduction/a10_equivalence/pixels_qwen3vl_2b_cpu.json",
+    "research/reproduction/a10_equivalence/pixels_qwen3vl_4b_cpu.json",
+    "research/reproduction/a10_equivalence/pixels_gemma4_e2b_cpu.json",
+    "research/reproduction/a10_equivalence/pixels_internvl35_8b_cpu.json",
+    "research/reproduction/a10_equivalence/pixels_pixtral_12b_cuda.json",
+    "research/reproduction/a10_equivalence/tokenizer_pixtral_12b.json",
+    "research/reproduction/a10_renders.json",
+]
+
+# A10 records made on the cluster after the freeze, listed in the draft after a dated note
+A10_LATER_RECORDS = [
+    "research/reproduction/a10_equivalence/equivalence_gemma4_cpu.json",  # did not pass (row 121)
+    "research/reproduction/a10_equivalence/equivalence_qwen3vl_cpu.json",  # did not pass (row 122)
+    "research/reproduction/a10_molmo2_a4_first_attempt.json",  # A10.1 A4 under another numpy (row 123)
+]
+
+# A10's summaries (results/a10/summary/), each made once by scripts/a10_analyse.py from cells kept off git
+A10_SUMMARIES = [
+    "results/a10/summary/classifier.json",  # A10.7, 2026-12-22
+    "results/a10/summary/prototypes.json",  # A10.6, 2026-12-22
+    "results/a10/summary/molmo2_a4.json",  # A10.1 A4, 2026-12-23 (second run, row 123)
+    "results/a10/molmo2/a4_summary.json",  # the frozen A4 analysis rerun it read
+    "results/a10/summary/molmo2_a9.json",  # A10.1 A9, 2026-12-23
+    "results/a10/molmo2/a9_summary.json",  # the frozen A9 analysis rerun it read
+    "results/a10/summary/stage_a.json",  # A10.2 Stage A, 2026-12-23
+    "results/a10/summary/wording.json",  # A10.5, 2026-12-23
+    "results/a10/summary/stage_b_a4.json",  # A10.2 Stage B, A4's design, 2026-12-25
+    "results/a10/summary/stage_b_a9.json",  # A10.2 Stage B, A9's design, 2026-12-25
+    "results/a10/summary/cross_model.json",  # A10.3, 2026-12-25, last
 ]
 
 # Later cluster checks made from videos, AU frames, model forwards or the cluster's file tree.
@@ -904,6 +1075,21 @@ HASH_STEPS: List[Step] = [
          _hash_outs(A9_RECORDS, "A9 locked 2026-11-14 by post_phase3.py (pull, frozen pre-run check, single "
                                 "frozen analysis) from shard files kept on the cluster; verified by hash, cannot be "
                                 "rerun from public inputs")),
+    Step("hash_icml_exploratory", None, minutes=0.0, outputs=
+         _hash_outs(ICML_EXPLORATORY, "ICML track exploratory E1 to E15 and compute accounting (2026-12-13, E12 to E15 2026-12-22) by research/scripts/icml_exploratory.py "
+                                      "research/scripts/icml_exploratory_e6_e7.py, research/scripts/icml_exploratory_e8_e11.py, research/scripts/icml_exploratory_e12_e15.py and research/scripts/icml_compute.py from locked model outputs kept off "
+                                      "git; verified by hash, rebuild with those scripts where those files are present")),
+    Step("hash_a10_freeze_records", None, minutes=0.0, outputs=
+         _hash_outs(A10_FREEZE_RECORDS, "A10 freeze records (2026-12-22, tag a10-freeze), made on the cluster from the panel "
+                                        "weights, the prototype renders and A3's clips; verified by hash, cannot be rerun "
+                                        "from public inputs")),
+    Step("hash_a10_later_records", None, minutes=0.0, outputs=
+         _hash_outs(A10_LATER_RECORDS, "A10 records made on the cluster after the freeze (equivalence on CPU), listed in "
+                                       "the draft after a dated note; verified by hash, cannot be rerun from public inputs")),
+    Step("hash_a10_summaries", None, minutes=0.0, outputs=
+         _hash_outs(A10_SUMMARIES, "A10 summaries, each made once by scripts/a10_analyse.py (single-threaded BLAS) "
+                                   "from the part's cells, pulled from the cluster and kept off git; verified by "
+                                   "hash, rebuild with that script where the cells are present")),
     Step("hash_cluster_checks", None, minutes=0.0, outputs=
          _hash_outs(CLUSTER_CHECKS, "cluster checks on videos, AU frames, model forwards or the cluster tree; "
                                     "verified by hash, cannot be rerun from public inputs")),

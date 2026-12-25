@@ -1,0 +1,212 @@
+{
+  "bound": 0.3,
+  "cells": [
+    {
+      "amendment": "A4",
+      "ci": [
+        0.3718772532324666,
+        0.3966415975741862
+      ],
+      "dataset": "basic_WC",
+      "frozen_upper_over_sqrt_r_s": 0.39787472944148017,
+      "locked_decision": "Aligned",
+      "model": "gemma4",
+      "r_h": 0.9410940099999999,
+      "r_s": 0.9938110120830731,
+      "reading": null,
+      "residual_cea": 0.3856143472162388,
+      "upper_over_sqrt_r_s_r_h": 0.4101378511921247
+    },
+    {
+      "amendment": "A4",
+      "ci": [
+        0.010477643939621705,
+        0.06524414436987372
+      ],
+      "dataset": "basic_WC",
+      "frozen_upper_over_sqrt_r_s": 0.06607869017453483,
+      "locked_decision": "Inconclusive",
+      "model": "qwen3vl",
+      "r_h": 0.9410940099999999,
+      "r_s": 0.9749003552322767,
+      "reading": null,
+      "residual_cea": 0.03627522548418466,
+      "upper_over_sqrt_r_s_r_h": 0.0681153388047983
+    },
+    {
+      "amendment": "A4",
+      "ci": [
+        0.49726908201721737,
+        0.5353327325541948
+      ],
+      "dataset": "basic_EA",
+      "frozen_upper_over_sqrt_r_s": 0.5370167725079149,
+      "locked_decision": "Aligned",
+      "model": "gemma4",
+      "r_h": 0.9658958400000001,
+      "r_s": 0.9937380002444924,
+      "reading": null,
+      "residual_cea": 0.5163415968055479,
+      "upper_over_sqrt_r_s_r_h": 0.5464151124419159
+    },
+    {
+      "amendment": "A4",
+      "ci": [
+        0.2189510186693586,
+        0.29880052491869774
+      ],
+      "dataset": "basic_EA",
+      "frozen_upper_over_sqrt_r_s": 0.3062129864194,
+      "locked_decision": "Inconclusive",
+      "model": "qwen3vl",
+      "r_h": 0.9658958400000001,
+      "r_s": 0.9521722099546193,
+      "reading": null,
+      "residual_cea": 0.26432146252729166,
+      "upper_over_sqrt_r_s_r_h": 0.3115720252537647
+    },
+    {
+      "amendment": "A4",
+      "ci": [
+        -0.007141820616816625,
+        0.05216720322124174
+      ],
+      "dataset": "conversational_WC",
+      "frozen_upper_over_sqrt_r_s": 0.05270803425803729,
+      "locked_decision": "Not aligned",
+      "model": "gemma4",
+      "r_h": 0.94828644,
+      "r_s": 0.9795835173121106,
+      "reading": "holds with human reliability",
+      "residual_cea": 0.025086995578356933,
+      "upper_over_sqrt_r_s_r_h": 0.0541261391025234
+    },
+    {
+      "amendment": "A4",
+      "ci": [
+        -0.2790712076818071,
+        -0.0965619199697234
+      ],
+      "dataset": "conversational_WC",
+      "frozen_upper_over_sqrt_r_s": -0.13091575183766543,
+      "locked_decision": "Inconclusive",
+      "model": "qwen3vl",
+      "r_h": 0.94828644,
+      "r_s": 0.5440364228685429,
+      "reading": null,
+      "residual_cea": -0.2161196618555733,
+      "upper_over_sqrt_r_s_r_h": -0.1344380281758733
+    },
+    {
+      "amendment": "A4",
+      "ci": [
+        0.3481300317080619,
+        0.38501432102104877
+      ],
+      "dataset": "conversational_EA",
+      "frozen_upper_over_sqrt_r_s": 0.38705928339170004,
+      "locked_decision": "Aligned",
+      "model": "gemma4",
+      "r_h": 0.9219840400000001,
+      "r_s": 0.989461251278731,
+      "reading": null,
+      "residual_cea": 0.3694127300520648,
+      "upper_over_sqrt_r_s_r_h": 0.40310277378848164
+    },
+    {
+      "amendment": "A4",
+      "ci": [
+        -0.11285330172228562,
+        0.19845160319861546
+      ],
+      "dataset": "conversational_EA",
+      "frozen_upper_over_sqrt_r_s": 1.1476053743619565,
+      "locked_decision": "Inconclusive",
+      "model": "qwen3vl",
+      "r_h": 0.9219840400000001,
+      "r_s": 0.029903641435557893,
+      "reading": null,
+      "residual_cea": 0.0632072470770941,
+      "upper_over_sqrt_r_s_r_h": 1.195173270529011
+    },
+    {
+      "amendment": "A9",
+      "ci": [
+        0.46926962839408504,
+        0.495537800445369
+      ],
+      "dataset": "second_sample",
+      "frozen_upper_over_sqrt_r_s": 0.4973780763515819,
+      "locked_decision": "Aligned",
+      "model": "gemma4",
+      "r_h": 0.9258288400000001,
+      "r_s": 0.9926137820477894,
+      "reading": null,
+      "residual_cea": 0.48292308858896416,
+      "upper_over_sqrt_r_s_r_h": 0.5169175601242796
+    },
+    {
+      "amendment": "A9",
+      "ci": [
+        0.1890053840737414,
+        0.2688916781318215
+      ],
+      "dataset": "second_sample",
+      "frozen_upper_over_sqrt_r_s": 0.2726129897251687,
+      "locked_decision": "Not aligned",
+      "model": "qwen3vl",
+      "r_h": 0.9258288400000001,
+      "r_s": 0.9728852784258387,
+      "reading": "holds with human reliability",
+      "residual_cea": 0.22965072834876304,
+      "upper_over_sqrt_r_s_r_h": 0.28332258337681215
+    }
+  ],
+  "defined_in": "DECISIONS 2026-12-22, four further exploratory analyses E12 to E15 (decisions table row 113)",
+  "exploratory": true,
+  "human_reliability": {
+    "basic_EA": {
+      "ceiling_residual": 0.9828,
+      "r_h": 0.9658958400000001,
+      "source": "research/reproduction/a4_human_ceiling.json datasets.basic_EA.ceiling_residual, squared",
+      "split_half_r_residual": 0.9339
+    },
+    "basic_WC": {
+      "ceiling_residual": 0.9701,
+      "r_h": 0.9410940099999999,
+      "source": "research/reproduction/a4_human_ceiling.json datasets.basic_WC.ceiling_residual, squared",
+      "split_half_r_residual": 0.8889
+    },
+    "conversational_EA": {
+      "ceiling_residual": 0.9602,
+      "r_h": 0.9219840400000001,
+      "source": "research/reproduction/a4_human_ceiling.json datasets.conversational_EA.ceiling_residual, squared",
+      "split_half_r_residual": 0.8552
+    },
+    "conversational_WC": {
+      "ceiling_residual": 0.9738,
+      "r_h": 0.94828644,
+      "source": "research/reproduction/a4_human_ceiling.json datasets.conversational_WC.ceiling_residual, squared",
+      "split_half_r_residual": 0.9018
+    },
+    "second_sample": {
+      "ceiling_residual": 0.9622,
+      "r_h": 0.9258288400000001,
+      "source": "research/reproduction/a9_human_ceiling.json datasets.liu_WC.ceiling_residual, squared (pinned in A9's design input_pins)",
+      "split_half_r_residual": 0.862
+    }
+  },
+  "input_sha256": {
+    "research/reproduction/a4_human_ceiling.json": "21fe4f8441532992ecb22b60fba4afc59c38e70aed5407b2d0e8ab48b76cd2eb",
+    "research/reproduction/a9_human_ceiling.json": "a32e2dbe2e41b00b19594be1261d4aebe78dfb6170e3ab0837d3f612e62de669",
+    "results/a4/summary.json": "08148303f2eb6bc98b694fdc4776da2fd0f800b634cfcc1d5584c66714ee36af",
+    "results/a9/summary.json": "1d1a99959e79f58c52a36284819cce13c317cb54d1a27184273bce07cb3e4a7f"
+  },
+  "r_h_definition": "R_H is the human residual matrix's split-half reliability with the Spearman-Brown step, the square of ceiling_residual in the locked ceiling record (subjects and stimuli split, 200 splits)",
+  "reading_rule": "for each locked Not aligned decision, \"holds with human reliability\" if the fully corrected value is still below .30, \"depends on omitting human reliability\" otherwise; arithmetic on locked values, descriptive",
+  "reproduces_every_locked_decision_at_frozen_bound": true,
+  "script": "research/scripts/icml_exploratory_e12_e15.py",
+  "script_sha256": "7ad1382c0411c8f3426fefa2ff397afe751236df58a475f63968a53448331928",
+  "second_sample_r_h_note": "research/reproduction/a9_human_target.json holds no residual split-half reliability; A9's ceiling record, made by the same script (research/scripts/a9_human_target.py) as a4_analyse.human_do_ceiling makes A4's and pinned in A9's design, does",
+  "what": "E15: the frozen Not aligned quantity (the interval's upper end over the square root of R_S) beside the same with the human residual matrix's reliability R_H as well"
+}

@@ -1,0 +1,737 @@
+{
+  "bootstrap": {
+    "draws": 10000,
+    "interval": "percentile 95%",
+    "seed": 42,
+    "unit": "actor"
+  },
+  "defined_in": "DECISIONS 2026-12-13, two further exploratory analyses E6 and E7 (decisions table row 108)",
+  "exploratory": true,
+  "input_sha256": {
+    "research/reproduction/stimulus_interventions_gemma4.json": "4ceb8840aa98d0b8980e565eb32ecda455d14689549e3dde2a9dbf9fdf655c0c",
+    "research/reproduction/stimulus_interventions_qwen3vl.json": "ff6a7741f610f3950501b9cc6ca02268ad1b579d4569230ea203a19df831bf07",
+    "results/stimulus_interventions/cells_gemma4_shard0.jsonl": "f7ae6e2f77e1c97224cadb415c0668eb225effc16feb4b71b4d48e6fa4a53b2d",
+    "results/stimulus_interventions/cells_gemma4_shard1.jsonl": "356bf08edef77e52cac9582eab760d0ae49592701db6404706a0820910917958",
+    "results/stimulus_interventions/cells_gemma4_shard2.jsonl": "ab63a429a6c17a6cbf2c593867cd529d1788d1546a36d04a7621068baa6f0f65",
+    "results/stimulus_interventions/cells_qwen3vl_shard0.jsonl": "6bfc57f34879475dcf4a2c1cb5d680618d3b0d3e06edd1af67762c6ebfbfbf63",
+    "results/stimulus_interventions/cells_qwen3vl_shard1.jsonl": "34e56b3e2cba30ab02217ee2723671818477bd8ab9caf85d2a4505142714d43c",
+    "results/stimulus_interventions/cells_qwen3vl_shard2.jsonl": "cc23ff31dc60007012d0e97baaba5e77e67fbefd444cedd0b9f9824c26a8176b",
+    "results/stimulus_interventions/run_gemma4_shard0.json": "f2d3f6d85da27a74907f30443d97f4e4315e913df9572753d827c6a4c4a92a9c",
+    "results/stimulus_interventions/run_gemma4_shard1.json": "fb86e46298de962fca3653af41f61f0803468a30d1f25d02fb8f568fce969359",
+    "results/stimulus_interventions/run_gemma4_shard2.json": "8abcf37ba13a3db0d4027e681eea4743776331353d24fb8bce1591be9f3199b0",
+    "results/stimulus_interventions/run_qwen3vl_shard0.json": "703461c1cc0f7ccfafece57dac0a2d2b6278da58b261a6a8185b533ae10ee551",
+    "results/stimulus_interventions/run_qwen3vl_shard1.json": "730430d6d8c00ddba43ab27bb232bd270a94f2460dc89d2b29a210f04ed4807a",
+    "results/stimulus_interventions/run_qwen3vl_shard2.json": "483e80d1070cc27c081793f75b3737b54d70d97ee6a60c56ca2ba43286546c4c",
+    "scripts/analyse_stimulus_interventions.py": "aba4f533daad6210e87f7bb4e68fc4627805cb4dfd9d9308df734fada4edc8b1"
+  },
+  "models": {
+    "gemma4": {
+      "locked_acted_family_change": {
+        "reverse": {
+          "basic": {
+            "ci95": [
+              -0.07883212975190065,
+              0.6450689384587163
+            ],
+            "mean_change": 0.2674013468720819
+          },
+          "complex": {
+            "ci95": [
+              0.11239101191815111,
+              0.44859175319850136
+            ],
+            "mean_change": 0.27194968814798637
+          }
+        },
+        "shuffle_a": {
+          "basic": {
+            "ci95": [
+              0.3994751354625181,
+              1.4043395438175268
+            ],
+            "mean_change": 0.8963522985861009
+          },
+          "complex": {
+            "ci95": [
+              0.210690977293948,
+              0.573243040222402
+            ],
+            "mean_change": 0.3901626879741796
+          }
+        },
+        "shuffle_b": {
+          "basic": {
+            "ci95": [
+              0.38571100910364087,
+              1.1568815054521804
+            ],
+            "mean_change": 0.7630059317060153
+          },
+          "complex": {
+            "ci95": [
+              0.06633375644929673,
+              0.4728871828640543
+            ],
+            "mean_change": 0.2668468514981747
+          }
+        },
+        "static_apex": {
+          "basic": {
+            "ci95": [
+              0.5137126063425368,
+              2.6372796266006393
+            ],
+            "mean_change": 1.5078096975456847
+          },
+          "complex": {
+            "ci95": [
+              -0.3434664335623134,
+              0.6933805971790228
+            ],
+            "mean_change": 0.19699944673829128
+          }
+        },
+        "trunc_first_third": {
+          "basic": {
+            "ci95": [
+              -0.4957614633686804,
+              0.8887310841003069
+            ],
+            "mean_change": 0.17611883620114727
+          },
+          "complex": {
+            "ci95": [
+              -0.411137993340518,
+              0.024849093481331512
+            ],
+            "mean_change": -0.1907170543267811
+          }
+        },
+        "trunc_last_third": {
+          "basic": {
+            "ci95": [
+              0.347863306647659,
+              1.529133672452314
+            ],
+            "mean_change": 0.9408889439108975
+          },
+          "complex": {
+            "ci95": [
+              0.3913394473072057,
+              0.9500482318174747
+            ],
+            "mean_change": 0.6661719413826137
+          }
+        }
+      },
+      "locked_option_free_flip_rates": {
+        "reverse": 0.205761316872428,
+        "shuffle_a": 0.22633744855967078,
+        "shuffle_b": 0.25102880658436216,
+        "static_apex": 0.39094650205761317,
+        "trunc_first_third": 0.23045267489711935,
+        "trunc_last_third": 0.3045267489711934
+      },
+      "locked_shuffle_nuisance": 0.19753086419753085,
+      "n_actors": 17,
+      "n_clips_all_conditions_ok": 243,
+      "option_free_top_family": {
+        "apex_minus_shuffles": {
+          "ci95": [
+            0.10537190082644628,
+            0.20243040452370595
+          ],
+          "mean": 0.1522633744855967
+        },
+        "change_rate": {
+          "reverse": {
+            "ci95": [
+              0.14345991561181434,
+              0.2727272727272727
+            ],
+            "mean": 0.205761316872428
+          },
+          "shuffle_a": {
+            "ci95": [
+              0.17338312801625605,
+              0.2780137364475973
+            ],
+            "mean": 0.22633744855967078
+          },
+          "shuffle_b": {
+            "ci95": [
+              0.19678714859437751,
+              0.30508814920699745
+            ],
+            "mean": 0.25102880658436216
+          },
+          "static_apex": {
+            "ci95": [
+              0.3346766256032512,
+              0.4435146443514644
+            ],
+            "mean": 0.39094650205761317
+          },
+          "trunc_first_third": {
+            "ci95": [
+              0.18217703349282297,
+              0.2819411498926917
+            ],
+            "mean": 0.23045267489711935
+          },
+          "trunc_last_third": {
+            "ci95": [
+              0.2619047619047619,
+              0.345679012345679
+            ],
+            "mean": 0.3045267489711934
+          }
+        },
+        "excess_over_reference": {
+          "reverse": {
+            "ci95": [
+              -0.05371900826446281,
+              0.06772908366533864
+            ],
+            "mean": 0.00823045267489712
+          },
+          "shuffle_a": {
+            "ci95": [
+              -0.034334763948497854,
+              0.0860655737704918
+            ],
+            "mean": 0.02880658436213992
+          },
+          "shuffle_b": {
+            "ci95": [
+              -0.004032258064516129,
+              0.10800270270270267
+            ],
+            "mean": 0.053497942386831275
+          },
+          "static_apex": {
+            "ci95": [
+              0.12441253760901856,
+              0.2549019607843137
+            ],
+            "mean": 0.1934156378600823
+          },
+          "trunc_first_third": {
+            "ci95": [
+              -0.028809560248954185,
+              0.08714104590660601
+            ],
+            "mean": 0.03292181069958848
+          },
+          "trunc_last_third": {
+            "ci95": [
+              0.04587060397553517,
+              0.161420351302241
+            ],
+            "mean": 0.10699588477366255
+          }
+        },
+        "n_clips": 243,
+        "reading": {
+          "apex": "one frame changes the answer more than reordering does",
+          "order": "unclear"
+        },
+        "reordering_reference": {
+          "ci95": [
+            0.14671560658402766,
+            0.25862068965517243
+          ],
+          "mean": 0.19753086419753085
+        },
+        "shuffles_mean_excess": {
+          "ci95": [
+            -0.013217320962145724,
+            0.09266409266409266
+          ],
+          "mean": 0.0411522633744856
+        }
+      },
+      "six_option_answer": {
+        "apex_minus_shuffles": {
+          "ci95": [
+            0.06378498352269933,
+            0.1577895815358067
+          ],
+          "mean": 0.11316872427983539
+        },
+        "change_rate": {
+          "reverse": {
+            "ci95": [
+              0.1171875,
+              0.22594142259414227
+            ],
+            "mean": 0.16872427983539096
+          },
+          "shuffle_a": {
+            "ci95": [
+              0.18352059925093633,
+              0.3050847457627119
+            ],
+            "mean": 0.24279835390946503
+          },
+          "shuffle_b": {
+            "ci95": [
+              0.1306122448979592,
+              0.21834428094381853
+            ],
+            "mean": 0.1728395061728395
+          },
+          "static_apex": {
+            "ci95": [
+              0.26406753246753245,
+              0.375
+            ],
+            "mean": 0.32098765432098764
+          },
+          "trunc_first_third": {
+            "ci95": [
+              0.12643678160919541,
+              0.22707919809448188
+            ],
+            "mean": 0.1728395061728395
+          },
+          "trunc_last_third": {
+            "ci95": [
+              0.18292564297238303,
+              0.29910809676434674
+            ],
+            "mean": 0.24279835390946503
+          }
+        },
+        "excess_over_reference": {
+          "reverse": {
+            "ci95": [
+              -0.07723577235772358,
+              0.06779661016949153
+            ],
+            "mean": -0.00411522633744856
+          },
+          "shuffle_a": {
+            "ci95": [
+              0.024390243902439025,
+              0.12345679012345678
+            ],
+            "mean": 0.06995884773662552
+          },
+          "shuffle_b": {
+            "ci95": [
+              -0.06808510638297872,
+              0.07018316716902377
+            ],
+            "mean": 0.0
+          },
+          "static_apex": {
+            "ci95": [
+              0.07203389830508475,
+              0.2264957264957265
+            ],
+            "mean": 0.14814814814814814
+          },
+          "trunc_first_third": {
+            "ci95": [
+              -0.06276150627615062,
+              0.06493959528843242
+            ],
+            "mean": 0.0
+          },
+          "trunc_last_third": {
+            "ci95": [
+              0.008063706438657857,
+              0.13095238095238096
+            ],
+            "mean": 0.06995884773662552
+          }
+        },
+        "n_clips": 243,
+        "reading": {
+          "apex": "one frame changes the answer more than reordering does",
+          "order": "unclear"
+        },
+        "reordering_reference": {
+          "ci95": [
+            0.11328125,
+            0.23868312757201646
+          ],
+          "mean": 0.1728395061728395
+        },
+        "shuffles_mean_excess": {
+          "ci95": [
+            -0.016736401673640166,
+            0.09336099585062241
+          ],
+          "mean": 0.03497942386831276
+        },
+        "ties": {
+          "original": 0,
+          "reverse": 0,
+          "shuffle_a": 0,
+          "shuffle_b": 0,
+          "static_apex": 0,
+          "trunc_first_third": 1,
+          "trunc_last_third": 0
+        }
+      }
+    },
+    "qwen3vl": {
+      "locked_acted_family_change": {
+        "reverse": {
+          "basic": {
+            "ci95": [
+              -0.626302802854475,
+              -0.0741592183373352
+            ],
+            "mean_change": -0.35427726523942904
+          },
+          "complex": {
+            "ci95": [
+              -0.07750576893585706,
+              0.1719028413307241
+            ],
+            "mean_change": 0.04305735384052607
+          }
+        },
+        "shuffle_a": {
+          "basic": {
+            "ci95": [
+              -0.8185193374433106,
+              -0.22713965260270805
+            ],
+            "mean_change": -0.5060212561691345
+          },
+          "complex": {
+            "ci95": [
+              -0.2504920236933154,
+              0.14218168651147306
+            ],
+            "mean_change": -0.06286154603255442
+          }
+        },
+        "shuffle_b": {
+          "basic": {
+            "ci95": [
+              -0.5160317873816193,
+              -0.04486705752300926
+            ],
+            "mean_change": -0.2726168107242896
+          },
+          "complex": {
+            "ci95": [
+              -0.10257870626508159,
+              0.17055550334325617
+            ],
+            "mean_change": 0.025200029779588594
+          }
+        },
+        "static_apex": {
+          "basic": {
+            "ci95": [
+              -0.3235672937508332,
+              0.6519755671018401
+            ],
+            "mean_change": 0.15956166566626648
+          },
+          "complex": {
+            "ci95": [
+              -0.5740893451042032,
+              0.20386322148809027
+            ],
+            "mean_change": -0.17241463246914912
+          }
+        },
+        "trunc_first_third": {
+          "basic": {
+            "ci95": [
+              -0.9902138499733225,
+              0.570102137555022
+            ],
+            "mean_change": -0.17042296385220737
+          },
+          "complex": {
+            "ci95": [
+              -0.4457041453437435,
+              0.0824466994987387
+            ],
+            "mean_change": -0.18560792959608077
+          }
+        },
+        "trunc_last_third": {
+          "basic": {
+            "ci95": [
+              -0.44230949463118546,
+              0.589901185891023
+            ],
+            "mean_change": 0.12600562058156625
+          },
+          "complex": {
+            "ci95": [
+              0.0643753900241916,
+              0.455988675041734
+            ],
+            "mean_change": 0.25028129841835733
+          }
+        }
+      },
+      "locked_option_free_flip_rates": {
+        "reverse": 0.16872427983539096,
+        "shuffle_a": 0.18930041152263374,
+        "shuffle_b": 0.22633744855967078,
+        "static_apex": 0.3662551440329218,
+        "trunc_first_third": 0.34156378600823045,
+        "trunc_last_third": 0.27983539094650206
+      },
+      "locked_shuffle_nuisance": 0.1934156378600823,
+      "n_actors": 17,
+      "n_clips_all_conditions_ok": 243,
+      "option_free_top_family": {
+        "apex_minus_shuffles": {
+          "ci95": [
+            0.08130081300813008,
+            0.238
+          ],
+          "mean": 0.15843621399176955
+        },
+        "change_rate": {
+          "reverse": {
+            "ci95": [
+              0.128,
+              0.21200303030303025
+            ],
+            "mean": 0.16872427983539096
+          },
+          "shuffle_a": {
+            "ci95": [
+              0.1506276150627615,
+              0.22580982588743415
+            ],
+            "mean": 0.18930041152263374
+          },
+          "shuffle_b": {
+            "ci95": [
+              0.18181818181818182,
+              0.27016401482127284
+            ],
+            "mean": 0.22633744855967078
+          },
+          "static_apex": {
+            "ci95": [
+              0.28632434301521437,
+              0.4487204724409449
+            ],
+            "mean": 0.3662551440329218
+          },
+          "trunc_first_third": {
+            "ci95": [
+              0.28269398009469515,
+              0.4
+            ],
+            "mean": 0.34156378600823045
+          },
+          "trunc_last_third": {
+            "ci95": [
+              0.2270696488202268,
+              0.32653061224489793
+            ],
+            "mean": 0.27983539094650206
+          }
+        },
+        "excess_over_reference": {
+          "reverse": {
+            "ci95": [
+              -0.07950249212355598,
+              0.03056768558951965
+            ],
+            "mean": -0.024691358024691357
+          },
+          "shuffle_a": {
+            "ci95": [
+              -0.052,
+              0.04296875
+            ],
+            "mean": -0.00411522633744856
+          },
+          "shuffle_b": {
+            "ci95": [
+              0.0,
+              0.06926406926406926
+            ],
+            "mean": 0.03292181069958848
+          },
+          "static_apex": {
+            "ci95": [
+              0.09504132231404959,
+              0.2588270447621279
+            ],
+            "mean": 0.1728395061728395
+          },
+          "trunc_first_third": {
+            "ci95": [
+              0.0912863070539419,
+              0.20968239745121459
+            ],
+            "mean": 0.14814814814814814
+          },
+          "trunc_last_third": {
+            "ci95": [
+              0.044534412955465584,
+              0.13306451612903225
+            ],
+            "mean": 0.08641975308641975
+          }
+        },
+        "n_clips": 243,
+        "reading": {
+          "apex": "one frame changes the answer more than reordering does",
+          "order": "within .05 of the reordering reference"
+        },
+        "reordering_reference": {
+          "ci95": [
+            0.14705882352941177,
+            0.23766816143497757
+          ],
+          "mean": 0.1934156378600823
+        },
+        "shuffles_mean_excess": {
+          "ci95": [
+            -0.020491803278688523,
+            0.049783774316969336
+          ],
+          "mean": 0.01440329218106996
+        }
+      },
+      "six_option_answer": {
+        "apex_minus_shuffles": {
+          "ci95": [
+            0.03333333333333333,
+            0.1306824075820445
+          ],
+          "mean": 0.08436213991769548
+        },
+        "change_rate": {
+          "reverse": {
+            "ci95": [
+              0.10212765957446808,
+              0.16182572614107885
+            ],
+            "mean": 0.13168724279835392
+          },
+          "shuffle_a": {
+            "ci95": [
+              0.08943089430894309,
+              0.1598360655737705
+            ],
+            "mean": 0.12345679012345678
+          },
+          "shuffle_b": {
+            "ci95": [
+              0.06854838709677419,
+              0.13983050847457626
+            ],
+            "mean": 0.102880658436214
+          },
+          "static_apex": {
+            "ci95": [
+              0.14161835456181643,
+              0.2540983606557377
+            ],
+            "mean": 0.19753086419753085
+          },
+          "trunc_first_third": {
+            "ci95": [
+              0.14112903225806453,
+              0.24675324675324675
+            ],
+            "mean": 0.1934156378600823
+          },
+          "trunc_last_third": {
+            "ci95": [
+              0.07851239669421488,
+              0.1554645191409897
+            ],
+            "mean": 0.11522633744855967
+          }
+        },
+        "excess_over_reference": {
+          "reverse": {
+            "ci95": [
+              0.004081632653061225,
+              0.07171314741035857
+            ],
+            "mean": 0.037037037037037035
+          },
+          "shuffle_a": {
+            "ci95": [
+              -0.00411522633744856,
+              0.0625
+            ],
+            "mean": 0.02880658436213992
+          },
+          "shuffle_b": {
+            "ci95": [
+              -0.024691358024691357,
+              0.0411522633744856
+            ],
+            "mean": 0.00823045267489712
+          },
+          "static_apex": {
+            "ci95": [
+              0.0423728813559322,
+              0.16049754573850952
+            ],
+            "mean": 0.102880658436214
+          },
+          "trunc_first_third": {
+            "ci95": [
+              0.04957661563473785,
+              0.14782608695652175
+            ],
+            "mean": 0.09876543209876543
+          },
+          "trunc_last_third": {
+            "ci95": [
+              -0.021645021645021644,
+              0.06692954567917504
+            ],
+            "mean": 0.0205761316872428
+          }
+        },
+        "n_clips": 243,
+        "reading": {
+          "apex": "one frame changes the answer more than reordering does",
+          "order": "within .05 of the reordering reference"
+        },
+        "reordering_reference": {
+          "ci95": [
+            0.06751054852320675,
+            0.11983471074380166
+          ],
+          "mean": 0.09465020576131687
+        },
+        "shuffles_mean_excess": {
+          "ci95": [
+            -0.008097165991902834,
+            0.045817148074369186
+          ],
+          "mean": 0.018518518518518517
+        },
+        "ties": {
+          "original": 0,
+          "reverse": 0,
+          "shuffle_a": 0,
+          "shuffle_b": 0,
+          "static_apex": 0,
+          "trunc_first_third": 0,
+          "trunc_last_third": 0
+        }
+      }
+    }
+  },
+  "route": "video_face",
+  "script": "research/scripts/icml_exploratory_e6_e7.py",
+  "script_sha256": "b1d785e832a8d84ebb26d189c1ccb0c76de82df7aaf8d08a715144f0638695b2",
+  "what": "E6: how often reordering, reversing or cutting a clip's frames changes the model's answer (option-free top family and six-option arg max) on A2's video route, against how often two shuffles of the same frames disagree with each other"
+}

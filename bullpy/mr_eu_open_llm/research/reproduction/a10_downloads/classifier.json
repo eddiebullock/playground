@@ -1,0 +1,9 @@
+{
+ "model": "classifier",
+ "name": "LibreFace 0.2.0 facial expression recognition (AffectNet, eight classes)",
+ "drive_id": "1yPBUjPhkwcIkRLt47-JJRLRD7rCwPIVU",
+ "file": "Facial_Expression_Recognition/weights/repvgg.pt",
+ "weights_sha256": "bcf48160b13b881ea9a7a67080b2d0177b1ce0a1ea4845ca74c24eeb728e6b2d",
+ "design_sha256": "f7bd7bcad7ea0e564e603e094a4b9fec4facb9828ec7b02935f3c023165aed71",
+ "fetched_utc": "2026-12-22T17:10:33+00:00"
+}

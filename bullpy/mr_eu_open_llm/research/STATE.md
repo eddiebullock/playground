@@ -2,7 +2,187 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-11-23 Europe/London
+**Updated:** 2026-12-25, about 10:30 UTC (the Mac's and the cluster's clock)
+
+## Hand-off, 2026-12-25 (about 10:30 UTC): A10 complete; every part analysed once; PR #138 to be merged
+
+- **A10 is complete.** Every part ran and was analysed once, in the runbook's order, under `/opt/anaconda3/bin/python3`: A10.1 (`ba173dc1`, `02d9ab19`), Stage A (`ec00f515`), A10.5 (`591ae65a`), A10.6 and A10.7 (22 Dec), Stage B A4 (`34f6b34b`), Stage B A9 and A10.3 (`260e0cbc`). Eleven A10 summaries are pinned in `scripts/reproduce.py`; the cells stay git-ignored.
+- **Stage B** (120 of 120 tasks, no failure; 42722832_11 ran as 42740387 after row 124): 25 entries, 7 Aligned, 8 Not aligned, 10 Inconclusive. Qwen3-VL-2B, Gemma 4 E2B and Pixtral-12B are Aligned on basic EA and on the second sample (Gemma 4 E2B also on basic WC); none on conversational signals; Qwen3-VL-4B and InternVL3.5-8B fail the domain gate everywhere.
+- **A10.3** (descriptive, eight models, basic WC): own-face accuracy and modal agreement rho .86, error consistency .79, divergence -.79; the residual pattern score -.10, the item correlations -.05 and .17, the face-swap delta .43 (intervals include zero). Every interval includes zero on basic EA.
+- **Paper** (`70beed2e`): abstract sentence on the panel; Section 5.3 Stage B sentence and title "Some Models' Cue Effects Align"; Limitations carries A10.3. E5's cue-level paragraph moved to the appendix and E3's paragraph left the main text (in full in Appendix H.1). Main text ends on page 8.
+- **Still the author's:** OpenReview profiles (31 December), abstract registration and reciprocal reviewer (14 January), fee, submission (22 January), the pdflatex font check and the AI Disclosure sign-off. At submission: A10's outputs (not its code) into the code supplement (runbook Phase 4), and rebuild it.
+
+## Hand-off, 2026-12-23 (about 14:45 UTC): Stage B on the ordinary queue; supplement scan fixed
+
+- **Stage B:** Pixtral-12B complete (24 of 24; A4 cells pulled to `results/a10/stage_b_a4/`, 64,552, hashes equal the cluster's); InternVL3.5-8B A4 tasks 0 and 1 complete. Fair share is 0, so tasks start by age; the scheduler's estimates: InternVL A4 from 18:25 today, the later arrays from 24 December.
+- **Row 124:** a plan to add `intr` pieces was withdrawn before any ran, because the author's own job held `intr`. Task 42722832_11 was cancelled from its array and resubmitted alone as job 42740387. The watcher (scratchpad `stageb_watch.sh`) counts it in place of the array task through `stageb_replacements.txt`. A task that times out is resubmitted with `stageb_resubmit.sh <model> <a4|a9> <index>` and listed there.
+- **`intr` belongs to the author's other work:** no A10 job goes there while it is in use.
+- **Code supplement** (`b0ae037c`): the identifier scan now names the project folder, the account and the repository (an ssh host alias had hidden the last two). At submission A10 ships its outputs only (runbook Phase 4).
+
+## Hand-off, 2026-12-23 (about 07:20 UTC): A10.5 analysed; only Stage B and A10.3 remain
+
+- **A10.5 wording** (`591ae65a`): robust to wording by the draft's rule; all six model-wording pairs face dependent (Holm P .00009 each), delta .09 to .29, each at or above the locked A3 delta. One clause in Section 5.1, joined to the Stage A sentence; paid for by E7's spread clause, Molmo2's None-of-the-above clause (now in the appendix's E1 paragraph) and a shorter A5 sentence. Main text ends on page 8.
+- **Macros committed before their results:** wording (`c6b4cdba`) and A10.3 cross-model (`6a4a425c`: models entered, range of the eight basic WC correlations, intervals including zero). Stage B's (`878ee6a4`) were already in.
+- **`intr` is idle:** the feeder's queue is empty. Stage B runs on the ordinary queue only (row 120); no `intr` piece writes to a Stage B shard.
+- **Stage B:** Pixtral's A4 tasks started 04:11 (7 running by 05:22), about 19 cells a minute, so about 4.7 h a task. A watcher (scratchpad `stageb_watch.sh`) stops on any FAILED, TIMEOUT or CANCELLED task; a TIMEOUT task is resubmitted for its index alone (`sbatch --array=<i>` with the array's exports) and resumes from its cells.
+- **Next:** Stage B a4 and a9 analyses when all five models' shards are complete, then `cross_model`; each needs a main-text cut (Limitations' "Only two models reached Stage 3" changes with Stage B).
+
+## Hand-off, 2026-12-23 (about 02:30 UTC): A10.1 and Stage A analysed; Stage B and wording running
+
+- **A10.1, Molmo2 through A4 and A9** (`ba173dc1`, `02d9ab19`): both reruns reproduce every locked entry exactly, under `/opt/anaconda3/bin/python3` (the locked run's interpreter; the first A4 attempt under the study env differed at 1e-12, DECISIONS row 123). Molmo2 is Inconclusive on all five datasets, failing the domain gate (V4) on each; residual CEA -.09 to .23 (second sample .203, .130 to .266). One sentence in Section 5.3.
+- **A10.2 Stage A** (`ec00f515`): all five panel models pass (Holm P .00015 each; delta .21 to .28; all above chance with their own face). One sentence in Section 5.1, paid for by E2's modal-answer clause.
+- **CPU equivalence, Qwen3-VL** (row 122): did not pass either; no CPU route for any panel model. All panel scoring is on GPU, where both records are exact.
+- **Stage B released 02:14** (`scontrol update ... StartTime=now`): arrays 42722822 to 42722827 and 42722829 to 42722832 (no 42722828), 12 tasks each, 6 h limit, resumable (`resume()` skips scored cells). Pixtral first, then InternVL, Gemma 4 E2B, Qwen3-VL-4B, Qwen3-VL-2B; a4 and a9 for each.
+- **Feeder** (scratchpad `intr_feeder.py`, `intr_queue.txt`, `intr_state.json`): Stage A done at the pause point; restarted at 02:14 for A10.5 wording (6 jobs, `wording_gemma4_W1` 42729123 first). Restart with the same command if killed at the 2-hour background limit.
+- **Next:** analyse wording when its six sets are complete; Stage B a4 and a9 once all five models' shards are complete (or on 19 January with `--not_complete`); then `cross_model` (A10.3). Each needs a main-text cut. Analyses run under `/opt/anaconda3/bin/python3` with single-threaded BLAS.
+
+## Hand-off, 2026-12-22 (about 20:40 UTC): A10.7 and A10.6 analysed; Stage A running
+
+- **A10.7, classifier anchor** (`a3d3805f`): residual CEA 0.146 (basic WC), 0.244 (basic EA), 0.357 (second sample), below Gemma 4 on all three, below 0.30 on two. Summary `results/a10/summary/classifier.json`, Table 20, one clause in Section 5.3's anchor paragraph.
+- **A10.6, prototype control** (`dd72e8ab`): no model reads the rendered prototypes by the rule fixed in advance (accuracy .00 to .54; the same six of eight read happiness and surprise, none anger or fear; Gemma 4 three emotions; the classifier four, 36 of 48). By the draft's use rule, Qwen3-VL's Inconclusive and Not aligned outcomes are flagged as possibly reflecting unreadable renders. Table 19; Section 5.3 and Limitations updated.
+- **Room:** all four of PLAN 9.2's cuts are now used (E1, E5, A2/A5 details, delivery numbers) plus small trims; the main text ends at the foot of page 8 with no line to spare. Stage A, Stage B, Molmo2, wording and cross-model sentences will need new cuts, to be chosen then.
+- **Main-text macros** for every remaining part were written and committed before their results (`make_a10_tables.py`, `macros()`); each is defined only once its summary exists.
+- **CPU equivalence:** Gemma 4's record did not pass (median 0.27 nats against 0.25; the same runner on GPU is exact), so no Gemma-family panel model on CPU (row 121). Qwen3-VL's (42719567) still running; it does not matter in practice, all panel scoring is on GPU.
+- **Queue (row 120):** `intr` now runs Stage A (20 pieces, about 6 to 7 hours; Pixtral's pieces take about 40 minutes) before A10.5 wording. The feeder stops at the pause point `exit_after_stage_a`; then release Stage B (`scontrol update JobId=<id> StartTime=now` for 42722822 to 42722827 and 42722829 to 42722832) and restart the feeder for wording.
+- **A10.1:** Molmo2's A4 array started about 20:00 (five shards running at 20:20); A9's waits on Priority.
+- **Feeder:** scratchpad `intr_feeder.py`, `intr_queue.txt` (reordered), `intr_state.json`; restart with the same command if it is killed at the 2-hour background limit.
+
+## Hand-off, 2026-12-22 (evening): A10 frozen and running on the cluster
+
+- **Freeze:** tag `a10-freeze` on `021a5b1f`, design hash 2e0f2c7c (DECISIONS row 119). Block filled from the cluster records by `research/scripts/a10_fill_block.py` (11 tests). Full suite on the freeze commit: 1,332 passed, 41 skipped.
+- **Phase 1 records** (all committed, pinned in `scripts/reproduce.py`): six downloads; GPU runner equivalence for Qwen3-VL and Gemma 4, both exact (120 of 120, 0.0 nats); pixel checks, all five `strip_pixels` (Pixtral's on GPU); Pixtral's tokenizer warning checked and immaterial (row 118); 56 prototype renders, six A4 twins pixel-identical.
+- **GPU reservation:** it had ended by 22 December, so A10's GPU parts start at the freeze rather than on 10 January (row 116). Group GPU balance about 2,194 hours.
+- **Running or queued (cluster jobs):**
+  - A10.1 Molmo2 through A4 (42722820, array 0-11) and A9 (42722821), ordinary queue.
+  - Stage B: 10 arrays of 12 (42722822 to 42722832), held until 2026-12-23 20:00 UTC so that Stage A comes first, in the block's GPU order.
+  - A10.7 classifier on CPU (42722834, array 0-7).
+  - CPU equivalence for Qwen3-VL and Gemma 4 (42719567, 42719568): list each record after a dated note if it passes. Until then no panel model is scored on CPU.
+  - `intr`, one job at a time, fed from the Mac: prototypes for 8 models, then wording (6), then Stage A (20 pieces). If the Mac's connection to the cluster drops, the feeder stops; the ordinary-queue jobs continue.
+- **Weights:** in the group RDS folder `a10_models`; the Hugging Face cache is beside them. hpc-work has about 30 GB and 57k files left.
+- **Author's decisions (row 117):** ICML preparation goes ahead and the submission and fee are the author's; three renders in Figure 2, held only in the git-ignored `latex/renders_local/`; no closed model; redacted copies of the preregistration, amendments and decision log in the anonymous supplement (rules in `make_code_supplement.py`, extended after an independent full read; 74 files; clean-folder tests 64 passed, 11 skipped).
+- **Next:** pull each part when its shards are complete and analyse it once (`scripts/a10_analyse.py`, runbook Phase 4); appendix tables by `make_a10_tables.py`; main-text sentences per PLAN 9.2 with equal cuts. Main text now ends about five lines from the foot of page 8.
+
+## Hand-off, 2026-12-22: the second internal review of the ICML draft, answered; E12 to E15 run
+
+- **Review:** a second reviewer-style read of the draft scored it 3 (weak reject, near the boundary). Its ranked fixes and the response are in `research/paper/icml2027/PLAN.md` section 9.3. Everything that text, existing data or new exploratory analysis can answer is done; what remains needs the cluster (A10.6 prototype control first, then A10.7, the panel, A10.1).
+- **E12 to E15:** defined in DECISIONS row 113 (`ac861db6`) before any ran; run with `research/scripts/icml_exploratory_e12_e15.py` (seed 42; E14 took 18 min single-threaded; a second run was byte-identical); outputs `research/reproduction/icml_e1{2,3,4,5}_*.json`, pinned in `scripts/reproduce.py`; registry section dated 2026-12-22; plain reading at the end of `research/paper/icml2027/EXPLORATORY_RESULTS.md`. Three points the definitions left open, and how they were settled, are DECISIONS row 114 (the main one: E15's second-sample R_H comes from A9's ceiling record; read strictly it would be "not available").
+  - E12: Gemma 4 is not the prototype pattern (.15 to .16 against it; .36 to .51 with people after removing it).
+  - E13: Gemma 4's two avatar-set matrices nearly coincide (.96, .88); the conversational split is formally "not resolved" (.119 against a .10 cut).
+  - E14: every Aligned joint interval stays above 0; conversational EA's lower end falls to .269, below .30.
+  - E15: both Not aligned outcomes hold with human reliability (.054, .283).
+- **Draft:** `main.tex`, `appendix.tex`, `references.bib`, `make_icml_tables.py` (E12 to E15 tables and macros), `make_icml_figures.py` (Figure 2 split: `fig_cea.pdf` at column width in the main text, `fig_gap.pdf` in Appendix H.1), the official `icml2027.sty`. The main text now ends about 20 lines into page 8's right column; 26 pages in all.
+- **Citations:** all rechecked; only Zhao et al. 2027 (full text) is still marked check. Six references added.
+- **Records:** DECISIONS rows 113 and 114; the supplementary decisions table gained rows 110 to 114 (110 to 112 had been missing); CITATIONS.md, PLAN.md (2.1 recheck, 9.3), NEEDS_INPUT 20 (fee, reciprocal reviewer at abstract registration, profiles by 31 December) and 24.
+- **Code supplement:** E12 to E15 added; 62 files; clean-folder tests 64 passed, 11 skipped. Build it with `/opt/anaconda3/bin/python` (the study env has no pytest).
+- **Side task (not this repo):** the Mac's Node.js was upgraded from 24.2.0 to 24.24.0 (official tarball in `~/.local/opt`, linked from `~/.local/bin`) for a CSCS security ticket; no project here pins Node.
+- **Next:** unchanged: from 23 December, with the author's login, Phase 1 of `research/A10_RUNBOOK.md`. NEEDS_INPUT 20, 22, 24 and 25 wait on the author.
+
+## Hand-off, 2026-12-13 (small hours): the auditor's second read, answered
+
+- **Second read:** the auditor of row 111 read the fixes (`5038e452`, `54528c79`) against the same frozen code. It confirmed most of them and reported three risks and five smaller points. Each held when checked against the code; all are dealt with before any A10 output: DECISIONS row 112, and the draft's section "Settled after the second audit".
+- **The risks:**
+  - A10.1 did not tie the rerun summary to the Molmo2 cells it had checked. `a10_analyse molmo2` now runs the frozen A4 or A9 analysis itself, with the locked run's command, on the cells it has just checked. It reads only the locked shards and those Molmo2 shards, none may change meanwhile, A9's other inputs must equal the locked run's, and any earlier rerun summary is deleted first.
+  - The renders went into place before the twin check. They now go into place only when A4's six twins are equal, a rerun checks again, and every step that reads them needs the passing record.
+  - The runbook said that skipping a model at Stage B changes no other result. It can (p = 1 raises the others' Holm p). The runbook now asks for all five panel models at Stage B.
+- **Smaller points:** a `--not_complete` deadline rule (a complete set cannot be named); equivalence records also tied to dtype, tolerance, number of items and the cluster pins; record lists in either order with # notes; the analysis checks A10's own code pins; two BOS tokens stop the equivalence and pixel steps; summaries name inputs by repository path.
+- **Left as is:** the generic runner's own command line still scores any folder. No A10 job calls it, and the analysis reads only rows carrying A10's design hash, which its rows lack.
+- **Design block:** three analysis pins added (A4's pre-run check and the A4 and A9 pre-run records), with the `not_complete` and `molmo2.rerun` rules and the wider device rule. Hash `f7bd7bca`.
+- **Tests:** `tests/test_a10.py` 66 passed; full suite 1315 passed, 28 skipped (single-threaded, 15 min beside another job). The tests that describe the draft before the freeze now check what holds at each stage, so the freeze needs no test rewrites.
+- **Next:** from 23 December, with the author's login, Phase 1 of the runbook. NEEDS_INPUT 25 is still open.
+
+## Hand-off, 2026-12-13 (late night): A10's tables for the ICML draft
+
+- **`research/paper/icml2027/make_a10_tables.py`** (`65b8c83a`, `af3f631f`) writes `latex/tables_a10.tex`, which `main.tex` inputs; `appendix.tex` places `\AtenAppendix` before "The Eight Coded Studies"; `build.sh` runs it.
+  - Until A10's summaries exist, `\AtenAppendix` is empty. The PDF built from the old and the new sources is byte-identical with a fixed `SOURCE_DATE_EPOCH`.
+  - With summaries, it adds one table per summary, following PLAN 9.2: Stage A, Stage B, Molmo2's rule reading, prototypes with per-emotion counts and the classifier row, the classifier on the renders, wording, and the cross-model correlations.
+  - It refuses a summary not made on A10's frozen design, and any summary while the draft pins no A10 code.
+- **Checked:** every key it reads against what `scripts/a10_analyse.py` writes; caption facts against the design block (counts, LibreFace's version, the wordings) and A4's preregistration ("Molmo2 fails G2 to G4").
+  - The full appendix, built from test numbers, compiled in a scratch copy with no errors and no overfull boxes; the pages were checked by eye.
+  - One bug found: the draft's p format prints p below 0.000005 as "0.". A10.6's binomial p can be near 1e-41, so A10's tables use their own format (<10^-5). No locked table has such a value.
+- **Tests:** `tests/test_a10_tables.py`, 6 passed.
+- **January:** once A10's code supplement files are known, add them to `make_code_supplement.py`'s allowlist (runbook Phase 4).
+
+## Hand-off, 2026-12-13 (night): the A10 code audit, answered
+
+- **Audit:** an independent, read-only audit of the A10 code found three bugs, five risks and four tests that passed for the wrong reason. Every finding held when checked against the code. All were fixed before any A10 output: commit `5038e452`, DECISIONS row 111, and the draft's section "Settled after the code audit".
+- **The bugs:**
+  - A3-clip steps without A3's cv2 4.11 overlay and decoder preflight;
+  - a pin on the Snoek archive that the cluster sync leaves out;
+  - an A10.7 analysis that did not require complete output.
+- **The main changes:**
+  - Equivalence records are kept per device, outside the block, and `check_scoring` enforces weights, transformers, torch, the CPU route and the device's records.
+  - Holm families are fixed in advance (p = 1 for a member that does not finish).
+  - A4's Stage B covers only the sets A10 analyses (64,552 cells a model, not 78,096).
+  - A10.1 can no longer pass vacuously.
+  - The generic runner gives no second BOS token (Gemma, Pixtral).
+  - The A10.6 manifest is pinned and its renders are checked against A4's twins.
+- **Tests:** `tests/test_a10.py` 52 passed; `tests/test_cuealign_runner.py` 6 passed, 1 skipped; `tests/test_reproduce.py` passed. Design block hash `ba427da7`. The sync list now has 59 files.
+- **Runbook** revised to match (`54528c79`). Cluster records now go under `research/reproduction/` and into `scripts/reproduce.py`.
+- **The Mac's free disk fell to 2.2 GiB** while other sessions' jobs pushed swap to 7 GB. Nothing large was written here, and only small test files were run.
+- **Next:** a second read of the fixes by the same auditor (under way); then, from 23 December with the author's login, Phase 1 of the runbook. NEEDS_INPUT 25 is still open.
+
+## Hand-off, 2026-12-13 (evening): A10 goes ahead, freeze work on the Mac
+
+- **The author's go-ahead:** "please proceed with all jobs required to make this a paper likely to be accepted by icml", in reply to the question on option (a) of NEEDS_INPUT 21. Recorded in DECISIONS row 110; item 21 resolved.
+- **Still the author's (NEEDS_INPUT 25):** which project's GPU jobs go first from 10 to 19 January, and whether this project may use `intr`.
+- **Done on the Mac, nothing on the cluster:**
+  - Design block in `research/PREREG_A10_DRAFT.md`, read by `scripts/a10_design.py`. It pins every frozen file A10 reuses; its open fields (weight hashes, environments, V2 inputs, the classifier's hash, the equivalence record) can only be filled from cluster records.
+  - `scripts/a10_run.py` (equivalence, pixel check, prototype manifest and renders, Stage A, Stage B, wording, prototypes, classifier), `scripts/a10_analyse.py` (A10.1 consistency and rule reading, Stage A, Stage B, wording, prototypes, classifier, A10.3), `scripts/a10_fetch.py`, `slurm_jobs/a10_{cpu,gpu,download}.sh` (no account written in any).
+  - `tests/test_a10.py`: 30 tests. Each scoring step refuses before the freeze. Stage A cells equal A3's for the same scores. The panel's Stage A analysis rebuilds the locked A3 summary from the locked cells (a binomial p differs in its 14th digit between scipy builds; all else exact).
+  - Settled before any output: LibreFace 0.2.0's expression model (eight AffectNet classes; neutral and contempt into "other") is A10.7's classifier, read as the softmax of the scores before its final sigmoid; no prototype AU is dropped; Stage B leaves out A4's blind readouts; A10.4 is outside this freeze.
+  - `research/A10_RUNBOOK.md`: the cluster steps from 23 December, with their checks and stop rules.
+- **Under way:** an independent audit of the A10 code (freeze checklist step 6, first round). Answered the same night (section above).
+- **Next:** answer the audit; then, from 23 December with the author's login, Phase 1 of the runbook.
+
+## Hand-off, 2026-12-13 (later): the review response
+
+- **The author asked** whether the improvements had been carried out, not only prepared. The answer, item by item, is PLAN.md Section 9; the internal review and the response are Section 9.1.
+- **Internal review of the draft:** 3, weak reject (soundness 2, presentation 2, significance 2, originality 3). Its main ask, Stage 3 with a prototype positive control on eight or more models plus non-VLM anchors, needs the cluster. Everything else it raised was answered in text or from existing data.
+- **New exploratory analyses, each defined in DECISIONS before it ran:** E6 and E7 (row 108); E8 to E11 (row 109), with outputs pinned in `scripts/reproduce.py` and a registry section. Plain reading of all eleven in the appendix.
+- **Paper revision** (`15c27f71` to `42741820`): 25 references verified on primary sources and added; new generated tables (natural clips on both inputs with the residualised Stage 2 score, E8, E11, the subset sensitivities, the eight coded studies); Fig. 2b without the "equal" line; Fig. 1 corrected; abstract, introduction, related work, Sections 3 to 6 and the appendix revised. Main text now ends at the foot of page 8.
+- **Errors found and fixed in the text:** Fig. 1's delta range and lambda_min values; an appendix sentence that said the crop ordering changes metric by metric (four of five metrics favour Gemma 4 on the crop); a Stage 2 readout sentence that did not match the loader (a clip enters if any answer named an option).
+- **Code supplement:** carries E1 to E11 and the compute account; 56 files; clean-folder tests 47 passed, 7 skipped.
+- **A10 draft:** adds A10.5 (wording), A10.6 (prototype positive control), A10.7 (a facial-expression classifier anchor) and the natural-item measures for A10.3. Not frozen; waits on NEEDS_INPUT 21.
+- **NEEDS_INPUT:** 21 (options now include A10.6 and A10.7), 24 (page count, AI statement, two references to check by eye: the Tsangko byline, and MIME and Used Is Not READ read at abstract level).
+- **The Mac's free disk is 6.8 GiB, under the 8 GB floor.** Nothing large was downloaded this session.
+- **Next:** the author's answers to items 20 to 24; the cluster (CPU from 23 December, GPUs from 10 January).
+
+## Hand-off, 2026-12-13: an ICML 2027 track
+
+- **The author's instruction (2026-12-13):** make the study ready for submission, with ICML or NeurIPS in mind. Review the advice from another chat, improve on it, plan, and carry the plan out. Keep git up to date as `eddiebullock` with frequent commits.
+- **Branch `icml2027`**, cut from `p1-pipeline` at `96cec9e`. PR #136 (`p1-pipeline` into `main`) is still open and unchanged.
+- **The plan:** `research/paper/icml2027/PLAN.md`.
+  - Section 1 checks the pasted advice against the repository.
+  - Three changes from that advice: there is no frame-order null, there is no closed frontier model, and Molmo2 goes through the randomised-cue test.
+  - Recommended venue: ICML 2027 (abstract 14 January, paper 22 January, AoE), contribution type "Datasets, Evaluations and Benchmarks". Nature Human Behaviour can only follow the ICML answer, since parallel submission is barred.
+- **Records:**
+  - DECISIONS 2026-12-13, two entries: the track (row 106), and five exploratory analyses, E1 to E5 (row 107). The analyses were defined before any of them ran.
+  - NEEDS_INPUT items 20 to 23: venue and logistics; A10 (Molmo2 through A4 and A9, and a model panel); example renders in figures; a closed model.
+- **Nothing frozen changes.** No new model output exists. A10 is a draft and stays one until the author answers item 21.
+- **Next steps, in order:**
+  1. Run E1 to E5 on the Mac, with tests. Done (9f162b3, de9de88); plain reading in `research/paper/icml2027/EXPLORATORY_RESULTS.md`.
+  2. Build the ICML LaTeX draft. Done as a draft (6279f44): `research/paper/icml2027/latex/`, built by `build.sh`, main text ends on page 6 of 8. Every number checked against the registry; the figure and appendix tables are generated from locked outputs; citations recorded in `CITATIONS.md`. Author items in NEEDS_INPUT 24.
+  3. Draft A10's preregistration and its generic runner. Done: `research/PREREG_A10_DRAFT.md` (not frozen; waits on NEEDS_INPUT 21) and `cuealign/hf_runner.py`, tested on known logits and on a tiny checkpoint.
+  4. Package the toolkit. Done: `cuealign/`, with tests against the locked results (A3 exact; A4 point estimates; all ten decisions; spectra; opt-in, A4's inference to the bit).
+  5. Build the anonymised code supplement (plan item T7). Done: `research/paper/icml2027/make_code_supplement.py`; rebuild it on the submission commit.
+  6. Fixed on the way: the reproduction inventory now lists E1 to E5 as hash records (its test had failed since they were committed).
+  7. Still to do: recheck ICML's submission-process page on or after 15 December; then everything else waits on the author (NEEDS_INPUT 20 to 24) or on the cluster.
+- **PR #138** (`icml2027` into `main`) is open and carries this work.
+- **Cluster:** off until 23 December 00:00 UTC, with GPU nodes reserved until 10 January. Nothing of this project is queued.
+
+## Hand-off, 2026-11-24
+
+- **PR #135 is merged into `main`.** On your instruction I ran the merge, as `eddiebullock`, on 2026-11-23 at 13:16 (`773ddf0`, a true merge commit). The entry of 2026-11-23 below, which says it is open, is superseded.
+- **The cluster connection ended at 07:02 on 2026-11-24.** The watcher on job 41575304 (the 8B check) stopped on the lost connection, as designed. At its last check the job was still pending; its state since then is unknown. Nothing else of this project is queued or running. When you log in again, I check the job and restart the watcher. Under item 19's option (a), nothing follows from the check in this paper.
+- **Two Word documents for collaborators**, in `reports/`, built by `reports/build_collaborator_docs.js`:
+  - `VLM_face_cues_results_summary.docx`: the headline, a results table, one section per finding with Figures 1 to 6, what it means, the limits, where the paper stands and four questions to discuss.
+  - `VLM_face_cues_how_the_study_worked.docx`: the design, each test with its rule, the gates, the safeguards, a timeline and a glossary, in plain language.
+  - Every number is copied from the locked text, and the paper's wording rules are kept. Both files pass the Word schema check. Only their first pages could be previewed here, because LibreOffice is not installed.
+- **A reading copy of the paper** (title to references, with the figures) was built from `main` at `773ddf0` on 2026-11-23 and published as a private page for the author. It is not part of the repository.
+- **Submission check (2026-11-24).** The study is finished for this paper. The paper is not yet ready to submit:
+  - Author items: NEEDS_INPUT 9 (code DOI, preregistration record, authors, ethics confirmation, RMET) and 17 (review, title, noise ceiling). The end matter (author contributions, competing interests, acknowledgements, funding) is not written yet.
+  - Agent items, waiting on your go-ahead: build the reference list (four venues to confirm; nine cited sources were read below partial level, two of them, [65] and [66], behind an Introduction sentence); check Methods (6,884 words) and the Figure 1 legend against the journal's limits; relabel Figure 1, which still prints route identifiers; rerun the clean-checkout test on the submission commit.
+  - The presubmission enquiry needs only the title, the author's details, a sentence on fit and the co-authors' agreement.
 
 ## Hand-off, 2026-11-23
 

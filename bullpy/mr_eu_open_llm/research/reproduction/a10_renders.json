@@ -1,0 +1,18 @@
+{
+ "renders": "results/a10/prototypes/renders.tar",
+ "renders_sha256": "92bbbfde0813cbd691560556edfb3ec53591459781ad9b268d547d408bae4dbb",
+ "n_renders": 56,
+ "threads": "1",
+ "a4_twins": {
+  "stim_ids": [
+   "0bce996c37fbd63c1b56",
+   "2f9ed2aa855ab2a5d79d",
+   "54576efbb796a191a3aa",
+   "60d9a1fb888c31b47659",
+   "7f893d3f84feec84fa7f",
+   "91e910d6c5a94096bdf3"
+  ],
+  "differing": [],
+  "equal": true
+ }
+}

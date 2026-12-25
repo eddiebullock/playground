@@ -1,0 +1,75 @@
+{
+  "cue_inputs": {
+    "composite": {
+      "bound_factor": 1.6125060297128595,
+      "condition_number": 2.4919996646513103,
+      "cues": [
+        "brow_raise",
+        "brow_lower",
+        "smile",
+        "mouth_open"
+      ],
+      "eigenvalues": [
+        0.6201527197873926,
+        0.7707251751273352,
+        1.063701735342491,
+        1.5454203697427804
+      ],
+      "lambda_max": 1.5454203697427804,
+      "lambda_min": 0.6201527197873926,
+      "n_clips": 243,
+      "spec": "within"
+    },
+    "first": {
+      "bound_factor": 1.8056487636859708,
+      "condition_number": 2.956835453535874,
+      "cues": [
+        "brow_raise",
+        "brow_lower",
+        "smile",
+        "mouth_open"
+      ],
+      "eigenvalues": [
+        0.5538175641416798,
+        0.8823703294424081,
+        0.9262646979709155,
+        1.6375474084449968
+      ],
+      "lambda_max": 1.6375474084449968,
+      "lambda_min": 0.5538175641416798,
+      "n_clips": 243,
+      "spec": "within"
+    },
+    "second": {
+      "bound_factor": 1.5052696920183528,
+      "condition_number": 2.0860817929450346,
+      "cues": [
+        "brow_raise",
+        "brow_lower",
+        "smile",
+        "mouth_open"
+      ],
+      "eigenvalues": [
+        0.6643327805658148,
+        0.8585283748243134,
+        1.091286326614977,
+        1.385852517994895
+      ],
+      "lambda_max": 1.385852517994895,
+      "lambda_min": 0.6643327805658148,
+      "n_clips": 243,
+      "spec": "within"
+    }
+  },
+  "defined_in": "DECISIONS 2026-12-13, four further exploratory analyses E8 to E11 (decisions table row 109)",
+  "exploratory": true,
+  "input_sha256": {
+    "data/eu_emotions_human_entropy.json": "f9d91b4e47816fd01b773f0a63f8fff39c7e0cfa2c56a2136b1f52ba5cc33744",
+    "research/reproduction/eu_au_measures.csv": "a148351851e4487ca83d0e5719dad25a99acd7a8d3ce8e00f8a77e4fa47db655",
+    "research/scripts/same_clip_cue_analysis.py": "26dc0a48de85a720c89142e856ccde8b73363ab2815de96e0034d5b3da9a7109",
+    "research/scripts/same_clip_family_analysis.py": "2e633c534bf1bf0fbfd6d133aff587003be30578ee09ecf800d4eedce5de493f"
+  },
+  "script": "research/scripts/icml_exploratory_e8_e11.py",
+  "script_sha256": "6e430b421bbb6e801884afeba65eee6f012ef4aa01d1c8782d4c511044ef5b9d",
+  "what": "E9: eigenvalues of the cue correlation of the Stage 2 design as frozen (four AU families, residualised on category and actor), on the human responses over all clips"
+}

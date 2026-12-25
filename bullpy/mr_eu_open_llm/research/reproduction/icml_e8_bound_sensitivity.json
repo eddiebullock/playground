@@ -1,0 +1,252 @@
+{
+  "bounds": [
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4
+  ],
+  "cells": [
+    {
+      "amendment": "A4",
+      "ci": [
+        0.3718772532324666,
+        0.3966415975741862
+      ],
+      "corrected_upper": 0.39787472944148017,
+      "dataset": "basic_WC",
+      "decision_by_bound": {
+        "0.20": "Aligned",
+        "0.25": "Aligned",
+        "0.30": "Aligned",
+        "0.35": "Aligned",
+        "0.40": "Not aligned"
+      },
+      "gates_pass": true,
+      "locked_decision": "Aligned",
+      "model": "gemma4",
+      "p_holm": 0.0002,
+      "p_signal": 0.001,
+      "r_s": 0.9938110120830731,
+      "residual_cea": 0.3856143472162388
+    },
+    {
+      "amendment": "A4",
+      "ci": [
+        0.010477643939621705,
+        0.06524414436987372
+      ],
+      "corrected_upper": 0.06607869017453483,
+      "dataset": "basic_WC",
+      "decision_by_bound": {
+        "0.20": "Inconclusive",
+        "0.25": "Inconclusive",
+        "0.30": "Inconclusive",
+        "0.35": "Inconclusive",
+        "0.40": "Inconclusive"
+      },
+      "gates_pass": false,
+      "locked_decision": "Inconclusive",
+      "model": "qwen3vl",
+      "p_holm": 0.281,
+      "p_signal": 0.001,
+      "r_s": 0.9749003552322767,
+      "residual_cea": 0.03627522548418466
+    },
+    {
+      "amendment": "A4",
+      "ci": [
+        0.49726908201721737,
+        0.5353327325541948
+      ],
+      "corrected_upper": 0.5370167725079149,
+      "dataset": "basic_EA",
+      "decision_by_bound": {
+        "0.20": "Aligned",
+        "0.25": "Aligned",
+        "0.30": "Aligned",
+        "0.35": "Aligned",
+        "0.40": "Aligned"
+      },
+      "gates_pass": true,
+      "locked_decision": "Aligned",
+      "model": "gemma4",
+      "p_holm": 0.0002,
+      "p_signal": 0.001,
+      "r_s": 0.9937380002444924,
+      "residual_cea": 0.5163415968055479
+    },
+    {
+      "amendment": "A4",
+      "ci": [
+        0.2189510186693586,
+        0.29880052491869774
+      ],
+      "corrected_upper": 0.3062129864194,
+      "dataset": "basic_EA",
+      "decision_by_bound": {
+        "0.20": "Aligned",
+        "0.25": "Aligned",
+        "0.30": "Inconclusive",
+        "0.35": "Not aligned",
+        "0.40": "Not aligned"
+      },
+      "gates_pass": true,
+      "locked_decision": "Inconclusive",
+      "model": "qwen3vl",
+      "p_holm": 0.0008,
+      "p_signal": 0.001,
+      "r_s": 0.9521722099546193,
+      "residual_cea": 0.26432146252729166
+    },
+    {
+      "amendment": "A4",
+      "ci": [
+        -0.007141820616816625,
+        0.05216720322124174
+      ],
+      "corrected_upper": 0.05270803425803729,
+      "dataset": "conversational_WC",
+      "decision_by_bound": {
+        "0.20": "Not aligned",
+        "0.25": "Not aligned",
+        "0.30": "Not aligned",
+        "0.35": "Not aligned",
+        "0.40": "Not aligned"
+      },
+      "gates_pass": true,
+      "locked_decision": "Not aligned",
+      "model": "gemma4",
+      "p_holm": 0.7894,
+      "p_signal": 0.001,
+      "r_s": 0.9795835173121106,
+      "residual_cea": 0.025086995578356933
+    },
+    {
+      "amendment": "A4",
+      "ci": [
+        -0.2790712076818071,
+        -0.0965619199697234
+      ],
+      "corrected_upper": -0.13091575183766543,
+      "dataset": "conversational_WC",
+      "decision_by_bound": {
+        "0.20": "Inconclusive",
+        "0.25": "Inconclusive",
+        "0.30": "Inconclusive",
+        "0.35": "Inconclusive",
+        "0.40": "Inconclusive"
+      },
+      "gates_pass": false,
+      "locked_decision": "Inconclusive",
+      "model": "qwen3vl",
+      "p_holm": 0.9509,
+      "p_signal": 0.001,
+      "r_s": 0.5440364228685429,
+      "residual_cea": -0.2161196618555733
+    },
+    {
+      "amendment": "A4",
+      "ci": [
+        0.3481300317080619,
+        0.38501432102104877
+      ],
+      "corrected_upper": 0.38705928339170004,
+      "dataset": "conversational_EA",
+      "decision_by_bound": {
+        "0.20": "Aligned",
+        "0.25": "Aligned",
+        "0.30": "Aligned",
+        "0.35": "Aligned",
+        "0.40": "Not aligned"
+      },
+      "gates_pass": true,
+      "locked_decision": "Aligned",
+      "model": "gemma4",
+      "p_holm": 0.0002,
+      "p_signal": 0.001,
+      "r_s": 0.989461251278731,
+      "residual_cea": 0.3694127300520648
+    },
+    {
+      "amendment": "A4",
+      "ci": [
+        -0.11285330172228562,
+        0.19845160319861546
+      ],
+      "corrected_upper": 1.1476053743619565,
+      "dataset": "conversational_EA",
+      "decision_by_bound": {
+        "0.20": "Inconclusive",
+        "0.25": "Inconclusive",
+        "0.30": "Inconclusive",
+        "0.35": "Inconclusive",
+        "0.40": "Inconclusive"
+      },
+      "gates_pass": false,
+      "locked_decision": "Inconclusive",
+      "model": "qwen3vl",
+      "p_holm": 0.2775,
+      "p_signal": 0.001,
+      "r_s": 0.029903641435557893,
+      "residual_cea": 0.0632072470770941
+    },
+    {
+      "amendment": "A9",
+      "ci": [
+        0.46926962839408504,
+        0.495537800445369
+      ],
+      "corrected_upper": 0.4973780763515819,
+      "dataset": "second_sample",
+      "decision_by_bound": {
+        "0.20": "Aligned",
+        "0.25": "Aligned",
+        "0.30": "Aligned",
+        "0.35": "Aligned",
+        "0.40": "Aligned"
+      },
+      "gates_pass": true,
+      "locked_decision": "Aligned",
+      "model": "gemma4",
+      "p_holm": 0.0002,
+      "p_signal": 0.001,
+      "r_s": 0.9926137820477894,
+      "residual_cea": 0.48292308858896416
+    },
+    {
+      "amendment": "A9",
+      "ci": [
+        0.1890053840737414,
+        0.2688916781318215
+      ],
+      "corrected_upper": 0.2726129897251687,
+      "dataset": "second_sample",
+      "decision_by_bound": {
+        "0.20": "Aligned",
+        "0.25": "Inconclusive",
+        "0.30": "Not aligned",
+        "0.35": "Not aligned",
+        "0.40": "Not aligned"
+      },
+      "gates_pass": true,
+      "locked_decision": "Not aligned",
+      "model": "qwen3vl",
+      "p_holm": 0.0372,
+      "p_signal": 0.001,
+      "r_s": 0.9728852784258387,
+      "residual_cea": 0.22965072834876304
+    }
+  ],
+  "defined_in": "DECISIONS 2026-12-13, four further exploratory analyses E8 to E11 (decisions table row 109)",
+  "exploratory": true,
+  "frozen_bound": 0.3,
+  "input_sha256": {
+    "results/a4/summary.json": "08148303f2eb6bc98b694fdc4776da2fd0f800b634cfcc1d5584c66714ee36af",
+    "results/a9/summary.json": "1d1a99959e79f58c52a36284819cce13c317cb54d1a27184273bce07cb3e4a7f"
+  },
+  "reproduces_every_locked_decision_at_frozen_bound": true,
+  "script": "research/scripts/icml_exploratory_e8_e11.py",
+  "script_sha256": "6e430b421bbb6e801884afeba65eee6f012ef4aa01d1c8782d4c511044ef5b9d",
+  "what": "E8: the preregistered Stage 3 decisions recomputed at bounds .20 to .40, every other input locked"
+}

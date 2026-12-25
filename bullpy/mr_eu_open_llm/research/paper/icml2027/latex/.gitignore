@@ -1,0 +1,13 @@
+# LaTeX build outputs; sources, the generated tables, fig_cea.pdf and fig_gap.pdf are tracked
+main.pdf
+main.aux
+main.log
+main.out
+main.bbl
+main.blg
+main.xdv
+fig_cea.png
+fig_gap.png
+# Example renders for the stimulus figure (NEEDS_INPUT 22, option (a)): PDF only, never in the repository
+renders_local/
+fig_renders.pdf

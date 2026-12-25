@@ -1,0 +1,372 @@
+{
+  "datasets": {
+    "basic_EA": {
+      "max_gap_to_locked_human_matrix": 4.923079615899717e-05,
+      "models": {
+        "gemma4": {
+          "joint_ci": [
+            0.4725070334115227,
+            0.5474301933453293
+          ],
+          "locked_ci": [
+            0.49726908201721737,
+            0.5353327325541948
+          ],
+          "locked_decision": "Aligned",
+          "locked_r_s": 0.9937380002444924,
+          "locked_residual_cea": 0.5163415968055479,
+          "n_stimuli": 2323,
+          "reading": {
+            "lower_above_0": true,
+            "lower_above_bound": true
+          },
+          "rebuilt_gap": 1.1102230246251565e-16,
+          "stimuli_only_ci": [
+            0.49628438666808283,
+            0.5349685511442482
+          ],
+          "stimuli_only_minus_locked_ci": [
+            -0.0009846953491345345,
+            -0.00036418140994654014
+          ],
+          "subjects_only_ci": [
+            0.4803167001944521,
+            0.5411242867034314
+          ],
+          "width": {
+            "joint": 0.07492315993380655,
+            "locked": 0.03806365053697741,
+            "stimuli_only": 0.038684164476165406,
+            "subjects_only": 0.06080758650897927
+          }
+        },
+        "qwen3vl": {
+          "joint_ci": [
+            0.2056268318570297,
+            0.3115605341460875
+          ],
+          "locked_ci": [
+            0.2189510186693586,
+            0.29880052491869774
+          ],
+          "locked_decision": "Inconclusive",
+          "locked_r_s": 0.9521722099546193,
+          "locked_residual_cea": 0.26432146252729166,
+          "n_stimuli": 2323,
+          "reading": null,
+          "rebuilt_gap": 1.1102230246251565e-16,
+          "stimuli_only_ci": [
+            0.22041275047015998,
+            0.2986159831505478
+          ],
+          "stimuli_only_minus_locked_ci": [
+            0.0014617318008013913,
+            -0.00018454176814991508
+          ],
+          "subjects_only_ci": [
+            0.22722233384855428,
+            0.2973143555473844
+          ],
+          "width": {
+            "joint": 0.10593370228905777,
+            "locked": 0.07984950624933915,
+            "stimuli_only": 0.07820323268038784,
+            "subjects_only": 0.07009202169883011
+          }
+        }
+      },
+      "n_subjects": 60,
+      "ridge_lambda": 0.1,
+      "subjects_by_stimulus_set": {
+        "single": 60
+      }
+    },
+    "basic_WC": {
+      "max_gap_to_locked_human_matrix": 4.963007220372406e-05,
+      "models": {
+        "gemma4": {
+          "joint_ci": [
+            0.3266392771838438,
+            0.44864804849345635
+          ],
+          "locked_ci": [
+            0.3718772532324666,
+            0.3966415975741862
+          ],
+          "locked_decision": "Aligned",
+          "locked_r_s": 0.9938110120830731,
+          "locked_residual_cea": 0.3856143472162388,
+          "n_stimuli": 4659,
+          "reading": {
+            "lower_above_0": true,
+            "lower_above_bound": true
+          },
+          "rebuilt_gap": 1.1102230246251565e-16,
+          "stimuli_only_ci": [
+            0.37177355216340946,
+            0.3965103862300884
+          ],
+          "stimuli_only_minus_locked_ci": [
+            -0.00010370106905716048,
+            -0.00013121134409782576
+          ],
+          "subjects_only_ci": [
+            0.33260909613122835,
+            0.44778278078798267
+          ],
+          "width": {
+            "joint": 0.12200877130961257,
+            "locked": 0.02476434434171959,
+            "stimuli_only": 0.024736834066678925,
+            "subjects_only": 0.11517368465675432
+          }
+        },
+        "qwen3vl": {
+          "joint_ci": [
+            -0.011209377109591181,
+            0.10670008450910104
+          ],
+          "locked_ci": [
+            0.010477643939621705,
+            0.06524414436987372
+          ],
+          "locked_decision": "Inconclusive",
+          "locked_r_s": 0.9749003552322767,
+          "locked_residual_cea": 0.03627522548418466,
+          "n_stimuli": 4659,
+          "reading": null,
+          "rebuilt_gap": 2.7755575615628914e-17,
+          "stimuli_only_ci": [
+            0.008875204699718612,
+            0.06556665014040987
+          ],
+          "stimuli_only_minus_locked_ci": [
+            -0.0016024392399030928,
+            0.0003225057705361495
+          ],
+          "subjects_only_ci": [
+            -0.0023257659051211087,
+            0.09815946119527931
+          ],
+          "width": {
+            "joint": 0.11790946161869222,
+            "locked": 0.05476650043025201,
+            "stimuli_only": 0.056691445440691254,
+            "subjects_only": 0.10048522710040042
+          }
+        }
+      },
+      "n_subjects": 60,
+      "ridge_lambda": 0.1,
+      "subjects_by_stimulus_set": {
+        "A_sub01_15": 15,
+        "B_sub16_60": 45
+      }
+    },
+    "conversational_EA": {
+      "max_gap_to_locked_human_matrix": 4.934259410151187e-05,
+      "models": {
+        "gemma4": {
+          "joint_ci": [
+            0.26854191887941037,
+            0.44564725178209663
+          ],
+          "locked_ci": [
+            0.3481300317080619,
+            0.38501432102104877
+          ],
+          "locked_decision": "Aligned",
+          "locked_r_s": 0.989461251278731,
+          "locked_residual_cea": 0.3694127300520648,
+          "n_stimuli": 2325,
+          "reading": {
+            "lower_above_0": true,
+            "lower_above_bound": false
+          },
+          "rebuilt_gap": 1.6653345369377348e-16,
+          "stimuli_only_ci": [
+            0.3489901379544628,
+            0.3846945421127662
+          ],
+          "stimuli_only_minus_locked_ci": [
+            0.0008601062464009268,
+            -0.00031977890828255306
+          ],
+          "subjects_only_ci": [
+            0.271357089232146,
+            0.4473664877703366
+          ],
+          "width": {
+            "joint": 0.17710533290268626,
+            "locked": 0.03688428931298687,
+            "stimuli_only": 0.03570440415830339,
+            "subjects_only": 0.1760093985381906
+          }
+        },
+        "qwen3vl": {
+          "joint_ci": [
+            -0.1286926427990269,
+            0.21072094498306268
+          ],
+          "locked_ci": [
+            -0.11285330172228562,
+            0.19845160319861546
+          ],
+          "locked_decision": "Inconclusive",
+          "locked_r_s": 0.029903641435557893,
+          "locked_residual_cea": 0.0632072470770941,
+          "n_stimuli": 2325,
+          "reading": null,
+          "rebuilt_gap": 2.581268532253489e-15,
+          "stimuli_only_ci": [
+            -0.11456652691307632,
+            0.20156503492480515
+          ],
+          "stimuli_only_minus_locked_ci": [
+            -0.0017132251907907015,
+            0.0031134317261896916
+          ],
+          "subjects_only_ci": [
+            -0.012074782632275216,
+            0.1187587983316662
+          ],
+          "width": {
+            "joint": 0.3394135877820896,
+            "locked": 0.31130490492090107,
+            "stimuli_only": 0.3161315618378815,
+            "subjects_only": 0.1308335809639414
+          }
+        }
+      },
+      "n_subjects": 20,
+      "ridge_lambda": 1.0,
+      "subjects_by_stimulus_set": {
+        "single": 20
+      }
+    },
+    "conversational_WC": {
+      "max_gap_to_locked_human_matrix": 4.948564303003389e-05,
+      "models": {
+        "gemma4": {
+          "joint_ci": [
+            -0.046224041048043195,
+            0.09170399614056876
+          ],
+          "locked_ci": [
+            -0.007141820616816625,
+            0.05216720322124174
+          ],
+          "locked_decision": "Not aligned",
+          "locked_r_s": 0.9795835173121106,
+          "locked_residual_cea": 0.025086995578356933,
+          "n_stimuli": 2318,
+          "reading": null,
+          "rebuilt_gap": 2.7755575615628914e-17,
+          "stimuli_only_ci": [
+            -0.005592073000260219,
+            0.052059750561018095
+          ],
+          "stimuli_only_minus_locked_ci": [
+            0.0015497476165564055,
+            -0.00010745266022364752
+          ],
+          "subjects_only_ci": [
+            -0.03926573809494571,
+            0.09162914419924842
+          ],
+          "width": {
+            "joint": 0.13792803718861196,
+            "locked": 0.05930902383805837,
+            "stimuli_only": 0.05765182356127831,
+            "subjects_only": 0.13089488229419413
+          }
+        },
+        "qwen3vl": {
+          "joint_ci": [
+            -0.30302910214145373,
+            -0.0722995482938035
+          ],
+          "locked_ci": [
+            -0.2790712076818071,
+            -0.0965619199697234
+          ],
+          "locked_decision": "Inconclusive",
+          "locked_r_s": 0.5440364228685429,
+          "locked_residual_cea": -0.2161196618555733,
+          "n_stimuli": 2318,
+          "reading": null,
+          "rebuilt_gap": 6.38378239159465e-16,
+          "stimuli_only_ci": [
+            -0.29117515538496413,
+            -0.09112532087497917
+          ],
+          "stimuli_only_minus_locked_ci": [
+            -0.012103947703157036,
+            0.005436599094744227
+          ],
+          "subjects_only_ci": [
+            -0.2741445957839402,
+            -0.1352595899710247
+          ],
+          "width": {
+            "joint": 0.23072955384765023,
+            "locked": 0.1825092877120837,
+            "stimuli_only": 0.20004983450998498,
+            "subjects_only": 0.1388850058129155
+          }
+        }
+      },
+      "n_subjects": 20,
+      "ridge_lambda": 1.0,
+      "subjects_by_stimulus_set": {
+        "single": 20
+      }
+    }
+  },
+  "defined_in": "DECISIONS 2026-12-22, four further exploratory analyses E12 to E15 (decisions table row 113)",
+  "draws": 2000,
+  "exploratory": true,
+  "human_fixed_value": "stimuli only: the locked human matrix, as bootstrap_ci; subjects only: the locked model matrix",
+  "input_sha256": {
+    "data/external/snoek_au/au_emotion_data.zip": "6542ef31530545135f9572609a194d34c80566078b82fea0490266e6f015d706",
+    "research/reproduction/human_au_effects.json": "58c0f082cbf6aa4827054188ac2fc47da58a254c38da2c7ac202e8f52399310c",
+    "results/a4/cells_gemma4_0.jsonl": "dbac42772f825d51594cd7f0bf80419b1f97a008b150e1a2988995972d154880",
+    "results/a4/cells_gemma4_1.jsonl": "ad405fb28f68c177a92b3e38f8a58b6d2f84f6f839c19409b01b4a004e58f8c0",
+    "results/a4/cells_gemma4_10.jsonl": "446116f6ca4399dd902dd82a31ebf800f73e1641ca3d7999185a8b6c8ca18153",
+    "results/a4/cells_gemma4_11.jsonl": "dccbfa77e73ebf9991619320042a0773296540aa68a21aa44ce0ee2c85af373e",
+    "results/a4/cells_gemma4_2.jsonl": "ab5addeac996e234f6d26a083602e300c27952298f97d18ea99ef1379ad6ce39",
+    "results/a4/cells_gemma4_3.jsonl": "bedebf07a6a6b9c09d914ec7e2e2c3ba8bf4149bebee3dff9420078eb7aeb9ad",
+    "results/a4/cells_gemma4_4.jsonl": "aa95766b469bcd949e80524a0af8157468e023c854cd8055197498e7d1a818b4",
+    "results/a4/cells_gemma4_5.jsonl": "70d06743ed00bdd0d7407fb2c4595adcc7d3058ae74ce5efd06c345c741d5dc2",
+    "results/a4/cells_gemma4_6.jsonl": "7baffc58350d89ae26d7e8d5daeb715b503e4186df2c742713a9c8ab8cc2326c",
+    "results/a4/cells_gemma4_7.jsonl": "f377c7e7506d0ac9966a529a41b2929f2f5a86912793e1169cce296c1bc40073",
+    "results/a4/cells_gemma4_8.jsonl": "7d3275f1600b3c1f4e02355d81f05ec04aef71fe7f128c0e5a9473ce0560a9a9",
+    "results/a4/cells_gemma4_9.jsonl": "2ee1533fbdfa4969b85c0c633a0436c79bf072b87ebadbb8ed4a030ffe56b63a",
+    "results/a4/cells_qwen3vl_0.jsonl": "99e38b620934689bbde03b5e2474bcf04e83055324bf50a00663a0841528a93d",
+    "results/a4/cells_qwen3vl_1.jsonl": "4ab71fbf0a16c3d689553f253b5090a5d4c6619327e56b03da5f20263d93016e",
+    "results/a4/cells_qwen3vl_10.jsonl": "5908fa0191b569ba3e6debf6d7a00f034c5f2634ebdc557ecf173626f3c68d4a",
+    "results/a4/cells_qwen3vl_11.jsonl": "bfbb55e152d666b0c92802a14696c9a2e0667dba320475e70115e033464f3170",
+    "results/a4/cells_qwen3vl_2.jsonl": "e64e84f891d51edb2476f156a2900ceb93f348b65cd5f35ce5887f2e73a6011c",
+    "results/a4/cells_qwen3vl_3.jsonl": "93b0cd8a9033b2f13409e814a236c309b067d3208d7c81cd99f0cd17940e63ca",
+    "results/a4/cells_qwen3vl_4.jsonl": "57842a37abd6e5b35eda84409a2a55862c57c201f3bc611abafa97b837fa492a",
+    "results/a4/cells_qwen3vl_5.jsonl": "ed45b0dc24340413309eba293220cd5cefd0baccdf51ee9507069f16f4a1ab20",
+    "results/a4/cells_qwen3vl_6.jsonl": "5576331c864020f712b7af2eb0efdb270725c0b2e6785e9b5fcfcbc46a0fa169",
+    "results/a4/cells_qwen3vl_7.jsonl": "19bd1a41aec024fbf8fd6c852bb8559500a770c0b83c931894c480be9a3d19cc",
+    "results/a4/cells_qwen3vl_8.jsonl": "764eb8c451115b20aced2550aed7d5d52648b98c9196087c690ad3dfe0d2b306",
+    "results/a4/cells_qwen3vl_9.jsonl": "d5a2e5ad0485447d80c382fae4024300514567d388e0acf65f7614739949bb15",
+    "results/a4/manifest.csv": "2ef1161e895224d499b360144690a07c5440bb018105e9c2ffc762f68badd2d1",
+    "results/a4/summary.json": "08148303f2eb6bc98b694fdc4776da2fd0f800b634cfcc1d5584c66714ee36af"
+  },
+  "interval": "percentile 95%",
+  "reading_rule": "descriptive; for each locked Aligned outcome, whether the joint interval's lower end stays above 0 and above .30; no decision is recomputed",
+  "script": "research/scripts/icml_exploratory_e12_e15.py",
+  "script_sha256": "7ad1382c0411c8f3426fefa2ff397afe751236df58a475f63968a53448331928",
+  "second_sample": "not included: its subject-level fits are not part of the locked pipeline used here",
+  "seed": 42,
+  "stimulus_resampling": "stimuli with replacement, refitting the model matrix with the frozen fit_tau, as the frozen bootstrap_ci does",
+  "streams": "stimuli and subjects take separate streams spawned from the seed (numpy SeedSequence(42).spawn(2)), restarted for each dataset and model, so the joint interval shares its stimulus draws with the stimuli-only interval and its subject draws with the subjects-only interval",
+  "subject_resampling": "subjects with replacement within their stimulus set, as the frozen human_au_effects.stratified_bootstrap_ci does (only basic_WC has two sets, subjects 01 to 15 and 16 to 60), then the mean of their matrices",
+  "tolerance_human_matrix": 0.0001,
+  "tolerance_rebuilt_residual_cea": 1e-09,
+  "what": "E14: percentile 95% intervals of residual CEA that resample the human observers as well as the stimuli, beside the intervals that resample each alone"
+}

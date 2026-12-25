@@ -1,0 +1,271 @@
+{
+ "amendment": "A10",
+ "part": "stage_a",
+ "design_sha256": "2e0f2c7c207b1a0b4b4c24a9ffa0fafcad995c54bff8680c8df6cd1dc7c0ffde",
+ "code_sha256": {
+  "scripts/a10_design.py": "73f5bebe7c0a96d9fcb47d2772d5258beebddd30c25867bf37b90c12f47ff41f",
+  "scripts/a10_fetch.py": "4c783ff88be09aacdad556692ee4392010c33e8303813ab22a698a9f13972e8a",
+  "scripts/a10_run.py": "4bb915d7f792a250985b4f7aa313b81a72b3ac3ff7624cb470c81bef0e9c230e",
+  "scripts/a10_analyse.py": "de50a7f1edba9d3bfec65ebe20e966249f617fe6d0cde83bd37ff30ca0f4bbad",
+  "slurm_jobs/a10_cpu.sh": "e31b95ee9ecd637ee09ca4b2d38e7def62af5ece72e7afb5f61d2fa88de0a244",
+  "slurm_jobs/a10_gpu.sh": "9a8e660f34e7665de6afd0a82fce806b53e9e82d8d80e64e352ca12046c74fc4",
+  "slurm_jobs/a10_download.sh": "61c88b65a1e8d762e45514083fbefdc7cbd5d20171901c03715c23fc22e393ad"
+ },
+ "input_sha256": {
+  "data/eu_emotions_human_entropy.json": "f9d91b4e47816fd01b773f0a63f8fff39c7e0cfa2c56a2136b1f52ba5cc33744",
+  "results/a10/stage_a/cells_qwen3vl_2b_0.jsonl": "438059a57973ecd2feff06391eb67311819c8f894197b4ff5151fdc86a428a2c",
+  "results/a10/stage_a/cells_qwen3vl_2b_1.jsonl": "4482eba78349ca3b7c9fc0c566cb3959bedd6b18ee20ec051132a1cc930fce0c",
+  "results/a10/stage_a/cells_qwen3vl_2b_2.jsonl": "b28acda378cbe69880a2e3da9a348819ec47f52a24b2cbf440ba090863f52b87",
+  "results/a10/stage_a/cells_qwen3vl_2b_3.jsonl": "7cb28a29124e503371f90c986ce2f99797ae4138eba67b87e3a2a182e64c009e",
+  "results/a10/stage_a/cells_qwen3vl_4b_0.jsonl": "fb7e4c9d1ce2ff756e27f0d2b908e9c731775d420d9a031eb2f109b22c968a68",
+  "results/a10/stage_a/cells_qwen3vl_4b_1.jsonl": "0cf98e9bff09aa3c92330b57d759323b159817e264492cfbab70ecf76bc98e75",
+  "results/a10/stage_a/cells_qwen3vl_4b_2.jsonl": "0b0887a98c90fe17fd59c4bf84515fba293b1e1ca86447430551e457c1d6796f",
+  "results/a10/stage_a/cells_qwen3vl_4b_3.jsonl": "aff2437a840a3e6749d5ee7bff57d80cfcea7bd9a1d4ce2643fd7dbed16f1bbc",
+  "results/a10/stage_a/cells_gemma4_e2b_0.jsonl": "96674bce350b56c92d80755b884b6bb440d42c10133e6e3920ed1792c1a95bc4",
+  "results/a10/stage_a/cells_gemma4_e2b_1.jsonl": "7e4ad187a2540f9417fd6648b999f80a1ee77bd7ecaa6c1efc63d019f15a253d",
+  "results/a10/stage_a/cells_gemma4_e2b_2.jsonl": "b334cd55c34d89b97b699a03ded38b8f96719df82cc376aec754f29c0f6cf991",
+  "results/a10/stage_a/cells_gemma4_e2b_3.jsonl": "74e58474a3eadb3930eb831a53999bb0f714c48c6faa6c93042e94b7269ad223",
+  "results/a10/stage_a/cells_pixtral_12b_0.jsonl": "bd3096896cd58a11725896b3b2ebf64c1653fa3466dfa7649942bfa70a07d162",
+  "results/a10/stage_a/cells_pixtral_12b_1.jsonl": "46ca90e2430e5f3f2d1923886e5dac418d71ca0bfdad13dcc726be92d3bd8d75",
+  "results/a10/stage_a/cells_pixtral_12b_2.jsonl": "8d1e1a18dcd2e7593f54d1e561e9a42c78b97597a046e492110cb8136758350c",
+  "results/a10/stage_a/cells_pixtral_12b_3.jsonl": "eaedea98b4d37a54fa30c024681a6e6e137706b49713257b7683ca4cfefc62ab",
+  "results/a10/stage_a/cells_internvl35_8b_0.jsonl": "22d6fc4bd77552cf00c11fa1a28f5be8a15e8004672e1cf2f116746ad8d4bec7",
+  "results/a10/stage_a/cells_internvl35_8b_1.jsonl": "59fe41beed6e4cd4f1bb6e8466459828999722f1fca9837c8fc8d734f9929423",
+  "results/a10/stage_a/cells_internvl35_8b_2.jsonl": "f50b2dcae5ccc2cabe38561bb025d3dfb90cd5b83a53bc554d7c4e732d120d2b",
+  "results/a10/stage_a/cells_internvl35_8b_3.jsonl": "d61146d3a18c266360873ad528e8a4b2e981f3c5660039c23f60e01cb8b58496"
+ },
+ "class": "A10's own decisions, never pooled with A1 to A9; descriptive where the draft says so",
+ "family": [
+  "qwen3vl_2b",
+  "qwen3vl_4b",
+  "gemma4_e2b",
+  "pixtral_12b",
+  "internvl35_8b"
+ ],
+ "family_rule": "the five panel models; a model without complete Stage A cells enters Holm at p = 1, so a pass, once shown, stands when more models complete (Holm-adjusted p values can only fall as p = 1 entries are replaced)",
+ "rule": "Holm p below alpha and the actor-bootstrap interval's lower end above 0 (A1's rule)",
+ "not_complete": [],
+ "left_out_not_complete": {},
+ "models": {
+  "qwen3vl_2b": {
+   "n_items": 243,
+   "n_items_expected": 243,
+   "share_items_lost": 0.0,
+   "over_lost_item_limit": false,
+   "failure_reasons": {},
+   "accuracy_real": 0.35884773662551434,
+   "accuracy_mismatch": 0.08148148148148149,
+   "delta_real_minus_mismatch": 0.2773662551440329,
+   "delta_ci_actor_bootstrap": [
+    0.24146207155904156,
+    0.31618341370416053
+   ],
+   "p_delta_actor_sign_flip": 2.999970000299997e-05,
+   "secondary": {
+    "accuracy_real_vs_chance_pooled_p": 1.1190122671475792e-58,
+    "accuracy_by_target_position": {
+     "0": 0.3374485596707819,
+     "1": 0.345679012345679,
+     "2": 0.3868312757201646,
+     "3": 0.38271604938271603,
+     "4": 0.34156378600823045
+    },
+    "mean_target_probability_real": 0.3406053802395234,
+    "rho_ptarget_human": 0.38066243544614253,
+    "within_category_r_ptarget_human": 0.1930484658639372,
+    "delta_without_kind_unfriendly_jealous": 0.2986175115207373,
+    "delta_without_those_ci_actor_bootstrap": [
+     0.2581818181818182,
+     0.3429866439329355
+    ],
+    "delta_scored_against_human_modal_label": 0.27242798353909464,
+    "delta_modal_ci_actor_bootstrap": [
+     0.22834629729988207,
+     0.3237678838351484
+    ]
+   },
+   "p_delta_holm": 0.00014999850001499985,
+   "vision_dependent": true,
+   "stage_a_pass": true,
+   "devices": [
+    "cuda/bfloat16"
+   ]
+  },
+  "qwen3vl_4b": {
+   "n_items": 243,
+   "n_items_expected": 243,
+   "share_items_lost": 0.0,
+   "over_lost_item_limit": false,
+   "failure_reasons": {},
+   "accuracy_real": 0.23621399176954735,
+   "accuracy_mismatch": 0.023868312757201644,
+   "delta_real_minus_mismatch": 0.2123456790123457,
+   "delta_ci_actor_bootstrap": [
+    0.17606837606837608,
+    0.2475429352068696
+   ],
+   "p_delta_actor_sign_flip": 2.999970000299997e-05,
+   "secondary": {
+    "accuracy_real_vs_chance_pooled_p": 3.3674443700561445e-10,
+    "accuracy_by_target_position": {
+     "0": 0.2839506172839506,
+     "1": 0.25102880658436216,
+     "2": 0.25102880658436216,
+     "3": 0.1728395061728395,
+     "4": 0.2222222222222222
+    },
+    "mean_target_probability_real": 0.2392439847657252,
+    "rho_ptarget_human": 0.37600118425517176,
+    "within_category_r_ptarget_human": 0.13161969642470026,
+    "delta_without_kind_unfriendly_jealous": 0.2368663594470046,
+    "delta_without_those_ci_actor_bootstrap": [
+     0.19646017699115043,
+     0.27870370370370373
+    ],
+    "delta_scored_against_human_modal_label": 0.20905349794238684,
+    "delta_modal_ci_actor_bootstrap": [
+     0.17387755102040817,
+     0.24472759493670884
+    ]
+   },
+   "p_delta_holm": 0.00014999850001499985,
+   "vision_dependent": true,
+   "stage_a_pass": true,
+   "devices": [
+    "cuda/bfloat16"
+   ]
+  },
+  "gemma4_e2b": {
+   "n_items": 243,
+   "n_items_expected": 243,
+   "share_items_lost": 0.0,
+   "over_lost_item_limit": false,
+   "failure_reasons": {},
+   "accuracy_real": 0.4213991769547325,
+   "accuracy_mismatch": 0.145679012345679,
+   "delta_real_minus_mismatch": 0.2757201646090535,
+   "delta_ci_actor_bootstrap": [
+    0.21381973931075343,
+    0.33858302251692224
+   ],
+   "p_delta_actor_sign_flip": 2.999970000299997e-05,
+   "secondary": {
+    "accuracy_real_vs_chance_pooled_p": 4.269741987998647e-97,
+    "accuracy_by_target_position": {
+     "0": 0.34156378600823045,
+     "1": 0.42386831275720166,
+     "2": 0.4403292181069959,
+     "3": 0.4279835390946502,
+     "4": 0.4732510288065844
+    },
+    "mean_target_probability_real": 0.41717520883296055,
+    "rho_ptarget_human": 0.3056002756690527,
+    "within_category_r_ptarget_human": 0.18147389450598486,
+    "delta_without_kind_unfriendly_jealous": 0.28663594470046083,
+    "delta_without_those_ci_actor_bootstrap": [
+     0.22090909090909092,
+     0.351112676056338
+    ],
+    "delta_scored_against_human_modal_label": 0.26419753086419756,
+    "delta_modal_ci_actor_bootstrap": [
+     0.20333264462809916,
+     0.330089558295011
+    ]
+   },
+   "p_delta_holm": 0.00014999850001499985,
+   "vision_dependent": true,
+   "stage_a_pass": true,
+   "devices": [
+    "cuda/bfloat16"
+   ]
+  },
+  "pixtral_12b": {
+   "n_items": 243,
+   "n_items_expected": 243,
+   "share_items_lost": 0.0,
+   "over_lost_item_limit": false,
+   "failure_reasons": {},
+   "accuracy_real": 0.3440329218106996,
+   "accuracy_mismatch": 0.13415637860082305,
+   "delta_real_minus_mismatch": 0.20987654320987653,
+   "delta_ci_actor_bootstrap": [
+    0.16859504132231404,
+    0.2502166443422049
+   ],
+   "p_delta_actor_sign_flip": 2.999970000299997e-05,
+   "secondary": {
+    "accuracy_real_vs_chance_pooled_p": 7.254934818215793e-51,
+    "accuracy_by_target_position": {
+     "0": 0.35802469135802467,
+     "1": 0.38271604938271603,
+     "2": 0.4444444444444444,
+     "3": 0.25925925925925924,
+     "4": 0.2757201646090535
+    },
+    "mean_target_probability_real": 0.3460677273145934,
+    "rho_ptarget_human": 0.4101829960523844,
+    "within_category_r_ptarget_human": 0.19978711767407367,
+    "delta_without_kind_unfriendly_jealous": 0.2276497695852535,
+    "delta_without_those_ci_actor_bootstrap": [
+     0.18222222222222223,
+     0.2723009934607646
+    ],
+    "delta_scored_against_human_modal_label": 0.2090534979423868,
+    "delta_modal_ci_actor_bootstrap": [
+     0.1651047396644179,
+     0.2532270390195802
+    ]
+   },
+   "p_delta_holm": 0.00014999850001499985,
+   "vision_dependent": true,
+   "stage_a_pass": true,
+   "devices": [
+    "cuda/bfloat16"
+   ]
+  },
+  "internvl35_8b": {
+   "n_items": 243,
+   "n_items_expected": 243,
+   "share_items_lost": 0.0,
+   "over_lost_item_limit": false,
+   "failure_reasons": {},
+   "accuracy_real": 0.32592592592592595,
+   "accuracy_mismatch": 0.04526748971193416,
+   "delta_real_minus_mismatch": 0.2806584362139917,
+   "delta_ci_actor_bootstrap": [
+    0.22413793103448276,
+    0.33666743119266057
+   ],
+   "p_delta_actor_sign_flip": 2.999970000299997e-05,
+   "secondary": {
+    "accuracy_real_vs_chance_pooled_p": 5.174981233523547e-42,
+    "accuracy_by_target_position": {
+     "0": 0.4444444444444444,
+     "1": 0.3374485596707819,
+     "2": 0.3292181069958848,
+     "3": 0.2757201646090535,
+     "4": 0.24279835390946503
+    },
+    "mean_target_probability_real": 0.3101564101132392,
+    "rho_ptarget_human": 0.4147417975670489,
+    "within_category_r_ptarget_human": 0.27139113269043247,
+    "delta_without_kind_unfriendly_jealous": 0.3096774193548387,
+    "delta_without_those_ci_actor_bootstrap": [
+     0.24905615021770683,
+     0.3690003521126761
+    ],
+    "delta_scored_against_human_modal_label": 0.28559670781893004,
+    "delta_modal_ci_actor_bootstrap": [
+     0.22916666666666666,
+     0.34661158192090397
+    ]
+   },
+   "p_delta_holm": 0.00014999850001499985,
+   "vision_dependent": true,
+   "stage_a_pass": true,
+   "devices": [
+    "cuda/bfloat16"
+   ]
+  }
+ }
+}

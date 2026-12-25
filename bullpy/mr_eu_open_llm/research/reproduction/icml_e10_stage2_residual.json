@@ -1,0 +1,160 @@
+{
+  "alpha": 0.05,
+  "crop_cue_note": "no cue table exists for the crop's single apex frame; the crop uses the cue tables of the composite input",
+  "cue_input": "composite",
+  "defined_in": "DECISIONS 2026-12-13, four further exploratory analyses E8 to E11 (decisions table row 109)",
+  "exploratory": true,
+  "frame_set": "model_1fps",
+  "input_sha256": {
+    "data/eu_emotions_human_entropy.json": "f9d91b4e47816fd01b773f0a63f8fff39c7e0cfa2c56a2136b1f52ba5cc33744",
+    "research/reproduction/eu_au_measures.csv": "a148351851e4487ca83d0e5719dad25a99acd7a8d3ce8e00f8a77e4fa47db655",
+    "research/reproduction/same_clip_family_model_gemma4.json": "0f9c0a2658cb15c4ac5e0ec03d87fa1f4a521a71ba5e758d54993e96ac37519d",
+    "research/reproduction/same_clip_family_model_molmo2.json": "9ad3d59dd71b8c2a4f897ac8f05d1c9ed805f9e566c75ceb3651d2eafaf66e3f",
+    "research/reproduction/same_clip_family_model_qwen3vl.json": "bc0d67951cad79abb28cae1697f96946ec87e6f83eb6096d9cd772ad5cedb810",
+    "research/scripts/same_clip_cue_analysis.py": "26dc0a48de85a720c89142e856ccde8b73363ab2815de96e0034d5b3da9a7109",
+    "research/scripts/same_clip_family_analysis.py": "2e633c534bf1bf0fbfd6d133aff587003be30578ee09ecf800d4eedce5de493f",
+    "results/baseline/eu_emotions/gemma4/eval_v2_eu_emotions_gemma4_video_only_seed42_rot0_real.json": "6bc0470a9a5fff5d6491d6f3b09deddd0acddae8ce64a64b159b5a8d6ddf4bf0",
+    "results/baseline/eu_emotions/gemma4/eval_v2_eu_emotions_gemma4_video_only_seed42_rot1_real.json": "3a53ef5ca4b9c8ba048882a329e4e76c7235f1638f3d463a75dab3008e30af84",
+    "results/baseline/eu_emotions/gemma4/eval_v2_eu_emotions_gemma4_video_only_seed42_rot2_real.json": "11c4fa7386dbc2f0a4125119269b0ae9f9bcca46f8f43aab86f1c60f5584c033",
+    "results/baseline/eu_emotions/gemma4/eval_v2_eu_emotions_gemma4_video_only_seed42_rot3_real.json": "194f42ee5f28d6fcafe6c88af92ee189b9ed40e1b5be1ee44043173c609df475",
+    "results/baseline/eu_emotions/gemma4/eval_v2_eu_emotions_gemma4_video_only_seed42_rot4_real.json": "400af11f45cbe85d4b03679ecf7d30e9e844872207758ae0f9ca253100471716",
+    "results/baseline/eu_emotions/molmo2/eval_v2_eu_emotions_molmo2_video_only_seed42_rot0_real.json": "6c28f6578e94aa78ee4821aff09fcd4001578d6f8c24746503a09c012de51746",
+    "results/baseline/eu_emotions/molmo2/eval_v2_eu_emotions_molmo2_video_only_seed42_rot1_real.json": "251450120ad8df9df3d0f2625b96c9f9a01e5cf1b2a6bfbe4cf97a62d2531a1a",
+    "results/baseline/eu_emotions/molmo2/eval_v2_eu_emotions_molmo2_video_only_seed42_rot2_real.json": "eb114494de9fc29a912af5594ffcc272aa0b2d0312c787f374782b368c736e2d",
+    "results/baseline/eu_emotions/molmo2/eval_v2_eu_emotions_molmo2_video_only_seed42_rot3_real.json": "4b33b4f0163b094a4e7e626b9847fa9b53787c1f8b61dcde98d24c122fbb20b8",
+    "results/baseline/eu_emotions/molmo2/eval_v2_eu_emotions_molmo2_video_only_seed42_rot4_real.json": "9155d773e119d2a79f14105f3d3f78d3e3d73c7d8f5e04b6602824da097a3afa",
+    "results/baseline/eu_emotions/qwen3vl/eval_v2_eu_emotions_qwen3vl_video_only_seed42_rot0_real.json": "a0631fd176f41f3a3f2baeb8a9d30ee6227d7a9f507ad39ae9c9ed3e5ce86b44",
+    "results/baseline/eu_emotions/qwen3vl/eval_v2_eu_emotions_qwen3vl_video_only_seed42_rot1_real.json": "03b8c63399ee442b4f3b5c80a8bdfea03d6af95547752d4727ddda0aa87ff869",
+    "results/baseline/eu_emotions/qwen3vl/eval_v2_eu_emotions_qwen3vl_video_only_seed42_rot2_real.json": "097aa0a34559a457fc9b5040bcccc2248a3b333e5136a6088b3f24142ecb0c5e",
+    "results/baseline/eu_emotions/qwen3vl/eval_v2_eu_emotions_qwen3vl_video_only_seed42_rot3_real.json": "8eaae49e358fd38a5cc656414f95d5c5caa5df4009aee8430cf6adf92b55ad6f",
+    "results/baseline/eu_emotions/qwen3vl/eval_v2_eu_emotions_qwen3vl_video_only_seed42_rot4_real.json": "9fa1d3968ce6eb10d72f6244f31b10ebebb3b1b56201eb3bb4311959ab445e80",
+    "results/face_input_validity/cells_gemma4.jsonl": "05eec2d4f822eb3357f5333efcb10fb289a5686ed848c0b4c60f3e402b9af685",
+    "results/face_input_validity/cells_molmo2.jsonl": "cd80b5c528bdb04acd8a7d256b9199b8cb7d2a1f809513aae9d9e585dd3ea6be",
+    "results/face_input_validity/cells_qwen3vl.jsonl": "a3f302b3b150180facff87348f710f12e4927e7b04f2349e3b95b834434bc7e6"
+  },
+  "models": {
+    "gemma4": {
+      "composite_input_A1": {
+        "lam": 10.0,
+        "n_clips": 243,
+        "raw": {
+          "null_sd": 0.13598992006658003,
+          "p": 0.0006,
+          "score": 0.41817416410354896
+        },
+        "reading": "survives removal of the shared profile",
+        "reproduces_locked": {
+          "beta": true,
+          "lam": true,
+          "p": true,
+          "score": true
+        },
+        "residual": {
+          "n_null": 4999,
+          "null_sd": 0.15054319100309055,
+          "p": 0.0142,
+          "score": 0.32962398115877584
+        }
+      },
+      "crop_input_A3": {
+        "lam": 10.0,
+        "n_clips": 243,
+        "raw": {
+          "null_sd": 0.1333961792925386,
+          "p": 0.0002,
+          "score": 0.46919159045842757
+        },
+        "residual": {
+          "n_null": 4999,
+          "null_sd": 0.14786154403982824,
+          "p": 0.0034,
+          "score": 0.39210781894763574
+        }
+      }
+    },
+    "molmo2": {
+      "composite_input_A1": {
+        "lam": 10.0,
+        "n_clips": 243,
+        "raw": {
+          "null_sd": 0.12252307814091482,
+          "p": 0.0002,
+          "score": 0.5433268303473856
+        },
+        "reading": "survives removal of the shared profile",
+        "reproduces_locked": {
+          "beta": true,
+          "lam": true,
+          "p": true,
+          "score": true
+        },
+        "residual": {
+          "n_null": 4999,
+          "null_sd": 0.12573036763297193,
+          "p": 0.0004,
+          "score": 0.4094961116959118
+        }
+      },
+      "crop_input_A3": {
+        "lam": 10.0,
+        "n_clips": 243,
+        "raw": {
+          "null_sd": 0.14326204691056543,
+          "p": 0.0018,
+          "score": 0.38163723546173156
+        },
+        "residual": {
+          "n_null": 4999,
+          "null_sd": 0.1201858391282828,
+          "p": 0.0146,
+          "score": 0.26341626485048303
+        }
+      }
+    },
+    "qwen3vl": {
+      "composite_input_A1": {
+        "lam": 10.0,
+        "n_clips": 242,
+        "raw": {
+          "null_sd": 0.13199445025327688,
+          "p": 0.0002,
+          "score": 0.5488747116313766
+        },
+        "reading": "survives removal of the shared profile",
+        "reproduces_locked": {
+          "beta": true,
+          "lam": true,
+          "p": true,
+          "score": true
+        },
+        "residual": {
+          "n_null": 4999,
+          "null_sd": 0.145992748657571,
+          "p": 0.0002,
+          "score": 0.533649703023991
+        }
+      },
+      "crop_input_A3": {
+        "lam": 10.0,
+        "n_clips": 243,
+        "raw": {
+          "null_sd": 0.13021981036526578,
+          "p": 0.0002,
+          "score": 0.467221419845765
+        },
+        "residual": {
+          "n_null": 4999,
+          "null_sd": 0.1496879159572877,
+          "p": 0.0004,
+          "score": 0.5491306800269713
+        }
+      }
+    }
+  },
+  "n_permutations": 4999,
+  "null_scheme": "within_category",
+  "script": "research/scripts/icml_exploratory_e8_e11.py",
+  "script_sha256": "6e430b421bbb6e801884afeba65eee6f012ef4aa01d1c8782d4c511044ef5b9d",
+  "seed": 42,
+  "what": "E10: the Stage 2 family pattern score with each slope matrix's own mean profile across families removed (the residual CEA operator), on the composite input as frozen and on the A3 crop input, against the frozen null draws"
+}

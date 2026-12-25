@@ -103,6 +103,14 @@ results/a9/cells_*.jsonl
 results/stimulus_interventions/cells_*.jsonl
 results/a7/a7_cells_*.jsonl
 
+# A10 (research/A10_RUNBOOK.md): cells and classifier scores stay on the cluster, like A4's and A9's,
+# their sha256 in a pull manifest; the summaries and the prototype manifest are small and tracked.
+results/a10/**/cells_*.jsonl
+results/a10/**/scores_*.jsonl
+!results/a10/summary/*.json
+!results/a10/molmo2/*.json
+!results/a10/prototypes/manifest.csv
+
 !results/figures/study3/*.png
 !results/figures/study3/*.pdf
 !results/README.md

@@ -1,0 +1,272 @@
+%% Appendix of the ICML 2027 draft. Numbers carry % REG: pointers to research/RESULTS_REGISTRY.md.
+%% Tables marked "generated" come from tables_generated.tex (make_icml_tables.py), never typed by hand.
+% tables_generated.tex is input in main.tex's preamble
+
+\section{Identifiability: Statements and Proofs}
+\label{app:proofs}
+
+The statements use the orientation of the main text (options by cues). Each proof was checked step by step, and none depends on model output.
+
+\textbf{Setup.} A stimulus has cues $z\in\mathbb{R}^p$; a system $S$ maps $z$ to $f_S(z)$ on the simplex over $K$ options. Natural stimuli follow $P$, and a design $Q$ supplies the stimuli on which effects are measured. With dose $d_j>0$ for cue $j$, the dose form of the effect is $\tau_S(k,j)=\E_{z\sim Q}[f^k_S(z+d_je_j)-f^k_S(z)]$; the analyses use the set-to form of \cref{sec:theory}, do$(z_j=1)$ minus do$(z_j=0)$ with other cues as observed. For a linear observer the two agree at $d_j=1$. \Cref{thm:nonid} is proved for the dose form, and \cref{rem:setto} carries its construction to the set-to form. A \emph{behavioural metric} is any functional of the joint distribution of items and responses on $P$: accuracy, confusion matrices, error consistency and representational similarity of outputs are examples. If $f_S=f_T$ $P$-almost everywhere, $S$ and $T$ agree on every such metric.
+
+\textbf{\Cref{thm:nonid}, first part.} \emph{Let $P$ have finite support $\mathcal{Z}$, $Q=P$, and let $(z,j)\mapsto z+d_je_j$ be injective on $\mathcal{Z}\times\{1,\dots,p\}$ with image disjoint from $\mathcal{Z}$. Let $T$ be any system, $\bar f=\E_P[f_T]$, and let $\tau^\ast$ have zero column sums with $\bar f+\tau^\ast(\cdot,j)$ on the simplex for every $j$. Then some $S$ has $f_S=f_T$ on $\mathcal{Z}$ and $\tau_S=\tau^\ast$.}
+
+\emph{Proof.} Set $f_S=f_T$ on $\mathcal{Z}$ and $f_S(z+d_je_j)=\bar f+\tau^\ast(\cdot,j)$ for every $z\in\mathcal{Z}$ and $j$; injectivity and disjointness make this well defined, and the values are distributions by assumption. Elsewhere $f_S$ is arbitrary. Then $\tau_S(k,j)=\E_P[\bar f^k+\tau^\ast(k,j)-f^k_T(z)]=\tau^\ast(k,j)$. \hfill$\square$
+
+\begin{remark}[Set-to interventions]\label{rem:setto}
+In the set-to form an intervened point can be a natural item, for example $z_{j\leftarrow0}=z$ when $z_j=0$. The construction needs only one free point per item and cue. Suppose that for every $z\in\mathcal{Z}$ and $j$ the point $z_{j\leftarrow1}$ lies off $\mathcal{Z}$ and occurs only once among all intervened points, and that $f_T$ is interior on $\mathcal{Z}$. Set $f_S=f_T$ on $\mathcal{Z}$, $f_S=\bar f$ at every other intervened point, and $f_S(z_{j\leftarrow1})=f_S(z_{j\leftarrow0})+\tau^\ast(\cdot,j)$. For $\tau^\ast$ small enough these values lie on the simplex, and $\tau_S(\cdot,j)=\E_P[f_S(z_{j\leftarrow1})-f_S(z_{j\leftarrow0})]=\tau^\ast(\cdot,j)$. The same holds with the roles of the two points exchanged. Behaviour fixes an item's contribution only where both of its intervened points are natural items, which with real-valued detector intensities needs two natural items that differ in one cue alone.
+\end{remark}
+
+\textbf{\Cref{thm:nonid}, raw CEA.} \emph{If also $\tau_H\neq0$, $\bar f$ is interior and $p(K-1)\ge2$, then for every $r\in[-1,1]$ some $S$ matches $T$ on every natural item and has $\CEA(S,H)=r$.}
+
+\emph{Proof.} Let $U=\tau_H/\|\tau_H\|_F$. The zero-column-sum matrices form a space of dimension $p(K-1)\ge2$ containing $U$, so it holds a unit $V\perp U$. $M=rU+\sqrt{1-r^2}\,V$ has cosine $r$ with $\tau_H$ and zero column sums. Since $\bar f$ is interior, some $a>0$ keeps $\bar f+aM(\cdot,j)$ on the simplex; apply the first part with $\tau^\ast=aM$. Cosine is scale free. \hfill$\square$
+
+\textbf{\Cref{thm:nonid}, residual CEA.} \emph{Take $T=H$ with $\bar f$ interior, mean profile $m_H\neq0$ with direction $u_H$, $R(\tau_H)\neq0$, and $(K-2)(p-1)\ge2$. Then for every $r\in[-1,1]$ some $S$ has $f_S=f_H$ on every natural item and residual CEA $r$.}
+
+\emph{Proof.} Let $W$ be the set of $K\times p$ matrices $N$ with $\mathbf{1}^\top N=0$, $N\mathbf{1}=0$ and $u_H^\top N=0$; its dimension is $(K-2)(p-1)\ge2$, and $R(\tau_H)\in W$ by \cref{prop:algebra}(a) and $u_H^\top R(\tau_H)=0$. Let $U=R(\tau_H)/\|R(\tau_H)\|$, take a unit $V\in W$ orthogonal to $U$, and set $N=rU+\sqrt{1-r^2}\,V$ and $M=N+u_H\mathbf{1}_p^\top$. $M$ has zero column sums and mean profile $u_H\neq0$, so $R(M)=N-u_H(u_H^\top N)+u_H\mathbf{1}^\top-u_H\mathbf{1}^\top=N$. Choose $a>0$ as before and apply the first part with $\tau^\ast=aM$; by \cref{prop:algebra}(b), $R(\tau_S)=aN$, whose cosine with $R(\tau_H)$ is $r$. \hfill$\square$
+
+Here $(K-2)(p-1)$ is 120 for basic emotions and 72 for conversational signals. The construction is not smooth: it shows that behaviour imposes no logical constraint, not that trained networks behave this way.
+
+\begin{proposition}[Correlated cues, smooth systems]\label{prop:twocue}
+Let $z$ have two standardised cues with correlation $\rho$, and let $f_S(z)=a+bz_1$ and $f_T(z)=a+bz_2$ on one output of a two-option distribution, with $b\neq0$ small enough to stay in range and $Q=P$. Then $\mathrm{corr}(f_S,f_T)=\rho$ and $\E[(f_S-f_T)^2]=2b^2(1-\rho)$, while $\CEA(S,T)=0$ for equal doses.
+\end{proposition}
+\emph{Proof.} $f_S$ and $f_T$ are the same affine map of $z_1$ and $z_2$, and $\E(z_1-z_2)^2=2(1-\rho)$. With dose $d$, $\tau_S$ has column $d(b,-b)^\top$ for cue 1 and zeros for cue 2, and $\tau_T$ the reverse, so the matrices are orthogonal. \hfill$\square$
+
+As $\rho\to1$ behaviour converges while alignment stays at zero. With $K=2$ every residual matrix is zero (\cref{prop:algebra}(d)); a three-option analogue keeps the message for residual CEA. Let cue 3 be independent of cues 1 and 2, let $a$ and $g$ be linearly independent zero-sum $K$-vectors with $K\ge3$, and let $f_S=f_0+az_1+gz_3$ and $f_T=f_0+az_2+gz_3$. Then $\E\|f_S-f_T\|^2=2(1-\rho)\|a\|^2\to0$, while residual CEA is $1/2$ for every $\rho$: both matrices have mean profile $(a+g)/3$, hence the same projector $I-uu^\top$; with $\alpha=(I-uu^\top)a\neq0$, $R(\tau_S)=[\alpha,0,-\alpha]$ and $R(\tau_T)=[0,\alpha,-\alpha]$.
+
+\textbf{\Cref{prop:bound}, proof.} With means matched, $f_S-f_T=D(z-\mu)$ for $D=B_S-B_T$, so $\E_P\|f_S-f_T\|^2=\mathrm{tr}(D\Sigma D^\top)=\sum_is_i\Sigma s_i^\top$ over the rows $s_i$ of $D$, where $\Sigma$, the covariance of the standardised cues, is their correlation matrix; this lies between $\lambda_{\min}\|D\|_F^2$ and $\lambda_{\max}\|D\|_F^2$ by the Rayleigh quotient. For linear observers $\tau_S-\tau_T=dD$, so $\|\tau_S-\tau_T\|_F^2=d^2\|D\|_F^2$. Equality holds when every row of $D$ is a multiple of the eigenvector for $\lambda_{\min}$, or for $\lambda_{\max}$. For the last statement, let $t=\|\tau_T\|_F$ and $\eta^2=\epsilon^2/\lambda_{\min}<t^2$, so that $\|\tau_S-\tau_T\|_F\le\eta$. Write $\tau_S=a\,\tau_T/t+w$ with $\langle w,\tau_T\rangle_F=0$. Then $\|w\|_F^2\le\eta^2-(a-t)^2$, so $|a-t|\le\eta<t$ gives $a>0$, and $\CEA(S,T)^2=a^2/(a^2+\|w\|_F^2)\ge a^2/(\eta^2-t^2+2at)$. Over $a>0$ the right side is smallest at $a=(t^2-\eta^2)/t$, where it equals $1-\eta^2/t^2$. \hfill$\square$
+
+If $\lambda_{\min}=0$, behavioural equivalence places no constraint on the upper side. For a softmax observer the same statement holds locally, for the Jacobian of the log-odds at a reference point. For residual CEA the upper bound carries when the two systems share a mean-profile direction, since one projector cannot increase a norm; the lower bound does not, because adding $t\,uw^\top$ along the shared direction changes behaviour but not the residual matrix.
+
+\begin{table}[h]
+\caption{Spectra of cue correlation matrices. EU-Emotion cues are detector estimates per clip, from LibreFace \citep{chang2024libreface} and OpenFace~3.0 \citep{hu2025openface3}; Snoek designs are the randomised AU configurations, with left and right AUs merged into 25 families. The Stage~2 design merges the cues into four AU families and residualises them on category and actor (exploratory E9; both detectors combined, \EnineMin\ over the three cue inputs).}
+\label{tab:spectra}
+\centering\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Cue table & Rows & Cues & $\lambda_{\min}$ & Condition\\
+\midrule
+EU-Emotion, LibreFace & 243 & 15 & 0.054 & 76.1\\
+EU-Emotion, OpenFace 3.0 & 243 & 10 & 0.125 & 22.4\\
+Snoek, 33 AUs as coded & 2,314--4,659 & 33 & 0.178--0.209 & 11.0--13.7\\
+Snoek, 25 merged families & 2,314--4,659 & 25 & 0.439--0.469 & 3.36--3.51\\
+EU-Emotion, Stage~2 design (E9) & 243 & 4 & \EnineComposite & \EnineCond\\
+\bottomrule
+\end{tabular}
+\end{table}
+% REG: Cue spectra, cfa_identifiability.json (EU-Emotion LibreFace; OpenFace 3.0; Snoek as coded, 33 cues; Snoek left and right merged, 25 cues); E9 (icml_e9_stage2_spectrum.json)
+
+\begin{proposition}[Unmeasured cues]\label{prop:unmeasured}
+Let $T$ respond linearly to an unmeasured cue $\zeta$, $f_T=a+b\zeta$, with $\zeta=Gz+e$ on $P$, $e$ uncorrelated with $z$ and $G$ the regression slopes of $\zeta$ on $z$. Then the population regression of $f_T$ on $z$ has slopes $bG$, whereas intervening on $z$ alone has no effect unless the edit also changes $\zeta$. A system that uses $z$ with weights $bG$ and a system that uses $\zeta$ have the same regression slopes on $P$.
+\end{proposition}
+\emph{Proof.} The slope is $\mathrm{Cov}(f_T,z)\mathrm{Var}(z)^{-1}=b\,\mathrm{Cov}(\zeta,z)\mathrm{Var}(z)^{-1}=bG$. An intervention on $z$ that leaves $\zeta$ fixed leaves $f_T$ fixed. \hfill$\square$
+
+This is why Stage~2's claim is ``matches the human response pattern'', not ``uses the same cues''. In Stage~3 cues are set at random and then rendered, so anything the renderer changes with an AU is part of that AU's effect: $\tau$ is the total effect of setting the AU in these renders.
+
+\textbf{Noise ceiling.} If $\hat\tau_S=\tau_S+e_S$ and $\hat\tau_H=\tau_H+e_H$ with independent zero-mean errors whose variances sum to $s_S$ and $s_H$, then $\E\langle\hat\tau_S,\hat\tau_H\rangle=\langle\tau_S,\tau_H\rangle$ and $\E\|\hat\tau_X\|^2=\|\tau_X\|^2+s_X$. As a ratio of expectations the observed cosine is CEA times $\sqrt{\rel_S\rel_H}$ with $\rel_X=\|\tau_X\|^2/(\|\tau_X\|^2+s_X)$, the reliability of system $X$'s matrix: Spearman's correction applied to a matrix; for residual CEA it holds exactly only with a fixed projector.
+
+\section{Residual CEA}
+\label{app:residual}
+
+With $m=\tau\mathbf{1}_p/p$, $u=m/\|m\|$ and $R(\tau)=(I-uu^\top)\tau$ (and $R(\tau)=\tau$ if $m=0$), each system's matrix is projected along its own mean profile; there is no shared projection.
+
+\begin{proposition}[Algebra of $R$]\label{prop:algebra}
+Let $\tau$ be $K\times p$ with $\mathbf{1}_K^\top\tau=0$ and $m\neq0$. (a) $R(\tau)$ has zero column and row sums, so residual CEA is a Pearson correlation over entries. (b) $R(c\tau)=cR(\tau)$ for $c\neq0$, and $R(\tau\Pi)=R(\tau)\Pi$ for any permutation $\Pi$, so residual CEA is scale free and permuting cue labels commutes with $R$. (c) $R(\tau+uv^\top)=R(\tau)$ for any $v$ with $\|m\|+\bar v\neq0$: adding to any cue a multiple of the system's own mean profile leaves $R$ unchanged, and if $\tau=ab^\top$ with $\bar b\neq0$ then $R(\tau)=0$. (d) If $K=2$, $R(\tau)=0$.
+\end{proposition}
+\emph{Proof.} (a) $\mathbf{1}^\top m=0$, so $\mathbf{1}^\top u=0$ and $\mathbf{1}^\top R(\tau)=0$; and $R(\tau)\mathbf{1}=pm-pu(u^\top m)=pm-pu\|m\|=0$. (b) The mean profile of $c\tau$ is $cm$, with the same projector; $\Pi\mathbf{1}=\mathbf{1}$ leaves $m$ unchanged. (c) The mean profile of $\tau+uv^\top$ is $(\|m\|+\bar v)u$, with the same projector, and $(I-uu^\top)u=0$; for $\tau=ab^\top$, $u=\pm a/\|a\|$. (d) For $K=2$ the zero-sum vectors form the line spanned by $u$. \hfill$\square$
+
+Part (b) justifies the cue-label null: permuting the columns of $R(\tau_{\text{model}})$ is the same as applying $R$ after permuting AU labels. Part (c) is the sense in which a salience-only system ``has nothing left''. It is exact when the single profile is exact in the effect matrix; recovery's salience observer uses one profile in logit weights, so its true residual CEA ranged from $-0.129$ to $0.059$, against $0.043$ to $0.383$ for raw CEA. % REG: theory note S1, notes (a4_recovery.json tables, truth_mean)
+
+\textbf{Relation to raw CEA.} If the two mean directions are parallel, write $b_X=\tau_X^\top u$ for each system's cue weights on the common direction and $\eta_X=\|b_X\|^2/\|\tau_X\|_F^2$ for its common-profile share. Then $\tau_X=ub_X^\top+R(\tau_X)$ with orthogonal parts, and
+\begin{equation}
+\CEA(S,H)=\sqrt{\eta_S\eta_H}\cos(b_S,b_H)+\sqrt{(1-\eta_S)(1-\eta_H)}\;\rCEA(S,H).
+\end{equation}
+The human common-profile shares are 0.2764, 0.2634, 0.3242 and 0.3535 on basic WC, basic EA, conversational WC and conversational EA. A system whose matrix is one profile along the human direction therefore has raw CEA up to $\sqrt{\eta_H}$, from 0.513 to 0.595, above the 0.30 bound with no cue-specific agreement at all, and undefined residual CEA. This is the mechanism behind raw CEA's false Aligned rate of up to 0.40 in recovery, against 0.03 for residual CEA. % REG: human_energy common_profile_share (a4_human_ceiling.json); Run 3 rates
+
+\textbf{What residual CEA does not say.} It discards the common component, so two systems with opposite mean profiles can have residual CEA of 1; raw CEA, reported as secondary, carries that component. It is invariant only to the system's own mean direction. It is not linear in $\tau$, since $u$ is estimated from the same matrix, and it is undefined for $K=2$ or an exactly rank-one matrix along its own mean profile, in which case the decision rule returns Inconclusive. A high value means a shared pattern of cue effects, not the same strategy.
+
+\section{Validity Gates and Input Delivery}
+\label{app:gates}
+
+\textbf{The original task (withdrawn).} From the prompts alone, the acted label was the first option on 243 of 243 items, and there were 21 option sets for the 21 labels, so options identified the category; category alone correlated 0.503 with human response entropy (cross-validated by actor). Its results are not reported as evidence. % REG: prompt_confound_audit.json (Methods, Prompt audit)
+
+\textbf{Delivery.} For each input and model we logged media token counts, tensor shapes and estimated tokens spanning the face. The composite grid gave a median of 1.08 tokens across the face for Gemma~4 and 2.01 for Molmo2, failing the gate of 8, and 11.54 for Qwen3-VL; a single crop gave 9.01, 12.96 and 13.52. Stage~1 keeps the composite as frozen, so a model failing on it would not have shown that it cannot use faces; the crop retest exists for this reason. % REG: Gemma 4 tokens across the face, median; Qwen3-VL and Molmo2 tokens across the face, median
+
+\textbf{White-box gates.} Tolerances were fixed before any model ran. \emph{Option independence} (G2): the option list must not change activations at image positions, by relative $L_2$ distance at most 0.01. \emph{Replay and cut} (G3): replaying a captured activation must leave the logits unchanged, and a full cut of the image path must reproduce the image-free output. \emph{Token swap} (G4): replacing 10, 25, 50 and 100\% of the image tokens with those of a different-label clip must have a monotonic effect, of at least 1.0 nat at 100\% with an answer flip rate of at least 0.25. Gemma~4 passed all three at bfloat16 and float32 (G4 at full swap: 4.87 nats, flip rate 0.675); Qwen3-VL passed at bfloat16, the only precision that fit in memory (9.30 nats, 0.55). Molmo2 failed G2 at bfloat16 (relative $L_2$ 0.0406, passing at float32) and failed G4 (2.28 nats but flip rate 0), so it was not eligible for Stage~3. % REG: Vision gates G2 to G4 (cluster)
+
+\section{Stage 2 Details}
+\label{app:stage2}
+
+The cue set is four AU families measured by detectors on each clip: brow raise (AU1, 2), brow lower and nose wrinkle (AU4, 9), smile (AU6, 12) and mouth open (AU25, 26). For each option, one fractional ridge logistic is fitted on the clips that offer it, with a category intercept and with cues residualised on category and actor; both sides' responses are option probabilities on the same clips. The model's are the shares of its sampled answers that named each option, 20 per cell at temperature 1.0, pooled over the five rotations of its composite-input run, with unparsed answers left out. Exploratory E10 recomputes the score with each slope matrix's own mean profile removed, against the same 4,999 null draws, and with the crop run's exact probabilities in place of sampled answers (\cref{tab:metrics}). The family pattern score is the Pearson correlation over all cells between the model's and the human slope matrices. Its null shuffles cue rows within category for the observer only (4,999 permutations, so the smallest $P$ is 0.0002). Before use, synthetic observers fixed size and power on the same clips: power 0.995 at 0.75 times and 1.0 at 1 times the human effect, and size at most 0.06 against a limit of 0.081. The unit moved from single AUs to families after recovery failed for single AUs; this deviation is listed in \cref{app:prereg}. A model losing more than 5\% of clips is descriptive; no model did. With the two detectors alone, the scores were 0.548 and 0.520 for Qwen3-VL, 0.411 and 0.350 for Gemma~4, and 0.522 and 0.469 for Molmo2, every $P\le0.0084$. % REG: Natural-clip RQ1, family pattern score, model-frames route (2026-11-09); Methods RQ1 recovery
+
+\section{Stage 3 Details}
+\label{app:stage3}
+
+\textbf{Human target.} Snoek et al.'s observers categorised 1.25\,s animations of randomly sampled AUs \citep{snoek2023testing}: 60 observers per group for basic emotions (140,910 WC and 139,728 EA trials) and 20 per group for conversational signals (47,300 and 47,460). One ridge logistic per subject and option, one-versus-rest, on 33 AU amplitudes and face gender (ridge 0.1 for basic, 1.0 for conversational, chosen on human data only), gives per-subject effects by G-computation over 25 AU families; the target is their mean. The second sample is Liu et al.'s Experiment~II \citep{liu2022facial}: 20 white Western observers sorted the same 1,200 animations into six basic emotions or ``other''. % REG: Methods, Snoek AU data; A9 Human data
+
+\textbf{Renders and scoring.} The public deposit holds neither the base faces nor timing parameters, so a headless renderer built each configuration on synthetic meshes with an open FACS toolkit \citep{gilbert2021facshuman}, at 768 by 768 pixels, frontal, under flat light on black, at peak amplitude. Faces were own-group, as for people: four synthetic Western identities for WC datasets and four East Asian ones for EA datasets, two per gender, with each configuration of the first sample shown on one of them. Each model saw one image under the fixed prompt of \cref{app:prompts}, and each option's exact joint log probability after a fixed answer prefix was renormalised over the options and averaged over every rotation of the named options (six for basic, four for conversational). For the second sample, each configuration was shown on all four identities and its response averaged (the averaged design, chosen over single identities by a rule fixed before recovery). Renders are not redistributed; the released code regenerates them.
+
+\textbf{Gates.} \cref{tab:vgates} lists the validity gates. V1 passed thinly before any model ran (113 of 144 covered column and identity pairs rose, 0.785 against 0.70), and only 22 of 96 intensity pairs gained at least 0.5 on the detector's scale, all in AU1, 5, 25 and 26, so most families are unconfirmed by a detector. V4 is a weak guard: a heavily abstaining model can pass it. Qwen3-VL failed V4 on basic WC, conversational WC and conversational EA, and V3 on conversational WC. % REG: A4 V1 pilot; Intensity pairs ...; A4 gates, Qwen3-VL
+
+\begin{table}[h]
+\caption{Stage 3 validity gates, fixed before any model saw a render. None uses human data.}
+\label{tab:vgates}
+\centering\small
+\begin{tabular}{@{}p{0.22\linewidth}p{0.70\linewidth}@{}}
+\toprule
+Gate & Rule\\
+\midrule
+V1 Detector & At least 70\% of covered AU and identity pairs rise in detected intensity across amplitudes 0.25, 0.5 and 1\\
+V2 Image & Mean root-mean-square change in option log probability, render against pixels removed, of at least 0.25 nats on 50 stimuli\\
+V3 Carries & Output closer for one configuration on two identities than for a mismatch (Jensen--Shannon, sign-flip over 200 configurations, one-sided $P<0.01$)\\
+V4 Domain & Mean probability on None of the above at most 0.90, and on any option at most 0.95\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Inference.} \emph{Signal}: stimuli are shuffled against responses (999 draws) on the summed squared least-squares AU coefficients, so a prior-only system fails. \emph{Alignment}: AU labels are permuted across the 25 columns of the model's residual matrix (9,999 draws, one-sided), which keeps each cue's profile and any effect common to all cues; Holm across the two models. \emph{Interval}: stimulus bootstrap, conditional on the human matrix and the identities. $\rel_S$: split-half reliability of the model's statistic across stimuli, Spearman--Brown stepped. Where Aligned and Not aligned would both hold, the outcome is Inconclusive (ruled before any output).
+
+\textbf{Recovery.} Before any model ran, eight types of synthetic observer (human-like, half-shared, different-cue, prior-only, generic, salience-profile and pair-swapped among them) answered the real configuration design through the analysis code at 0.25, 0.5 and 1 times the human log-odds, 100 replicates per cell. Residual CEA passed 66 of 66 checks and raw CEA 62 of 66, so residual CEA was fixed as confirmatory before any model data; the number of configurations had been raised after earlier failures, on synthetic data only. Accuracy claims for residual CEA on weak conversational effects (0.25 times) were withdrawn before any model ran. For the second sample, design B passed all 17 checks; with noise correlated across faces at 0.25 and 0.5 it failed one accuracy check on weak effects (89\% and 87\% against 90\%) and passed every decision check, and the accuracy claim at 0.25 times was withdrawn under correlated noise (\cref{app:prereg}, deviation 7). % REG: Run 4 (frozen); Run 3; Methods A9 Recovery
+
+\Cref{tab:stage3-full} gives every Stage~3 result.
+
+\TabStageThree
+
+\textbf{Limits.} Two of the AUs that people saw are approximated by the renderer and hold 10 to 18\% of human squared effects. The comparison sets a model's reading of a static peak frame against human effects averaged over motion; patterns are compared, not sizes; effects are assumed additive on both sides; the model reads a listed prompt, unlike people; and each set has four synthetic identities. The human target averages subjects' effects, and the degrees-of-equivalence framework \citep{schyns2022degrees} assumes the same stimuli for both systems, so this approximates its second degree rather than meeting it as framed. The basic and conversational datasets share most configurations within each culture, so they are not independent tests. No person has rated the renders, and no prototype configuration has yet been rendered as a positive control. \Cref{tab:subsets} gives the preregistered sensitivity analyses on subsets of AU families.
+
+\TabSubsets
+
+\section{Preregistration and Deviations}
+\label{app:prereg}
+
+Each confirmatory analysis, its thresholds and its code were fixed in a dated amendment, committed to a version-controlled repository with tags and design hashes, before the data it governs were read (\cref{tab:prereg}). Redacted reading copies of the preregistration, the amendments and the decision log are in the anonymous supplement (\cref{app:repro}); the repository's log, which dates each freeze, names the authors and will be released with the paper; the anonymised code supplement holds the frozen analysis code, which checks each file against its preregistered hash before use. Thresholds marked as proposed in the amendments were set by the authors and have no external source. Two further amendments, a test of where image information is carried inside the model (A7) and a shared-error test on a second dataset (A6, closed before it ran when its own pre-freeze check failed), are outside this paper.
+
+\begin{table*}[h]
+\caption{Amendments, when each was frozen, and what was known at the time.}
+\label{tab:prereg}
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.11\linewidth}p{0.28\linewidth}p{0.25\linewidth}p{0.30\linewidth}@{}}
+\toprule
+Amendment & Content & Frozen & Known when frozen\\
+\midrule
+A1 & Stage 1, composite input, rotated options & 2026-11-04, before any rotated data & Nothing from rotated runs\\
+A3 & Stage 1 on a single face crop & 2026-11-04, before any scored cell & Nothing from rotated runs\\
+Stage 2 rules & Unit, null, strength and clip rules & 2026-11-04, before any model matrix & Human matrices, recovery\\
+A2 & Option-free readout; stimulus edits & 2026-11-07, before any A1 result & Crop retest, gates, spectra\\
+A4 & Stage 3 on the first sample & 2026-11-07, before any A1 result and before any model saw a render & Crop retest, gates, human effects and ceilings, detector pilot, four recovery runs\\
+A5 & Prior against face evidence & 2026-11-08, before any A2 cell & A2 design and recovery\\
+A8 & Two larger models & 2026-11-09, before the 8B A1 result was read & Crop retests of the first three models, gates\\
+A9 & Stage 3 on a second sample & 2026-11-09, before any model saw a render of it & A4 text and code, the second human target, recovery, the A1 result (deviation 8)\\
+\bottomrule
+\end{tabular}
+\end{table*}
+% REG: Methods, Preregistration and order of work (table)
+
+\textbf{Deviations and disclosures, in brief.} (1) The original task was withdrawn after an audit found the defects in \cref{app:gates}. (2) A video decoder returned corrupted frames on interlaced clips; all affected runs were discarded unread and rerun, and every later job checks its decoder first. (3) While testing a loader, one job opened partial files of those discarded runs for frame indices; no saved output holds model values. (4) A three-item smoke run on one model preceded the commitment of A2's predictions; only mechanics were read, and A2 is repeated without those items. (5) Stage~2's unit moved from single AUs to families after recovery failed, and a strength rule was added after power was known; it can only downgrade the reading. (6) The token-swap gate's size threshold was set by the implementer before any model ran; Qwen3-VL's gates ran at bfloat16 only. (7) For the second sample, a general rule for correlated face noise was stated before the recovery run that tested it; its first operationalisation, under which both models would be read as outside the validated conditions, was replaced after that run by narrowing claim by claim, which is more favourable to confirmatory decisions. No threshold moved, and the replaced reading is reported: both models fall outside the validated conditions under it (estimated residual correlation across faces 0.192 for Gemma~4 and 0.338 for Qwen3-VL). (8) A9 was frozen 37 minutes after the A1 analysis wrote its result; its last changes applied an audit completed before A1 ran, and none refers to an A1 value. (9) Before any A2, A4 or A5 data, independent audits compared each amendment's frozen code with its text; no code, threshold or hash changed, and each ruling reads the frozen output more strictly or adds a declared calculation. Claims touched: deviation 4 bears on the stimulus edits, reported without the three items; 5 on the Stage~2 pattern score; 6 on Stage~3 eligibility, since Molmo2's exclusion rests on G2 and G4; and 7 on the second sample's decisions. The others touch no reported claim. No Stage~3 model result existed when the rule of deviation 7 was replaced or when A9 was frozen: the first Stage~3 analysis of model data ran on 2026-11-14. % REG: Methods, Disclosures 1 to 12; A9 table (Residual correlation across faces; Earlier operationalisation); A4 confirmatory analysis (2026-11-14)
+
+\section{Supporting Tests}
+\label{app:support}
+
+\textbf{Stimulus edits (A2).} On the option-free readout (``In one plain word \dots\ what is this person feeling?'', scored as the centred log-ratio of 21 lexicon families), 14 predictions from human studies on other stimuli gave 16 contrasts: region masks and spatial-frequency filters on single faces (10), and frame-order changes on video (6). Each was tested by an exact sign-flip test over actors with Westfall--Young step-down correction \citep{westfall1993resampling}, and classed Matches, Opposes, Null or Inconclusive under fixed gates and a fill rule: a mask effect counts only if masks filled from the clip's first frame and with a blur move the judgement the same way as the primary fill, from the same actor's neutral face. On single faces, Gemma~4 matched 5 of 10 contrasts and Qwen3-VL 4 of 10, the rest Inconclusive. Both models matched three: a mouth mask lowered Happy, a brow mask lowered Angry, and masking the mouth lowered Happy and Disgusted more than masking the eyes did; Gemma~4 also matched both spatial-frequency predictions, and Qwen3-VL an eye mask lowering Sad; at step-down $P<0.01$ the matches held for a mouth mask on Happy and the mouth-minus-eye contrast for both models, for the low-minus-high-pass contrast on Sad for Gemma~4, and for a brow mask on Angry for Qwen3-VL. On video, no contrast matched; one opposed its prediction for Gemma~4 without holding at 0.01, and none was null. No frame-order null exists, so the video contrasts cannot show that order is ignored. \Cref{tab:a2} lists every contrast and both models' classes. % REG: A2 classes after the fill rule (four rows)
+
+\TabAtwo
+
+\textbf{Prior against evidence (A5).} With image-free, grey and mismatched-face baselines on the same readout, the face-evidence estimate $E^\ast$, the shift of a clip's option-free judgement towards the mean judgement of other actors' portrayals of the same label, minus the same shift with labels shuffled within actor, was 0.755 and 0.670 for Gemma~4 (crop and video) and 0.867 and 1.048 for Qwen3-VL, every 95\% interval above zero and step-down $P\le0.00002$. The evidence class was Shown in all four cells: $E^\ast$ passed, with step-down $P<0.05$ and its interval above zero, and the readout's preregistered gate passed. % REG: A5 confirmatory analysis (2026-11-14)
+
+\textbf{Larger models (A8).} Qwen3-VL-32B and Gemma~4 31B ran the crop retest through the frozen pipeline, as their own family (\cref{tab:swap}). Neither has a white-box gate result, and their later stages were deferred, so they make no claim beyond face dependence. % REG: A8 A3 table; A8 Phase A records
+
+\section{Exploratory Analyses}
+\label{app:exploratory}
+
+Fifteen analyses were defined in the decision log, with every detail fixed before each ran. On 2026-12-13: E1 the fixed-first layout, E2 people's accuracy on the same items, E3 a noise ceiling for answer agreement on the renders, E4 answer-level metrics on natural clips and E5 residual CEA from single option orders; in a second entry, E6 what reordering a clip's frames does to the answer and E7 the sensitivity of the face-swap test; and in a third, written after an internal review of a draft asked for them, E8 the decisions at other bounds, E9 $\lambda_{\min}$ of the Stage~2 design, E10 the Stage~2 score without the shared profile and on the crop, and E11 two anchors on the residual CEA scale. On 2026-12-22, after a second internal review: E12 whether Gemma~4's alignment is the prototype pattern, E13 residual CEA across observer groups, E14 intervals that resample observers and E15 the Not aligned bound with the human matrix's reliability. When E6 was defined, the change rates of the option-free readout under each video condition were already known from the preregistered analysis's descriptive output; its six-option rates, paired differences and intervals were not. They change no preregistered result. Each output file records the sha256 of the script and of every input.
+
+\textbf{E2.} From the public norms, people chose the acted label on \EtwoAcc\ of responses (actor bootstrap \EtwoAccCI), and the acted label was the crowd's modal answer on \EtwoModal\ of items (\EtwoModalCI), with \EtwoResp\ respondents per item and \EtwoNone\ of responses on None of the above. Respondents saw the full silent clip under a different procedure, so this is a reference, not a matched comparison. % REG: E2 (icml_e2_human_accuracy.json)
+
+\textbf{E6.} Scoring is exact and deterministic, so a model that ignored frame order would give the same answer under every reordering. Instead, shuffling or reversing the eight frames changed the answer on \EsixReorder\ of clips (\cref{tab:e6}). Two random orders of the same frames, however, disagreed with each other on \EsixRef\ of clips, and the clip's own order departed from a random order by only \EsixExcess\ more (intervals \EsixExcessCI): within 0.05 of the reference for Qwen3-VL on both readouts, and unclear for Gemma~4. Repeating the apex frame, which removes the motion but keeps the input size, changed the answer on \EsixApex\ more clips than reordering did (every interval above \EsixApexLow). So, descriptively, what the frames show moved the answers more than the order they came in, and the natural order was not detectably favoured over a random one. This is not evidence that order is ignored: the confirmatory contrasts were inconclusive, Gemma~4's interval reaches 0.09, and Qwen3-VL's video input merges pairs of frames. % REG: E6 (icml_e6_frame_order.json)
+
+\textbf{E7.} Under a shift model that keeps each model's spread of item differences, the frozen rule detects $\delta$ of \EsevenMDD\ with power 0.80 at the strictest Holm step, and every observed $\delta$ exceeds its own detectable value by a factor of \EsevenRatio\ (\cref{tab:e7}). Stages 2 and 3 fixed their power on synthetic observers before any model ran (\cref{app:stage2,app:stage3}). % REG: E7 (icml_e7_face_swap_sensitivity.json)
+
+\textbf{E8.} With every other input locked, the rule was applied with the bound at 0.20 to 0.40 (\cref{tab:e8}); at 0.30 it reproduces every locked decision. This is arithmetic on known values: it shows which decisions lie near the bound and adds no evidence. % REG: E8 (icml_e8_bound_sensitivity.json)
+
+\textbf{E9.} The Stage~2 design as frozen, four AU families residualised on category and actor, has $\lambda_{\min}$ of \EnineMin\ over its three cue inputs (\cref{tab:spectra}), against 0.054 for 15 single cues. % REG: E9 (icml_e9_stage2_spectrum.json)
+
+\textbf{E10.} Rebuilt from the frozen code, the composite route reproduces each locked pattern score, $P$, ridge strength and slope matrix exactly. The residualised and crop scores are in \cref{tab:metrics}. The crop run uses the composite's cue tables, because no cue table exists for the crop's single frame. % REG: E10 (icml_e10_stage2_residual.json)
+
+\textbf{E11.} Each observer's effect matrix was refitted with the frozen code, and the observers' mean reproduces the locked human matrix to within $10^{-4}$; each was set against the mean of the other observers in the group. The prototype matrix uses the frozen textbook AU lists of the analysis code with equal weights, which is an assumption of this anchor, not of any theory (\cref{tab:e11}). The second sample is not included. % REG: E11 (icml_e11_cea_anchors.json)
+
+\textbf{E12.} Each model's matrix was rebuilt from the locked cells through the frozen path and reproduces the locked residual CEA to within $10^{-9}$. $P$ is E11's prototype matrix. Removing the prototype direction, $p=R(P)/\|R(P)\|$, from both residual matrices leaves the part of each that the prototypes do not describe; between human matrices the same removal lowers residual CEA from 0.780 to 0.720 (basic WC against EA) and from 0.690 to 0.590 (second sample against basic WC), so the human agreement is not prototype-driven either (\cref{tab:e12}). % REG: E12 (icml_e12_prototype.json)
+
+\textbf{E13.} The rule fixed in advance would read Gemma~4's conversational split as following the human target only if both values with the WC human matrix were below 0.10 and both with the EA human matrix at least 0.30. The EA human matrix gives \EthirteenConvWCtoEA\ with the WC renders, and the WC human matrix gives 0.025 and \EthirteenConvEAtoWC, the second above 0.10, so the reading is ``\EthirteenReading''. % REG: E13 (icml_e13_cross_group.json)
+
+\textbf{E14.} Per-subject matrices are E11's; their mean reproduces each locked human matrix to within $10^{-4}$. Each of 2{,}000 draws resamples stimuli, refitting the model's matrix, and resamples observers within their stimulus set (basic WC has two sets, of 15 and 45 observers), with separate random streams for the two. The stimuli-only intervals land within 0.002 of the locked ones, except Qwen3-VL on conversational WC (within 0.012). Observer resampling widens Gemma~4's intervals by a factor of \EfourteenWidthRatio\ against stimulus resampling alone. The decision rule is not recomputed (\cref{tab:e14}). % REG: E14 (icml_e14_observer_intervals.json)
+
+\textbf{E15.} $\mathrm{rel}_H$ is the human residual matrix's split-half reliability with the Spearman--Brown step, the square of the residual ceiling written by the human-target analysis of each amendment before any model ran (for the second sample, A9's ceiling record, written by A9's human-target script and pinned in its design; its target record holds no reliability). Both Not aligned outcomes stay below the bound (\cref{tab:e14}). % REG: E15 (icml_e15_full_correction.json)
+
+\Cref{tab:e1,tab:e4,tab:e3,tab:e5} give E1, E4, E3 and E5 in full. Stage~1's first rotation lists the acted label first on all 243 items, the layout of a fixed-position design; there Molmo2's crop accuracy is 0.140, against 0.025 with the acted label second. Single option orders spread Gemma~4's composite accuracy from 0.354 to 0.444 (E1). At the cue level, recomputed from one option order at a time, Qwen3-VL's residual CEA rose above 0.30 on two of six orders on basic EA and on the second sample (up to 0.355; Gemma~4's stayed between 0.360 and 0.548), so a single order could have lifted a model the rotated analysis finds Not aligned above the bound (E5). On the composite, Molmo2 chose ``None of the above'' on 0.579 of real cells (0.611 with a swapped face). % REG: E1 (icml_e1_fixed_first.json); A1 share of answers None of the above; E5 (icml_e5_rotation_cea.json), moved from the main text 2026-12-25
+
+\TabEone
+\TabEfour
+\TabEthree
+\TabEfive
+\TabEsix
+\TabEseven
+\TabEeight
+\TabEeleven
+\TabEtwelve
+\TabEfourteen
+ Two readings are worth stating. In E4 on the crop input, four of the five metrics of \cref{tab:metrics} favour Gemma~4, unlike on the composite, and Molmo2's divergence from people is far above a uniform guess, so answer-level comparisons depend on the input. In E5, the full-set value is not an average of single-order values, because responses are averaged over orders before the fit; for Qwen3-VL on conversational WC it lies below every single-order value.
+
+\subsection{Answers Against Cues on the Same Renders}
+\label{app:gap}
+
+On the same randomised faces, answer agreement was weak where cue effects aligned. With option means removed, Gemma~4's responses correlated with the mean human response at $r=0.140$, $0.229$ and $0.138$ where its cue effects aligned (basic WC, basic EA, conversational EA), and $0.290$ on the second sample. % REG: A4 behaviour on the same renders; A9 behaviour (results/a9/summary.json)
+Noise does not explain this: split-half reliabilities of the per-configuration human responses (0.74 to 0.94 after Spearman--Brown) and of the model's rotation-averaged responses (0.94 to 0.99) put the noise ceiling at 0.83 to 0.96, and corrected, the correlations are 0.151, 0.238, 0.165 and 0.316 (E3, rule fixed before it ran; \cref{fig:gap}). The two statistics differ in kind, so this is a description, not a test. % REG: E3 (icml_e3_answer_ceiling.json)
+
+\textbf{Why cue alignment need not show in answers.} CEA compares the average effect of each cue over many configurations; answer agreement asks whether two systems give the same response to each configuration. Two systems that share every average effect can still combine cues differently, through interactions or a different response function, and so disagree on many single faces. The lens model of judgement makes this precise for linear fits: the correlation between two systems' responses across stimuli equals the correlation between their linear predictions from the cues, times each system's linear predictability, plus a term for what the linear fits miss \citep{hursch1964some,tucker1964suggested,karelaia2008determinants}. The gap fits this account, but our data cannot separate it from other sources, so we offer it as a hypothesis for a larger panel to test.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.45\linewidth]{fig_gap.pdf}
+\caption{Residual CEA against agreement between the model's and people's answers on the same renders, corrected for noise (exploratory E3; bars are 95\% CIs). The axes measure different things, a cosine over average cue effects and a correlation over single stimuli, so the figure shows how they relate, not which is larger.}
+\label{fig:gap}
+\end{figure}
+% REG: built by research/paper/icml2027/make_icml_figures.py from results/a4/summary.json, results/a9/summary.json and E3 (fig_sources.json)
+
+\AtenAppendix % amendment A10 (make_a10_tables.py): empty until its results exist
+
+\section{The Eight Coded Studies}
+\label{app:lit}
+
+We coded eight recent studies of emotion or mental-state recognition by VLMs for four features of design (\cref{tab:lit}). The correct option's position was controlled in one and partly in one; one option set served every item in three; none stated a check that the face reached the model; and five had no image-free, mismatched or swapped-face arm, while three had a partial one. % REG: Rows added 2026-11-12, Literature table, eight papers coded
+The coding covers these eight only. The statement in \cref{sec:related} that no study compares a VLM's responses to named facial actions with human effects under randomised AU presentation rests on searches of arXiv, OpenAlex and the web on 2026-11-07, repeated on 2026-12-13 over arXiv, Crossref, Semantic Scholar and ICLR 2027 submissions on OpenReview; the second search found no face swap under a fixed prompt either, and the nearest probe of face reliance degrades facial detail or facial structure, or removes the visual stream \citep{jia2026face}.
+
+\TabLit
+
+\section{Models, Prompts and Readouts}
+\label{app:prompts}
+
+\textbf{Checkpoints.} Qwen/Qwen3-VL-8B-Instruct \citep{qwen2025qwen3vl}, google/gemma-4-E4B-it \citep{gemma2026gemma4} and allenai/Molmo2-O-7B \citep{clark2026molmo2} from the Hugging Face Hub, and in Stage~1 only Qwen/Qwen3-VL-32B-Instruct and google/gemma-4-31B-it, each in bfloat16 with full forward passes on NVIDIA A100 GPUs.
+
+\textbf{Option prompt.} Stage~1, Stage~3 and the option readout of the stimulus edits use one template, shown for a natural clip, with the options in the order of the current rotation. A natural clip has six options, five labels and ``None of the above''; a render has its dataset's labels and ``None of the above'', which stays last under rotation, and the count in the first line follows the options. The text, including its reference to video frames, was kept identical for single images.
+\par\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+You are performing a 6-alternative forced-choice mental state recognition task.
+Analyze video frames only. Choose exactly one label.
+
+OPTIONS:
+1) <option>
+...
+6) <option>
+
+Respond with:
+EMOTION: <one of the option labels exactly>
+REASONING: <brief justification>
+\end{verbatim}
+\end{minipage}
+
+\textbf{Readouts.} On the composite input (A1), each cell drew 20 answers at temperature 1.0; the answer after ``EMOTION:'' was parsed, and the modal answer was scored. On the crop (A3) and the renders (A4, A9), each option's exact joint log probability after the prefill ``EMOTION:'' was renormalised over the options and averaged over a complete set of rotations. The option-free readout of the stimulus edits and of A5 asks ``In one plain word, with no formatting or punctuation, what is this person feeling?'' after an answer prefix such as ``They feel'', and scores the centred log-ratio of 21 lexicon families.
+
+\section{Reproducibility}
+\label{app:repro}
+
+The anonymised supplementary code holds the protocol as a package for all three stages, the frozen analysis code it loads (each file checked against its preregistered hash before use), the scripts and output files of every exploratory analysis (E1 to E15), and tests that reproduce the locked results where the model outputs are present. Redacted copies of the preregistration, its amendments A2 to A10, the decision log and its table are in the supplement's \texttt{preregistration} folder: names, the institution, the computing service and pointers to the repository were replaced by placeholders, and the supplement's README lists each file's hash before and after. The repository's history, which dates each freeze, the recovery simulations and a registry that traces each number in this paper to a script and an output will be released with the repository. The human data are public \citep{snoek2022data,liu2022facial}. EU-Emotion clips are used with permission and are not redistributed, nor is any frame or face crop, and no render beyond the three in \cref{fig:renders}; the renderer and the configurations are released, so the renders can be regenerated. The three renders shown in \cref{fig:renders} are the only ones in this paper. They were chosen by a rule fixed before any was viewed: the neutral render of the first identity in the Stage~3 manifest, and the first main-set render of the basic WC and of the basic EA sets in manifest order. Models ran in bfloat16 on NVIDIA A100 GPUs with full forward passes. Summed from each cell's recorded time, scoring took \ComputeSone\ GPU-hours per model for Stage~1 on single faces (\ComputeSoneCells\ cells) and \ComputeSthree\ for Stage~3 on both human samples (\ComputeSthreeCells\ cells), excluding model loading and rendering. % REG: Compute, scoring time per stage and model (icml_compute.json)

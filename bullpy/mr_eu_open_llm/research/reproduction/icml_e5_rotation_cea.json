@@ -1,0 +1,384 @@
+{
+  "a9_design": "B",
+  "blind_readout_locked_copied": {
+    "gemma4": {
+      "cfa_six_labels_raw": 0.44510365391468076,
+      "what": "raw CEA (no common-profile removal) of the option-free readout on basic_EA's six labels"
+    },
+    "qwen3vl": {
+      "cfa_six_labels_raw": 0.5423650930549966,
+      "what": "raw CEA (no common-profile removal) of the option-free readout on basic_EA's six labels"
+    }
+  },
+  "datasets": {
+    "basic_EA": {
+      "gemma4": {
+        "decision_locked": "Aligned",
+        "full_set_locked": 0.5163415968055479,
+        "max": 0.5476541739769444,
+        "min": 0.4796918649016666,
+        "range": 0.06796230907527778,
+        "single_rotation": {
+          "0": {
+            "n_stimuli": 2323,
+            "residual_cea": 0.5476541739769444
+          },
+          "1": {
+            "n_stimuli": 2323,
+            "residual_cea": 0.5012285560040389
+          },
+          "2": {
+            "n_stimuli": 2323,
+            "residual_cea": 0.5137978619665184
+          },
+          "3": {
+            "n_stimuli": 2323,
+            "residual_cea": 0.4796918649016666
+          },
+          "4": {
+            "n_stimuli": 2323,
+            "residual_cea": 0.48369216915744023
+          },
+          "5": {
+            "n_stimuli": 2323,
+            "residual_cea": 0.5162299920322148
+          }
+        }
+      },
+      "qwen3vl": {
+        "decision_locked": "Inconclusive",
+        "full_set_locked": 0.26432146252729166,
+        "max": 0.355151959910018,
+        "min": 0.16272368328408743,
+        "range": 0.1924282766259306,
+        "single_rotation": {
+          "0": {
+            "n_stimuli": 2323,
+            "residual_cea": 0.3061383472547931
+          },
+          "1": {
+            "n_stimuli": 2323,
+            "residual_cea": 0.355151959910018
+          },
+          "2": {
+            "n_stimuli": 2323,
+            "residual_cea": 0.24076054907111505
+          },
+          "3": {
+            "n_stimuli": 2323,
+            "residual_cea": 0.2535389135268709
+          },
+          "4": {
+            "n_stimuli": 2323,
+            "residual_cea": 0.21936045447466918
+          },
+          "5": {
+            "n_stimuli": 2323,
+            "residual_cea": 0.16272368328408743
+          }
+        }
+      }
+    },
+    "basic_WC": {
+      "gemma4": {
+        "decision_locked": "Aligned",
+        "full_set_locked": 0.3856143472162388,
+        "max": 0.40586602548259787,
+        "min": 0.36020485567427585,
+        "range": 0.04566116980832202,
+        "single_rotation": {
+          "0": {
+            "n_stimuli": 4659,
+            "residual_cea": 0.40586602548259787
+          },
+          "1": {
+            "n_stimuli": 4659,
+            "residual_cea": 0.38733564903645534
+          },
+          "2": {
+            "n_stimuli": 4659,
+            "residual_cea": 0.394928278716841
+          },
+          "3": {
+            "n_stimuli": 4659,
+            "residual_cea": 0.37331224323424966
+          },
+          "4": {
+            "n_stimuli": 4659,
+            "residual_cea": 0.36020485567427585
+          },
+          "5": {
+            "n_stimuli": 4659,
+            "residual_cea": 0.38427066241309726
+          }
+        }
+      },
+      "qwen3vl": {
+        "decision_locked": "Inconclusive",
+        "full_set_locked": 0.03627522548418466,
+        "max": 0.11823798896289393,
+        "min": -0.02645586595349897,
+        "range": 0.14469385491639292,
+        "single_rotation": {
+          "0": {
+            "n_stimuli": 4659,
+            "residual_cea": 0.09280139720463944
+          },
+          "1": {
+            "n_stimuli": 4659,
+            "residual_cea": 0.11823798896289393
+          },
+          "2": {
+            "n_stimuli": 4659,
+            "residual_cea": 0.043433614706773975
+          },
+          "3": {
+            "n_stimuli": 4659,
+            "residual_cea": 0.0027936981448844923
+          },
+          "4": {
+            "n_stimuli": 4659,
+            "residual_cea": 0.00016766339708683
+          },
+          "5": {
+            "n_stimuli": 4659,
+            "residual_cea": -0.02645586595349897
+          }
+        }
+      }
+    },
+    "conversational_EA": {
+      "gemma4": {
+        "decision_locked": "Aligned",
+        "full_set_locked": 0.3694127300520648,
+        "max": 0.4272911240150456,
+        "min": 0.2679098484648403,
+        "range": 0.15938127555020531,
+        "single_rotation": {
+          "0": {
+            "n_stimuli": 2325,
+            "residual_cea": 0.3317568225994366
+          },
+          "1": {
+            "n_stimuli": 2325,
+            "residual_cea": 0.2679098484648403
+          },
+          "2": {
+            "n_stimuli": 2325,
+            "residual_cea": 0.3417355744092327
+          },
+          "3": {
+            "n_stimuli": 2325,
+            "residual_cea": 0.4272911240150456
+          }
+        }
+      },
+      "qwen3vl": {
+        "decision_locked": "Inconclusive",
+        "full_set_locked": 0.0632072470770941,
+        "max": 0.18127582937901068,
+        "min": -0.10568330349740943,
+        "range": 0.2869591328764201,
+        "single_rotation": {
+          "0": {
+            "n_stimuli": 2325,
+            "residual_cea": -0.10568330349740943
+          },
+          "1": {
+            "n_stimuli": 2325,
+            "residual_cea": 0.18127582937901068
+          },
+          "2": {
+            "n_stimuli": 2325,
+            "residual_cea": 0.1058851112407745
+          },
+          "3": {
+            "n_stimuli": 2325,
+            "residual_cea": 0.0900066012929752
+          }
+        }
+      }
+    },
+    "conversational_WC": {
+      "gemma4": {
+        "decision_locked": "Not aligned",
+        "full_set_locked": 0.025086995578356933,
+        "max": 0.16266021818995008,
+        "min": -0.06892002820386098,
+        "range": 0.23158024639381106,
+        "single_rotation": {
+          "0": {
+            "n_stimuli": 2318,
+            "residual_cea": -0.018938106945239033
+          },
+          "1": {
+            "n_stimuli": 2318,
+            "residual_cea": -0.03570634996657787
+          },
+          "2": {
+            "n_stimuli": 2318,
+            "residual_cea": -0.06892002820386098
+          },
+          "3": {
+            "n_stimuli": 2318,
+            "residual_cea": 0.16266021818995008
+          }
+        }
+      },
+      "qwen3vl": {
+        "decision_locked": "Inconclusive",
+        "full_set_locked": -0.2161196618555733,
+        "max": 0.06502724714770462,
+        "min": -0.16197165560270935,
+        "range": 0.22699890275041396,
+        "single_rotation": {
+          "0": {
+            "n_stimuli": 2318,
+            "residual_cea": -0.1487786244181311
+          },
+          "1": {
+            "n_stimuli": 2318,
+            "residual_cea": 0.06502724714770462
+          },
+          "2": {
+            "n_stimuli": 2318,
+            "residual_cea": -0.011614765670559416
+          },
+          "3": {
+            "n_stimuli": 2318,
+            "residual_cea": -0.16197165560270935
+          }
+        }
+      }
+    },
+    "liu_WC": {
+      "gemma4": {
+        "decision_locked": "Aligned",
+        "full_set_locked": 0.48292308858896416,
+        "max": 0.48884203955951355,
+        "min": 0.4705843072414916,
+        "range": 0.01825773231802197,
+        "single_rotation": {
+          "0": {
+            "n_configurations": 1200,
+            "residual_cea": 0.48884203955951355
+          },
+          "1": {
+            "n_configurations": 1200,
+            "residual_cea": 0.4742931126367286
+          },
+          "2": {
+            "n_configurations": 1200,
+            "residual_cea": 0.48063475440141196
+          },
+          "3": {
+            "n_configurations": 1200,
+            "residual_cea": 0.4817617989935895
+          },
+          "4": {
+            "n_configurations": 1200,
+            "residual_cea": 0.4705843072414916
+          },
+          "5": {
+            "n_configurations": 1200,
+            "residual_cea": 0.479667217304124
+          }
+        }
+      },
+      "qwen3vl": {
+        "decision_locked": "Not aligned",
+        "full_set_locked": 0.22965072834876304,
+        "max": 0.3305434842677237,
+        "min": 0.08004721388437566,
+        "range": 0.250496270383348,
+        "single_rotation": {
+          "0": {
+            "n_configurations": 1200,
+            "residual_cea": 0.3092655374602807
+          },
+          "1": {
+            "n_configurations": 1200,
+            "residual_cea": 0.3305434842677237
+          },
+          "2": {
+            "n_configurations": 1200,
+            "residual_cea": 0.21088985871070715
+          },
+          "3": {
+            "n_configurations": 1200,
+            "residual_cea": 0.2286350783750679
+          },
+          "4": {
+            "n_configurations": 1200,
+            "residual_cea": 0.18369855714029082
+          },
+          "5": {
+            "n_configurations": 1200,
+            "residual_cea": 0.08004721388437566
+          }
+        }
+      }
+    }
+  },
+  "defined_in": "DECISIONS 2026-12-13, five exploratory analyses for the ICML version (decisions table row 107)",
+  "exploratory": true,
+  "input_sha256": {
+    "research/reproduction/a9_human_target.json": "3f93ccbe2506ad9e01d79c8f594da6eb0bcd33790d410fda2d3945aeaa526ab0",
+    "research/reproduction/human_au_effects.json": "58c0f082cbf6aa4827054188ac2fc47da58a254c38da2c7ac202e8f52399310c",
+    "results/a4/cells_gemma4_0.jsonl": "dbac42772f825d51594cd7f0bf80419b1f97a008b150e1a2988995972d154880",
+    "results/a4/cells_gemma4_1.jsonl": "ad405fb28f68c177a92b3e38f8a58b6d2f84f6f839c19409b01b4a004e58f8c0",
+    "results/a4/cells_gemma4_10.jsonl": "446116f6ca4399dd902dd82a31ebf800f73e1641ca3d7999185a8b6c8ca18153",
+    "results/a4/cells_gemma4_11.jsonl": "dccbfa77e73ebf9991619320042a0773296540aa68a21aa44ce0ee2c85af373e",
+    "results/a4/cells_gemma4_2.jsonl": "ab5addeac996e234f6d26a083602e300c27952298f97d18ea99ef1379ad6ce39",
+    "results/a4/cells_gemma4_3.jsonl": "bedebf07a6a6b9c09d914ec7e2e2c3ba8bf4149bebee3dff9420078eb7aeb9ad",
+    "results/a4/cells_gemma4_4.jsonl": "aa95766b469bcd949e80524a0af8157468e023c854cd8055197498e7d1a818b4",
+    "results/a4/cells_gemma4_5.jsonl": "70d06743ed00bdd0d7407fb2c4595adcc7d3058ae74ce5efd06c345c741d5dc2",
+    "results/a4/cells_gemma4_6.jsonl": "7baffc58350d89ae26d7e8d5daeb715b503e4186df2c742713a9c8ab8cc2326c",
+    "results/a4/cells_gemma4_7.jsonl": "f377c7e7506d0ac9966a529a41b2929f2f5a86912793e1169cce296c1bc40073",
+    "results/a4/cells_gemma4_8.jsonl": "7d3275f1600b3c1f4e02355d81f05ec04aef71fe7f128c0e5a9473ce0560a9a9",
+    "results/a4/cells_gemma4_9.jsonl": "2ee1533fbdfa4969b85c0c633a0436c79bf072b87ebadbb8ed4a030ffe56b63a",
+    "results/a4/cells_qwen3vl_0.jsonl": "99e38b620934689bbde03b5e2474bcf04e83055324bf50a00663a0841528a93d",
+    "results/a4/cells_qwen3vl_1.jsonl": "4ab71fbf0a16c3d689553f253b5090a5d4c6619327e56b03da5f20263d93016e",
+    "results/a4/cells_qwen3vl_10.jsonl": "5908fa0191b569ba3e6debf6d7a00f034c5f2634ebdc557ecf173626f3c68d4a",
+    "results/a4/cells_qwen3vl_11.jsonl": "bfbb55e152d666b0c92802a14696c9a2e0667dba320475e70115e033464f3170",
+    "results/a4/cells_qwen3vl_2.jsonl": "e64e84f891d51edb2476f156a2900ceb93f348b65cd5f35ce5887f2e73a6011c",
+    "results/a4/cells_qwen3vl_3.jsonl": "93b0cd8a9033b2f13409e814a236c309b067d3208d7c81cd99f0cd17940e63ca",
+    "results/a4/cells_qwen3vl_4.jsonl": "57842a37abd6e5b35eda84409a2a55862c57c201f3bc611abafa97b837fa492a",
+    "results/a4/cells_qwen3vl_5.jsonl": "ed45b0dc24340413309eba293220cd5cefd0baccdf51ee9507069f16f4a1ab20",
+    "results/a4/cells_qwen3vl_6.jsonl": "5576331c864020f712b7af2eb0efdb270725c0b2e6785e9b5fcfcbc46a0fa169",
+    "results/a4/cells_qwen3vl_7.jsonl": "19bd1a41aec024fbf8fd6c852bb8559500a770c0b83c931894c480be9a3d19cc",
+    "results/a4/cells_qwen3vl_8.jsonl": "764eb8c451115b20aced2550aed7d5d52648b98c9196087c690ad3dfe0d2b306",
+    "results/a4/cells_qwen3vl_9.jsonl": "d5a2e5ad0485447d80c382fae4024300514567d388e0acf65f7614739949bb15",
+    "results/a4/manifest.csv": "2ef1161e895224d499b360144690a07c5440bb018105e9c2ffc762f68badd2d1",
+    "results/a4/summary.json": "08148303f2eb6bc98b694fdc4776da2fd0f800b634cfcc1d5584c66714ee36af",
+    "results/a9/cells_gemma4_0.jsonl": "34a3aa9ab8a2685292710b8cb1dd5b5a10546b7422233d2656ca407560d00e1a",
+    "results/a9/cells_gemma4_1.jsonl": "ebaed4ed04f1a894b574b3adcf93773d48feb62dee7cae52d28cf1774b61f42f",
+    "results/a9/cells_gemma4_10.jsonl": "8b2c7e28915beb497a36e8379d220bc6d6a052a1d58df11a01aa0b0f1eb69f0f",
+    "results/a9/cells_gemma4_11.jsonl": "fb4dc99c510e155848a93e0564e9f4bf528fe8b4f263adbe4edc4f4eb606f75b",
+    "results/a9/cells_gemma4_2.jsonl": "9ca4ad26c5e877446191b3f9016d4492d052863fe81ecb3b21518be946a69341",
+    "results/a9/cells_gemma4_3.jsonl": "f19bc93fde6499a6d4eccea7f64a3926801c0fc87fb6aa70dc14ee7b8afd2290",
+    "results/a9/cells_gemma4_4.jsonl": "be501db6035dfd135972b87ba12dfba45ef9c9eede038b0c43dadffe09e09e7e",
+    "results/a9/cells_gemma4_5.jsonl": "a1905b18c68136101eef180fc7c9a60832120b4bf7a056c2b6be81424c42b3a2",
+    "results/a9/cells_gemma4_6.jsonl": "7bb6b16170a8de3f342adc68a55798ef687a5734986a748897015d06ec211d08",
+    "results/a9/cells_gemma4_7.jsonl": "ae8954e253d3f4ee463577c1485cf88e113646e8543c23c4bf455ee84c1b3b12",
+    "results/a9/cells_gemma4_8.jsonl": "58df8e5bd744fd22de2de92eaefe9dfd04f67572afbc0e1e7f1840d8a2c6c06e",
+    "results/a9/cells_gemma4_9.jsonl": "745e88392b233df3345bcc1111adc4a4db689bb8c2ea71d20f61a690bac1dcc9",
+    "results/a9/cells_qwen3vl_0.jsonl": "634af85690addcc127e090d42a02cb8bd4be60a2412266c8f1e1d1320b9afedf",
+    "results/a9/cells_qwen3vl_1.jsonl": "de3ce0f2b829afe46efb7859c7236ed443b23ad5a6f4e2fbdb1c730433ba0da9",
+    "results/a9/cells_qwen3vl_10.jsonl": "d29fa21de40057b646655c6687a5ed0e8e66437f41f177a32129694c36387834",
+    "results/a9/cells_qwen3vl_11.jsonl": "30e8c774135fffe91b973d93338a0a3f794d485ee94f8e99784291fe786007b2",
+    "results/a9/cells_qwen3vl_2.jsonl": "9a68f9475360083b0faa394d6b6f5f88cb3ef29d2651770eab9a8eefc04a45a7",
+    "results/a9/cells_qwen3vl_3.jsonl": "4a639b9eadfe919d2c9befda53b06066530bf425e7e733e7129bce28401cd25e",
+    "results/a9/cells_qwen3vl_4.jsonl": "f8f34b5be1b0b4b31cab8a48740ce86618c9dd4ae348482a7f691ca23f0aacde",
+    "results/a9/cells_qwen3vl_5.jsonl": "2aff32c7b4727ebaf8a74941c08aa95ae581f14b416b3844614d8fab1b45f0f9",
+    "results/a9/cells_qwen3vl_6.jsonl": "1ab68a22506092fed8692d0d0cff185de1bd2b3c675a817911b2f17e949950c6",
+    "results/a9/cells_qwen3vl_7.jsonl": "b47149831cee41e8ef59ba1c5f7f0f221569936e27c4fecc7d37acb20d76e46b",
+    "results/a9/cells_qwen3vl_8.jsonl": "484ce6ba716e99f97a0a6e2456b2c2d4c554ed7e650c7da86c03cdbcd4757979",
+    "results/a9/cells_qwen3vl_9.jsonl": "3af32e74ea36cc47012cfb999dcf982ba3133b0d144883d6ef6de1444830b3fa",
+    "results/a9/manifest.csv": "4b2f04aee90a46723227429751bf7a068d36499bbd419279856113acb547250a",
+    "results/a9/summary.json": "1d1a99959e79f58c52a36284819cce13c317cb54d1a27184273bce07cb3e4a7f"
+  },
+  "script": "research/scripts/icml_exploratory.py",
+  "script_sha256": "f91eab039112c0c719811e5588bea5de9ae11bd1d2c9f1bf05b0ba707250d3e7",
+  "what": "E5: residual CEA from one option order at a time, in place of the mean over the complete rotation set, with the frozen fit, ridge, human matrix and common-profile removal"
+}
