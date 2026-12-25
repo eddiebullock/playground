@@ -126,6 +126,16 @@ Regressing responses on measured cues can also show alignment produced by an unm
 
 % ------------------------------------------------------------------ 4
 \section{Cue Effect Alignment}
+% Example renders (NEEDS_INPUT 22, option (a); DECISIONS row 117): PDF only. The PNGs are fetched from the
+% cluster's A4 render tars into the git-ignored renders_local/; without them the build draws empty frames.
+\newcommand{\renderpanel}[1]{\IfFileExists{renders_local/#1.png}{\includegraphics[height=2.35cm,trim=170 60 170 70,clip]{renders_local/#1.png}}{\fbox{\parbox[c][2.25cm][c]{1.75cm}{\centering\scriptsize render\\not\\included}}}}
+\begin{figure}[t]
+\centering
+\renderpanel{60d9a1fb888c31b47659}\hfill\renderpanel{127b58d0f457b6a9b522}\hfill\renderpanel{02a9018a092c8d53c0bb}
+\caption{Three of the avatar renders the models scored (synthetic faces, not real people). Left: neutral, all AUs at 0. Middle: a basic-emotion configuration on the same identity (right AU6 at 0.8 of peak, right AU7 at 0.6, AU38 at 0.2). Right: another identity, from the East Asian set (left AU10 at 0.66, right AU12 at 0.5). Chosen by a rule fixed before any was viewed (\cref{app:repro}); renders are not distributed.}
+\label{fig:renders}
+\end{figure}
+
 \label{sec:cea}
 
 \textbf{Residual CEA.} A system can answer every cue with one response profile scaled by the cue's salience, for example by moving towards ``other'' whenever anything moves. Raw CEA rewards it to the extent that people share that profile, which in the human data holds 26 to 35\% of squared effects. % REG: human_energy common_profile_share (a4_human_ceiling.json)
@@ -170,7 +180,7 @@ On the photograph design (12 families; exploratory), observers with human effect
 \section{Ten Open VLMs}
 \label{sec:models}
 
-\textbf{Models and data.} Three models were preregistered for every stage: Gemma~4 E4B \citep{gemma2026gemma4}, Qwen3-VL-8B \citep{qwen2025qwen3vl} and Molmo2-O-7B \citep{clark2026molmo2}. Five more ran under a later amendment, with behavioural gates in place of the white-box ones: Qwen3-VL-2B and -4B, Gemma~4 E2B, Pixtral-12B \citep{agrawal2024pixtral} and InternVL3.5-8B \citep{wang2025internvl35}. Qwen3-VL-32B and Gemma~4 31B ran the face swap and, exploratory, Stage~3 on photographs; Gemma~4 31B also on avatars \pending{E33}. Natural stimuli are the 243 silent clips of the EU-Emotion set, from 17 actors, with face-only human norms \citep{oreilly2016eu}. Molmo2 failed two white-box gates, so its CEA results are descriptive.
+\textbf{Models and data.} Three models were preregistered for every stage: Gemma~4 E4B \citep{gemma2026gemma4}, Qwen3-VL-8B \citep{qwen2025qwen3vl} and Molmo2-O-7B \citep{clark2026molmo2}. Five more ran under a later amendment, with behavioural gates in place of the white-box ones: Qwen3-VL-2B and -4B, Gemma~4 E2B, Pixtral-12B \citep{agrawal2024pixtral} and InternVL3.5-8B \citep{wang2025internvl35}. Qwen3-VL-32B and Gemma~4 31B ran the face swap and, exploratory, the randomised design on photographs; Gemma~4 31B also on avatars \pending{E33}. Natural stimuli are the 243 silent clips of the EU-Emotion set, from 17 actors, with face-only human norms \citep{oreilly2016eu}. Molmo2 failed two white-box gates, so its CEA results are descriptive.
 
 \textbf{Every model's answers depend on the face.} For each item we compare accuracy, averaged over option orders in which the acted label takes each position once \citep{liu2024mmbench}, with the item's own face and with the face of a clip with another label; the drop $\delta$ is tested over actors. On a single face crop, all ten models met the preregistered rule, with $\delta$ from 0.063 (Molmo2) to 0.329 (Qwen3-VL-32B; \cref{tab:swap-both,tab:a10-stage-a}). Dependence is not competence: Molmo2 was below chance with its own face (0.072 against 1/6). % REG: A3 table; A8 A3 table; A10.2 Stage A (stage_a.json)
 
