@@ -562,6 +562,67 @@ def run_detector(args: argparse.Namespace) -> None:
     print(out, sha256(out), out_cls, sha256(out_cls))
 
 
+def photo_render_rows() -> List[Mapping[str, Any]]:
+    """Every distinct photograph render, main manifest and manifest B."""
+    rows = list(read_manifest()) + list(read_manifest(MANIFEST_B))
+    return unique_renders(rows, sorted({r["set"] for r in rows}))
+
+
+def run_blendshapes(args: argparse.Namespace) -> None:
+    """Row 130 addition (o): MediaPipe FaceLandmarker's 52 blendshape scores on every photograph render, as a
+    measure of the edits from a model trained on other data than MagicFace's (no vision-language model)."""
+    import mediapipe as mp
+    from mediapipe.tasks import python as mp_python
+    from mediapipe.tasks.python import vision
+
+    options = vision.FaceLandmarkerOptions(base_options=mp_python.BaseOptions(model_asset_path=str(args.task)),
+                                           output_face_blendshapes=True, num_faces=1,
+                                           running_mode=vision.RunningMode.IMAGE)
+    store = Renders()
+    out = OUT_DIR / "blendshape_rows.jsonl"
+    with vision.FaceLandmarker.create_from_options(options) as landmarker, out.open("w", encoding="utf-8") as sink:
+        for r in photo_render_rows():
+            image = mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(store.image(r["stim_id"])))
+            result = landmarker.detect(image)
+            scores = ({c.category_name: round(float(c.score), 6) for c in result.face_blendshapes[0]}
+                      if result.face_blendshapes else {})
+            sink.write(json.dumps({"stim_id": r["stim_id"], "face_found": bool(scores), "scores": scores}) + "\n")
+    print(out, sha256(out), "task", sha256(Path(args.task)))
+
+
+def run_identity(args: argparse.Namespace) -> None:
+    """Row 130 addition (o): ArcFace similarity (insightface's antelopev2, as MagicFace's preprocessing ships it)
+    between each photograph render and the neutral render of its photograph."""
+    from insightface.app import FaceAnalysis
+
+    app = FaceAnalysis(name="antelopev2", root=str(ext_dir() / "magicface_code" / "utils" / "third_party_files"),
+                       providers=["CPUExecutionProvider"])
+    app.prepare(ctx_id=-1, det_size=(640, 640))
+    store = Renders()
+    rows = photo_render_rows()
+
+    def embed(sid: str):
+        faces = app.get(store.image(sid)[:, :, ::-1].copy())  # insightface takes BGR
+        if not faces:
+            return None
+        face = max(faces, key=lambda f: float((f.bbox[2] - f.bbox[0]) * (f.bbox[3] - f.bbox[1])))
+        return np.asarray(face.normed_embedding, float)
+
+    neutral = {r["photo"]: r["stim_id"] for r in rows if r["set"] in ("neutral", "neutral_extra")}
+    reference = {photo: embed(sid) for photo, sid in neutral.items()}
+    out = OUT_DIR / "identity_rows.csv"
+    import csv
+
+    with out.open("w", newline="", encoding="utf-8") as sink:
+        writer = csv.writer(sink)
+        writer.writerow(["stim_id", "photo", "face_found", "similarity_to_neutral"])
+        for r in rows:
+            e, ref = embed(r["stim_id"]), reference.get(r["photo"])
+            ok = e is not None and ref is not None
+            writer.writerow([r["stim_id"], r["photo"], int(e is not None), round(float(e @ ref), 6) if ok else ""])
+    print(out, sha256(out))
+
+
 # --------------------------------------------------------------------------
 # Scoring (cluster, the study's environment)
 # --------------------------------------------------------------------------
@@ -618,12 +679,16 @@ def planned_cells_b(main_rows: Sequence[Mapping[str, Any]], b_rows: Sequence[Map
     frozen = sorted({r["stim_id"] for r in b_rows if r["stim_id"] not in in_main})
     worded = sorted({r["stim_id"] for r in [*main_rows, *b_rows]
                      if r["set"] in ("prototype", "neutral", "prototype_extra", "neutral_extra")})
+    # the renders that keep no family also occur in the conversational datasets, so their extra seeds take both
+    # tasks (for the seed-averaged sensitivity); every other B render takes the basic task
+    both = {r["stim_id"] for r in b_rows if r["set"] == "seed_none"}
     for wording, ids in (("frozen", frozen), *((w, worded) for w in WORDINGS)):
         for sid in ids:
             if int(hash_key("score", sid), 16) % n_shards != shard:
                 continue
-            for rotation in d.rotations("basic"):
-                yield {"stim_id": sid, "task": "basic", "rotation": rotation, "readout": "mcq", "wording": wording}
+            for task in (sorted(d.OPTIONS) if wording == "frozen" and sid in both else ["basic"]):
+                for rotation in d.rotations(task):
+                    yield {"stim_id": sid, "task": task, "rotation": rotation, "readout": "mcq", "wording": wording}
 
 
 def planned_cells_avatar(rows: Sequence[Mapping[str, Any]], shard: int, n_shards: int) -> Iterator[Dict[str, Any]]:
@@ -747,6 +812,9 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     p = sub.add_parser("detector")
     p.add_argument("--weights", type=Path, required=True)
     p.add_argument("--device", default="cpu")
+    p = sub.add_parser("blendshapes")
+    p.add_argument("--task", type=Path, required=True)
+    sub.add_parser("identity")
     p = sub.add_parser("score")
     p.add_argument("--model", required=True)
     p.add_argument("--shard", type=int, required=True)
@@ -764,7 +832,7 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
         run_analyse()
         return
     {"manifest": run_manifest, "manifest_extra": run_manifest_extra, "identities": run_identities, "render": run_render,
-     "render_avatar": run_render_avatar,
+     "render_avatar": run_render_avatar, "blendshapes": run_blendshapes, "identity": run_identity,
      "detector": run_detector, "score": run_score}[args.step](args)
 
 

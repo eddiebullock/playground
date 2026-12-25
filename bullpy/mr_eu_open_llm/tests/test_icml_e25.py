@@ -272,7 +272,9 @@ def test_avatar_manifest_keeps_a4_ids_and_twelve_families():
 def test_arm_cells():
     main, b, av = e25.read_manifest(), e25.read_manifest(e25.MANIFEST_B), e25.read_manifest(e25.MANIFEST_AVATAR)
     cells_b = [c for s in range(3) for c in e25.planned_cells_b(main, b, s, 3)]
-    keys = [(c["stim_id"], c["rotation"], c["wording"]) for c in cells_b]
+    keys = [(c["stim_id"], c["task"], c["rotation"], c["wording"]) for c in cells_b]
+    none_ids = {r["stim_id"] for r in b if r["set"] == "seed_none"}
+    assert {c["stim_id"] for c in cells_b if c["task"] == "conversational"} == none_ids
     assert len(keys) == len(set(keys))
     worded = {c["stim_id"] for c in cells_b if c["wording"] == "W1"}
     assert len(worded) == 112  # 8 + 8 photographs, six prototypes and a neutral face each
@@ -281,3 +283,165 @@ def test_arm_cells():
     assert len({c["stim_id"] for c in cells_a}) == len({r["stim_id"] for r in av})
     assert len(cells_a) == 6 * len({r["stim_id"] for r in av})
     assert sum(1 for s in range(3) for _ in e25.planned_cells(main, s, 3)) == 34304  # the photo arm is unchanged
+
+
+# ---- row 130 additions (h) to (q): the analysis -----------------------------------------------------------
+
+
+def planted(seed: int = 3, n: int = 600):
+    import human_au_effects as hae
+
+    rng = np.random.default_rng(seed)
+    cols = list(hae.AU_COLS)
+    X = np.zeros((n, len(cols)))
+    for f in e25.MF_FAMILIES:
+        on = rng.random(n) < 0.25
+        amp = rng.choice([0.33, 0.67, 1.0], n)
+        for j, c in enumerate(cols):
+            if c[:4] == f:
+                X[:, j] = on * amp
+    gender = rng.choice([-0.5, 0.5], n)
+    W = rng.normal(scale=2.0, size=(len(cols), 7))
+    logits = X @ W + rng.normal(scale=0.3, size=(n, 7))
+    P = np.exp(logits - logits.max(axis=1, keepdims=True))
+    P /= P.sum(axis=1, keepdims=True)
+    return P, X, gender, np.array([f"g{i // 2}" for i in range(n)])
+
+
+def test_estimate_multi_matches_estimate12_on_one_target():
+    an, d = A.frozen()
+    P, X, gender, groups = planted()
+    human = A.restrict(an.fit_tau(P, X, gender, 1.0), an) + 0.01 * np.random.default_rng(9).normal(size=(7, 12))
+    labels = list(d.HUMAN_LABELS["basic"])
+    one = A.estimate12(P, X, gender, groups, 1.0, human, labels, an, np.random.default_rng(5), draws=30, shuffles=99, splits=3)
+    entry, _ = A.estimate_multi(P, X, gender, groups, 1.0, {"locked": human}, labels, an,
+                                np.random.default_rng(5), draws=30, shuffles=99, splits=3)
+    t = entry["targets"]["locked"]
+    for key in ("residual_cea", "ci", "p_cue", "null_q95"):
+        assert t[key] == pytest.approx(one[key])
+    assert t["outcome"] == one["outcome"] and entry["r_s"] == pytest.approx(one["r_s"])
+    # a target scaled by a constant has the same cosine, draw by draw
+    entry, boots = A.estimate_multi(P, X, gender, groups, 1.0, {"locked": human, "matched": 2 * human}, labels, an,
+                                    np.random.default_rng(5), draws=30, shuffles=99, splits=3)
+    t = entry["targets"]["locked"]
+    assert entry["targets"]["matched"]["residual_cea"] == pytest.approx(t["residual_cea"])
+    assert np.allclose(boots["locked"], boots["matched"])
+    assert len(boots["locked"]) == 30 and "non_lateral8" in t
+
+
+def test_subject_fits_reproduce_human_au_effects_and_matched_equals_own_on_own_design():
+    import pandas as pd
+
+    import human_au_effects as hae
+
+    rng = np.random.default_rng(4)
+    rows = []
+    for sub in ("01", "02"):
+        for _ in range(120):
+            x = (rng.random(len(hae.AU_COLS)) < 0.15) * rng.choice([0.33, 0.67, 1.0], len(hae.AU_COLS))
+            rows.append({"sub": sub, "face_gender": rng.choice(["M", "F"]), "emotion": rng.choice(["anger", "happy", "other"]),
+                         **dict(zip(hae.AU_COLS, x))})
+    frame = pd.DataFrame(rows)
+    labels = ["anger", "happy", "other"]
+    subs, fitted, own = A.subject_fits(frame, labels, "emotion", 1.0)
+    _s, _b, dos, _n = hae.fit_subject_effects(frame, labels, "emotion", 1.0)
+    assert np.allclose(own, dos)
+    d0 = frame[frame["sub"] == "01"]
+    again = A.matched_effects(fitted[:1], d0[hae.AU_COLS].to_numpy(float), (d0["face_gender"].to_numpy() == "M") - 0.5)
+    assert np.allclose(again[0], own[0])
+
+
+def entry_for(value: float, r_s: float, boots: np.ndarray):
+    return ({"defined": True, "r_s": r_s, "targets": {"locked": {"residual_cea": value}}}, {"locked": np.asarray(boots, float)})
+
+
+def test_carrier_comparison_raw_and_corrected():
+    first = {"m1": {"basic_WC": entry_for(0.6, 0.81, [0.6, 0.5, 0.7])}, "m2": {"basic_WC": entry_for(0.4, 0.64, [0.4, 0.3, 0.5])}}
+    second = {"m1": {"basic_WC": entry_for(0.4, 0.36, [0.4, 0.4, 0.4])}, "m2": {"basic_WC": entry_for(0.35, -0.1, [0.3, 0.3, 0.3])}}
+    out = A.carrier_comparison(first, second, "locked", ("basic_WC",))
+    assert out["raw"]["n_pairs"] == 2 and out["raw"]["median_shift"] == pytest.approx(np.median([0.2, 0.05]))
+    assert out["reliability_corrected"]["n_pairs"] == 1  # m2's second carrier has r_s <= 0
+    assert out["reliability_corrected"]["median_shift"] == pytest.approx(0.6 / 0.9 - 0.4 / 0.6)
+    assert out["reading"] == "alignment was limited by the avatars"  # median 0.125 >= 0.10
+    assert len(out["raw"]["ci"]) == 2
+
+
+def test_neutral_relative_reads_rises_from_neutral():
+    from scripts import a10_design as a10
+    from scripts import a4_design as d
+
+    options = list(d.OPTIONS["basic"])
+    rows, P = [], {}
+    base = np.array([0.05, 0.05, 0.05, 0.40, 0.05, 0.05, 0.35])  # a face that looks happy at rest
+    for i in range(8):
+        rows.append({"stim_id": f"n{i}", "set": "neutral", "identity": f"id{i}"})
+        P[f"n{i}"] = base
+        for label in sorted(a10.PROTOTYPES["aus"]):
+            target = a10.PROTOTYPES["label_of"][label]
+            p = base.copy()
+            p[options.index(target)] += 0.10  # each prototype raises its own label a little, never to the top
+            rows.append({"stim_id": f"{label}{i}", "set": "prototype", "identity": f"id{i}", "prototype": label, "target": target})
+            P[f"{label}{i}"] = p / p.sum()
+    out = A.neutral_relative(P, rows, "identity")
+    assert out["emotions_read"] == 6 and out["accuracy"] == 1.0
+    assert out["hit_minus_false_alarm"]["anger"]["neutral_relative"] == pytest.approx(1.0)
+    assert out["hit_minus_false_alarm"]["anger"]["top_option"] == pytest.approx(0.0)  # Happy stays on top everywhere
+
+
+def test_transfer_matrix_recovers_planted_leakage():
+    rng = np.random.default_rng(1)
+    T_true = np.eye(12)
+    T_true[0, 3] = 0.5  # instructed AU05 also raises the AU01 score
+    rows, scores = [], {}
+    for k in range(400):
+        fam = {f: float(rng.choice([0, 0.5, 1.0])) for f in e25.MF_FAMILIES}
+        fam = {f: v for f, v in fam.items() if v > 0}
+        a = np.array([fam.get(f, 0.0) for f in e25.MF_FAMILIES])
+        sid = f"s{k}"
+        rows.append({"stim_id": sid, "set": "main", "families": json.dumps(fam)})
+        scores[sid] = 0.1 + 0.3 * (T_true @ a) + rng.normal(scale=0.01, size=12)
+    out = A.transfer_matrix(scores, rows)
+    T = np.array(out["T"])
+    assert np.allclose(np.diag(T), 1.0)
+    assert T[0, 3] == pytest.approx(0.5, abs=0.03)
+    assert 0 < out["off_diagonal_share"] < 0.1
+
+
+def test_recovery_weights():
+    an, _d = A.frozen()
+    rng = np.random.default_rng(0)
+    W = np.zeros((7, 33))
+    import human_au_effects as hae
+
+    for j, c in enumerate(hae.AU_COLS):
+        if c[:4] in e25.MF_FAMILIES:
+            W[:, j] = rng.normal(size=7)
+    assert A.recovery_weights("human_like", W, rng, an) is W
+    assert not A.recovery_weights("prior_only", W, rng, an).any()
+    shuffled = A.recovery_weights("different_cues", W, rng, an)
+    assert shuffled[:, [j for j, c in enumerate(hae.AU_COLS) if c[:4] not in e25.MF_FAMILIES]].sum() == 0
+    half = A.recovery_weights("half_shared", W, rng, an)
+
+    def fam_sum(M, f):
+        return M[:, [j for j, c in enumerate(hae.AU_COLS) if c[:4] == f]].sum(axis=1)
+
+    same = sum(np.allclose(fam_sum(half, f), fam_sum(W, f)) for f in e25.MF_FAMILIES)
+    assert same >= 6
+
+
+def test_seed_share():
+    responses = {"a0": np.array([0.5, 0.5]), "a1": np.array([0.5, 0.5]), "b0": np.array([0.1, 0.9]), "b1": np.array([0.1, 0.9])}
+    assert A.seed_share(responses, [["a0", "a1"], ["b0", "b1"]])["share"] == pytest.approx(0.0)
+    responses["b1"] = np.array([0.9, 0.1])
+    assert A.seed_share(responses, [["a0", "a1"], ["b0", "b1"]])["share"] > 0.5
+
+
+def test_cells_files_are_matched_exactly(tmp_path, monkeypatch):
+    cells = tmp_path / "cells"
+    cells.mkdir()
+    for name in ("cells_gemma4_0.jsonl", "cells_gemma4_e2b_0.jsonl", "cells_gemma4_31b_1.jsonl", "cells_gemma4_b_0.jsonl"):
+        (cells / name).write_text(json.dumps({"status": "ok", "model": "gemma4", "stim_id": "x", "task": "basic",
+                                              "rotation": 0, "readout": "mcq"}) + "\n")
+    monkeypatch.setattr(e25, "OUT_DIR", tmp_path)
+    rows, paths = A.e25_cells("gemma4")
+    assert [p.name for p in paths] == ["cells_gemma4_0.jsonl"] and rows is None
