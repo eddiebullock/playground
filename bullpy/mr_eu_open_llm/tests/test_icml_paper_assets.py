@@ -226,3 +226,18 @@ def test_e16_e17_tables_and_macros_read_the_outputs():
                  r"\EseventeenFirmCap}{Five}", r"\EseventeenShift}{0.10 to 0.28}",
                  r"\EseventeenShiftMedian}{0.19}", r"\EseventeenShiftModels}{seven}"):
         assert want in e17
+
+
+def test_e20_table_and_macros_read_the_output():
+    """E20 (exploratory, DECISIONS row 128): the appendix table and the main-text macros carry the values read
+    from the output on 2026-12-25 (a drift in the output fails here)."""
+    import json
+    tables = _load("make_icml_tables")
+    d = {k: json.loads(p.read_text()) for k, p in tables.SOURCES.items()}
+    assert d["e20"]["exploratory"] is True and "row 128" in d["e20"]["defined_in"]
+    table = tables.table_e20(d)
+    assert r"\label{tab:e20}" in table and "within & within & within & above" in table
+    e20 = tables.macros_e20(d)
+    for want in (r"\EtwentyRho}{0.74 and 0.60}", r"\EtwentyRhoAll}{0.90 and 0.98}", r"\EtwentyLambda}{0.33 and 0.38}",
+                 r"\EtwentyFullB}{0.93 and $-$0.05}", r"\EtwentyMolmoLast}{last}"):
+        assert want in e20

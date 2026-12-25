@@ -44,6 +44,7 @@ SOURCES = {
     "e16": REPRO / "icml_e16_decomposition.json",
     "e17": REPRO / "icml_e17_firmness.json",
     "e17c": REPRO / "icml_e17c_leave_one_face_out.json",
+    "e20": REPRO / "icml_e20_cooccurrence.json",
     "delivery_gemma4": REPRO / "input_delivery_gemma4.json",
     "delivery_qwen3vl": REPRO / "input_delivery_qwen3vl.json",
     "delivery_molmo2": REPRO / "input_delivery_molmo2.json",
@@ -991,6 +992,79 @@ def macros_e17(d):
     return "\n".join(rf"\newcommand{{\{k}}}{{{v}}}" for k, v in lines.items())
 
 
+E20_SETS = ("basic_WC", "basic_EA")
+E20_SHORT = {"changed the ranking beyond subsampling": "below", "within subsampling's own variation": "within",
+             "above subsampling's range": "above", "undefined": "undefined"}
+
+
+def f2(x: float) -> str:
+    s = f"{x:.2f}"
+    return s.replace("-", "$-$") if s.startswith("-") else s
+
+
+def table_e20(d):
+    """E20 (exploratory): the cue analysis on the renders when cues co-occur and only Stage 2's AUs are measured."""
+    e = d["e20"]["datasets"]
+    cells = {k: {m: e[k]["measurements"][m] for m in ("A", "B")} for k in E20_SETS}
+
+    def row(label, f):
+        return label + " & " + " & ".join(f(cells[k][m]) for k in E20_SETS for m in ("A", "B")) + "\\\\"
+
+    rnd = lambda c: c["random"]["rho_with_locked"]
+    rows = [
+        row("Full design", lambda c: f2(c["full"]["rho_with_locked"])),
+        row("Co-occurring quarter", lambda c: f2(c["co_occurring"]["rho_with_locked"])),
+        row("Random quarters, median", lambda c: f2(rnd(c)["q50"])),
+        row("Random quarters, 95\\% range", lambda c: f"{f2(rnd(c)['q025'])} to {f2(rnd(c)['q975'])}"),
+        row("Co-occurring against random", lambda c: E20_SHORT[c["reading"]]),
+        row("Molmo2's rank of eight, full; co-occurring",
+            lambda c: f"{c['full']['molmo2_rank']}; {c['co_occurring']['molmo2_rank']}"),
+    ]
+    co = {k: e[k]["cooccurrence"] for k in E20_SETS}
+    lam = " & ".join(rf"\multicolumn{{2}}{{c}}{{{f2(co[k]['full']['renders']['lambda_min'])}; "
+                     rf"{f2(co[k]['co_occurring']['renders']['lambda_min'])}; "
+                     rf"{f2(co[k]['random']['renders']['lambda_min']['q50'])}}}" for k in E20_SETS)
+    mo = " & ".join(rf"\multicolumn{{2}}{{c}}{{{f2(co[k]['full']['renders']['measured_omitted']['abs_r'])}; "
+                    rf"{f2(co[k]['co_occurring']['renders']['measured_omitted']['abs_r'])}}}" for k in E20_SETS)
+    n = {k: e[k]["n"] for k in E20_SETS}
+    return rf"""\begin{{table}}[!htbp]
+\caption{{E20 (exploratory; DECISIONS row 128): the cue analysis on the Stage~3 renders and the same observers when cues co-occur and only Stage~2's AUs are measured. Entries are Spearman's $\rho$ between the eight models' residual CEA in a sample and their locked residual CEA (full design, every AU). \emph{{Co-occurring quarter}}: the quarter of human trials and of renders whose AUs lie closest to a textbook prototype ({n['basic_WC']['kept_renders']:,} and {n['basic_EA']['kept_renders']:,} renders); \emph{{random quarters}}: 500 random subsamples of the same size. \emph{{Stage~2's AUs}}: AU01, AU02, AU04, AU06, AU09, AU12, AU25 and AU26, the AUs of Stage~2's four families, with the other 17 families left out of both fits, as unmeasured cues are in natural data. \emph{{Co-occurring against random}}: whether the co-occurring $\rho$ lies below, within or above the random range. $\lambda_{{\min}}$ of the correlation of the 25 family amplitudes over the renders, in the full design, the co-occurring quarter and the median random quarter; largest $|r|$ between a measured and a left-out family, full and co-occurring. On natural clips, $\lambda_{{\min}}$ is 0.054 for 15 single cues (\cref{{tab:spectra}}).}}
+\label{{tab:e20}}
+\centering\small\setlength{{\tabcolsep}}{{5pt}}
+\begin{{tabular}}{{@{{}}lcccc@{{}}}}
+\toprule
+& \multicolumn{{2}}{{c}}{{Basic, WC}} & \multicolumn{{2}}{{c}}{{Basic, EA}}\\
+\cmidrule(lr){{2-3}}\cmidrule(lr){{4-5}}
+Sample & Every AU & Stage~2's AUs & Every AU & Stage~2's AUs\\
+\midrule
+{chr(10).join(rows)}
+\midrule
+$\lambda_{{\min}}$, full; co-occurring; random & {lam}\\
+Largest $|r|$, measured and left out & {mo}\\
+\bottomrule
+\end{{tabular}}
+\end{{table}}"""
+
+
+def macros_e20(d):
+    """Main-text macros from E20 (exploratory)."""
+    e = d["e20"]["datasets"]
+    b = {k: e[k]["measurements"]["B"] for k in E20_SETS}
+    a = {k: e[k]["measurements"]["A"] for k in E20_SETS}
+    co = {k: e[k]["cooccurrence"]["co_occurring"]["renders"]["lambda_min"] for k in E20_SETS}
+    last = all(b[k]["co_occurring"]["molmo2_rank"] == 8 for k in E20_SETS)
+    lines = {
+        "EtwentyRho": f"{f2(b['basic_WC']['co_occurring']['rho_with_locked'])} and "
+                      f"{f2(b['basic_EA']['co_occurring']['rho_with_locked'])}",
+        "EtwentyRhoAll": f"{f2(a['basic_WC']['co_occurring']['rho_with_locked'])} and "
+                         f"{f2(a['basic_EA']['co_occurring']['rho_with_locked'])}",
+        "EtwentyLambda": f"{f2(co['basic_WC'])} and {f2(co['basic_EA'])}",
+        "EtwentyFullB": f"{f2(b['basic_WC']['full']['rho_with_locked'])} and {f2(b['basic_EA']['full']['rho_with_locked'])}",
+        "EtwentyMolmoLast": "last" if last else "not always last",
+    }
+    return "\n".join(rf"\newcommand{{\{k}}}{{{v}}}" for k, v in lines.items())
+
+
 E19_OUTPUT = REPRO / "icml_e19_prototype_probe.json"  # optional: E19 runs on the cluster and may land late
 
 
@@ -1003,7 +1077,7 @@ def macros_e19():
 
 def main():
     d = {k: json.loads(p.read_text()) for k, p in SOURCES.items()}
-    for k in ("e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e17c"):
+    for k in ("e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e17c", "e20"):
         if d[k].get("exploratory") is not True:
             raise SystemExit(f"{k} is not marked exploratory")
     head = ["% Generated by research/paper/icml2027/make_icml_tables.py. Do not edit by hand.",
@@ -1013,9 +1087,9 @@ def main():
               "TabEthree": table_e3(d), "TabEfive": table_e5(d), "TabEsix": table_e6(d), "TabEseven": table_e7(d),
               "TabAtwo": table_a2(d), "TabNatural": table_natural(d), "TabEeight": table_e8(d),
               "TabEeleven": table_e11(d), "TabSubsets": table_subsets(d),
-              "TabEtwelve": table_e12_e13(d), "TabEfourteen": table_e14_e15(d), "TabEsixteen": table_e16(d), "TabEseventeen": table_e17(d),
+              "TabEtwelve": table_e12_e13(d), "TabEfourteen": table_e14_e15(d), "TabEsixteen": table_e16(d), "TabEseventeen": table_e17(d), "TabEtwenty": table_e20(d),
               "TabLit": table_lit(list(csv.DictReader(LIT_CSV.open(encoding="utf-8"))))}
-    parts = [macros_e2(d), macros_e6_e7(d), macros_compute(d), macros_review(d), macros_e12_e15(d), macros_sensitivity(d), macros_e16(d), macros_e17(d), macros_e19()] + [f"\\newcommand{{\\{name}}}{{%\n{body}}}" for name, body in tables.items()]
+    parts = [macros_e2(d), macros_e6_e7(d), macros_compute(d), macros_review(d), macros_e12_e15(d), macros_sensitivity(d), macros_e16(d), macros_e17(d), macros_e20(d), macros_e19()] + [f"\\newcommand{{\\{name}}}{{%\n{body}}}" for name, body in tables.items()]
     OUT.write_text("\n".join(head) + "\n\n".join(parts) + "\n")
     print("wrote", OUT.relative_to(ROOT))
 

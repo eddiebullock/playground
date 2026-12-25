@@ -24,6 +24,7 @@
 % research/reproduction/icml_e16_decomposition.json sha256 6636a18d6b7b7f9f92ab4a6707d0c64a3420ab6ae4a651f604f5e7416ced353e
 % research/reproduction/icml_e17_firmness.json sha256 c5b9972a8e29eacc93dfc68ee7df0d8f43ecd05b195e7f6130044dd1ac9e30b2
 % research/reproduction/icml_e17c_leave_one_face_out.json sha256 4085ab235a5ea78e87f7a972c20f1e4e8fb6117a89c6630b4d85233647406e24
+% research/reproduction/icml_e20_cooccurrence.json sha256 3f1df7d0258e0f6d41e377f8ed69398572727ac63ac6458b9b7ccbf18f124b99
 % research/reproduction/input_delivery_gemma4.json sha256 94f55b9fd96767e0c19c0bbeb34eebd5a47dbbbf5b14058d53d6f15a8b40a8ca
 % research/reproduction/input_delivery_qwen3vl.json sha256 802f3231db29f2b27d67e8a6cfd70c78a9ea72c9e3fb4b1cadf7f8c966f1f801
 % research/reproduction/input_delivery_molmo2.json sha256 200ede896d13ccbbea15f7a5e3a561bac9dc7cc35c7ecc3286f4382dd963ec9b
@@ -113,6 +114,12 @@
 \newcommand{\EseventeenShift}{0.10 to 0.28}
 \newcommand{\EseventeenShiftMedian}{0.19}
 \newcommand{\EseventeenShiftModels}{seven}
+
+\newcommand{\EtwentyRho}{0.74 and 0.60}
+\newcommand{\EtwentyRhoAll}{0.90 and 0.98}
+\newcommand{\EtwentyLambda}{0.33 and 0.38}
+\newcommand{\EtwentyFullB}{0.93 and $-$0.05}
+\newcommand{\EtwentyMolmoLast}{last}
 
 \newcommand{\EnineteenSentence}{}
 
@@ -528,6 +535,30 @@ Basic, 2nd sample & Qwen3-VL-2B & 0.400 & (0.368, 0.426) & yes & -- & -- & \\
 Basic, 2nd sample & Gemma 4 E2B & 0.462 & (0.443, 0.478) & yes & -- & -- & \\
 Basic, 2nd sample & Pixtral-12B & 0.451 & (0.429, 0.468) & yes & -- & -- & \\
 Conv., EA & Gemma 4 E4B & 0.369 & (0.348, 0.385) & yes & (0.269, 0.446) & 0.342 & 0.295\\
+\bottomrule
+\end{tabular}
+\end{table}}
+
+\newcommand{\TabEtwenty}{%
+\begin{table}[!htbp]
+\caption{E20 (exploratory; DECISIONS row 128): the cue analysis on the Stage~3 renders and the same observers when cues co-occur and only Stage~2's AUs are measured. Entries are Spearman's $\rho$ between the eight models' residual CEA in a sample and their locked residual CEA (full design, every AU). \emph{Co-occurring quarter}: the quarter of human trials and of renders whose AUs lie closest to a textbook prototype (1,165 and 581 renders); \emph{random quarters}: 500 random subsamples of the same size. \emph{Stage~2's AUs}: AU01, AU02, AU04, AU06, AU09, AU12, AU25 and AU26, the AUs of Stage~2's four families, with the other 17 families left out of both fits, as unmeasured cues are in natural data. \emph{Co-occurring against random}: whether the co-occurring $\rho$ lies below, within or above the random range. $\lambda_{\min}$ of the correlation of the 25 family amplitudes over the renders, in the full design, the co-occurring quarter and the median random quarter; largest $|r|$ between a measured and a left-out family, full and co-occurring. On natural clips, $\lambda_{\min}$ is 0.054 for 15 single cues (\cref{tab:spectra}).}
+\label{tab:e20}
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \multicolumn{2}{c}{Basic, WC} & \multicolumn{2}{c}{Basic, EA}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Sample & Every AU & Stage~2's AUs & Every AU & Stage~2's AUs\\
+\midrule
+Full design & 1.00 & 0.93 & 1.00 & $-$0.05\\
+Co-occurring quarter & 0.90 & 0.74 & 0.98 & 0.60\\
+Random quarters, median & 0.98 & 0.79 & 0.95 & $-$0.07\\
+Random quarters, 95\% range & 0.90 to 1.00 & 0.46 to 0.93 & 0.86 to 1.00 & $-$0.38 to 0.21\\
+Co-occurring against random & within & within & within & above\\
+Molmo2's rank of eight, full; co-occurring & 8; 6 & 8; 8 & 7; 7 & 8; 8\\
+\midrule
+$\lambda_{\min}$, full; co-occurring; random & \multicolumn{2}{c}{0.45; 0.33; 0.43} & \multicolumn{2}{c}{0.39; 0.38; 0.37}\\
+Largest $|r|$, measured and left out & \multicolumn{2}{c}{0.07; 0.18} & \multicolumn{2}{c}{0.13; 0.22}\\
 \bottomrule
 \end{tabular}
 \end{table}}
