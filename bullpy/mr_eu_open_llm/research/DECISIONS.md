@@ -1446,3 +1446,67 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
 - **Cost.** About 336 cells per model and wording: minutes for the small models, under an hour for each larger one. Three to six A100-hours in all.
 - **Class.** Exploratory, added after the confirmatory results were read. Nothing in the frozen claims changes.
 - **Disclosure.** Decisions table row 125; the ICML appendix, "Exploratory analyses".
+
+## 2026-12-25: Exploratory E16 (what each alignment rests on) and E17 (how firm each Stage 3 decision is), defined before either runs (post hoc; after every confirmatory result and every A10 summary was read; labelled exploratory wherever they appear)
+
+- **Why.** The third round of independent reviews (2026-12-25, `research/paper/icml2027/IMPROVEMENT_PROMPT.md` Part 1) asked:
+  - which emotions and which facial actions carry each Aligned outcome, and whether "aligned for basic emotions" is broader than the evidence;
+  - why the classifier, which reads more prototypes than any model, has lower residual CEA;
+  - whether some printed residual CEAs come from effect matrices with no response variation;
+  - how many Aligned outcomes survive a symmetric reading of the rule, intervals that resample observers, and leaving out one synthetic identity;
+  - why two panel models (Qwen3-VL-2B, Pixtral-12B) are Not aligned on basic WC but Aligned on the second sample.
+
+  Each question can be answered from locked outputs, locked or A10 cells and the public human data. None enters a Holm family, changes a class or replaces a locked number.
+- **What was known when this entry was written.**
+  - Every A1 to A9 result, E1 to E15 and every A10 summary, including every Stage 3 residual CEA, interval, split-half reliability, outcome and effect matrix stored in them.
+  - The effect matrices' Frobenius norms. The implementer read them for the locked models (Qwen3-VL-8B's conversational matrices 0.0002 and 0.0015, Gemma 4 E4B's 1.50 to 2.21) and for the panel (Qwen3-VL-4B's conversational matrices 0.0000, the others 0.195 to 2.12).
+  - The mean option probabilities stored for the locked models (Gemma 4 E4B: fear 0.001, disgust 0.002 on basic WC).
+  - **Disclosure.** One of the three reviewers computed, before this entry, Gemma 4 E4B's emotion-row contributions to residual CEA on basic WC, basic EA and the second sample, and named the AU families that contribute most (AU27, AU43, AU12, AU26). By that calculation, happiness, sadness and surprise supply all of basic WC's 0.386, and anger, disgust and fear net about -0.01. Those values were reported to the implementer. E16 extends the calculation to every system and dataset, and its reading rule below was written knowing them.
+  - Not computed for anything: any other system's row or column contributions; any face-region split; residual CEA on read against unread emotions; the classifier's effect matrices; any joint interval for Molmo2 or a panel model; any leave-one-identity-out value; any human target's residual CEA with the prototype matrix on the second sample.
+- **Systems and matrices.**
+  - Gemma 4 E4B and Qwen3-VL-8B on A4's four datasets and the second sample.
+  - Molmo2 on A4's four datasets and the second sample (A10.1).
+  - The five panel models on the same five (A10.2).
+  - The classifier, LibreFace's expression model with its soft readout (A10.7), on basic WC, basic EA and the second sample.
+  - The prototype matrix of E11, on the basic datasets and the second sample.
+
+  For models, the matrices are the effect matrices stored in the locked and A10 summaries. The script stops unless each gives its stored residual CEA with the dataset's human matrix to within 1e-9.
+
+  The classifier's matrices are rebuilt from its pulled scores by the path `scripts/a10_analyse.py` uses for A10.7: `a10.classifier_options` onto the task's options, then A4's or A9's frozen design and `fit_tau` at the human ridge strength. The script stops unless each gives A10.7's locked residual CEA to within 1e-9.
+
+  The human matrices are `a4_analyse.human_matrix` on `human_au_effects.json` and on `a9_human_target.json`.
+- **E16, what each alignment rests on.**
+  - **The decomposition.** Residual CEA is the cosine of R(M) and R(H). With n = ||R(M)||_F ||R(H)||_F it splits exactly:
+    - over option rows k: the sum over k of <R(M)_k, R(H)_k>/n;
+    - over AU families j: the sum over j of <R(M)_.j, R(H)_.j>/n.
+  - **Outputs:**
+    - **(a)** For every system and dataset: each option row's contribution and its own cosine, and each family's contribution. The script stops unless each set of contributions sums to the residual CEA within 1e-12.
+    - **(b)** The contribution of the upper face and of the lower face, fixed now in FACS's usual split:
+      - upper face: AU01, AU02, AU04, AU05, AU06, AU07, AU43 (7 families);
+      - lower face: AU09, AU10, AU11, AU12, AU13, AU14, AU15, AU16, AU17, AU20, AU22, AU23, AU24, AU25, AU26, AU27, AU38, AU39 (18 families).
+
+      The same split is reported for the human reference on each task: WC against EA for A4's tasks, the second sample against basic WC for the second sample.
+    - **(c)** Each model's mean probability per option over the main stimuli, from the stored values.
+    - **(d)** For each system with an A10.6 reading, residual CEA restricted to the rows of the emotions it read (at least five of eight identities) against the rows of the emotions it did not. This is the cosine of R(M) and R(H) over those rows only, with R computed on the full matrix, as A4's preregistered subsets take the common profile from the full matrix. A set with no row is "none".
+    - **(e)** The degenerate-matrix rule: a model matrix whose Frobenius norm is below 0.01 has an undefined residual CEA. The limit is one percentage point of total effect over all cells; the largest norm below it is 0.0015 and the smallest above it is 0.195. The paper marks such values as undefined. The locked outcome stands.
+  - **Readings, fixed now (descriptive).**
+    1. **Which rows carry an outcome.** For each Aligned outcome (locked or A10), order the emotion rows by contribution. The paper names the smallest leading set whose contributions reach at least 80% of the residual CEA.
+    2. **Anger, disgust and fear.** If the anger, disgust and fear rows together contribute at most 0.05 in absolute value to an Aligned outcome, the paper says those emotions "add almost nothing" to it. Otherwise it gives their joint contribution.
+    3. **Rarely chosen options.** An option with mean probability below 0.01 over the main stimuli is "rarely chosen" by that model.
+    4. **The classifier.** The paper names the row where the classifier's contribution falls furthest below Gemma 4 E4B's on each basic dataset and the second sample.
+    5. **Upper and lower face.** Descriptive: the paper reports the shares beside the human reference's, without a label.
+- **E17, how firm each Stage 3 decision is.**
+  - **(a) A strict reading.** For every model and dataset with an outcome: Aligned only if the stored stimulus-bootstrap interval's lower end is at least 0.30. This is arithmetic on locked and A10 intervals.
+  - **(b) Joint intervals for Molmo2 and the five panel models on A4's four datasets,** by E14's method and seed. Draws resample stimuli and subjects (subjects within their stimulus set) for 2,000 draws, and the percentile interval is taken. The model matrices are rebuilt from the cells by the frozen path; the script stops unless each gives the stored residual CEA to within 1e-9. A matrix that is undefined under E16(e) is skipped. E14 already covers the two locked models. The second sample stays excluded, as in E14.
+  - **(c) Leave one identity out,** on A4's four datasets, for every model and dataset with a defined matrix. Refit the model's matrix by the frozen path without the main stimuli of each of the dataset's synthetic identities in turn, and report the four residual CEAs. The human matrix is unchanged.
+  - **(d) The two Western targets.** For each model: residual CEA on the second sample minus residual CEA on basic WC, from locked values. For each human target (basic WC, the second sample): its residual CEA with the prototype matrix. Basic WC's is E11's 0.500; the second sample's is computed with E11's construction, for the second sample's labels and families.
+  - **Readings, fixed now (descriptive).**
+    1. The paper reports how many Aligned outcomes have a lower end of at least 0.30 under (a), and under (b) together with E14.
+    2. It reports whether any Aligned outcome falls below 0.30 when one identity is left out (c).
+    3. **The second sample.** If the second-sample human target's prototype value exceeds basic WC's by at least 0.05, the paper says "the second-sample target is closer to the prototype pattern". It then reports the median shift across models beside it. Otherwise it reports the shift alone.
+- **Code and outputs.**
+  - `research/scripts/icml_exploratory_e16_e17.py` (seed 42, single-threaded), with tests.
+  - Outputs `research/reproduction/icml_e16_decomposition.json` and `icml_e17_firmness.json`, each with the sha256 of the script and of every input, pinned in `scripts/reproduce.py`.
+  - Frozen code is imported, never edited.
+- **Class.** Exploratory analyses added after the confirmatory results were read. Nothing in the frozen claims changes.
+- **Disclosure.** Decisions table row 126; the ICML appendix, "Exploratory analyses", which states that each was defined here, what prompted it, what was known, and the reviewer's prior calculation for Gemma 4 E4B.
