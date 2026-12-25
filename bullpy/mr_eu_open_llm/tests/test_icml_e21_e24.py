@@ -87,7 +87,7 @@ def test_paired_difference():
 def test_williams_t():
     # equal correlations give t = 0
     assert e.williams_t(0.5, 0.5, 0.3, 20)["t"] == pytest.approx(0.0)
-    # checked against Steiger's (1980) equation 3 written out
+    # checked against the formula written out
     r12, r13, r23, n = 0.6, 0.2, 0.3, 50
     det = 1 - r12 ** 2 - r13 ** 2 - r23 ** 2 + 2 * r12 * r13 * r23
     rbar = (r12 + r13) / 2

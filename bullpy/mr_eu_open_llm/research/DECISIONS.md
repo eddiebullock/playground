@@ -1671,3 +1671,30 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   - Frozen code is imported, never edited.
 - **Class.** Exploratory analyses added after the confirmatory results were read. Nothing in the frozen claims changes.
 - **Disclosure.** Decisions table row 129; the ICML appendix, "Exploratory analyses".
+- **Note after E21 to E24 ran (2026-12-25, same day): what the fixed readings gave.** Every stop check passed: rebuilt matrices within 1e-9 of the stored values; refitted human matrices within 5.0e-05; the second-sample wrapper exact; A10.3's correlations and E10's crop scores reproduced exactly. A second run of each part, to a scratch folder, was byte-identical.
+  - **E21.**
+    - Reading 1: three of the eleven Aligned outcomes fall below 0.30 without the abstain option: Gemma 4 E4B on basic WC (0.386 to 0.281), Gemma 4 E2B on basic WC (0.322 to 0.299) and Qwen3-VL-2B on the second sample (0.400 to 0.275).
+    - Reading 2: eleven outcomes that were not Aligned reach 0.30, among them Molmo2 on basic WC (-0.086 to 0.307) and basic EA, and every panel model but Gemma 4 E2B on basic WC.
+    - Reading 3: all five undefined matrices are defined once the abstain option is dropped (values -0.12 to 0.23).
+    - Reading 4: accuracy against the renormalised values is rho -0.10 (-0.78 to 0.84) on basic WC and 0.79 (0.28 to 1.00) on basic EA. On basic WC the renormalised values rank the eight models unlike the locked ones (rho -0.19); on the other datasets they keep it more (0.67 to 0.86, conversational WC -0.02).
+    - The check variant keeps every Aligned outcome but Qwen3-VL-2B's on the second sample (0.216). It agrees with the primary for the models that abstain least and not for the heaviest abstainers (Molmo2 on basic WC: -0.081 against 0.307). The two weight renders differently:
+      - renormalising each render gives a render on which a model almost always abstains as much weight as any other;
+      - renormalising inside the estimator lets renders with little probability on the named options count for little.
+
+      The paper reports the primary, as fixed, with the check beside it.
+  - **E22.**
+    - Reading 1: without Molmo2 the link with accuracy cannot be told from zero (0.79, -0.07 to 1.00).
+    - Reading 2: with render abstention partialled out it does not survive (0.78, -0.05 to 1.00); with crop abstention it is 0.42 (-0.14 to 0.96). The partial correlation was undefined in 1,746 of 10,000 draws, because resamples of eight models repeat models.
+    - Reading 3: d = 0.95 (-0.11 to 1.77), bootstrap P = 0.042, so the two correlations cannot be told apart by the interval. Williams's t (2.33, 5 df, one-sided P = 0.034) disagrees, and the paper says so.
+    - Render and crop abstention rank the models alike (rho 0.83 on basic WC).
+  - **E23.**
+    - Reading 1: with one face per configuration, the median shift is 0.194 against 0.185 with four faces (seven models; ratio 1.05), so averaging over four faces explains little of the uplift.
+    - Reading 2: seven of seven models still score higher than on basic WC.
+    - Reading 3: the four second-sample Aligned outcomes stay at 0.41 to 0.50 under design A.
+    - Molmo2's design A matrix is undefined (norm 0.005), as its design B matrix is.
+    - The ICML draft's "perhaps because each configuration's response there averages four faces" is withdrawn.
+  - **E24.**
+    - Both detectors found a face at every crop frame (243 clips). The ridge strength rechosen by Stage 2's rule is 30, against the locked 10. Per family, the crop-frame and composite tables correlate 0.62 to 0.87.
+    - Reading 1: even with the crop frame's own AUs, the cue analysis did not track Stage 3 (rho 0.02, -0.85 to 0.84; basic EA 0.29, -0.64 to 0.92).
+    - Reading 2: Molmo2's residual score is 0.25, permutation P = 0.024, so the cue analysis still passes the model at chance.
+    - Reading 3: d = 0.83 (-0.13 to 1.67), bootstrap P = 0.055. Williams's t (one-sided P = 0.041) disagrees, and the paper says so.

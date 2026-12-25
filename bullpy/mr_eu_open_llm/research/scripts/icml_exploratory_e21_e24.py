@@ -160,7 +160,7 @@ def paired_difference(x1: np.ndarray, x2: np.ndarray, y: np.ndarray, draws: int,
 
 
 def williams_t(r12: float, r13: float, r23: float, n: int) -> Dict[str, float]:
-    """Williams's t for r12 against r13, which share variable 1 (Steiger 1980, eq. 3), with n - 3 df; one-sided P."""
+    """Williams's t for r12 against r13, which share variable 1 (as given by Steiger 1980), with n - 3 df; one-sided P."""
     from scipy.stats import t as tdist
 
     det = 1 - r12 ** 2 - r13 ** 2 - r23 ** 2 + 2 * r12 * r13 * r23

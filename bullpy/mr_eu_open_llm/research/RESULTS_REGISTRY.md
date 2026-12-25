@@ -978,3 +978,36 @@ Defined in DECISIONS 2026-12-25 (row 128) before it ran; script `research/script
 | Section 5.2, E20 sentence (revised) | basic WC co-occurring lambda_min .33 against random median .43; basic EA not raised (.376 against .372); rho .74 on basic WC; full design with Stage 2's AUs only, basic EA -.05 | verified | `make_icml_tables.py` (`macros_e20`) | `research/reproduction/icml_e20_cooccurrence.json` (`3f1df7d0`) | reading 5's "must involve" inference not drawn (DECISIONS row 128, note after the run) |
 | Section 5.2, Stage 2 residual P bound | largest P .0142, printed as "P <= 0.015" | verified | `make_icml_tables.py` (`EtenResidMaxP`, now rounded up) | `research/reproduction/icml_e10_stage2_residual.json` | was "P <= 0.014" |
 | Appendix L, panel checkpoints | Qwen3-VL-2B 8964489, Qwen3-VL-4B ebb281e, Gemma 4 E2B 4adf157, Pixtral-12B c2756cb, InternVL3.5-8B 741a7d0 | verified | - | `research/reproduction/a10_downloads/*.json` `revision` | |
+
+## ICML exploratory analyses E21 to E24 (2026-12-25)
+
+Defined in DECISIONS 2026-12-25 (row 129) before any ran, at the author's request after the final independent review named them. Script `research/scripts/icml_exploratory_e21_e24.py`:
+- committed with its tests at `a84ebf25` before the run;
+- rerun after a comment-only edit (the outputs are equal but for `script_sha256`), now sha256 `8d4ad723`.
+
+Tests: `tests/test_icml_e21_e24.py` and `tests/test_icml_paper_assets.py::test_e21_to_e24_tables_and_macros_read_the_outputs`. Stop checks met:
+- rebuilt matrices within 1e-9 of the stored values;
+- refitted human matrices within 5.0e-05 of the locked ones;
+- the second-sample per-subject wrapper exact (gap 0);
+- A10.3's correlations reproduced exactly;
+- E10's and A10.3's crop scores reproduced (gap 0).
+
+Each part rerun to a scratch file is byte-identical. E24's rows were pulled once from CSD3 (`research/reproduction/icml_e24_pull_manifest.json`; the sha256 on the cluster matches the local one). The crop-frame table `research/reproduction/eu_au_crop_frame.csv` (`7ada5799`) is made from them by the frozen `long_measures`.
+
+| claim | value | status | script | output file | notes |
+|---|---|---|---|---|---|
+| E21 Aligned outcomes without the abstain option (reading 1) | 8 of 11 stay at or above .30; below: Gemma 4 E4B basic WC .386 to .281, Gemma 4 E2B basic WC .322 to .299, Qwen3-VL-2B second sample .400 to .275 | verified | `python research/scripts/icml_exploratory_e21_e24.py e21` | `research/reproduction/icml_e21_renormalised.json` (`2e43f810`) `readings`, `datasets.<set>.models.<m>.renormalised` | primary: per-render renormalisation; human fit on trials with a named label |
+| E21 check variant | renormalising inside the estimator keeps 10 of 11 (Qwen3-VL-2B second sample .216); Molmo2 basic WC -.081 against .307 primary | verified | same | same, `check_variant` | the two weight near-total-abstention renders differently |
+| E21 basic WC ranking | renormalised values .10 to .34 (locked -.09 to .39); rho with locked -.19; Molmo2 .307 | verified | same | same, `datasets.basic_WC.rho_renormalised_vs_locked` | basic EA .83, second sample .86, conversational EA .67, conversational WC -.02 |
+| E21 accuracy against renormalised CEA (reading 4) | basic WC rho -.10 (-.78 to .84); basic EA .79 (.28 to 1.00) | verified | same | same, `accuracy_link` | A10.3's bootstrap |
+| E21 human reference | WC against EA renormalised .759 basic, .721 conversational (locked .780, .732) | verified | same | same, `human_reference` | trials kept: 119,387 of 140,910 (basic WC) to 21,954 of 24,000 (second sample) |
+| E21 undefined matrices (reading 3) | all five defined once the abstain option is dropped, values -.124 to .227 | verified | same | same, `readings.3_undefined` | |
+| E22 accuracy without Molmo2 (reading 1) | basic WC .79 (-.07 to 1.00): cannot be told from zero | verified | `... e22` | `research/reproduction/icml_e22_cross_model.json` (`ed67f4c8`) `datasets.basic_WC.measures.accuracy_real.without_molmo2` | |
+| E22 accuracy with render abstention partialled out (reading 2) | basic WC .78 (-.05 to 1.00): does not survive; with crop abstention .42 (-.14 to .96); undefined in 1,746 of 10,000 draws | verified | same | same, `partial_render_abstention`, `partial_crop_abstention` | the two abstention measures rank the models alike (rho .83) |
+| E22 paired difference (reading 3) | basic WC d = .95 (-.11 to 1.77), bootstrap P .042; Williams's t 2.33, 5 df, one-sided P .034 (disagrees) | verified | same | same, `datasets.basic_WC.paired.eight` | without Molmo2: 1.43 (-.25 to 1.92), P .035; Williams .038 |
+| E23 one face per configuration (reading 1) | median shift .194 (one face) against .185 (four faces), seven models, ratio 1.05: averaging explains little of the uplift | verified | `... e23` | `research/reproduction/icml_e23_one_face.json` (`5da9296a`) `summary`, `readings` | withdraws the draft's "perhaps because it averages four faces" |
+| E23 readings 2 and 3 | 7 of 7 still above basic WC; second-sample Aligned outcomes under design A .41 to .50 | verified | same | same | Molmo2's design A matrix undefined (norm .005) |
+| E24 crop-frame score against Stage 3 (reading 1) | basic WC rho .02 (-.85 to .84); basic EA .29 (-.64 to .92): did not track | verified | `... crop-frame-table`, then `... e24` | `research/reproduction/icml_e24_crop_frame.json` (`bd116120`) `cross_model` | ridge 30 rechosen (locked 10); family agreement with the composite tables .62 to .87; 243 of 243 clips |
+| E24 Molmo2 (reading 2) | residual score .248, P .024; raw .339, P .004 | verified | same | same, `readings.2_molmo2` | the cue analysis still passes the model at chance |
+| E24 paired difference (reading 3) | basic WC d = .83 (-.13 to 1.67), P .055; Williams P .041 (disagrees) | verified | same | same, `cross_model.basic_WC.paired_with_accuracy` | |
+| Abstract and Sections 5.2, 5.3, 6: E21 to E24 sentences | "not once abstention or the least accurate model was set aside"; "(above the bound also without abstention)"; "rests partly on abstention and on Molmo2"; "eight of the eleven ... Gemma 4 E4B's on basic WC falling to 0.281"; "not because its responses average four faces" | verified | `research/paper/icml2027/make_icml_tables.py` (`macros_e21` to `macros_e24`) | `latex/tables_generated.tex` | Tables 23 to 26 in the appendix |
