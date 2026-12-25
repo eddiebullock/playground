@@ -1313,10 +1313,29 @@ E19_OUTPUT = REPRO / "icml_e19_prototype_probe.json"  # optional: E19 runs on th
 
 
 def macros_e19():
-    """The main-text sentence on E19 (exploratory); empty until its output exists."""
+    """The main-text sentence on E19 (exploratory), from its output (pulled 2026-12-25, analysed once)."""
     if not E19_OUTPUT.exists():
         return r"\newcommand{\EnineteenSentence}{}"
-    raise SystemExit("E19's output exists: write its sentence in macros_e19 before building")
+    e = json.loads(E19_OUTPUT.read_text(encoding="utf-8"))
+    words = {0: "none", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
+    g, q = e["readings"]["gemma4_31b"]["frozen"], e["readings"]["qwen3vl_32b"]["frozen"]
+    large = e["summary"]["larger_models"]
+    if not (large["gemma4_31b"]["more_than_sibling"] and large["qwen3vl_32b"]["more_than_sibling"]):
+        raise SystemExit("E19: the sentence assumes both larger models read more than their siblings")
+    w1, w2 = e["summary"]["wording"]["W1"], e["summary"]["wording"]["W2"]
+    if w1["emotions_read_fell"] or w2["emotions_read_fell"] or w1["models"] != w2["models"]:
+        raise SystemExit("E19: the sentence assumes no model read fewer emotions under either wording")
+    rose = sorted({w1["emotions_read_rose"], w2["emotions_read_rose"]})
+    rose_text = words[rose[0]] if len(rose) == 1 else f"{words[rose[0]]} or {words[rose[1]]}"
+    fear = sorted({x.split("/")[0] for x in e["summary"]["anger_or_fear_read_by"]["fear"]})
+    if e["summary"]["anger_or_fear_read_by"]["anger"]:
+        raise SystemExit("E19: the sentence assumes no model read anger")
+    sentence = (f"A larger model reads them: under the same rule, Gemma~4 31B read {words[g['emotions_read']]} of six emotions "
+                f"(accuracy {f2(g['accuracy'])}, against $1/7$ by chance) and Qwen3-VL-32B {words[q['emotions_read']]}, each more "
+                f"than its smaller sibling; with the frozen instruction replaced by either of two neutral wordings, {rose_text} "
+                f"of the {words[w1['models']]} models read more emotions and none fewer, and {words[len(fear)]} read fear, "
+                f"but no model read anger under any wording (exploratory E19).")
+    return rf"\newcommand{{\EnineteenSentence}}{{{sentence}}}"
 
 
 def main():

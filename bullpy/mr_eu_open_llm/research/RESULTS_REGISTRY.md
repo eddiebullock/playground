@@ -1023,3 +1023,16 @@ Defined in DECISIONS 2026-12-25 (row 134) before it ran, after E28's synthetic c
 | E29 reading 3 | surprise rows .64 to .81, largest effect AU27 as people's in 9 of 10 (Qwen3-VL-2B second sample AU26); sadness rows -.15 to .64, largest effect as people's only on basic WC (AU43) | verified | same | same, `readings.<model>:<set>.surprise`, `.sadness` | |
 | E29 raw CEA of the Aligned outcomes | .20 (Qwen3-VL-2B second sample) to .45; residual .32 to .52 | verified | same | same, `datasets.<set>.<model>.raw_cea` | raw is lower than residual for Qwen3-VL-2B (.26 and .20 against .42 and .40) |
 
+## ICML exploratory analysis E19 (2026-12-25)
+
+Defined in DECISIONS 2026-12-25 (row 125) before any cell was scored. Ten jobs on CSD3 (42807111 to 42807120), all completed. The 32 files were pulled once into the git-ignored `results/icml_e19/`, and every sha256 matches the cluster's (`research/reproduction/icml_e19_pull_manifest.json`, `667ad89f`). `research/scripts/icml_exploratory_e19_probe.py analyse` was run once; a second run gave the same bytes.
+
+| claim | value | status | script | output file | notes |
+|---|---|---|---|---|---|
+| E19(a) Gemma 4 31B, frozen wording | accuracy .71 (34 of 48), four emotions read (disgust, happiness, sadness, surprise); meets A10.6's rule (Holm P 2.2e-18) | verified | `python research/scripts/icml_exploratory_e19_probe.py analyse` | `research/reproduction/icml_e19_prototype_probe.json` (`89ed3954`) `readings.gemma4_31b.frozen` | anger and fear on one of eight identities each |
+| E19(a) Qwen3-VL-32B, frozen wording | accuracy .65, three emotions read; does not meet the rule (four needed) | verified | same | same, `readings.qwen3vl_32b.frozen` | meets it under W1 (four) |
+| E19(b) wordings | W1: five of eight models read more emotions, none fewer, median accuracy change +.125; W2: five more, none fewer, +.094; reading "mixed" | verified | same | same, `summary.wording` | |
+| E19 anger and fear | anger read by no model under any wording; fear by Pixtral-12B and Qwen3-VL-4B under W1 and W2 | verified | same | same, `summary.anger_or_fear_read_by` | |
+| E19 stretch | Gemma 4 31B reads at least three emotions: WP8 goes to the author | verified | same | same, `summary.stretch_proposed` | WP8 does not start without the author |
+| Main text and appendix: E19 sentence | `\EnineteenSentence` (make_icml_tables.py `macros_e19`), and main_v3's readability sentence | verified | `research/paper/icml2027/make_icml_tables.py` | `latex/tables_generated.tex` | |
+

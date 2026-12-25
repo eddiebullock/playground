@@ -844,6 +844,13 @@ PINS: Dict[str, str] = {
     # e39698e7 before the run; a second run to a scratch file was byte-identical).
     "research/reproduction/icml_e29_cue_rows.json":
         "c7dc938db7f8e5d8ba1e12505c1b8877470294e284eec7f69b394f3b980c765f",
+    # Added 2026-12-25: exploratory E19 (DECISIONS row 125), by research/scripts/icml_exploratory_e19_probe.py analyse from
+    # the cells pulled once from CSD3 (pull manifest beside it; every sha256 matches the cluster's); a second run gave the
+    # same bytes.
+    "research/reproduction/icml_e19_prototype_probe.json":
+        "89ed3954fd9ff327cfbeef61a7c84214d11e278528abd9ca84a65aac725837f3",
+    "research/reproduction/icml_e19_pull_manifest.json":
+        "667ad89fd7dea5eee8bc182a3670358a0b2a1ea57f2f459aece19f4388fc0ae5",
     # A10's freeze records (2026-12-22): made on the cluster from the panel weights, renders and A3's clips
     "research/reproduction/a10_downloads/qwen3vl_2b.json":
         "6f14292aff9b8d7915ea321bb8dfc156992f531f5a975b3edc529ae0fede0ead",
@@ -1012,6 +1019,9 @@ ICML_EXPLORATORY = [R + f for f in (
     "icml_e25_recovery.json",
     # Exploratory E29 (row 134), by research/scripts/icml_exploratory_e29.py.
     "icml_e29_cue_rows.json",
+    # Exploratory E19 (row 125), by research/scripts/icml_exploratory_e19_probe.py analyse from cells pulled from CSD3.
+    "icml_e19_prototype_probe.json",
+    "icml_e19_pull_manifest.json",
 )]
 
 # A8, ended for this paper after Phase A on 2026-11-23 (DECISIONS 2026-11-23, row 105): the single pull's manifest and every
