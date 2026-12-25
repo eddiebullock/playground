@@ -2,7 +2,15 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-12-23, about 14:45 UTC (the Mac's and the cluster's clock)
+**Updated:** 2026-12-25, about 10:30 UTC (the Mac's and the cluster's clock)
+
+## Hand-off, 2026-12-25 (about 10:30 UTC): A10 complete; every part analysed once; PR #138 to be merged
+
+- **A10 is complete.** Every part ran and was analysed once, in the runbook's order, under `/opt/anaconda3/bin/python3`: A10.1 (`ba173dc1`, `02d9ab19`), Stage A (`ec00f515`), A10.5 (`591ae65a`), A10.6 and A10.7 (22 Dec), Stage B A4 (`34f6b34b`), Stage B A9 and A10.3 (`260e0cbc`). Eleven A10 summaries are pinned in `scripts/reproduce.py`; the cells stay git-ignored.
+- **Stage B** (120 of 120 tasks, no failure; 42722832_11 ran as 42740387 after row 124): 25 entries, 7 Aligned, 8 Not aligned, 10 Inconclusive. Qwen3-VL-2B, Gemma 4 E2B and Pixtral-12B are Aligned on basic EA and on the second sample (Gemma 4 E2B also on basic WC); none on conversational signals; Qwen3-VL-4B and InternVL3.5-8B fail the domain gate everywhere.
+- **A10.3** (descriptive, eight models, basic WC): own-face accuracy and modal agreement rho .86, error consistency .79, divergence -.79; the residual pattern score -.10, the item correlations -.05 and .17, the face-swap delta .43 (intervals include zero). Every interval includes zero on basic EA.
+- **Paper** (`70beed2e`): abstract sentence on the panel; Section 5.3 Stage B sentence and title "Some Models' Cue Effects Align"; Limitations carries A10.3. E5's cue-level paragraph moved to the appendix and E3's paragraph left the main text (in full in Appendix H.1). Main text ends on page 8.
+- **Still the author's:** OpenReview profiles (31 December), abstract registration and reciprocal reviewer (14 January), fee, submission (22 January), the pdflatex font check and the AI Disclosure sign-off. At submission: A10's outputs (not its code) into the code supplement (runbook Phase 4), and rebuild it.
 
 ## Hand-off, 2026-12-23 (about 14:45 UTC): Stage B on the ordinary queue; supplement scan fixed
 
