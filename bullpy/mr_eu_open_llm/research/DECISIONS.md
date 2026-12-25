@@ -1787,3 +1787,64 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
 - **Disclosure.** Decisions table row 130; the ICML paper and appendix.
 - **Addition before any E25 cell existed (2026-12-25, about 21:00 UTC): E25(f), face regions.** E16's family decomposition on the twelve families, for every photograph and avatar value. It reports the upper face's share of each value (AU01, AU02, AU04, AU05, AU06, E16's upper families among the twelve) beside people's own share, which is the same decomposition of the residual cosine between the WC and EA human matrices for each task. Reported as it is, with no reading fixed. When this was added, the scoring jobs were queued behind the renders and no model had scored an E25 render.
 - **Addition before any E25 cell existed (2026-12-25, about 21:15 UTC): E25(g), the classifier anchor.** A10.7's expression classifier (LibreFace's expression model, its classes summed into the basic options as in A10.7) runs on every distinct E25 render in the detector job. It gives A10.6's prototype reading and the twelve-family residual CEA on basic WC and basic EA, as A10.7 did on the avatars. Renders without a detected face are left out and counted. Reported as it is, as an anchor: like the detector, it is not a vision-language model and not a person. No model had scored an E25 render when this was added.
+- **Additions before any E25 cell existed (2026-12-25, about 21:30 UTC), after an independent design review (a fresh agent given the E25 entry, the code and the paper, before any data).** The review ranked two flaws as critical and several as high. Each change below is defined now, while the scoring jobs are still queued behind the renders and no model has scored an E25 render.
+  - **(h) A matched human target, co-primary with the locked one (review F2).**
+    - **Why.** The locked human matrix averages each observer's effects over that observer's own trials, where the 13 dropped families vary. On the photographs those families are always absent.
+    - **Method.** Each observer's model is refitted by `human_au_effects`' own steps (as `fit_subject_effects`, at the locked ridge strength). It is then G-computed (`do_effects`) over the E25 rendered design of that dataset, which has the main rows' kept families on both sides and the photograph's gender. The result is averaged over observers and restricted to the twelve families.
+    - **Stop check.** G-computed over each observer's own trials, the refit must reproduce the locked matrix within 1e-4.
+    - **Use.** Every twelve-family statistic of E25(b), for every carrier, is reported against both targets. The readings are taken on both. Where the two targets disagree on a reading, the paper says so.
+  - **(i) Reading 2 on reliability-corrected values, with an interval (review F1b).**
+    - Beside the raw shift, Reading 2 is computed on each value divided by the square root of its split-half reliability. This is applied to both carriers alike, and only where the reliability is positive.
+    - The median shift gets a percentile interval: in each of 2,000 draws, the median over pairs is taken of the two carriers' bootstrap draws, which are independent because the carriers' stimuli are.
+    - The reading's thresholds apply to the point value. The paper reports the interval beside it.
+  - **(j) A second avatar arm, "avatar-12" (review F1a).**
+    - **Renders.** The same collapsed twelve-family configurations as the photograph arm's basic datasets (main set; both sides; A4's renderer and settings), each on the A4 avatar of the photograph that carries it (W_F1 to female_a, and so on, as in the carrier mapping). Also A10.6's prototypes restricted to the twelve families, and the neutral face, on A10.6's eight avatar identities.
+    - **Scoring.** The eight A10 models, A4's scoring.
+    - **Use.** Avatar-12 against the photographs is the carrier effect, with configurations, laterality, design and target held fixed. Avatar-12 against the locked avatars restricted to twelve families is the effect of dropping the other families. Reading 2 is computed for both comparisons, with photograph against avatar-12 as the primary. Reading 1's within-model version compares each model's photograph prototypes with its avatar-12 prototypes.
+    - **Limits.** Basic datasets only, to limit GPU time. The conversational datasets keep the locked-avatar comparison alone.
+  - **(k) Readability without the abstain option, and per emotion (review F4).**
+    - **Neutral-relative criterion, beside A10.6's.** Each prototype counts as read when its target is the named label whose probability (renormalised over the named options) rises most from the same face's neutral render.
+    - **Per emotion.** The hit rate (prototypes of that emotion read as it) minus the false-alarm rate (other prototypes read as it), on both carriers.
+    - **Stated with Reading 1.** On both carriers, anger has only AU04 and AU05 and disgust lacks AU10 and AU16, so both are handicapped.
+  - **(l) Anchors for the bound on twelve families (review F5).**
+    - Each observer's twelve-family residual CEA against the mean of the other observers' matrices (leave one out). Each model value is reported as a percentile of that distribution.
+    - E11's prototype matrix restricted to the twelve families.
+    - The cue-shuffle null's 95th percentile (`null_q95`), beside 0.30.
+    - Reported as they are.
+  - **(m) A recovery check on the E25 design (review F5).** Synthetic observers are passed through the E25 estimator on the photograph arm's design, 100 replicates each, as in A4's recovery but on twelve families:
+    - human-like (effects equal to the human twelve-family matrix);
+    - half-shared (half the families' effects permuted);
+    - different cues (all permuted);
+    - prior-only (no cue effect).
+
+    Each replicate has stimulus-level logit noise of standard deviation 1 and a lognormal gain of SD 0.5, as in A4's recovery settings, with 200 bootstrap draws and 999 shuffles. Reported: the share of each outcome per observer type. Descriptive: it qualifies the rule's operating characteristics on this design and does not gate any reading.
+  - **(n) Sensitivities (review F7, F9).**
+    - **Laterality.** Residual CEA on the eight families that are not lateral (AU01, AU04, AU05, AU09, AU15, AU17, AU25, AU26), for every carrier and target.
+    - **Leave one photograph out.** Each photograph's configurations dropped in turn: the range of values and whether the outcome changes.
+  - **(o) Measuring the edits independently (review F3).**
+    - **Blendshapes.** MediaPipe's face blendshapes (FaceLandmarker 0.10.14; trained on other data than DISFA) on every photograph render. A fixed mapping gives each family a score:
+      - AU01 browInnerUp;
+      - AU02 browOuterUp (mean of the two sides);
+      - AU04 browDown;
+      - AU05 eyeWide;
+      - AU06 cheekSquint;
+      - AU09 noseSneer;
+      - AU12 mouthSmile;
+      - AU15 mouthFrown;
+      - AU17 mouthShrugLower;
+      - AU20 mouthStretch;
+      - AU25 mouthClose, sign reversed;
+      - AU26 jawOpen.
+    - **Transfer matrix.** Over all main renders, the matrix T comes from least-squares regression of each family's blendshape score on the twelve instructed amplitudes, with an intercept. Each row of T is scaled so that its own family's coefficient is 1 where that coefficient is positive.
+    - **Statistics.**
+      - T's off-diagonal share: the summed absolute off-diagonal coefficients over the summed absolute coefficients.
+      - Each model's photograph residual CEA against the human matrix passed through T (H12 times T transposed, then `remove_common`). If this exceeds the value against H12 by 0.10 or more for a model, the paper says leakage between edited families may account for part of that model's alignment.
+    - **Identity preservation.** ArcFace similarity (insightface's antelopev2 recogniser, as MagicFace's preprocessing ships it) between each render and its photograph's neutral render, summarised per photograph.
+  - **(p) Photograph additions, manifest B (review F5, F6, F9, F10).** These are rendered and scored for every E25 model:
+    - **V3 set.** 100 basic configurations per basic dataset with at least one family kept, the first by id, each on the other photograph of the same gender. Analysed with A4's `replicate_check`.
+    - **Extra seeds.**
+      - 100 distinct basic renders per basic dataset with at least one family, the first by id, at two more seeds. Reported: the share of response variance due to seed.
+      - The eight renders that keep no family, at seven more seeds. They carry 13.5% of configurations, so a seed-averaged sensitivity replaces each one's response by its mean over seeds.
+    - **Eight more photographs**, for the prototypes and neutral faces only. In each group, the next two face ids by the identity rule: 003 is excluded (covered eyebrows), so these are 007 and 009 (White women), 017 and 018 (White men), 087 and 127 (East Asian women), and 067 and 119 (East Asian men). 067 is admitted although hair touches the eyebrows, because the only other East Asian man in the set is 47 (024); this is stated with the result.
+    - **Wordings.** A10.5's W1 and W2 on the photograph prototypes and neutral faces (E19's wording swap).
+  - **(q) The link with accuracy, ten models (review F11).** E25(d) is corrected: the two larger models have crop accuracy (A8's A3 table: 0.472 for Qwen3-VL-32B, 0.408 for Gemma 4 31B). So rho is computed over all ten models, and over the eight A10 models as before, with E22's checks: without Molmo2, and with render abstention on the photographs partialled out.
