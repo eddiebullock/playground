@@ -1,10 +1,10 @@
-% Methods of the exploratory photograph and fine-tuning studies (E25 to E28), written from research/DECISIONS.md
-% (entries of 2026-12-25; decisions table rows 130 to 133). Every number here is a design constant fixed in those entries.
+% Methods of the exploratory photograph, fine-tuning and metric studies (E25 to E28, E30, E32, E33), written from
+% research/DECISIONS.md (entries of 2026-12-25; decisions table rows 130 to 133, 135 and 136). Every number here is a design constant fixed in those entries.
 
 \section{Methods of the Photograph and Fine-Tuning Studies (Exploratory)}
 \label{app:e25e28}
 
-The four studies below (E25 to E28) were added after every confirmatory result had been read, at the author's request for work that would test the paper's claims more severely. Each was defined in the dated decision log, with its readings and thresholds, before any model scored or was trained on its stimuli (decisions table rows 130 to 133; \cref{app:prereg}). They change no confirmatory result, and every result from them is labelled exploratory. Renders, edited photographs, adapters and model outputs stay on the cluster; hashes, training records and summaries are committed.
+The studies below (E25 to E28, E30, E32 and E33) were added after every confirmatory result had been read, to test the paper's claims more severely. Each was defined in the dated decision log, with its readings and thresholds, before any model scored or was trained on its stimuli (decisions table rows 130 to 133; \cref{app:prereg}). They change no confirmatory result, and every result from them is labelled exploratory. Renders, edited photographs, adapters and model outputs stay on the cluster; hashes, training records and summaries are committed.
 
 \subsection{Photographs edited by action unit (E25)}
 \label{app:e25}
@@ -48,3 +48,26 @@ The four studies below (E25 to E28) were added after every confirmatory result h
 \textbf{Natural faces.} Every copy and the untuned model also score A3's face crops of the 93 EU-Emotion clips with a basic-emotion label and 17 neutral clips, with A4's prompt, options and rotations. A detector (LibreFace) finds AU6 and AU12 together on all 15 happy crops, and AU17 on 44.5\% of all crops (50 to 75\% of the afraid, angry, disgusted and sad crops). For each pair of copies we report agreement, overall and separately on the crops where their rules differ (AU17 present; exactly one of AU6 and AU12 present), and the accuracy difference with its 90\% interval. These faces may reveal the shortcut, since AU17 is common on them, but are not expected to separate the smile copies.
 
 \textbf{Diagnostics for E26.} Fixed before any training, to say why Reading~1 of E26 fails if it does: the human copy against S1 minus against S2 on half B; the human and shuffled copies on their own training renders, against S1 and S2; each copy's mean probability on ``None of the above''; and Reading~1 recomputed with the reseeded shuffled copy.
+
+\subsection{Every metric on every pair of copies (E30)}
+\label{app:e30}
+
+\textbf{Pairs.} The AU12 copy against the AU6 copy (Happy on different cues); the planted copy, and its doses on a half and a quarter of the AU17 configurations, against the people's copy (a rule people do not have); and the people's copy against the shuffled copy (people's cue mapping against none). Two copies trained alike serve as the reference for each pair: the reseeded and people's copies, and for the people's against shuffled pair the two shuffled copies. Defined in the decision log (row 135) before any E26 to E28 cell existed.
+
+\textbf{Metrics.} On prototypes (each carrier) and natural crops: each copy's accuracy against the acted or prototype label and the difference; the share of items with the same modal answer; and error consistency, Cohen's kappa on correct and wrong \citep{geirhos2020beyond}. On natural crops also the usual cue analysis: for each option, least-squares slopes of the copy's probability on the detector's AU6, AU12 and AU17 occurrence at the crop frame, with one intercept per acted label, so that the slopes are within category as Stage~2's are; two copies are compared by the Pearson correlation of their 7-by-3 slope matrices. On the held-out half of the configurations (each carrier and basic dataset): residual CEA, raw CEA and the Happy row's cosine, each with the held-out observers, as paired differences between the two copies; and the raw cosine between the two copies' 12-family effect matrices.
+
+\textbf{When a metric tells a pair apart.} For a similarity between copies (agreement, error consistency, slope correlation, effect cosine), the reference pair's value minus the pair's must be at least 0.05 for agreement (E27's margin) and 0.10 for the others, with its 95\% bootstrap interval above zero; draws resample items or renders (all configurations of a render together), shared by the pair and its reference (2,000 draws, seed 20261229). For accuracy, the absolute difference must be at least 0.10 with its 95\% interval excluding zero. For a comparison with people, the paired difference must be at least 0.10 with its interval above zero, in the direction known in advance: the AU12 copy above the AU6 copy, the people's copy above each planted copy and above the shuffled copy.
+
+\textbf{Readings fixed in advance.} Reading~1: if, on prototypes, no metric tells the AU12 copy from the AU6 copy or the planted copy from the people's copy, and at least one metric on randomised actions tells each of the two pairs apart, the paper says that answers on prototypical expressions cannot tell apart copies that randomised facial actions can; otherwise it says which metric told which pair apart. Reading~2: for each pair, the natural-crop metrics that tell it apart, as found. Reading~3: for each pair and setting, which of residual CEA, raw CEA and the Happy row tell it apart, against the synthetic prediction that residual CEA is weakest for the single-cue rules (\cref{prop:blind}).
+
+\pending{E30: the full table of values and intervals (every pair, metric, stimulus kind and carrier).}
+
+\subsection{Stage 3 under a neutral wording, and a larger model (E32, E33)}
+\label{app:e32}
+
+\textbf{E32.} Gemma~4 E4B and Qwen3-VL-8B (the two models that passed the white-box gates) and Qwen3-VL-4B and InternVL3.5-8B (which failed the domain gate on every dataset under the frozen wording, and whose prototype accuracy rose most under the neutral wording in E19, by 0.19 each) score the avatar design on basic WC and basic EA (main and replicate sets, option and image-free readouts; 44,342 cells per model) with the frozen prompt's two instruction lines replaced by ``Which of the options below best describes what the person in this image is feeling? Choose exactly one option.'', and nothing else changed. The analysis is A10's: the frozen estimator, the behavioural gates and the rule, with Holm across the four models within a dataset; all four outcomes are descriptive. Readings fixed in advance: each outcome beside the frozen one; whether either of the two models passes the domain gate under the neutral wording; each model's mean probability of abstaining; and whether every frozen Aligned outcome stays Aligned and no Not aligned outcome becomes Aligned.
+
+\textbf{E33.} Gemma~4 31B, the only model that met the prototype rule (E19), scores the same design under the frozen wording, through the generic runner. Its outcome, residual CEA and interval on basic WC and EA are placed against the eight models and the individual observers, with E29's rows and E16's split by emotion.
+
+\pending{E32 and E33: outcomes, values and intervals.}
+
