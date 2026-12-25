@@ -1510,3 +1510,11 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   - Frozen code is imported, never edited.
 - **Class.** Exploratory analyses added after the confirmatory results were read. Nothing in the frozen claims changes.
 - **Disclosure.** Decisions table row 126; the ICML appendix, "Exploratory analyses", which states that each was defined here, what prompted it, what was known, and the reviewer's prior calculation for Gemma 4 E4B.
+- **Correction before E16 ran (2026-12-25, same day).**
+  - The effect matrices stored in the summaries are rounded to four decimals: `scripts/a4_analyse.py` `analyse_dataset` stores `np.round(tau, 4)`. They cannot reproduce residual CEA to 1e-9, and they wipe out the near-zero matrices whose values E16(e) is about.
+  - So every model matrix is rebuilt from its cells by the frozen path, as E12 to E15 and A10's analysis build them:
+    - `stimulus_responses`, the main set, `design` and `fit_tau` at the human ridge strength;
+    - on the second sample, `a9_analyse.configuration_responses` under the locked design.
+  - The stop check compares each rebuilt matrix's residual CEA with the stored value.
+  - The Frobenius norms quoted above were read from the rounded matrices. E16(e) uses the rebuilt matrices' norms. Rounding moves a norm by at most about 0.0007, so neither side of the 0.01 limit changes.
+  - Molmo2's outcomes are A10.1's descriptive rule readings (Inconclusive on all five datasets). Nothing else in the entry changes.
