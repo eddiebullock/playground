@@ -194,3 +194,19 @@ def test_readings():
                                                       for e in ("anger", "disgust", "fear", "happy", "sadness", "surprise")}}}
     r1 = A.reading_readability(per, {"x": {"emotions_read": 3}})
     assert r1["reading"] == "the photographs are readable where the avatars were not" and r1["hard_emotions_read"]["m"] == ["fear"]
+
+
+def test_classifier_responses_sum_classes_into_options(tmp_path):
+    from scripts import a10_design as a10
+
+    classes = a10.CLASSIFIER["classes"]
+    probs = [0.0] * len(classes)
+    probs[classes.index("Neutral")] = 0.25
+    probs[classes.index("Contempt")] = 0.25
+    probs[classes.index("Fear")] = 0.5
+    path = tmp_path / "cls.jsonl"
+    path.write_text(json.dumps({"stim_id": "a", "face_found": True, "probabilities": probs}) + "\n"
+                    + json.dumps({"stim_id": "b", "face_found": False}) + "\n")
+    out = A.classifier_responses(path)
+    assert set(out) == {"a"}
+    assert out["a"][-1] == pytest.approx(0.5) and out["a"][2] == pytest.approx(0.5)  # abstain last, fear third

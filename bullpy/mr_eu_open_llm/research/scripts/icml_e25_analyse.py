@@ -293,6 +293,41 @@ def readability(P_by_stim: Mapping[str, np.ndarray], manifest: Sequence[Mapping[
     return an10.prototype_reading(P_by_stim, rows)
 
 
+def classifier_responses(path: Path) -> Dict[str, np.ndarray]:
+    """A10.7's classifier on the E25 renders, its classes summed into the basic task's options (A10.7's mapping).
+    A render with no face found has no response."""
+    from scripts import a10_design as a10
+    from scripts import a4_design as d
+
+    options = list(d.OPTIONS["basic"])
+    out = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        r = json.loads(line)
+        if r.get("face_found"):
+            out[r["stim_id"]] = np.asarray(a10.classifier_options(r["probabilities"], options), float)
+    return out
+
+
+def classifier_part(path: Path, manifest: Sequence[Mapping[str, Any]], human12: Mapping[str, np.ndarray],
+                    store: Mapping[str, Any], an, d, rng: np.random.Generator) -> Dict[str, Any]:
+    """E25(g): the classifier as an anchor on photographs, as A10.7 on avatars: the prototype reading and
+    twelve-family residual CEA on the basic datasets (renders without a face are left out and counted)."""
+    P_by = classifier_responses(path)
+    out: Dict[str, Any] = {"faces_found": len(P_by)}
+    protos = [r for r in manifest if r["set"] in ("prototype", "neutral")]
+    if all(r["stim_id"] in P_by for r in protos):
+        out["readability"] = readability(P_by, manifest)
+    for ds in ("basic_WC", "basic_EA"):
+        wanted = [r for r in manifest if r["set"] == "main" and r["dataset"] == ds]
+        kept = [r for r in wanted if r["stim_id"] in P_by]
+        ids, X, gender = an.design(kept)
+        P = np.vstack([P_by[s] for s in ids])
+        lam = an.human_matrix(store, ds)[1]
+        out[ds] = estimate12(P, X, gender, np.array(ids), lam, human12[ds], list(d.HUMAN_LABELS["basic"]), an, rng)
+        out[ds]["share_without_face"] = 1 - len(kept) / len(wanted)
+    return out
+
+
 def reading_readability(per_model: Mapping[str, Mapping[str, Any]], avatar: Mapping[str, Mapping[str, Any]]) -> Dict[str, Any]:
     readable = {m: v["emotions_read"] for m, v in per_model.items()}
     hard = {m: [e for e in HARD_ROWS if v["per_emotion"][e]["identities_correct"] >= 5] for m, v in per_model.items()}
@@ -394,6 +429,10 @@ def run_analyse(output: Path = e25.SUMMARY) -> Dict[str, Any]:
                 groups_rep.append(r["photo"])
         if firsts:
             replicate[model] = an.replicate_check(np.vstack(firsts), np.vstack(seconds), groups_rep, rng)
+    classifier_path = e25.OUT_DIR / "classifier_rows.jsonl"
+    if classifier_path.exists():
+        inputs.append(classifier_path)
+        summary["classifier"] = classifier_part(classifier_path, manifest, human12, store, an, d, rng)
     summary["missing_models"] = missing
     summary["readability"] = read
     summary["reading_1"] = reading_readability(read, {m: a10_6[m] for m in A10_MODELS if m in a10_6}) if read else None

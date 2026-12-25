@@ -367,27 +367,33 @@ class Renders:
 
 
 def run_detector(args: argparse.Namespace) -> None:
-    """LibreFace (as A4's gate V1 and E24 use it) on every validation render: one row per render."""
+    """LibreFace's AU outputs (as A4's gate V1 and E24 use them) and A10.7's expression classifier on every
+    distinct E25 render (validation and main sets): one row per render in each output."""
     import csv
 
     import extract_au_measures as eam
+    from scripts import a10_run
 
     libreface = eam.LibreFace(args.weights, args.device)
+    classifier = a10_run.ExpressionClassifier(args.weights, args.device)
     store = Renders()
-    rows = unique_renders(read_manifest(), VALIDATION_SETS + (("main",) if args.with_main else ()))
-    out = OUT_DIR / ("detector_rows.csv" if not args.with_main else "detector_rows_main.csv")
+    rows = unique_renders(read_manifest(), VALIDATION_SETS + ("main", "replicate"))
+    out, out_cls = OUT_DIR / "detector_rows.csv", OUT_DIR / "classifier_rows.jsonl"
     names = [f"lf_AU{a:02d}" for a in eam.LF_INTENSITY_AUS] + [f"lfocc_AU{a:02d}" for a in eam.LF_OCCURRENCE_AUS]
-    with out.open("w", newline="", encoding="utf-8") as sink:
+    with out.open("w", newline="", encoding="utf-8") as sink, out_cls.open("w", encoding="utf-8") as sink_cls:
         writer = csv.writer(sink)
         writer.writerow(["stim_id", "face_found", *names])
         for r in rows:
-            aligned = libreface.align(store.image(r["stim_id"]))
+            image = store.image(r["stim_id"])
+            aligned = libreface.align(image)
             if aligned is None:
                 writer.writerow([r["stim_id"], 0, *([""] * len(names))])
-                continue
-            intensity, presence = libreface.measure(aligned)
-            writer.writerow([r["stim_id"], 1, *[round(float(v), 5) for v in (*intensity, *presence)]])
-    print(out, sha256(out))
+            else:
+                intensity, presence = libreface.measure(aligned)
+                writer.writerow([r["stim_id"], 1, *[round(float(v), 5) for v in (*intensity, *presence)]])
+            result = classifier.classify(image)
+            sink_cls.write(json.dumps({"stim_id": r["stim_id"], "face_found": result is not None, **(result or {})}) + "\n")
+    print(out, sha256(out), out_cls, sha256(out_cls))
 
 
 # --------------------------------------------------------------------------
@@ -485,7 +491,6 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     p = sub.add_parser("detector")
     p.add_argument("--weights", type=Path, required=True)
     p.add_argument("--device", default="cpu")
-    p.add_argument("--with_main", action="store_true")
     p = sub.add_parser("score")
     p.add_argument("--model", required=True)
     p.add_argument("--shard", type=int, required=True)
