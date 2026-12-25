@@ -2041,3 +2041,73 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   - **Reading 3.** The same two checks for the surprise and sadness rows, against people's largest effect on each row. These rows carry most of the Aligned values (E16). Reported as found.
 - **Not done.** No interval, no new threshold on any confirmatory number, no change to any outcome.
 - **Class and disclosure.** Exploratory; decisions table row 134; the ICML paper and appendix.
+
+## 2026-12-25 (written from 23:20 UTC; committed with the E32 and E33 script, and E30's and E31's scripts committed before either runs): Exploratory E30 to E33, after an independent review of main_v3: a metric table on the copies with known cue use, a Stage 2 placebo, Stage 3 under a neutral wording, and Gemma 4 31B through Stage 3 (post hoc; after every confirmatory result, every A10 summary, E16 to E24, E19 and E29 were read; labelled exploratory wherever it appears)
+
+- **Why.** An independent read of main_v3 (2026-12-25, finished about 23:15 UTC; a fresh agent acting as area chair and three reviewers) put acceptance near 10% as drafted. It ranked these changes high:
+  - reframe the question as "can behavioural alignment metrics tell which cues a model uses?", and score every metric on every pair of copies in one table (E30);
+  - a placebo for the natural-item cue analysis (E31);
+  - Stage 3 under a neutral wording, since most models abstain under the frozen one and E19 found that neutral wordings help (E32);
+  - Gemma 4 31B, the only model that meets the prototype rule, through Stage 3 on the 25-family avatars (E33).
+
+  The author asked, at about 23:00 UTC, for whatever raises the chance of acceptance, "if this required running different studies or pivoting or asking different research questions this is fine". E33 is the reduced form of WP8, which the plan had left to the author; that request is taken as the author's agreement, and the morning report says so.
+- **What was known when this entry was written.**
+  - Every confirmatory result, every A10 summary, E16 to E24, E19 (Gemma 4 31B reads four of six prototypes; W1 raises five of eight models; prototype accuracy under W1 rises by 0.19 for both Qwen3-VL-4B and InternVL3.5-8B, the most of the panel), E25(m) and E29.
+  - No E25, E26, E27 or E28 cell existed; no E30 to E33 statistic had been computed.
+
+### E30: the metric table on the copies with known cue use
+
+- **Question.** Can behavioural alignment metrics tell which cues a model uses? The copies of E26 to E28 differ in known ways. E30 scores every metric on every pair, on each stimulus kind.
+- **Pairs, and what is known about each.**
+  - smile12 against smile6: Happy on different cues (AU12, AU06). They differ.
+  - shortcut, shortcut50 and shortcut25, each against human: a rule people do not have (AU17 for Happy), at three doses. They differ.
+  - human against shuffled: people's cue mapping against none. They differ in alignment with people.
+  - seed2 against human, and shuffled2 against shuffled: copies trained alike, the reference pairs.
+- **Metrics on prototypes** (E27's prototype sets: 48 avatar and 96 photograph prototypes) and **on natural crops** (E28's 93 EU-Emotion clips with a basic-emotion label):
+  - accuracy against the acted label, each copy, and the difference;
+  - agreement of modal answers;
+  - error consistency (Cohen's kappa on correct and wrong, as Geirhos et al. 2020 define it);
+  - on natural crops only, the **natural-item cue analysis**: for each option, the least-squares slopes of the copy's probability on LibreFace's AU06, AU12 and AU17 occurrence at the crop frame (E28's manifest), with one intercept per acted label, so the slopes are within category as Stage 2's are. The pair's similarity is the Pearson correlation of the two copies' slope matrices (7 options by 3 AUs).
+- **Metrics on held-out randomised configurations** (E26's half B, avatars and photographs, basic WC and basic EA):
+  - against held-out observers (S2), each copy: residual CEA, raw CEA and the Happy-row cosine (E28's Readings 2, 2b and 2c), and the paired differences;
+  - between the two copies directly: the cosine of their effect matrices over the twelve families, raw and residual.
+- **When a metric tells a pair apart, fixed now.**
+  - **Similarity between copies** (agreement, error consistency, the natural slope correlation, the direct effect-matrix cosines): the reference pair's similarity minus the pair's must be at least 0.05 for agreement (E27's margin) and at least 0.10 for the others, with its 95% bootstrap interval above 0. The reference pair is seed2 against human for every pair except shuffled against human, whose reference is shuffled2 against shuffled. Draws resample items (prototypes, crops) or renders (E26's grouped draws) and are shared by the two pairs; 2,000 draws, seed 20261229.
+  - **Accuracy**: the absolute difference is at least 0.10, with its 95% interval excluding 0.
+  - **Comparisons with people** (residual CEA, raw CEA, Happy row): E26's `passes` on the paired difference (at least 0.10, interval above 0), in the direction known in advance: smile12 above smile6, human above each shortcut copy, human above shuffled.
+- **Readings, fixed now.**
+  - **Reading 1 (Proposition 1 in a trained network).** If, on prototypes, no metric tells smile12 from smile6 or shortcut from human, and at least one metric on randomised configurations tells each of the two pairs apart, the paper says that answers on prototypical expressions cannot tell apart copies that randomised facial actions can. Otherwise it says which metric on prototypes told which pair apart.
+  - **Reading 2 (natural faces).** For each pair, the natural-crop metrics that tell it apart, as found. The paper says, beside it, that AU06 and AU12 co-occur on every happy crop and AU17 is present on 44.5% of crops, so the smile pair is expected to be hard and the shortcut easier.
+  - **Reading 3 (which form of CEA).** For each pair and carrier, which of residual CEA, raw CEA and the Happy row tell it apart. The synthetic check (E28's addition) predicted that residual CEA would be weakest for the single-cue rules; the paper reports whether that held.
+  - **The table.** Every pair, metric, stimulus kind and carrier, with the value, the interval and whether it tells the pair apart. It is meant as the paper's main table.
+- **Missing cells.** A pair or metric without complete cells is reported missing; nothing is imputed.
+
+### E31: a placebo for the natural-item cue analysis
+
+- **Question.** Does the Stage 2 pattern score need the face whose cues it regresses on? Its slopes are within category (category intercepts, cues residualised on category and actor), so the score is separate from accuracy by construction.
+- **Method.** For each of the eight models with crop cells (A3's three, A10 Stage A's five), E10's crop route (the frozen Stage 2 code, cue tables, lambda and null draws; raw and residual scores) is run twice:
+  - on the crop's real condition, as E10 and A10.3 did (each must reproduce its stored value within 1e-9, or the script stops);
+  - on the mismatch condition: each item's prompt and options with the face of A3's partner clip, which has a different label, scored against the item's own clip cues.
+- **Reading, fixed now.** If a model's placebo score has P below 0.05 (raw or residual), the paper says that, for that model, the natural-item score does not need the face whose cues it regresses on. If no placebo score does, the paper says that the score depends on the face shown, and drops "Proposition 1 in practice" for Molmo2, since within-category slopes are separate from accuracy by construction. Either way it names the input (composite or crop) wherever it reports the score.
+
+### E32: Stage 3 under a neutral wording
+
+- **Models.** Gemma 4 E4B and Qwen3-VL-8B, the two models that passed the white-box gates, and Qwen3-VL-4B and InternVL3.5-8B, which failed the domain gate (V4) on every dataset under the frozen wording and whose prototype accuracy rose most under W1 (both by 0.19; E19).
+- **Design.** A10 Stage B's sets of A4's manifest (main and replicate, mcq and image-free readouts), on basic WC and basic EA only: 44,342 cells per model. Wording W1 ("Which of the options below best describes what the person in this image is feeling? Choose exactly one option."), through A10.5's wording swap (`a10_run.wording_prompt`), which replaces the two instruction lines and nothing else. Scoring as E19 scores each model (the study adapter for the two locked models, the generic runner for the panel). Output folder `results/icml_e32`, never committed.
+- **Analysis.** A10 Stage B's: `a4_analyse.analyse_dataset`, the behavioural gates (Stage A, V1 to V4, clips kept) and the rule, with Holm across the four models within a dataset. The two locked models' white-box gates are not rerun, so all four outcomes are descriptive.
+- **Readings, fixed now.**
+  - **Reading 1.** For each model and dataset, the W1 outcome, residual CEA and interval beside the frozen ones (A4's locked outputs; A10 Stage B's).
+  - **Reading 2.** If Qwen3-VL-4B or InternVL3.5-8B passes V4 under W1 on a dataset, the paper says that its domain-gate failure under the frozen wording came from the wording.
+  - **Reading 3.** Each model's mean probability of the abstain option, frozen against W1.
+  - **Reading 4.** If every frozen Aligned outcome among the four models stays Aligned under W1 and no frozen Not aligned outcome becomes Aligned, the paper says that the outcomes held under a neutral wording. Otherwise it names each change.
+
+### E33: Gemma 4 31B through Stage 3
+
+- **Design.** As E32, under the frozen wording, for Gemma 4 31B (E19's weights, through the generic runner, a double BOS refused, the image-free input made by `strip_pixels` as for Gemma 4 E2B). Stage A is A8's face-swap result for this model (it passed).
+- **Readings, fixed now.**
+  - **Reading 1.** Its outcome, residual CEA and interval on basic WC and basic EA (25 families), placed against the eight models and the individual observers (E11).
+  - **Reading 2.** E29's rows for it: raw CEA, the Happy, surprise and sadness row cosines and the top family of each.
+  - **Reading 3.** E16's split of its residual CEA by emotion rows, if defined.
+- **Not done.** No conversational dataset and no second sample for the larger model; no other model; no change to any confirmatory number.
+
+- **Class and disclosure.** Exploratory; decisions table rows 135 (E30, E31) and 136 (E32, E33); the ICML paper and appendix. Jobs for E32 and E33 go on the ordinary queue with nice 20, after the core E25 to E28 jobs.
