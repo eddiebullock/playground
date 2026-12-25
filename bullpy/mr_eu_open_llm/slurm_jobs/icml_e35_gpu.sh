@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+#SBATCH -J e35_gpu
+#SBATCH -p ampere
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --gres=gpu:1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=120G
+#SBATCH --time=03:00:00
+#SBATCH -o logs/icml_e35_%x_%j.out
+#SBATCH -e logs/icml_e35_%x_%j.err
+#
+# Exploratory E35 (research/DECISIONS.md, 2026-12-25 from 23:58 UTC, row 138): the AU12 and AU06 copies, with the
+# human and seed2 copies, on Gemma 4 E2B, through E26 to E28's own code with E35's folders.
+# STEP=train | score (one CONDITION of human, seed2, smile12, smile6), prototypes, natural (A3's decoder), smoke.
+# The account is given at submission; the ordinary queue only, never intr:
+#
+#   sbatch -A "$SLURM_GPU_ACCOUNT" --time=06:00:00 --export=ALL,STEP=train,CONDITION=smile12,A10_MODELS_DIR=... slurm_jobs/icml_e35_gpu.sh
+#   sbatch -A "$SLURM_GPU_ACCOUNT" --export=ALL,STEP=score,CONDITION=smile12,CARRIER=photo,SHARD=0,N_SHARDS=2,A10_MODELS_DIR=... slurm_jobs/icml_e35_gpu.sh
+#   sbatch -A "$SLURM_GPU_ACCOUNT" --time=00:40:00 --export=ALL,STEP=smoke,A10_MODELS_DIR=... slurm_jobs/icml_e35_gpu.sh
+#
+# STEP=smoke trains on 16 examples and scores a few cells of each kind into results/icml_e35_smoke (never analysed).
+
+set -euo pipefail
+PROJECT_ROOT=~/rds/hpc-work/study3
+ENV_ROOT=~/rds/hpc-work/study2
+STEP="${STEP:?set STEP}"
+DTYPE="${DTYPE:-bfloat16}"
+export A10_MODELS_DIR="${A10_MODELS_DIR:?set A10_MODELS_DIR}"
+module load miniconda || module load miniconda3 || true
+export CONDA_ENVS_PATH="${ENV_ROOT}/conda_envs"
+export CONDA_PKGS_DIRS="${ENV_ROOT}/conda_pkgs"
+set +u
+source "$(conda info --base)/etc/profile.d/conda.sh"
+conda activate "${ENV_NAME:-mr_eu_open_llm}"
+set -u
+cd "${PROJECT_ROOT}"
+mkdir -p logs
+export PYTHONPATH="${PROJECT_ROOT}/src:${PROJECT_ROOT}${PYTHONPATH:+:$PYTHONPATH}"
+export HF_HOME="${PROJECT_ROOT}/hf_cache" HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+export PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True"
+DEV=()
+if [ -n "${DEVICE:-}" ]; then DEV=(--device "${DEVICE}"); fi
+S=research/scripts/icml_e35_second_base.py
+natural_path() {
+  # A3's clips are read as A3's job reads them: the cv2 4.11 overlay first on the path, then the preflight
+  export PYTHONPATH="${PROJECT_ROOT}/venvs/molmo2_cv411:${PYTHONPATH}"
+  python research/scripts/decoder_preflight.py
+}
+case "${STEP}" in
+  train)
+    python "$S" train --condition "${CONDITION:?}" --dtype "${DTYPE}" "${DEV[@]}" --max_examples "${MAX:-0}" ;;
+  score)
+    python "$S" score --condition "${CONDITION:?}" --carrier "${CARRIER:?}" --shard "${SHARD:?}" --n_shards "${N_SHARDS:?}" \
+      --dtype "${DTYPE}" "${DEV[@]}" --max_cells "${MAX:-0}" ;;
+  prototypes)
+    python "$S" prototypes --dtype "${DTYPE}" "${DEV[@]}" --max_cells "${MAX:-0}" ;;
+  natural)
+    natural_path
+    python "$S" natural --dtype "${DTYPE}" "${DEV[@]}" --max_cells "${MAX:-0}" ;;
+  smoke)
+    export E35_OUT="${PROJECT_ROOT}/results/icml_e35_smoke"
+    python "$S" train --condition smile12 --dtype "${DTYPE}" "${DEV[@]}" --max_examples 16
+    python "$S" score --condition smile12 --carrier photo --shard 0 --n_shards 1 --dtype "${DTYPE}" "${DEV[@]}" --max_cells 20
+    python "$S" score --condition smile12 --carrier avatar --shard 0 --n_shards 1 --dtype "${DTYPE}" "${DEV[@]}" --max_cells 20
+    python "$S" prototypes --models smile12 --dtype "${DTYPE}" "${DEV[@]}" --max_cells 12
+    natural_path
+    python "$S" natural --models smile12 --dtype "${DTYPE}" "${DEV[@]}" --max_cells 12
+    echo "E35 smoke complete" ;;
+  *) echo "unknown STEP ${STEP}"; exit 2 ;;
+esac

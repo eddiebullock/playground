@@ -2147,3 +2147,27 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
     - The paper reports the number of matching cells and names each mismatch. It is descriptive, with no threshold.
   - **If E30's code fails on these cells,** the failure and its fix go in a dated correction to E30, made before any E26 to E28 cell exists. The correction changes no rule, margin or reading.
 - **Not done.** Nothing is tuned on any output: the penalty, the features, the four draws and the seeds are fixed here. No VLM output is used. No E25 to E33 definition changes.
+
+## 2026-12-25 (written from 23:58 UTC; committed with its script, before any E35 job is submitted and before any E26 to E28 cell exists): Exploratory E35, the AU12 and AU06 copies on a second base model (Gemma 4 E2B) (post hoc; after every confirmatory result, every A10 summary, E16 to E24, E19, E29 and E31 were read; labelled exploratory wherever it appears)
+
+- **Why.**
+  - E30's main pair, the AU12 copy against the AU06 copy, uses one base model, Qwen3-VL-4B. Whether the metrics' behaviour depends on that model cannot be judged from one.
+  - E35 repeats the pair, with its reference pair, on a model from another family.
+- **What was known when this entry was written.**
+  - Everything listed in E34's entry. No E26, E27, E28 or E34 output had been read. E34 was running.
+  - No E26 to E28 copy had started training.
+- **Model.** Gemma 4 E2B (`gemma4_e2b`), the A10 panel model, through the same generic runner (`a10_run.load_panel`, not scoring-checked, as E26's copies).
+- **Copies.** Four, with E26's to E28's own label schemes, training settings and seeds:
+  - human (E26's scheme and seed);
+  - seed2 (E27's scheme and seed);
+  - smile12 and smile6 (E28's schemes and seed).
+- **How.** E26's, E27's and E28's own `main` functions run unchanged, with `e26.MODEL` set to `gemma4_e2b` and their output folders pointed at `results/icml_e35/` (git-ignored on the Mac; on CSD3, `E35_OUT`). Each copy is:
+  - trained (four epochs, LoRA on the language model's attention projections);
+  - scored on E26's half-B renders on both carriers, on E27's prototypes and on E28's natural crops.
+  - If no language-model attention module matches E26's target pattern, training stops (E26's own check), and the entry records it.
+- **Smoke test.** One short GPU job trains on 16 examples and scores 20 cells into a separate folder before the real jobs start; its outputs are never analysed.
+- **Analysis.** E30's committed `run`, with the same folders pointed, writes `research/reproduction/icml_e35_second_base.json`. Pairs whose copies were not trained are absent.
+- **Readings (fixed now).**
+  - **Reading 1.** E30's Readings 1 to 3 for smile12 against smile6 on Gemma 4 E2B, with seed2 against human as the reference.
+  - **Reading 2, replication.** For each metric, stimulus set and setting, whether the Gemma 4 E2B flag for smile12 against smile6 matches Qwen3-VL-4B's in E30. The paper reports the number of matches and names each mismatch. It is descriptive.
+- **Not done.** No other base model, condition, hyperparameter or seed. Nothing is tuned on any output. No E25 to E34 definition changes.
