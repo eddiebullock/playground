@@ -1,0 +1,187 @@
+#!/usr/bin/env python
+"""Tables and macros for main_v3 only (exploratory E29 to E33), from their committed outputs.
+
+    python research/paper/icml2027/make_v3_tables.py
+
+Writes research/paper/icml2027/latex/tables_v3.tex, which main_v3.tex inputs after tables_a10.tex. An output that
+does not exist yet (E30, E32, E33 wait for cluster cells) gives a table or sentence marked pending, never a number.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Any, Dict, Mapping, Optional
+
+ROOT = Path(__file__).resolve().parents[3]
+REPRO = ROOT / "research" / "reproduction"
+OUT = ROOT / "research/paper/icml2027/latex/tables_v3.tex"
+SOURCES = {"e29": REPRO / "icml_e29_cue_rows.json", "e30": REPRO / "icml_e30_metric_table.json",
+           "e31": REPRO / "icml_e31_stage2_placebo.json", "e32": REPRO / "icml_e32_stage3_more.json"}
+NAMES = {"gemma4": "Gemma 4 E4B", "qwen3vl": "Qwen3-VL-8B", "molmo2": "Molmo2-O-7B", "qwen3vl_2b": "Qwen3-VL-2B",
+         "qwen3vl_4b": "Qwen3-VL-4B", "gemma4_e2b": "Gemma 4 E2B", "pixtral_12b": "Pixtral-12B",
+         "internvl35_8b": "InternVL3.5-8B", "gemma4_31b": "Gemma 4 31B", "qwen3vl_32b": "Qwen3-VL-32B"}
+DATASET = {"basic_WC": "basic WC", "basic_EA": "basic EA", "second_sample": "second sample"}
+PAIR_COLUMNS = (("smile12_vs_smile6", "AU12 vs AU6"), ("shortcut_vs_human", "Planted vs people's"),
+                ("shortcut50_vs_human", "Planted, half"), ("human_vs_shuffled", "People's vs shuffled"))
+
+
+def f2(x: float) -> str:
+    s = f"{x:.2f}"
+    return s.replace("-", "$-$") if s.startswith("-") else s
+
+
+def load(name: str) -> Optional[Dict[str, Any]]:
+    p = SOURCES[name]
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+# --------------------------------------------------------------------------
+# E30: the metric table
+# --------------------------------------------------------------------------
+
+ROWS = (
+    ("Prototypical expressions", "prototypes", (("accuracy_difference", "Accuracy"), ("agreement", "Same answer"),
+                                                ("error_consistency", "Error consistency"))),
+    ("Natural faces", "natural", (("accuracy_difference", "Accuracy"), ("agreement", "Same answer"),
+                                  ("error_consistency", "Error consistency"),
+                                  ("natural_slope_correlation", "Cue slopes within category"))),
+    ("Randomised facial actions", "randomised", (("residual", "Residual CEA with people"), ("raw", "Raw CEA with people"),
+                                                 ("happy_row", "Happy row with people"),
+                                                 ("direct_raw", "Effect cosine, copy to copy"))),
+)
+
+
+def count_cell(e30: Optional[Mapping[str, Any]], kind: str, metric: str, pair: str) -> str:
+    """k/n: in how many of the n settings (carriers; carriers by datasets) the metric told the pair apart."""
+    n = {"prototypes": 2, "natural": 1, "randomised": 4}[kind]
+    if e30 is None:
+        return rf"\pending{{$\cdot$/{n}}}"
+    blocks = {"prototypes": list((e30.get("prototypes") or {}).values()),
+              "natural": [e30["natural"]] if e30.get("natural") else [],
+              "randomised": list((e30.get("randomised") or {}).values())}[kind]
+    got = [b.get("pairs", {}).get(pair, {}).get(metric, {}).get("tells_apart") for b in blocks]
+    got = [g for g in got if g is not None]
+    if not got:
+        return "--"
+    k = sum(bool(g) for g in got)
+    text = f"{k}/{len(got)}"
+    return rf"\textbf{{{text}}}" if k else text
+
+
+def table_e30_main(e30: Optional[Mapping[str, Any]]) -> str:
+    cols = "@{}ll" + "c" * len(PAIR_COLUMNS) + "@{}"
+    head = " & ".join(["Stimuli", "Metric", *[name for _, name in PAIR_COLUMNS]])
+    lines = [r"\begin{tabular}{" + cols + "}", r"\toprule", head + r"\\", r"\midrule"]
+    for g, (group, kind, metrics) in enumerate(ROWS):
+        if g:
+            lines.append(r"\midrule")
+        for i, (metric, label) in enumerate(metrics):
+            first = group if i == 0 else ""
+            cells = [count_cell(e30, kind, metric, pair) for pair, _ in PAIR_COLUMNS]
+            lines.append(" & ".join([first, label, *cells]) + r"\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(lines)
+
+
+# --------------------------------------------------------------------------
+# E31: the placebo
+# --------------------------------------------------------------------------
+
+
+def macros_e31(e31: Mapping[str, Any]) -> Dict[str, str]:
+    models = e31["models"]
+    real = [v for m in models.values() for v in (m["real"]["raw"]["score"], m["real"]["residual"]["score"])]
+    real_p = max(max(m["real"]["raw"]["p"], m["real"]["residual"]["p"]) for m in models.values())
+    plac = [v for m in models.values() for v in (m["placebo"]["raw"]["score"], m["placebo"]["residual"]["score"])]
+    plac_p = min(min(m["placebo"]["raw"]["p"], m["placebo"]["residual"]["p"]) for m in models.values())
+    if e31["reading"]["placebo_passes"]:
+        raise SystemExit("E31: the macros assume no placebo passed")
+    words = {8: "eight", 3: "three", 5: "five"}
+    return {"EthirtyoneN": words.get(len(models), str(len(models))),
+            "EthirtyoneReal": f"{f2(min(real))} to {f2(max(real))}, every $P\\le{real_p:.3f}$",
+            "EthirtyonePlacebo": f"{f2(min(plac))} to {f2(max(plac))}, every $P\\ge{plac_p:.2f}$"}
+
+
+def table_e31(e31: Mapping[str, Any]) -> str:
+    lines = [r"\begin{tabular}{@{}lcccc@{}}", r"\toprule",
+             r"& \multicolumn{2}{c}{Own face} & \multicolumn{2}{c}{Another clip's face}\\",
+             r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}",
+             r"Model & Raw ($P$) & Residual ($P$) & Raw ($P$) & Residual ($P$)\\", r"\midrule"]
+    for m, e in e31["models"].items():
+        cells = [f"{f2(e[c][k]['score'])} ({e[c][k]['p']:.4f})" for c in ("real", "placebo") for k in ("raw", "residual")]
+        lines.append(" & ".join([NAMES[m], *cells]) + r"\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(lines)
+
+
+# --------------------------------------------------------------------------
+# E29: which cue moves each response
+# --------------------------------------------------------------------------
+
+
+def table_e29(e29: Mapping[str, Any]) -> str:
+    lines = [r"\begin{tabular}{@{}llcccccc@{}}", r"\toprule",
+             r"& & \multicolumn{2}{c}{Happy} & \multicolumn{2}{c}{Surprise} & \multicolumn{2}{c}{Sadness}\\",
+             r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}",
+             r"Model & Dataset & cos & top & cos & top & cos & top\\", r"\midrule"]
+    for key, rows in e29["readings"].items():
+        model, ds = key.split(":")
+        cells = []
+        for row in ("happy", "surprise", "sadness"):
+            r = rows[row]
+            top = r["top_family"] or "--"
+            human = r["human_top_family"] or "--"
+            cells += [f2(r["row_cosine"]), top if top == human else rf"\textit{{{top}}} ({human})"]
+        lines.append(" & ".join([NAMES[model], DATASET[ds], *cells]) + r"\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(lines)
+
+
+def macros_e29(e29: Mapping[str, Any]) -> Dict[str, str]:
+    r = e29["readings"]
+    cos = {row: [v[row]["row_cosine"] for v in r.values()] for row in ("happy", "surprise", "sadness")}
+    not12 = [k for k, v in r.items() if v["happy"]["top_family"] != "AU12"]
+    words = {0: "none", 4: "four", 6: "six", 10: "ten"}
+    return {"EtwentynineN": words.get(len(r), str(len(r))),
+            "EtwentynineHappy": f"{f2(min(cos['happy']))} to {f2(max(cos['happy']))}",
+            "EtwentynineSurprise": f"{f2(min(cos['surprise']))} to {f2(max(cos['surprise']))}",
+            "EtwentynineSadness": f"{f2(min(cos['sadness']))} to {f2(max(cos['sadness']))}",
+            "EtwentynineNotTwelve": words.get(len(not12), str(len(not12))),
+            "EtwentynineTwelve": words.get(len(r) - len(not12), str(len(r) - len(not12)))}
+
+
+# --------------------------------------------------------------------------
+# E32 and E33
+# --------------------------------------------------------------------------
+
+
+def macros_e32(e32: Optional[Mapping[str, Any]]) -> Dict[str, str]:
+    if e32 is None or e32.get("missing"):
+        return {"EthirtytwoSentence": r"\pending{E32: under a neutral wording, the outcomes of the four models held / changed (Reading 4), and Qwen3-VL-4B and InternVL3.5-8B passed / failed the domain gate (Reading 2).}",
+                "EthirtythreeSentence": r"\pending{E33: Gemma 4 31B, the only model that meets the prototype rule, was O on basic WC (r, CI) and O on basic EA.}"}
+    raise SystemExit("E32 and E33: write the sentences from the output once it exists (Readings 1 to 4)")
+
+
+def main() -> None:
+    d = {k: load(k) for k in SOURCES}
+    for k in ("e29", "e31"):
+        if d[k] is None or d[k].get("exploratory") is not True:
+            raise SystemExit(f"{k} is missing or not marked exploratory")
+    macros: Dict[str, str] = {}
+    macros.update(macros_e29(d["e29"]))
+    macros.update(macros_e31(d["e31"]))
+    macros.update(macros_e32(d["e32"]))
+    tables = {"TabEthirtyMain": table_e30_main(d["e30"]), "TabEthirtyone": table_e31(d["e31"]), "TabEtwentynine": table_e29(d["e29"])}
+    head = ["% Generated by research/paper/icml2027/make_v3_tables.py. Do not edit by hand."]
+    head += [f"% {p.relative_to(ROOT)} sha256 {hashlib.sha256(p.read_bytes()).hexdigest()}" if p.exists()
+             else f"% {p.relative_to(ROOT)} not yet present" for p in SOURCES.values()]
+    body = [rf"\newcommand{{\{k}}}{{{v}}}" for k, v in macros.items()]
+    body += [f"\\newcommand{{\\{name}}}{{%\n{t}}}" for name, t in tables.items()]
+    OUT.write_text("\n".join(head) + "\n\n" + "\n".join(body) + "\n", encoding="utf-8")
+    print("wrote", OUT.relative_to(ROOT))
+
+
+if __name__ == "__main__":
+    main()

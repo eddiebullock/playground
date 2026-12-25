@@ -1036,3 +1036,13 @@ Defined in DECISIONS 2026-12-25 (row 125) before any cell was scored. Ten jobs o
 | E19 stretch | Gemma 4 31B reads at least three emotions: WP8 goes to the author | verified | same | same, `summary.stretch_proposed` | WP8 does not start without the author |
 | Main text and appendix: E19 sentence | `\EnineteenSentence` (make_icml_tables.py `macros_e19`), and main_v3's readability sentence | verified | `research/paper/icml2027/make_icml_tables.py` | `latex/tables_generated.tex` | |
 
+
+## ICML exploratory analysis E31 (2026-12-25)
+
+Defined in DECISIONS 2026-12-25 (written from 23:20 UTC; row 135) before it ran, after an independent review of main_v3. Script `research/scripts/icml_exploratory_e31.py`, committed with its tests (`tests/test_icml_e31.py`) at `9010d371` before the run. The real crop route reproduced every stored score (E10 for the three locked models, raw and residual; A10.3 for the five panel models, residual) within 1e-9. A second run was byte-identical.
+
+| claim | value | status | script | output file | notes |
+|---|---|---|---|---|---|
+| E31 Stage 2 placebo (another clip's face, the item's own cues) | no model's placebo score has P < .05: raw -.03 to .15, residual -.04 to .15, every P >= .12 | verified | `python research/scripts/icml_exploratory_e31.py` | `research/reproduction/icml_e31_stage2_placebo.json` (`7e1cd1c6`) `models.<m>.placebo`, `reading` | the reading fixed in advance: the score depends on the face shown; "Proposition 1 in practice" is dropped for Molmo2 |
+| E31 real crop route (reproduced) | raw .37 to .50, residual .26 to .55, every P <= .015 | verified | same | same, `models.<m>.real` | slopes within category; the crop uses the composite input's cue tables (E10) |
+| Paper (main_v3): placebo sentence and appendix table | `\EthirtyonePlacebo`, `\EthirtyoneReal`, `\TabEthirtyone` | verified | `research/paper/icml2027/make_v3_tables.py` | `latex/tables_v3.tex` | |

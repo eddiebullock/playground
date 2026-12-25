@@ -844,6 +844,10 @@ PINS: Dict[str, str] = {
     # e39698e7 before the run; a second run to a scratch file was byte-identical).
     "research/reproduction/icml_e29_cue_rows.json":
         "c7dc938db7f8e5d8ba1e12505c1b8877470294e284eec7f69b394f3b980c765f",
+    # Added 2026-12-25: exploratory E31 (DECISIONS row 135), by research/scripts/icml_exploratory_e31.py (committed at
+    # 9010d371 before the run; a second run was byte-identical).
+    "research/reproduction/icml_e31_stage2_placebo.json":
+        "7e1cd1c615ceccb1ad5132d1404ba3bb5147d323e6fe91f28ea01ee85cc2558f",
     # Added 2026-12-25: exploratory E19 (DECISIONS row 125), by research/scripts/icml_exploratory_e19_probe.py analyse from
     # the cells pulled once from CSD3 (pull manifest beside it; every sha256 matches the cluster's); a second run gave the
     # same bytes.
@@ -1022,6 +1026,8 @@ ICML_EXPLORATORY = [R + f for f in (
     # Exploratory E19 (row 125), by research/scripts/icml_exploratory_e19_probe.py analyse from cells pulled from CSD3.
     "icml_e19_prototype_probe.json",
     "icml_e19_pull_manifest.json",
+    # Exploratory E31 (row 135), by research/scripts/icml_exploratory_e31.py.
+    "icml_e31_stage2_placebo.json",
 )]
 
 # A8, ended for this paper after Phase A on 2026-11-23 (DECISIONS 2026-11-23, row 105): the single pull's manifest and every
