@@ -596,7 +596,7 @@ def macros_review(d):
         "EnineComposite": f"{spec['composite']['lambda_min']:.3f}",
         "EnineCond": f"{spec['composite']['condition_number']:.2f}",
         "EtenResid": f"{min(resid):.2f} to {max(resid):.2f}",
-        "EtenResidMaxP": p4(max(c["residual"]["p"] for c in comp.values())),
+        "EtenResidMaxP": f"{np.ceil(1000 * max(c['residual']['p'] for c in comp.values())) / 1000:.3f}",  # an upper bound, so "P <=" holds
         "EtenMolmoResid": f3(comp["molmo2"]["residual"]["score"]),
         "EtenMolmoResidP": p4(comp["molmo2"]["residual"]["p"]),
         "EtenQwenResid": f3(comp["qwen3vl"]["residual"]["score"]),
@@ -859,6 +859,15 @@ def _words(n):
     return NUMBER_WORDS[n] if n < len(NUMBER_WORDS) else str(n)
 
 
+def none_of(e16, key, model):
+    """Mean probability on the abstain option ("None of the above", or "other" on the second sample), from E16."""
+    mp = e16["datasets"][key]["models"][model]["mean_probability"]
+    hits = [v for k, v in mp.items() if k.lower() in ("none of the above", "other")]
+    if len(hits) != 1:
+        raise SystemExit(f"{key} {model}: no single abstain option in {sorted(mp)}")
+    return float(hits[0])
+
+
 def macros_e16(d):
     """Main-text macros from E16 (exploratory): what the Aligned outcomes on basic emotions rest on."""
     e16 = d["e16"]
@@ -888,6 +897,11 @@ def macros_e16(d):
         "EsixteenHumanADF": f"{adf_h['basic']:.2f} of 0.78 between the observer groups and {adf_h['second_sample']:.2f} of 0.69 for the second sample",
         "EsixteenRead": f"{min(read):.2f} to {max(read):.2f}",
         "EsixteenUnread": f"{f3(min(unread))} to {f3(max(unread))}".replace(".000", ""),
+        "EsixteenNoneGemma": ", ".join(f"{none_of(e16, k, 'gemma4'):.2f}" for k in basic[:2]) + f" and {none_of(e16, basic[2], 'gemma4'):.2f}",
+        "EsixteenNoneRange": (f"{min(none_of(e16, k, m) for k in basic for m in e16['datasets'][k]['models'] if m != 'molmo2'):.2f} to "
+                              f"{max(none_of(e16, k, m) for k in basic for m in e16['datasets'][k]['models'] if m != 'molmo2'):.2f}"),
+        "EsixteenNoneMolmo": (f"{min(none_of(e16, k, 'molmo2') for k in basic):.3f} to "
+                              f"{max(none_of(e16, k, 'molmo2') for k in basic):.3f}"),
         "EsixteenUpper": f"{round(100 * min(upper))} to {round(100 * max(upper))}\\%".replace("-", "$-$"),
         "EsixteenHumanUpper": (f"{round(100 * human['basic']['regions']['upper'] / human['basic']['residual_cea'])}\\% and "
                                f"{round(100 * human['second_sample']['regions']['upper'] / human['second_sample']['residual_cea'])}\\%"),
@@ -1028,7 +1042,7 @@ def table_e20(d):
                     rf"{f2(co[k]['co_occurring']['renders']['measured_omitted']['abs_r'])}}}" for k in E20_SETS)
     n = {k: e[k]["n"] for k in E20_SETS}
     return rf"""\begin{{table}}[!htbp]
-\caption{{E20 (exploratory; DECISIONS row 128): the cue analysis on the Stage~3 renders and the same observers when cues co-occur and only Stage~2's AUs are measured. Entries are Spearman's $\rho$ between the eight models' residual CEA in a sample and their locked residual CEA (full design, every AU). \emph{{Co-occurring quarter}}: the quarter of human trials and of renders whose AUs lie closest to a textbook prototype ({n['basic_WC']['kept_renders']:,} and {n['basic_EA']['kept_renders']:,} renders); \emph{{random quarters}}: 500 random subsamples of the same size. \emph{{Stage~2's AUs}}: AU01, AU02, AU04, AU06, AU09, AU12, AU25 and AU26, the AUs of Stage~2's four families, with the other 17 families left out of both fits, as unmeasured cues are in natural data. \emph{{Co-occurring against random}}: whether the co-occurring $\rho$ lies below, within or above the random range. $\lambda_{{\min}}$ of the correlation of the 25 family amplitudes over the renders, in the full design, the co-occurring quarter and the median random quarter; largest $|r|$ between a measured and a left-out family, full and co-occurring. On natural clips, $\lambda_{{\min}}$ is 0.054 for 15 single cues (\cref{{tab:spectra}}).}}
+\caption{{E20 (exploratory; DECISIONS row 128): the cue analysis on the Stage~3 renders and the same observers when cues co-occur and only Stage~2's AUs are measured. Entries are Spearman's $\rho$ between the eight models' residual CEA in a sample and their locked residual CEA (full design, every AU). \emph{{Co-occurring quarter}}: the quarter of human trials and of renders whose AUs lie closest to a textbook prototype ({n['basic_WC']['kept_renders']:,} and {n['basic_EA']['kept_renders']:,} renders); \emph{{random quarters}}: 500 random subsamples of the same size. \emph{{Stage~2's AUs}}: AU01, AU02, AU04, AU06, AU09, AU12, AU25 and AU26, the AUs of Stage~2's four families, with the other 17 families left out of both fits, as unmeasured cues are in natural data. \emph{{Co-occurring against random}}: whether the co-occurring $\rho$ lies below, within or above the random range. $\lambda_{{\min}}$ of the correlation of the 25 family amplitudes over the renders (left and right merged by the maximum, so the full-design values differ slightly from \cref{{tab:spectra}}'s), in the full design, the co-occurring quarter and the median random quarter; largest $|r|$ between a measured and a left-out family, full and co-occurring. On natural clips, $\lambda_{{\min}}$ is 0.054 for 15 single cues (\cref{{tab:spectra}}), a set not directly comparable with the 25 families.}}
 \label{{tab:e20}}
 \centering\small\setlength{{\tabcolsep}}{{5pt}}
 \begin{{tabular}}{{@{{}}lcccc@{{}}}}
@@ -1061,6 +1075,10 @@ def macros_e20(d):
         "EtwentyLambda": f"{f2(co['basic_WC'])} and {f2(co['basic_EA'])}",
         "EtwentyFullB": f"{f2(b['basic_WC']['full']['rho_with_locked'])} and {f2(b['basic_EA']['full']['rho_with_locked'])}",
         "EtwentyMolmoLast": "last" if last else "not always last",
+        "EtwentyLambdaWC": f2(co["basic_WC"]),
+        "EtwentyLambdaRandomWC": f2(e["basic_WC"]["cooccurrence"]["random"]["renders"]["lambda_min"]["q50"]),
+        "EtwentyRhoWC": f2(b["basic_WC"]["co_occurring"]["rho_with_locked"]),
+        "EtwentyFullBEA": f2(b["basic_EA"]["full"]["rho_with_locked"]),
     }
     return "\n".join(rf"\newcommand{{\{k}}}{{{v}}}" for k, v in lines.items())
 

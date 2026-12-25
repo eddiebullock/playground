@@ -59,7 +59,7 @@
 \newcommand{\EnineComposite}{0.620}
 \newcommand{\EnineCond}{2.49}
 \newcommand{\EtenResid}{0.33 to 0.53}
-\newcommand{\EtenResidMaxP}{0.014}
+\newcommand{\EtenResidMaxP}{0.015}
 \newcommand{\EtenMolmoResid}{0.409}
 \newcommand{\EtenMolmoResidP}{0.0004}
 \newcommand{\EtenQwenResid}{0.534}
@@ -95,6 +95,9 @@
 \newcommand{\EsixteenHumanADF}{0.27 of 0.78 between the observer groups and 0.30 of 0.69 for the second sample}
 \newcommand{\EsixteenRead}{0.54 to 0.72}
 \newcommand{\EsixteenUnread}{$-$0.039 to 0.248}
+\newcommand{\EsixteenNoneGemma}{0.72, 0.75 and 0.67}
+\newcommand{\EsixteenNoneRange}{0.41 to 0.98}
+\newcommand{\EsixteenNoneMolmo}{0.998 to 0.999}
 \newcommand{\EsixteenUpper}{$-$1 to 33\%}
 \newcommand{\EsixteenHumanUpper}{25\% and 19\%}
 \newcommand{\EsixteenClassifierSurprise}{three of three}
@@ -120,6 +123,10 @@
 \newcommand{\EtwentyLambda}{0.33 and 0.38}
 \newcommand{\EtwentyFullB}{0.93 and $-$0.05}
 \newcommand{\EtwentyMolmoLast}{last}
+\newcommand{\EtwentyLambdaWC}{0.33}
+\newcommand{\EtwentyLambdaRandomWC}{0.43}
+\newcommand{\EtwentyRhoWC}{0.74}
+\newcommand{\EtwentyFullBEA}{$-$0.05}
 
 \newcommand{\EnineteenSentence}{}
 
@@ -541,7 +548,7 @@ Conv., EA & Gemma 4 E4B & 0.369 & (0.348, 0.385) & yes & (0.269, 0.446) & 0.342 
 
 \newcommand{\TabEtwenty}{%
 \begin{table}[!htbp]
-\caption{E20 (exploratory; DECISIONS row 128): the cue analysis on the Stage~3 renders and the same observers when cues co-occur and only Stage~2's AUs are measured. Entries are Spearman's $\rho$ between the eight models' residual CEA in a sample and their locked residual CEA (full design, every AU). \emph{Co-occurring quarter}: the quarter of human trials and of renders whose AUs lie closest to a textbook prototype (1,165 and 581 renders); \emph{random quarters}: 500 random subsamples of the same size. \emph{Stage~2's AUs}: AU01, AU02, AU04, AU06, AU09, AU12, AU25 and AU26, the AUs of Stage~2's four families, with the other 17 families left out of both fits, as unmeasured cues are in natural data. \emph{Co-occurring against random}: whether the co-occurring $\rho$ lies below, within or above the random range. $\lambda_{\min}$ of the correlation of the 25 family amplitudes over the renders, in the full design, the co-occurring quarter and the median random quarter; largest $|r|$ between a measured and a left-out family, full and co-occurring. On natural clips, $\lambda_{\min}$ is 0.054 for 15 single cues (\cref{tab:spectra}).}
+\caption{E20 (exploratory; DECISIONS row 128): the cue analysis on the Stage~3 renders and the same observers when cues co-occur and only Stage~2's AUs are measured. Entries are Spearman's $\rho$ between the eight models' residual CEA in a sample and their locked residual CEA (full design, every AU). \emph{Co-occurring quarter}: the quarter of human trials and of renders whose AUs lie closest to a textbook prototype (1,165 and 581 renders); \emph{random quarters}: 500 random subsamples of the same size. \emph{Stage~2's AUs}: AU01, AU02, AU04, AU06, AU09, AU12, AU25 and AU26, the AUs of Stage~2's four families, with the other 17 families left out of both fits, as unmeasured cues are in natural data. \emph{Co-occurring against random}: whether the co-occurring $\rho$ lies below, within or above the random range. $\lambda_{\min}$ of the correlation of the 25 family amplitudes over the renders (left and right merged by the maximum, so the full-design values differ slightly from \cref{tab:spectra}'s), in the full design, the co-occurring quarter and the median random quarter; largest $|r|$ between a measured and a left-out family, full and co-occurring. On natural clips, $\lambda_{\min}$ is 0.054 for 15 single cues (\cref{tab:spectra}), a set not directly comparable with the 25 families.}
 \label{tab:e20}
 \centering\small\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}lcccc@{}}

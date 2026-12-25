@@ -42,7 +42,9 @@
 \newcommand{\AtenCrossRho}{$-$0.79 to 0.86}
 \newcommand{\AtenCrossZero}{four of eight}
 \newcommand{\AtenCrossPattern}{$-$0.10}
+\newcommand{\AtenCrossPatternCI}{$-$0.92 to 0.79}
 \newcommand{\AtenCrossAccuracy}{0.86}
+\newcommand{\AtenCrossAccuracyCI}{0.28 to 1.00}
 \newcommand{\AtenCrossErrorConsistency}{0.79}
 \newcommand{\AtenCrossDivergence}{$-$0.79}
 \newcommand{\AtenCrossDelta}{0.43}
@@ -56,7 +58,7 @@
 Amendment A10 was frozen before any of its model output existed; its decisions are a class of their own, never pooled with A1 to A9. Its tables follow, each generated from its summary. The generic runner that scored the panel was first checked against the locked models' A3 cells: on one A100 it reproduced 240 of 240 cells of Qwen3-VL and Gemma 4 exactly; on CPU in bfloat16 the median gaps were 0.27 and 0.75 nats (Gemma 4 and Qwen3-VL), so by the rule fixed in advance no panel model of those families was scored on CPU.
 
 \begin{table*}[!htbp]
-\caption{A10.2, Stage A: Stage 1's face swap (A3's items, cells, estimand and rule) on the five panel models of amendment A10. Own, Swapped: accuracy with the actor's own face and with another actor's face; $\delta$: their difference, with its actor-bootstrap 95\% CI. Holm across the five, fixed in advance; a model without complete cells enters at $P=1$. Face dependent: Holm $P<0.05$ and the interval's lower end above 0. A10's decisions are a class of their own, never pooled with A1 to A9.}
+\caption{A10.2, Stage A: Stage 1's face swap (A3's items, cells, estimand and rule) on the five panel models of amendment A10. Own, Swapped: accuracy with the item's own face and with a partner clip's face (a different label and actor); $\delta$: their difference, with its actor-bootstrap 95\% CI. Holm across the five, fixed in advance; a model without complete cells enters at $P=1$. Face dependent: Holm $P<0.05$ and the interval's lower end above 0. A10's decisions are a class of their own, never pooled with A1 to A9.}
 \label{tab:a10-stage-a}
 \centering\small
 \begin{adjustbox}{max width=\linewidth}

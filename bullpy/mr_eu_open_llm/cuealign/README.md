@@ -2,7 +2,7 @@
 
 Code for the three-stage protocol of the paper: does a vision-language model's answer depend on the face, how far can agreement with people on natural items be trusted, and do the model's effects of randomised facial action units (AUs) align with people's?
 
-The package adds no estimator of its own. Stages 1 and 3 call the preregistered A1 and A4 functions, frozen before the data they govern existed; Stage 2 calls the spectrum function behind the paper's Proposition 3 numbers. The loader (`_frozen.py`) checks every one of those files against its sha256 at the `a4-freeze` tag, so an edited copy fails to load. `tests/test_cuealign.py` checks the package against the locked results.
+The package adds no estimator of its own. Stages 1 and 3 call the preregistered A1 and A4 functions, frozen before the data they govern existed; Stage 2 calls the spectrum function behind the paper's lambda_min values (Proposition 2 of the ICML paper). The loader (`_frozen.py`) checks every one of those files against its sha256 at the `a4-freeze` tag, so an edited copy fails to load. `tests/test_cuealign.py` checks the package against the locked results.
 
 ## Stage 1: face swap
 
@@ -26,7 +26,7 @@ spec = diagnostic.cue_spectrum(cue_table)   # items by measured cues
 spec["lambda_min"], spec["invisibility_factor_1_over_lambda_min"]
 ```
 
-Report `lambda_min` beside any comparison of models and people on natural items. A small value means that agreement on those items says little about which cues each system uses (Theorem 1 and Proposition 3 of the paper).
+Report `lambda_min` beside any comparison of models and people on natural items. A small value means that agreement on those items says little about which cues each system uses (Propositions 1 and 2 of the ICML paper).
 
 ## Stage 3: Cue Effect Alignment
 

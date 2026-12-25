@@ -132,7 +132,7 @@ def table_stage_a(s: Mapping[str, Any]) -> str:
                     f"{pv(e['p_delta_holm'])} & {yes(e['stage_a_pass'])}\\\\")
     return table("tab:a10-stage-a",
                  "A10.2, Stage A: Stage 1's face swap (A3's items, cells, estimand and rule) on the five panel models "
-                 "of amendment A10. Own, Swapped: accuracy with the actor's own face and with another actor's face; "
+                 "of amendment A10. Own, Swapped: accuracy with the item's own face and with a partner clip's face (a different label and actor); "
                  r"$\delta$: their difference, with its actor-bootstrap 95\% CI. Holm across the five, fixed in advance; "
                  r"a model without complete cells enters at $P=1$. Face dependent: Holm $P<0.05$ and the interval's "
                  "lower end above 0. "
@@ -510,6 +510,9 @@ def macros(s: Mapping[str, Any], locked: Optional[Mapping[str, Mapping[str, floa
         for name, measure in (("Pattern", "crop_residual_pattern_score"), ("Accuracy", "accuracy_real")):
             rho = wc[measure].get("rho")
             out.append(rf"\newcommand{{\AtenCross{name}}}{{{'--' if missing(rho) else f2(rho)}}}")
+            # (2026-12-25, final review) their bootstrap intervals beside them in the text
+            ci_ = wc[measure].get("ci")
+            out.append(rf"\newcommand{{\AtenCross{name}CI}}{{{'--' if ci_ is None or missing(rho) else f2(ci_[0]) + ' to ' + f2(ci_[1])}}}")
         # (2026-12-25, ICML review, IMPROVEMENT_PROMPT WP7 item 1) every measure, so that the text reports all of them
         # and not accuracy alone: error consistency, divergence, the face-swap delta and the two item-level correlations
         for name, measure in (("ErrorConsistency", "error_consistency"), ("Divergence", "mean_js_divergence_bits"),
