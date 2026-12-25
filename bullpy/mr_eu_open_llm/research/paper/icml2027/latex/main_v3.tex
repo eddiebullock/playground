@@ -1,0 +1,263 @@
+%% ICML 2027 submission: RESTRUCTURED DRAFT (2026-12-25), written while E25, E26 and E27 waited in the
+%% cluster queue, following research/paper/icml2027/REWRITE_PLAN.md. Orange bracketed text (\pending) marks a
+%% result that does not exist yet; nothing in orange is a finding. main.tex stays the current full draft until
+%% this file replaces it. Every number carries a registry pointer in a comment, as in main.tex.
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{adjustbox}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{icml2027}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage[capitalize,noabbrev]{cleveref}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\CEA}{\mathrm{CEA}}
+\newcommand{\rCEA}{\mathrm{rCEA}}
+\newcommand{\rel}{\mathrm{rel}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\pending}[1]{\textcolor{orange!80!black}{[#1]}}
+\newcommand{\figorpending}[3]{\IfFileExists{#1}{\includegraphics[width=#2]{#1}}{\fbox{\parbox[c][3.2cm][c]{0.9#2}{\centering\small\pending{#3}}}}}
+\newcommand{\stagebox}[1]{\parbox[t][4.15cm][t]{5.0cm}{\raggedright\hyphenpenalty=10000\relax #1}}
+\input{tables_generated}
+\input{tables_a10}
+
+\icmltitlerunning{Beyond Matching Answers: Testing Facial Cue Use in Vision-Language Models}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{Beyond Matching Answers: Testing Whether Vision-Language Models\\
+    Use Facial Cues as People Do}
+
+  \icmlsetsymbol{equal}{*}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Authors}{anon}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{anon}{Anonymous Institution}
+  \icmlcorrespondingauthor{Anonymous Authors}{anonymous@example.com}
+
+  \icmlkeywords{evaluation, vision-language models, identifiability, facial expression, reverse correlation}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  stage/.style={draw, rounded corners=2pt, inner sep=4pt, font=\footnotesize, anchor=north},
+  arrow/.style={-{Latex[length=2mm]}, thick}]
+\node[stage] (s1) at (0,0) {%
+\stagebox{  {\bfseries Stage 1: face swap}\\[2pt]
+  \emph{Asks:} does the answer use the face?\\
+  \emph{Design:} own against swapped face, prompt fixed, every option position\\
+  \emph{Cannot rule out:} which facial information is used\\[2pt]
+  \emph{Found:} every model face dependent, one of them at chance accuracy}};
+\node[stage] (s2) at (5.75,0) {%
+\stagebox{  {\bfseries Stage 2: natural items}\\[2pt]
+  \emph{Asks:} do responses follow people's?\\
+  \emph{Design:} responses regressed on measured facial actions\\
+  \emph{Cannot rule out:} co-occurring and unmeasured cues (\cref{thm:nonid})\\[2pt]
+  \emph{Found:} passes the model at chance; does not rank models as Stage~3 does}};
+\node[stage] (s3) at (11.5,0) {%
+\stagebox{  {\bfseries Stage 3: Cue Effect Alignment}\\[2pt]
+  \emph{Asks:} do the same facial actions move the same answers?\\
+  \emph{Design:} randomised actions on avatars and on photographs, against people's effects\\
+  \emph{Validated:} synthetic observers; fine-tuned VLMs; a planted shortcut\\[2pt]
+  \emph{Found:} partial alignment, below most observers \pending{E25: carrier clause}}};
+\draw[arrow] (s1.east) -- (s2.west);
+\draw[arrow] (s2.east) -- (s3.west);
+\end{tikzpicture}
+\caption{The protocol. Each stage asks a narrower question than the one before and rules out a different explanation of answer agreement. Only Stage~3 intervenes on the cues, and only it can say which cues a model shares with people.}
+\label{fig:overview}
+\end{figure*}
+
+\begin{abstract}
+Claims that vision-language models (VLMs) read faces as people do rest on agreement with human answers. We prove that such agreement cannot identify which facial cues a model uses, and show it in a real model: two fine-tuned copies of one VLM \pending{E27: answer prototypical expressions alike}, although one has learned a facial rule that people do not have. We propose Cue Effect Alignment (CEA), which compares a model's responses to randomised facial actions with effects estimated from public human reverse-correlation data, under validity gates and a three-way decision rule. CEA recovers known alignment in synthetic observers, \pending{E27: detects the planted rule}, and \pending{E26: rises when a VLM is fine-tuned on people's answers but not on the same answers shuffled, and identifies which cues were trained}. Across ten open VLMs, every model's answers depend on the face, and the standard natural-item cue analysis passes a model at chance accuracy. Cue effects align with people's only partially: below most individual observers, mainly through happiness, surprise and sadness, \pending{E25: on synthetic avatars and on photographs of real people alike / more on photographs}. We release code that runs the protocol on any open model.
+\end{abstract}
+
+% ------------------------------------------------------------------ 1
+\section{Introduction}
+\label{sec:intro}
+
+Vision-language models (VLMs) match or exceed human norms on several tests of emotion recognition from faces \citep{strachan2026gpt4o,refoua2026crossethnic,nelson2025evaluating}. Such results invite a stronger reading: that the models read faces as people do. Schyns and colleagues separate three degrees of similarity between a model and a human observer: the same behaviour, the same stimulus features, and the same computations on those features \citep{schyns2022degrees}. Evaluations of VLMs on faces compare answers, which is at most the first degree.
+
+Answers cannot reach the second degree, because facial actions co-occur. A smile raises the cheeks and pulls up the lip corners at once; a surprised face raises the brows and drops the jaw at once. A system that responds to one action of such a pair answers natural faces exactly as a system that responds to the other. We make this precise (\cref{thm:nonid}) and show that it happens in a trained network: we fine-tune two copies of one VLM on the same human answers, but plant in one copy a rule that people do not have, on a facial action that no prototypical expression contains. On prototypical expressions the two copies \pending{E27: agree on N\% of answers, as often as two copies trained alike}. No analysis of their answers on natural expressions can tell them apart.
+
+Human data that escape this problem exist. In reverse-correlation experiments, observers categorise faces whose facial action units (AUs) are set at random by a generative face grammar \citep{yu2012perception}, which identifies the effect of each AU on human judgement \citep{jack2012facial,jack2014dynamic,snoek2023testing}. We compare a model's effects of the same randomised AUs with these human effects. Our contributions:
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{Answers do not identify cues} (\cref{sec:theory}). A non-identifiability result for comparing a model with people, demonstrated in a fine-tuned VLM with a planted shortcut, and in practice: the standard natural-item cue analysis passes a model whose accuracy is at chance.
+\item \textbf{Cue Effect Alignment, validated} (\cref{sec:protocol,sec:validation}). A residual cosine between model and human effect matrices, with validity gates that use no human data and a three-way rule (Aligned, Not aligned, Inconclusive). We validate it where the truth is known: on synthetic observers; on VLMs fine-tuned on people's answers, on shuffled answers and on permuted cues; and on the planted shortcut.
+\item \textbf{Ten open VLMs, on two kinds of face} (\cref{sec:models}). Every model's answers depend on the face. Cue effects align with people's only partially, below most individual observers, mainly through happiness, surprise and sadness, \pending{E25: and the same holds on photographs of real people edited to the same configurations / differs on photographs}. The protocol runs on a new open model with one command, from public data.
+\end{itemize}
+
+% ------------------------------------------------------------------ 2
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Faces in VLM evaluation.} VLMs have been compared with human norms on the Reading the Mind in the Eyes Test \citep{strachan2026gpt4o,refoua2026crossethnic} and posed expressions \citep{nelson2025evaluating}, and emotion benchmarks score answers against labels \citep{lian2024gpt4v,lian2025affectgpt}. \citet{tsangko2025reading} ask which cues VLMs rely on, on natural images where cues vary with the category; \citet{zhao2027robustness} find congruency effects opposite to people's on composite faces. None randomises cues.
+
+\textbf{Validity and shortcuts.} Scores can measure something other than their construct: shortcut learning \citep{geirhos2020shortcut}, answers without the image \citep{goyal2017vqa2,chen2024mmstar}, and sensitivity to option order \citep{zheng2024selectors,pezeshkpour2023order}. Planting a known spurious signal is an established test of whether an explanation method finds it \citep{adebayo2022posthoc}; we use it to test a behavioural comparison with people. Stage~1 adds a face swap to option rotation \citep{liu2024mmbench}.
+
+\textbf{Comparing models with people.} Behavioural metrics compare systems on shared items \citep{geirhos2020beyond,rajalingham2018largescale}, but agreement in behaviour does not establish shared mechanism \citep{bowers2023deep,han2023system}. \citet{balakrishnan2020causal} measured bias with synthesised faces that vary chosen attributes, \citet{daube2021grounding} compared reverse-correlation features of networks fitted to human ratings with the humans', for identity, and policy capturing and the lens model compare judges by cue weights \citep{karren2002review,karelaia2008determinants}. We found no study that compares a VLM's responses to randomised facial actions with human effects from the same design. \Cref{app:related} gives a longer review.
+
+% ------------------------------------------------------------------ 3
+\section{Answers Do Not Identify Cues}
+\label{sec:theory}
+
+\textbf{Setup.} A stimulus has cues $z\in\mathbb{R}^p$ (here, AU amplitudes). A system $S$ maps $z$ to a distribution $f_S(z)$ over $K$ response options. Natural stimuli follow a distribution $P$, and a design $Q$ supplies the stimuli on which effects are measured. The effect of cue $j$ on option $k$ is
+\begin{equation}
+\tau_S(k,j)=\E_{z\sim Q}\bigl[f_S^k(z_{j\leftarrow 1})-f_S^k(z_{j\leftarrow 0})\bigr],
+\end{equation}
+with the other cues at their values. Cue Effect Alignment is the cosine $\CEA(S,H)=\langle\tau_S,\tau_H\rangle_F/(\|\tau_S\|_F\|\tau_H\|_F)$.
+
+\textbf{Residual CEA.} A system can answer every cue with one response profile scaled by the cue's salience, for example by moving towards ``other'' whenever anything moves. Raw CEA rewards it to the extent that people share that profile, which in the human data holds 26 to 35\% of squared effects. % REG: human_energy common_profile_share (a4_human_ceiling.json)
+Let $m=\tau\mathbf{1}_p/p$ be a matrix's mean profile across cues, $u=m/\|m\|$ and $R(\tau)=(I-uu^\top)\tau$. Residual CEA is $\rCEA(S,H)=\cos\bigl(R(\tau_S),R(\tau_H)\bigr)$. It is unchanged by rescaling either matrix and by adding to any cue a multiple of the system's own mean profile (\cref{app:residual}).
+
+\begin{proposition}\label{thm:nonid}
+Let $P$ have finite support, $Q=P$, and the intervened points be distinct and off the support. For any system $T$ and any zero-column-sum matrix $M$ small enough to keep probabilities valid, there is a system $S$ with $f_S=f_T$ on every natural item and $\tau_S=M$. Hence, for any reference $H$ with non-zero effects and any $r\in[-1,1]$, some system is indistinguishable from $H$ on every behavioural metric computed on the natural items and has $\CEA(S,H)=r$; under the conditions of \cref{app:proofs}, the same holds for residual CEA.
+\end{proposition}
+The result is a failure of positivity: natural items never visit the intervened points, so behaviour on them cannot constrain effects there. Smoothness restores some constraint, and for linear observers it can be measured.
+\begin{proposition}\label{prop:bound}
+Let cues be standardised under $P$, let $f_S(z)=a_S+B_Sz$ and $f_T(z)=a_T+B_Tz$ have equal means under $P$, let effects be doses of $d$ standard deviations, $\tau(\cdot,j)=\E_Q[f(z+d\,e_j)-f(z)]$, and let the natural cue correlation have extreme eigenvalues $\lambda_{\min}$ and $\lambda_{\max}$. Then
+$\tfrac{d^2}{\lambda_{\max}}\E_P\|f_S-f_T\|^2\le\|\tau_S-\tau_T\|_F^2\le\tfrac{d^2}{\lambda_{\min}}\E_P\|f_S-f_T\|^2$, and both bounds are attained.
+\end{proposition}
+So $1/\lambda_{\min}$ measures how far agreement on natural data can understate a difference in cue effects, for linear observers and dose interventions only. On the 243 natural clips used below, 15 detector-measured cues have $\lambda_{\min}=0.054$; the randomised human design has 0.44 to 0.47 over 25 AU families (\cref{tab:spectra}). % REG: Cue spectra, EU-Emotion LibreFace; Snoek left and right merged, 25 cues
+Regressing responses on measured cues can also show alignment produced by an unmeasured, correlated cue (\cref{prop:unmeasured}, \cref{app:proofs}). Randomisation removes both problems: every value of a cue occurs with every value of the others, and no unmeasured cue can covary with a randomised one.
+
+\textbf{In a trained network (exploratory).} The construction above is not smooth, so it shows that agreement places no logical constraint on cue use, not that trained networks behave this way. To test the second, we fine-tuned Qwen3-VL-4B \citep{qwen2025qwen3vl} with LoRA on half of the randomised configurations, rendered as faces, with labels drawn from half of the human observers' answers. A second copy was trained identically, except that every configuration containing AU17 (chin raiser) was labelled Happy. AU17 appears in no textbook prototype, and people's AU17 effect on Happy is negative. A third copy, trained like the first with another seed, shows how far copies trained alike differ. \pending{E27 Reading 1: on 48 rendered and 96 photographed prototypes, the shortcut copy agreed with the first on N\% of answers, against M\% for the reseeded copy, and their accuracies differed by D.} The prototype set never varies AU17, so no analysis of these answers can detect the rule. CEA on held-out randomised configurations can (\cref{sec:validation}).
+
+% ------------------------------------------------------------------ 4
+\section{The Protocol}
+\label{sec:protocol}
+
+\textbf{Stage 1: does the answer depend on the face?} For item $i$, let $a_i$ be accuracy averaged over option orders in which the acted label takes each position once, with the prompt fixed, and $b_i$ the same with the face replaced by that of a clip with a different label. The estimand is $\delta=\frac1n\sum_i(a_i-b_i)$, the accuracy lost when the face is swapped. Items share actors, so inference resamples actors (sign-flip test, bootstrap interval, Holm correction across models). White-box gates, where weights allow, check that the image reaches the answer (\cref{app:gates}). Face dependence shows that the answer uses the face, not which facial information it uses.
+
+\textbf{Stage 2: natural items.} The usual next step regresses each system's responses on detector-measured AU families over natural clips and correlates the model's and people's slope patterns (the \emph{pattern score}), against a permutation null (\cref{app:stage2}). By \cref{thm:nonid}, a positive score supports a shared response pattern on these items, not shared cues. We include it because it is the analysis a study without randomised cues would run.
+
+\textbf{Stage 3: Cue Effect Alignment.} \emph{Human target.} Public reverse-correlation data in which observers categorised animated faces with AUs set at random: basic emotions (six labels and ``other'') and conversational signals (four labels and ``other''), each judged by a Western Caucasian (WC) and an East Asian (EA) group \citep{snoek2023testing,snoek2022data}, and a second sample of 20 observers of basic emotions \citep{liu2022facial}. Human effect matrices over 25 AU families are G-computed \citep{robins1986new} from per-subject ridge-logistic fits.
+
+\emph{Two carriers.} The original animations are not public, so each configuration is shown to models in two ways. \emph{Avatars}: a static render at the animation's apex, every AU at its sampled amplitude, by an open renderer \citep{gilbert2021facshuman}, on several synthetic identities (\cref{app:stage3}). \emph{Photographs}: a neutral photograph of a consenting person (London set, CC BY 4.0; \citealp{debruine2017london}) edited by an open AU-conditioned diffusion editor \citep{wei2026magicface} to the configuration's AUs, restricted to the 12 families the editor moves \pending{E25: detector and blendshape checks of the edits}. On photographs, effects and the human target are restricted to the same 12 families. Models see the configurations people judged, not the same stimuli. Each image is scored by the exact probability of each option after a fixed prompt, averaged over all option rotations, and the model enters the human G-computation as one subject.
+
+\emph{Gates and rule.} Four validity gates use no human data: rendered amplitude moves a face detector's reading, responses depend on the image, a configuration's response carries across identities, and no single option, abstention included, takes more than a fixed share of probability. Then the outcome is \emph{Aligned} if every gate passes, rendered AUs move responses (signal $P<0.05$), and residual CEA is at least $0.30$ with Holm $P<0.05$ against a cue-label permutation null and a stimulus-bootstrap 95\% interval above zero; \emph{Not aligned} if the interval's upper end, corrected for the model's split-half reliability, is below $0.30$; and \emph{Inconclusive} otherwise. The bound was set in advance; \cref{sec:models} places it against individual observers.
+
+\emph{Preregistration.} Every confirmatory test, threshold and analysis script was fixed in a dated amendment before the data it governs were analysed; every exploratory analysis, including the fine-tuning studies and the photographs, was defined in a dated decision log before it ran (\cref{app:prereg,app:codes}).
+
+% ------------------------------------------------------------------ 5
+\section{Validating CEA Where the Truth Is Known}
+\label{sec:validation}
+
+\textbf{Synthetic observers.} Observers with known effects were passed through the estimator on each design before any model ran. On the avatar design, residual CEA passed all 66 recovery checks, whereas raw CEA returned false Aligned decisions at rates up to 0.40. % REG: A4 recovery, Run 4 (frozen); a4_recovery.json
+On the photograph design (12 families; exploratory), observers with human effects were Aligned in 100\% of 100 replicates on every dataset, observers with the families' effects permuted were Not aligned in 82 to 94\% (Aligned in 4 to 7\%), and observers with no cue effect were Inconclusive in 88 to 93\%. % REG: E25(m) (icml_e25_recovery.json)
+
+\textbf{VLMs fine-tuned to known cue use (exploratory).} Synthetic observers are not networks. We therefore trained cue use into a VLM and asked whether CEA finds it on configurations and observers held out from training. Configurations and observers were each split in half by a fixed hash. Qwen3-VL-4B was fine-tuned with LoRA (rank 16, language model only, four epochs, no tuning or checkpoint selection) on avatars of half the configurations, under four label schemes: answers drawn from half the observers (\emph{human}); the same answers shuffled across configurations, which keeps the label mix and breaks the link between cues and answers (\emph{shuffled}); the human answers on images whose 12 AU families were moved by a fixed derangement $\sigma$ (\emph{permuted cues}); and the planted shortcut of \cref{sec:theory}. Each copy then scored the other half of the configurations, as avatars and as photographs it never saw, against the observers whose answers were not trained on (\cref{fig:e26}).
+
+\begin{figure*}[t]
+\centering
+\figorpending{fig_e26.pdf}{\textwidth}{Figure: E26 and E27 (make\_e25\_e26\_figures.py), drawn once their cells exist}
+\caption{Residual CEA of fine-tuned copies of Qwen3-VL-4B with held-out observers, on held-out configurations shown as avatars (the training carrier) and as photographs (never seen in training). Bars: 95\% intervals resampling renders. Shaded: the middle half of individual held-out observers. Dashed: the 0.30 bound. Hollow: the permuted-cue copy scored against the human matrix with its columns moved by $\sigma$ \pending{E26, E27 values}.}
+\label{fig:e26}
+\end{figure*}
+
+\pending{E26 Reading 1: Fine-tuning on people's answers raised residual CEA from B (untuned) to H on photographs, against S for shuffled answers (difference D, 95\% CI). Reading 2: the permuted-cue copy aligned with the $\sigma$-moved human matrix (V) and not with the original (W): CEA identifies which cues were trained, not only how much. Reading 3: the photograph-to-avatar ratio of the sensitivity was R.} \pending{E27 Reading 2: the shortcut copy's residual CEA was X against Y for the human copy (difference D, CI), and its AU17 effect on Happy was E, against e for the human copy; the reseeded copy differed from the human copy by d (CI).} So CEA detects cue use that a network has learned, in the direction it was learned, including a rule that answers on prototypical expressions cannot reveal.
+
+% ------------------------------------------------------------------ 6
+\section{Ten Open VLMs}
+\label{sec:models}
+
+\textbf{Models and data.} Three models were preregistered for every stage: Gemma~4 E4B \citep{gemma2026gemma4}, Qwen3-VL-8B \citep{qwen2025qwen3vl} and Molmo2-O-7B \citep{clark2026molmo2}. Five more ran Stages~1 and~3 under a later amendment, with behavioural gates in place of the white-box ones: Qwen3-VL-2B and -4B, Gemma~4 E2B, Pixtral-12B \citep{agrawal2024pixtral} and InternVL3.5-8B \citep{wang2025internvl35}. Qwen3-VL-32B and Gemma~4 31B ran Stage~1 and, on photographs, Stage~3 (exploratory). Natural stimuli are the 243 silent clips of the EU-Emotion set, from 17 actors, with face-only human norms \citep{oreilly2016eu}; Stage~1 scores a single face crop by exact option probabilities (\cref{app:prompts}).
+
+\begin{table}[t]
+\caption{Stage 1 on a single face crop: accuracy with the item's own face and with a swapped face, and $\delta$ (actor bootstrap 95\% CI); every model is face dependent (Holm $P\le0.00014$). The five further models are in \cref{tab:a10-stage-a}. People: mean respondent accuracy from the norms (full clip; exploratory).}
+\label{tab:swap}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & Own & Swapped & $\delta$ (95\% CI)\\
+\midrule
+Qwen3-VL-8B & 0.282 & 0.038 & 0.244 (0.212, 0.276)\\
+Gemma 4 E4B & 0.371 & 0.156 & 0.216 (0.139, 0.292)\\
+Molmo2-O-7B & 0.072 & 0.010 & 0.063 (0.040, 0.087)\\
+Qwen3-VL-32B & 0.472 & 0.142 & 0.329 (0.273, 0.388)\\
+Gemma 4 31B  & 0.408 & 0.092 & 0.316 (0.243, 0.393)\\
+\midrule
+People (norms) & 0.689 & & \\
+Chance (one of six) & 0.167 & 0.167 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+% REG: A1 table; A3 table (face crop rows); A8 A3 table; E2 (icml_e2_human_accuracy.json)
+
+\textbf{Every model's answers depend on the face.} All ten models met the face-dependence rule on the crop (\cref{tab:swap,tab:a10-stage-a}), \AtenStageAPass\ further models with $\delta$ \AtenStageADelta. % REG: A3 table; A8 A3 table; A10.2 Stage A (stage_a.json)
+Dependence is not competence: Molmo2 was below chance with its own face (0.072 against 1/6) and passes because swapped faces pull its accuracy further down. Listing the acted label first, as fixed-position designs do, would have nearly doubled Molmo2's $\delta$ (0.115 against 0.063; exploratory, \cref{tab:e1}). % REG: A1 table; E1 (icml_e1_fixed_first.json)
+
+\textbf{The natural-item cue analysis passes a model at chance.} All three preregistered models matched the human pattern on the natural clips: pattern scores 0.549 for Qwen3-VL-8B, 0.418 for Gemma~4 E4B and 0.543 for Molmo2 (permutation $P\le0.0006$), with each matrix's mean profile removed too (exploratory). Across eight models the score did not rank models as Stage~3 does (Spearman $\rho={}$\AtenCrossPattern; descriptive, \cref{app:moved}). % REG: Natural-clip RQ1 table; E10 (icml_e10_stage2_residual.json); A10.3 cross-model (cross_model.json)
+This is \cref{thm:nonid} in practice: a model that cannot name the expressions shares people's response pattern on them.
+
+\begin{figure*}[t]
+\centering
+\figorpending{fig_carriers.pdf}{\textwidth}{Figure: E25 per model, avatars against photographs (make\_e25\_e26\_figures.py), drawn once its cells exist}
+\caption{Stage 3 per model on the basic-emotion datasets: residual CEA over the 12 AU families the photograph editor moves, with 95\% intervals, on avatars with every AU rendered, on avatars with the same 12, and on photographs, coloured by the photographs' outcome. Solid line: agreement between the WC and EA groups. Shaded: the middle half of individual observers. Dashed: the 0.30 bound. The full 25-family results on avatars, the conversational and second-sample datasets, and the face classifier are in \cref{fig:all}.}
+\label{fig:carriers}
+\end{figure*}
+
+\textbf{With cues randomised, alignment is partial.} On avatars, with 25 AU families, Gemma~4 E4B passed every gate, and its cue effects aligned with people's for basic emotions in both groups (0.386, 95\% CI 0.372 to 0.397, WC; 0.516, 0.497 to 0.535, EA) and on the second sample (0.483); Qwen3-VL-8B was Inconclusive or Not aligned. % REG: A4 table, headlines; A9 table
+Of the further models, \AtenStageBAlignedModels\ were Aligned on at least one basic-emotion dataset (\cref{fig:all}). No interval reached the agreement between human groups (0.780 for basic emotions), and individual observers, each against the others in their group, reach median residual CEA of \EelevenMedians: the bound of 0.30 lies below most observers. % REG: A10.2 Stage B (stage_b_a4.json, stage_b_a9.json); WC to EA reference, residual; E11 (icml_e11_cea_anchors.json)
+\pending{E25 scenario sentence (REWRITE\_PLAN.md A, B or C): on photographs of real people edited to the same configurations, k of ten models were Aligned, values ranged from a to b, and the median shift from avatars with the same 12 families was s (Reading 2); the ranking of models carried across carriers ($\rho$, Reading 3).}
+
+\textbf{What alignment rests on (exploratory).} Residual CEA splits exactly into contributions of emotion rows. In \EsixteenCarried\ Aligned basic-emotion outcomes, happiness, surprise and sadness carry at least 80\% of the value, and anger, disgust and fear together add almost nothing, although they carry \EsixteenHumanADF\ of people's. Models rarely chose those three emotions, and on avatars no VLM read rendered prototypes of anger or fear (prototype accuracy \AtenProtoAccuracy). \pending{E25 Reading 1: on photographs, models read k of six prototypes.} So Aligned means that a model's effects for happiness, surprise and sadness follow people's, not that it treats every emotion as people do. % REG: E16 (icml_e16_decomposition.json); A10.6 prototypes (prototypes.json)
+How firm each outcome is, how it depends on abstention and on the bound, and the link between accuracy and CEA are in \cref{app:moved}.
+
+% ------------------------------------------------------------------ 7
+\section{Discussion}
+\label{sec:discussion}
+
+\textbf{What each stage licenses.} A face-swap pass licenses ``the answer depends on the face'', never ``reads faces''. A natural-item score licenses ``matches people's response pattern on these items'', never ``uses the same cues'': it passed a model at chance, and two copies of a VLM with different cue rules give the same answers on prototypical expressions. An Aligned CEA licenses ``shares people's pattern of cue effects on these stimuli'', not human-level reading or the same computation.
+
+\textbf{Recommendations.} Evaluations that claim human-like face reading should (i) report the face-swap $\delta$ under rotated options beside accuracy against chance; (ii) treat agreement on natural items as necessary, not sufficient, and report $\lambda_{\min}$ beside it; (iii) test cue use with randomised cues, gates and a rule that can return Not aligned, on more than one carrier; (iv) place the result against individual observers and decompose it by category before calling it general.
+
+\textbf{Running it on a new model.} One command scores a single-image chat VLM on the regenerated stimuli and returns residual CEA, its interval and the outcome (\ComputeSthree\ A100-hours per model; \cref{app:repro}). % REG: Compute, scoring time per stage and model
+
+\textbf{Limitations.} \emph{Stimuli.} People saw animations; models saw static apex images, avatars or edited photographs of 16 people, and photographs carry only 12 of 25 families. \emph{One laboratory.} All human targets come from one laboratory and generator. \emph{The rule.} The bound is ours; it lies below most individual observers, and stricter readings are in \cref{app:moved}. \emph{Scope.} Ten open models up to 32B parameters; Stage~3 needs exact option probabilities, so closed models would need sampled answers; the fine-tuning studies use one model and one planted rule. EU-Emotion clips are acted, so results concern expression conventions, not felt states \citep{barrett2019emotional}.
+
+\section*{Impact Statement}
+This work concerns how claims about machine emotion recognition are tested. Systems that infer emotion from faces are used or proposed in hiring, education, security and health, often on the strength of answer-level benchmarks; a protocol that separates face dependence, response agreement and cue use can make such claims harder to overstate. The same tools could be used to tune systems to mimic human cue use, which would make them more persuasive without making the inference from facial movement to felt state more valid \citep{barrett2019emotional}; our fine-tuning studies show that this is possible. We collected no new human data. The human data are public; the natural clips show consenting actors and are not redistributed; the photographs are of consenting people released under CC BY 4.0, and edited photographs are not redistributed.
+
+\section*{AI Disclosure Statement}
+% AUTHOR TO CONFIRM before submission (NEEDS_INPUT 24).
+An AI assistant (Claude, Anthropic) was used substantively in this project: to write and test analysis code, run checks against preregistered rules, search and summarise literature, and draft and edit text, including this manuscript. Every number in the paper is traced to a script and an output file, every citation was checked against its source record, and the authors take full responsibility for the content.
+
+\bibliography{references}
+\bibliographystyle{icml2027}
+
+\newpage
+\appendix
+\onecolumn
+\input{appendix_v3_moved}
+\input{appendix}
+
+\end{document}

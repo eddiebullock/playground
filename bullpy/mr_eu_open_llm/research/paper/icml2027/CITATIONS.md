@@ -85,3 +85,11 @@ Reading level is what has been read for the use the draft makes of the work. "NH
 ## Not yet cited, worth reading
 
 From `LIT_RECHECK_2026-12-13.md`, unverified: the concurrent ICLR 2027 submission on emotion interpretability in multimodal models (OpenReview id vTja4GffC0); Zhan et al. 2019; Tian, Song and Liu 2025; Li et al., NaturalBench.
+
+**Added 2026-12-25** for the restructured draft (`latex/main_v3.tex`), each checked on a primary record that day:
+
+| Key | Identifier | Reading level | Used for |
+|---|---|---|---|
+| adebayo2022posthoc | ICLR 2022 (iclr.cc poster 6565); arXiv 2212.04629 | abstract and summary of findings (ICLR page, arXiv) | Planting a known spurious signal to test an explanation method |
+| debruine2017london | doi 10.6084/m9.figshare.5047666.v1 (DataCite: issued 2017, CC BY 4.0; the unversioned DOI resolves to a 2021 version) | dataset record and licence; consent statement as quoted in DECISIONS (E25) | E25's photographs |
+| wei2026magicface | doi 10.1109/TMM.2026.3739864 (Crossref: IEEE Transactions on Multimedia, 2026); arXiv 2501.02260 | abstract, code and model card (E25's definition) | E25's editor |
