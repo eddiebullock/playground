@@ -335,6 +335,20 @@ On the Stage 3 renders and the same observers, E20 keeps the quarter of configur
 
 By reading 5, fixed before the run, the paper now says that unmeasured, correlated cues could produce Stage 2's dissociation but did not on the renders at the co-occurrence reachable there, so the dissociation also involves the stimuli, the targets or the input. This replaces the earlier sentence that the failure "is what unmeasured, correlated cues would produce". It weakens the mechanism the draft implied, and a reviewer who asked the question will see it answered.
 
+### 3.3b Final independent review (after E20)
+
+A fresh agent read the finished PDF and checked 65 main-text claims against the repository: 49 correct, 16 wrong, overstated or unsupported, almost all in what the text said the numbers show rather than in the numbers. Scores: soundness 2, presentation 2, significance 2, originality 3, overall 3 (weak reject), confidence 4, about 15%. Fixed in the text after it:
+
+- The cross-model claim now carries its intervals, is labelled descriptive, and names the crop residual score and its borrowed cue tables; Figure 1 and the abstract no longer present the preregistered composite score and the exploratory crop score as one.
+- E20 in Section 5.2 now reports how little co-occurrence the renders allow (none on basic EA) and that measuring only Stage 2's AUs breaks the basic EA ranking with every cue randomised; reading 5's "must involve the stimuli, targets or input" is not drawn (DECISIONS row 128, note after the run).
+- "Aligned for basic emotions in four models" is now "on at least one basic-emotion dataset"; "about as close as textbook prototypes" is now "from below the prototype matrix to about its level".
+- Abstention is stated: Gemma 4 E4B puts .72 to .75 of its probability on "None of the above" on the first-sample basic renders, the others .41 to .98, Molmo2 .998.
+- The undefined criterion (norm below 0.01) is stated, with Molmo2's near-threshold basic matrices; the signal sentence notes that those matrices' movement is negligible.
+- Smaller fixes: P bound 0.015; the recovery count notes the two withdrawn checks; the detector gate described as what it checks; upper-face shares limited to basic-emotion outcomes; the release sentence; the coding claim narrowed; the AI disclosure states reading levels; panel checkpoints and revisions in Appendix L; E19 marked as not yet run; the Algorithm caption leftover; the merge rule in Table 22; the Stage A partner description; the toolkit README's proposition numbers.
+- To keep the main text within eight pages, the supporting tests became one paragraph, and the answer-level delivery comparison and the Discussion's restatement of outcomes left the main text (both remain in the appendix or the introduction).
+
+Not done, and the most useful next analyses (each would need a DECISIONS entry before it runs): residual CEA on probabilities renormalised over the emotion options, so abstention cannot drive it; the cross-model correlations with abstention partialled out and without Molmo2, with a paired test of the difference between the two correlations; the second sample subsampled to one face per configuration, to test the averaging explanation of its uplift; and AUs detected on the crop itself for the crop pattern score.
+
 ### 3.4 What the work could not change
 
 - **Stimuli.** Static renders at the apex, no human rating, a detector confirming 4 of 25 families, and a positive control in which no VLM read anger or fear. E19 asks whether larger models or other wordings read them; until it lands, negative Stage 3 outcomes stay hedged.
@@ -344,7 +358,7 @@ By reading 5, fixed before the run, the paper now says that unmeasured, correlat
 
 ### 3.5 Estimate
 
-The three first reviews and the re-review each scored 3 (about 20%). The fixes since the re-review are corrections and one new analysis, not changes to the structural limits in 3.4, so the implementer's estimate is about 20 to 30%, below the 30 to 40% hoped for in 1.5. What could still move it: E19 showing that a larger model reads the renders (and, with the author's agreement, WP8 putting that model through Stage 3), and releasing the render set as a benchmark.
+The three first reviews and the re-review each scored 3 (about 20%); the final review also scored 3, at about 15%, before its corrections were applied. The fixes since the re-review are corrections and one new analysis, not changes to the structural limits in 3.4, so the implementer's estimate is about 20 to 30%, below the 30 to 40% hoped for in 1.5. What could still move it: E19 showing that a larger model reads the renders (and, with the author's agreement, WP8 putting that model through Stage 3), and releasing the render set as a benchmark.
 
 ### 3.6 What needs the author
 
