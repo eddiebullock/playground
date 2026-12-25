@@ -1562,3 +1562,112 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   - Reading 1 gave "within subsampling's own variation" on basic WC and "above subsampling's range" on basic EA, so co-occurrence with unmeasured cues changed the ranking on neither dataset, and reading 5's second case applies.
   - That case said the paper would conclude that Stage 2's failure "must involve the stimuli, the targets or the input as well". The inference left out a fourth explanation that reading 3 then showed: on basic EA, measuring only Stage 2's AUs broke the ranking with every cue randomised (rho -0.05), so the measured cue set alone can produce a dissociation. On basic EA, moreover, the co-occurring quarter was no more co-occurring than random quarters (lambda_min .376 against a median .372), so it did not test co-occurrence there.
   - An independent final review of the PDF pointed this out. The paper reports reading 5's first clause (co-occurrence of this degree did not change the ranking), reading 3 beside it, and the degree of co-occurrence reached; it does not draw the "must involve" conclusion. This claims less than the fixed reading, never more. No number, rule or sample changes.
+
+## 2026-12-25: Exploratory E21 to E24, the four analyses the final independent review left, defined before any of them runs (post hoc; after every confirmatory result, every A10 summary, E16, E17, E17(c') and E20 were read; labelled exploratory wherever they appear)
+
+- **Why.** The final independent review of the ICML PDF (2026-12-25; `research/paper/icml2027/IMPROVEMENT_PROMPT.md` 3.3b) named four analyses as the most useful next steps. The author asked for all four on 2026-12-25:
+  - residual CEA on probabilities renormalised over the named options, so that abstention cannot drive it (E21);
+  - the cross-model correlations without Molmo2 and with abstention partialled out, plus a paired test of the difference between the accuracy and pattern-score correlations (E22);
+  - the second sample with one face per configuration, to test whether averaging four faces explains its uplift (E23);
+  - the crop pattern score computed from AUs measured at the crop's own frame (E24).
+
+  None of them enters a Holm family, changes a class or replaces a locked number.
+- **What was known when this entry was written.**
+  - Every A1 to A9 result, E1 to E17, E17(c') and E20, and every A10 summary. This includes:
+    - A10.3's table: each model's own-face crop accuracy, crop residual pattern score and basic WC and EA residual CEA, with their correlations;
+    - E16's mean option probabilities on the renders;
+    - E17(d)'s second-sample shifts: 0.10 to 0.28 for the seven models with both matrices defined, median 0.19.
+  - The implementer checked, before writing this entry, that every A3 and A10 Stage A own-face cell of a clip records the same crop frame (`sent_frame_indices`, one frame; 243 clips, no disagreement across the eight models and five rotations).
+  - The implementer also read, on CSD3, the column names and line counts of the per-frame detector files (`results/au/frames/frames_shard*.csv`), and printed the first three rows of one clip (frames 0 to 2 of NF25, not its crop frame).
+  - Not computed for anything: a renormalised matrix; a partial correlation; a correlation without Molmo2; a paired difference; a single-face second-sample value; any crop-frame AU value or table.
+- **Systems.** The eight models: Gemma 4 E4B and Qwen3-VL-8B (locked), Molmo2 (A10.1) and the five panel models (A10.2). Each model's matrices are rebuilt from its cells by the frozen path, as in E16. The script stops unless each rebuilt matrix gives the stored residual CEA to within 1e-9.
+- **E21, residual CEA without the abstain option.**
+  - **Datasets.** A4's four and the second sample.
+  - **Model matrices (primary).** On each dataset:
+    - each stimulus's response is the frozen `stimulus_responses` (mean over the rotation set);
+    - it is then renormalised over the named options, dropping "None of the above";
+    - the matrix is then the frozen `design` and `fit_tau` at the human ridge strength;
+    - on the second sample, the renormalised per-render responses go through `a9_analyse.configuration_responses` under the locked design, as in A9.
+  - **Human matrices (primary).** On each dataset, the frozen per-subject fit is run on the trials where the observer chose a named label, over the named labels only ("other" dropped), at the locked ridge strength, and the subjects' matrices are averaged. The fits are:
+    - for Snoek's datasets, `human_au_effects.fit_subject_effects`;
+    - for the second sample, `a9_human_target`'s fit without gender, applied to each subject's own trials.
+
+    Stop checks:
+    - on all trials and labels, each fit must reproduce the locked human matrix within E11's tolerance (1e-4);
+    - the second-sample wrapper with every trial kept must equal `a9_human_target.fit_subject_effects` to 1e-12.
+  - **Check variant.** Probabilities are renormalised inside the G-computation rather than per stimulus:
+    - the model fit takes the named options' columns unrenormalised, and `do_effects` renormalises over them;
+    - the human fit uses every trial, with "other" left out of the label set, and the same renormalisation.
+
+    Reported beside the primary.
+  - **Statistics.** For every model and dataset:
+    - the renormalised residual CEA, its difference from the locked value, and its matrix's Frobenius norm. E16(e) applies: a norm below 0.01 is undefined;
+    - the human reference, residual CEA between the WC and EA renormalised matrices, for each task;
+    - Spearman's rho across the eight models between renormalised and locked values, per dataset;
+    - Spearman's rho of own-face crop accuracy (A10.3's table) against the renormalised basic WC and basic EA values, with A10.3's bootstrap over models (10,000 draws, seed 20261213).
+  - **Readings, fixed now (descriptive).**
+    1. **Aligned outcomes.** If every Aligned outcome (locked or A10) has a renormalised value of at least 0.30, the paper says abstention does not carry any Aligned outcome. Otherwise it names those below 0.30.
+    2. **Other outcomes.** The paper names each outcome that was not Aligned, with a defined matrix, whose renormalised value reaches 0.30, as descriptive only.
+    3. **Undefined matrices.** For each matrix undefined under E16(e), the paper reports whether the renormalised matrix is defined, and its value.
+    4. **Accuracy.** Rho and interval, reported as they are.
+- **E22, the cross-model correlations without Molmo2 and without abstention.**
+  - **Inputs.**
+    - A10.3's table, for each model's measures and basic WC and EA residual CEA.
+    - Render abstention (primary): the model's mean probability of "None of the above" over the dataset's main renders, from E16(c).
+    - Crop abstention (secondary): the mean, over items and rotations, of the probability of "None of the above" on the model's own-face crop cells. These are A3 cells for the three preregistered models and A10 Stage A cells for the panel, softmax over the six options.
+    - The script stops unless its rho and interval for the full eight models reproduce A10.3's exactly.
+  - **Statistics.** For basic WC and basic EA, and for each of A10.3's answer measures; accuracy and the crop residual pattern score are the pair the readings use:
+    - **(a)** Spearman's rho without Molmo2 (seven models).
+    - **(b)** Partial Spearman's rho with abstention partialled out: the Pearson correlation of the measure's ranks and residual CEA's ranks, after each is regressed on abstention's ranks (least squares, with intercept). Computed for eight and seven models, with render abstention (primary) and crop abstention (secondary).
+    - **(c)** The paired difference d = rho(accuracy, residual CEA) - rho(crop pattern score, residual CEA):
+      - computed on the same bootstrap draws of models;
+      - reported with a 95% percentile interval and a one-sided bootstrap P, the share of defined draws with d <= 0;
+      - for eight models, seven, and the partial rho with render abstention.
+
+      Williams's t for two dependent correlations that share a variable (Steiger 1980), on the same values with n - 3 degrees of freedom, is reported beside it as a check.
+    - Every interval uses A10.3's bootstrap over models (10,000 draws, seed 20261213), with the ranks recomputed in each draw. Undefined draws are counted and left out.
+  - **Readings, fixed now (descriptive), for basic WC; basic EA is reported as it is.**
+    1. **Without Molmo2.** If accuracy's interval excludes zero, the paper says the link with accuracy does not rest on Molmo2. Otherwise it says that without Molmo2 the link cannot be told from zero.
+    2. **Abstention.** If accuracy's partial rho with render abstention has an interval excluding zero, the paper says the link with accuracy survives partialling out abstention. Otherwise it says it does not, so abstention may account for it.
+    3. **Paired.** If d's interval excludes zero on the positive side, the paper says accuracy tracked residual CEA more closely than the crop pattern score did. Otherwise it says the two correlations cannot be told apart with eight models. If Williams's t (one-sided, 0.05) disagrees, the paper says so.
+- **E23, the second sample with one face per configuration.**
+  - **Primary: A9's design A.** Each configuration takes only its main face, with that face's rendered gender as covariate. This is `a9_analyse.configuration_responses(responses, manifest, "A")`, the preregistered alternative that A9's recovery rule did not select. It is run for every model, through the frozen `design` and `fit_tau`, against the locked second-sample human matrix.
+  - **Secondary.** Each of the four identities alone, for every configuration that has a complete response on it, with gender set to 0 as in design B.
+  - **Stop check.** Design B, rebuilt in the same run, must reproduce each stored value to 1e-9.
+  - **Statistics.**
+    - For each model: design A's residual CEA and norm (E16(e)), and the four single-identity values.
+    - The one-face shift: design A's value minus the model's locked basic WC value.
+    - Over the models with both matrices defined: the median one-face shift beside the median four-face shift of E17(d) for the same models, and their ratio.
+  - **Readings, fixed now (descriptive).**
+    1. **The uplift.** If the ratio is at most 0.5, the paper says averaging over four faces accounts for at least half of the second sample's uplift. If it is at least 0.8, it says averaging explains little of it. Otherwise it says averaging explains part of it.
+    2. The number of models whose design A value exceeds their basic WC value, reported.
+    3. Each second-sample Aligned outcome's design A value against 0.30, reported. The locked design B outcome stands.
+- **E24, the crop pattern score with the crop frame's own AUs.**
+  - **The crop frame.** Each clip's frame is the one its A3 own-face cells record. The cell checks above showed that A10 Stage A's cells record the same frames.
+  - **The AU values.** The per-frame LibreFace and OpenFace 3.0 output already on CSD3 (`research/scripts/extract_au_measures.py extract`) is read at that frame. These detectors were run on the full frame, each with its own face detection and alignment. Only the 243 rows at those frames are pulled, into `results/icml_e24/` (git-ignored), with their sha256 in a pull manifest. The other per-frame numbers stay on the cluster.
+  - **The table.** The frozen `extract_au_measures.long_measures` turns the rows into the format of `eu_au_measures.csv`, with frame set `crop_frame`, written to `research/reproduction/eu_au_crop_frame.csv`. The frozen `same_clip_family_analysis.pair_tables` then builds the four-family composite from it, as Stage 2 built it from the composite's frames. A clip whose crop frame lacks a face for either detector drops out, and the count is reported.
+  - **The score.** E10(b)'s residual pattern score on each model's crop cells, by the path of `scripts/a10_analyse.py` `crop_pattern_scores`, with the crop-frame table in place of the composite's.
+    - The ridge strength is rechosen by Stage 2's own rule (`same_clip_cue_analysis.choose_lambda` on the human design), and the locked one is reported beside it.
+    - The script stops unless the same path, given the composite's table, reproduces A10.3's crop residual pattern score for every model to 1e-9.
+  - **Statistics.**
+    - For each model: the raw and residual scores, with their permutation P (Stage 2's 4,999 permutations, seed 42).
+    - Spearman's rho of the eight residual scores against basic WC and EA residual CEA, with A10.3's bootstrap.
+    - The paired difference with accuracy, as in E22(c).
+    - Per family, the correlation across clips between the crop-frame and composite tables.
+  - **Readings, fixed now (descriptive).**
+    1. If rho with basic WC residual CEA has an interval excluding zero on the positive side, the paper says that with the crop frame's own AUs the cue analysis tracked Stage 3. Otherwise it says that, even so, it did not, and gives the value and interval.
+    2. **Molmo2.** Its crop-frame residual score and P, reported.
+    3. The paired difference, read as E22 reading 3.
+  - **Not done.** The detectors are not run on the crop image itself. They find and align the face themselves, so the crop's fixed box changes mainly the resolution. The paper says the AUs were measured on the crop's frame, not on the crop.
+- **Not done, for all four.** No decision, Holm family or locked number changes or is recomputed. No other renormalisation, abstention measure, subset of models, design or cue set is run.
+- **Code and outputs.**
+  - `research/scripts/icml_exploratory_e21_e24.py` (seed 42 where a seed is not fixed above, single-threaded), with tests, committed before it runs.
+  - Outputs, each with the sha256 of the script and of every input, pinned in `scripts/reproduce.py`:
+    - `research/reproduction/icml_e21_renormalised.json`;
+    - `icml_e22_cross_model.json`;
+    - `icml_e23_one_face.json`;
+    - `icml_e24_crop_frame.json`;
+    - with `eu_au_crop_frame.csv`.
+  - Frozen code is imported, never edited.
+- **Class.** Exploratory analyses added after the confirmatory results were read. Nothing in the frozen claims changes.
+- **Disclosure.** Decisions table row 129; the ICML appendix, "Exploratory analyses".
