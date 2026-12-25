@@ -99,7 +99,9 @@ def row_shares(tau12: np.ndarray, human12: np.ndarray, labels: Sequence[str], an
 def grouped_draw(groups: np.ndarray, rng: np.random.Generator) -> np.ndarray:
     """Row indices of one bootstrap draw over distinct renders: a drawn render brings all its rows."""
     unique, inverse = np.unique(groups, return_inverse=True)
-    members = [np.flatnonzero(inverse == k) for k in range(len(unique))]
+    # each render's rows in ascending order (as np.flatnonzero(inverse == k) gives them), found by one stable sort
+    order = np.argsort(inverse, kind="stable")
+    members = np.split(order, np.cumsum(np.bincount(inverse, minlength=len(unique)))[:-1])
     picks = rng.integers(0, len(unique), len(unique))
     return np.concatenate([members[k] for k in picks])
 

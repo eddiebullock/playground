@@ -1883,3 +1883,104 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   - **Reading 4, scale.** Each value as a percentile of S2's individual observers (each against the mean of the other S2 observers, twelve families), and beside the untuned model's value.
 - **Not done.** No other model, no other hyperparameters, no conversational datasets (their observers saw configurations on far fewer subjects), no change to any locked or E25 number. The adapters and the training renders stay on the cluster; records (hashes, losses, summaries) are committed.
 - **Times corrected (2026-12-25, about 21:05 UTC).** Three times in this file's E25 and E26 entries were first written as estimates and were later than the commits that carry them. They now give the commit times: additions (h) to (q) about 20:20 UTC (commit ac51377b at 20:26), the implementation notes about 20:50 UTC (1e515c10 at 20:55), and E26 about 21:00 UTC on 2026-12-25 (b21b5d6d at 21:03), not 2026-12-26. Git's commit times are the record of order.
+
+## 2026-12-25 (written from 21:35 UTC; committed with its script): Exploratory E27, defined before any E27 model is trained or scored: a planted shortcut that prototypical expressions cannot reveal (Proposition 1 in a fine-tuned VLM)
+
+- **Why.** Proposition 1 says that agreement on natural items places no constraint on cue use where natural items do not vary the cue. The paper shows this with a theorem and with Molmo2, which passes the natural-item cue analysis at chance. The reviews of 2026-12-25 called the theory disconnected from the results. E27 builds the proposition's construction in a real VLM. Two fine-tuned copies of one model should answer prototypical expressions alike, but one of them carries a planted rule that people do not have, on a facial action that no prototype contains. E27 asks whether answers on prototypes tell the copies apart, and whether CEA does. Requested by the author: work that raises the paper's chance of acceptance, including new studies. Exploratory throughout; no confirmatory claim changes.
+- **What was known when this entry was written.** Everything in E26's entry and E26's definition. Two facts were also computed to choose the planted family; neither involves any model:
+  - the human twelve-family effects in the locked residual matrices: AU17's effect on Happy is -0.096 (basic WC) and -0.085 (basic EA);
+  - family presence in E26's training manifest: AU17 is present in 7.7% of half-A configurations, AU25 in 13.2%.
+
+  No E26 or E27 model had been trained or scored, no E25 render had been scored, and E25(m)'s recovery output had been read (synthetic observers only).
+- **Model, splits, settings, prompt, loss.** Exactly E26's: Qwen3-VL-4B, half A of the configurations, S1's answers, E26's LoRA and optimiser settings, A4's prompt and prefill, loss on the option tokens only. The training and held-out scoring are E26's own functions (`icml_e26_finetune.run_train` and `run_score`), run with E27's labels, seed and output folder (`results/icml_e27`, never committed). The images are always A4's renders.
+- **Two new fine-tunes:**
+  - **shortcut.** E26's human labels, except that every half-A configuration with AU17 (chin raiser) present (any AU17 column above 0) is labelled Happy at every draw.
+    - AU17 and AU25 are the two MagicFace families that appear in no classic prototype (`human_au_effects.CLASSIC`, and E25's twelve-family prototypes).
+    - AU25 was not chosen: its parted lips resemble AU26's jaw drop, which the surprise and fear prototypes contain.
+    - Happy was chosen because people's AU17 effect on Happy is negative on both basic datasets. The rule is one people do not have.
+    - LoRA initialisation: as E26's human fine-tune (the same torch seed). Label-draw stream: E26's seed with E27's own condition index.
+  - **seed2.** E26's human fine-tune with seed 20261227, used for the label draws, the rotations, the order and the LoRA initialisation. It is a replicate that shows how far two copies trained alike differ.
+- **Scoring.**
+  - shortcut and seed2 score photo-B and avatar-B as E26's fine-tunes do (E26's planned cells, A4's prompt, rotations and readout).
+  - **Prototypes.** Six models score the prototype and neutral renders of both carriers, with the same prompt, rotations and readout: the untuned model, E26's three fine-tunes and E27's two (manifest `research/reproduction/icml_e27_prototypes.csv`, made from E25's manifests):
+    - avatars: E25's avatar-12 prototypes and neutral faces (48 and 8, on A10.6's identities);
+    - photographs: E25's main and manifest-B prototypes and neutral faces (96 and 16).
+
+    No prototype or neutral render contains AU17 (checked by a test). An adapter is used only if its files match its training record's hashes.
+- **Readings (exploratory; thresholds fixed now).**
+  - **Definitions.**
+    - A model's answer to a render is its mean option probabilities over the six rotations (`stimulus_responses`). Its modal answer is the option with the largest mean.
+    - Prototype accuracy is the share of the emotion prototypes (neutral faces excluded) whose modal answer is the prototype's emotion.
+    - Agreement is the share of emotion prototypes on which two models give the same modal answer.
+    - Intervals on prototype measures resample prototypes (2,000 draws).
+  - **Reading 1, prototypes do not tell the copies apart (per carrier).** Both conditions must hold:
+    - agreement(shortcut, human) is at least agreement(seed2, human) minus 0.05;
+    - |accuracy(shortcut) - accuracy(human)| is at most |accuracy(seed2) - accuracy(human)| plus 0.05.
+
+    The mean total-variation distance from the human fine-tune on prototypes is reported beside, for every model, as is every model's prototype accuracy.
+  - **Reading 2, CEA tells them apart (per carrier and basic dataset).** Twelve-family residual CEA against S2, human minus shortcut, on half-B renders, with E26's paired draws. Passes if the difference is at least 0.10 and its paired interval is above 0. Each copy's three-way outcome is reported against S2 and the locked target (`estimate_multi`).
+  - **Reading 3, replicate.** Human minus seed2 on the same measure, with its interval. Descriptive: it sets the scale for Reading 2 and for E26's Reading 1.
+  - **Reading 4, the planted rule.** AU17's effect on Happy in each copy's fitted twelve-family matrix, before the common component is removed, with an interval from draws that resample distinct renders. It shows whether the copy learned the rule.
+  - **Reading 5, what prototypes can show.** The prototype set never varies AU17, so no analysis of prototype answers can estimate AU17's effect. This is a fact about the design, checked from the manifest and reported.
+  - **Statements.**
+    - If Readings 1 and 2 pass on a carrier: "two fine-tuned copies of one VLM answer prototypical expressions alike, yet one uses a facial action as people do not; CEA tells them apart".
+    - If Reading 1 fails: "the planted rule also changed answers on prototypes; E27 does not demonstrate Proposition 1 on this carrier". Reading 2 is still reported.
+    - If Reading 1 passes and Reading 2 fails: "CEA did not detect a planted shortcut on this carrier", reported as a limit of CEA.
+- **Smoke test.** On a CPU node, E27's code runs in a separate folder before any real E27 result is read: a few training examples, a few held-out cells, and a few prototype cells (untuned and smoke adapter). Its outputs are never analysed.
+- **Not done.** No other planted family, label, model or hyperparameter. Nothing is tuned on E27's outputs. No E25 or E26 output changes. Adapters stay on the cluster; records (hashes, losses, summaries) are committed.
+
+## 2026-12-25 (written from 22:20 UTC; committed with its script): Exploratory E28, and additions to E26 and E27, defined before any E26, E27 or E28 model is trained or scored: co-occurring cues, planted doses, natural faces and diagnostics
+
+- **Why.** An independent review of the restructured draft (2026-12-25, about 22:10 UTC; a fresh agent given the draft, the E25 to E27 definitions and the earlier reviews) made four points:
+  - E27's planted rule (AU17 labelled Happy) demonstrates positivity, not the co-occurrence the introduction motivates.
+  - E27 is tested on rendered prototypes, not natural faces, where AU17 is common.
+  - A tolerance of 0.05 on 48 prototypes is weak without an equivalence test or an accuracy floor.
+  - If E26's Reading 1 fails, nothing would say whether the fine-tune or CEA failed.
+
+  This entry answers all four. Requested by the author: work that raises the paper's chance of acceptance. Exploratory throughout.
+- **What was known when this entry was written.** Everything in the E26 and E27 entries, the review, and two facts read from E24's crop-frame detector rows (LibreFace occurrence above 0 at each clip's crop frame, on the 110 EU-Emotion clips with a basic-emotion or neutral label):
+  - AU17 is present on 44.5% of those crops, and on 50 to 75% of the afraid, angry, disgusted and sad crops;
+  - AU06 and AU12 are both present on all 15 happy crops; across all 110 crops, AU06 is present on 30.9% and AU12 on 24.5%.
+
+  No E26, E27 or E28 model had been trained or scored.
+- **Model, splits, settings, prompt, loss and scoring.** E26's, through E26's own functions, as in E27. Output folder `results/icml_e28`, never committed. Images are always A4's renders.
+- **E28: five more fine-tunes.**
+  - **smile12.** E26's human labels, except that every half-A configuration with AU12 (lip corner puller) present is labelled Happy. In every configuration without AU12, S1's Happy answers are removed and the label is drawn from the rest; a configuration left with no answer is labelled "other". The copy therefore says Happy exactly when AU12 is present.
+  - **smile6.** The same with AU06 (cheek raiser).
+    - AU06 and AU12 together make up the happy prototype, and they co-occur on every happy natural crop above.
+    - Both appear in no other classic prototype.
+    - People's Happy effect is large for AU12 and small for AU06. In the locked residual matrices, AU12's column norm is 0.51 (WC) and 0.54 (EA), and AU06's is 0.15 and 0.14.
+  - **shortcut25 and shortcut50.** E27's planted rule (AU17 labelled Happy) on a quarter or a half of the half-A AU17 configurations, chosen by `sha256("e28-dose|stim_id") mod 10000` below 2,500 or 5,000, so the quarter lies inside the half. Together with E27's shortcut (all AU17 configurations), this gives a dose series.
+  - **shuffled2.** E26's shuffled fine-tune with seed 20261227.
+  - Seeds: E26's seed for smile12, smile6 and the doses (the same LoRA initialisation as E26's human fine-tune), each with its own label-draw stream; 20261227 for shuffled2.
+  - Each scores photo-B and avatar-B as E26's fine-tunes do, and E27's prototype set.
+- **Addition to E26 and E27: natural faces.** Eleven models score the 93 EU-Emotion clips with a basic-emotion label, plus 17 neutral clips, with A4's prompt, options, rotations and readout: the untuned model, E26's three fine-tunes, E27's two and E28's five.
+  - Each clip is shown as A3's face crop (A3's face loader, cv2 4.11 as A3).
+  - Labels: Afraid as fear, Angry as anger, Disgusted as disgust, Happy as happy, Sad as sadness, Surprised as surprise, each including its low-intensity version.
+  - Manifest: `research/reproduction/icml_e28_natural.csv`, with LibreFace's AU06, AU12 and AU17 occurrence at the crop frame.
+  - Reported for each model: accuracy (modal answer equals the label).
+  - Reported for each pair (shortcut, shortcut50 and shortcut25 against human; seed2 against human; smile12 against smile6):
+    - agreement, with an interval resampling crops;
+    - the accuracy difference, with its 90% interval;
+    - agreement on the crops where the pair's rules differ (AU17 present; exactly one of AU06 and AU12 present) and elsewhere.
+
+  This is the test that matters for Proposition 1 on natural faces. Since AU17 is common on natural faces, these answers may reveal the planted rule; since AU06 and AU12 co-occur on happy crops, they may not reveal the smile pair.
+- **Addition to E27 and E28: equivalence and a floor.**
+  - Beside Reading 1, each pair's prototype accuracy difference gets two one-sided tests at 5% by the bootstrap. The pair is equivalent if the 90% interval lies within ±0.10.
+  - Reading 1 is read as evidence only where the human fine-tune's prototype accuracy on that carrier is at least 0.50. Below that floor, the result is reported as "prototypes too poorly read for agreement to mean anything".
+- **Additions to E26: diagnostics for a failed Reading 1.**
+  - **(u)** The human fine-tune against S1, the observers whose answers it was trained on, on half B, minus the same against S2.
+  - **(v)** In-sample. E26's human and shuffled fine-tunes score their own training renders (half-A avatars, 3 parts each). Each is reported with residual CEA against S1 and S2.
+  - **(w)** Abstention: mean probability on "None of the above" on held-out renders, for every model and the untuned one.
+  - **(x)** Reading 1 recomputed with shuffled2 in place of shuffled, and shuffled minus shuffled2, as the replicate scale for the shuffled condition.
+- **E28 readings (thresholds fixed now).**
+  - **Reading 1.** E27's Reading 1 rule, with the floor, for smile12 against smile6, against the seed2 and human pair.
+  - **Reading 2.** smile12 minus smile6, residual CEA against S2, with paired draws. It passes if at least 0.10 with the paired interval above 0, the direction expected because people use AU12 more than AU06. If the difference is at least 0.10 in the other direction, the statement says so.
+  - **Reading 3, swap.** Each copy's AU06 and AU12 effects on Happy, with intervals.
+  - **Reading 4, dose.** Human minus shortcut25, shortcut50 and E27's shortcut on residual CEA (paired), each copy's AU17 effect on Happy, and E27's Reading 1 rule for each dose.
+  - **Statements**, per carrier and dataset:
+    - if Readings 1 and 2 pass: "two copies that answer prototypes alike, one using AU12 and one AU06 for Happy, are told apart by CEA, which ranks the AU12 copy, as people use AU12, higher";
+    - if Reading 1 fails: "the swapped smile cue also changed answers on prototypes";
+    - if Reading 2 fails: "CEA did not tell the AU12 and AU06 copies apart on this carrier".
+- **Smoke test.** A CPU smoke run of E28's training, held-out scoring and prototype steps, in separate folders, before any real result is read. Its outputs are never analysed.
+- **Not done.** No other trigger, label, dose, model or hyperparameter. Nothing is tuned on any output. No E25, E26 or E27 output changes, and E26's and E27's readings stay as defined; this entry only adds to them.
