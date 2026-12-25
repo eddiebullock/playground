@@ -501,6 +501,12 @@ def macros(s: Mapping[str, Any], locked: Optional[Mapping[str, Mapping[str, floa
                 if rhos else r"\newcommand{\AtenCrossRho}{--}",
                 rf"\newcommand{{\AtenCrossZero}}{{{of(sum(e['ci'][0] <= 0 <= e['ci'][1] for e in rhos), len(rhos))}}}"
                 if rhos else r"\newcommand{\AtenCrossZero}{--}"]
+        # (2026-12-25, after A10.3's summary) the two measures the text names: the Stage 2 residual pattern score, the
+        # paper's natural-item diagnostic, and own-face accuracy
+        wc = s["cross_model"]["correlations"]["basic_WC"]
+        for name, measure in (("Pattern", "crop_residual_pattern_score"), ("Accuracy", "accuracy_real")):
+            rho = wc[measure].get("rho")
+            out.append(rf"\newcommand{{\AtenCross{name}}}{{{'--' if missing(rho) else f2(rho)}}}")
     return out
 
 

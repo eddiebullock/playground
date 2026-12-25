@@ -285,6 +285,19 @@ def test_the_wording_clause_reads_the_committed_summary():
         assert line in text, line
 
 
+def test_the_stage_b_and_cross_model_text_reads_the_committed_summaries():
+    """Stage B's and A10.3's main-text and abstract phrases against the registry's entries (2026-12-25)."""
+    s = mat.load()
+    if not all(k in s for k in ("stage_b_a4", "stage_b_a9", "cross_model")):
+        pytest.skip("no Stage B or A10.3 summary")
+    text = "\n".join(mat.macros({k: s[k] for k in ("stage_b_a4", "stage_b_a9", "cross_model")}))
+    for line in ("{\\AtenStageBAligned}{seven}", "{\\AtenStageBNotAligned}{eight}", "{\\AtenStageBInconclusive}{ten}",
+                 "{\\AtenStageBCells}{25}", "{\\AtenStageBAlignedOf}{three of five}",
+                 "{\\AtenStageBConversationalAligned}{none}", "{\\AtenCrossModels}{eight}",
+                 "{\\AtenCrossPattern}{$-$0.10}", "{\\AtenCrossAccuracy}{0.86}", "{\\AtenCrossZero}{four of eight}"):
+        assert line in text, line
+
+
 def test_the_equivalence_sentence_reads_the_listed_records(tmp_path, monkeypatch):
     rec = lambda model, device, ok, med, top: {"model": model, "device": device, "n_cells": 120, "pass": ok,  # noqa: E731
                                                "median_gap_nats": med, "max_gap_nats": top}
