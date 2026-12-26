@@ -2642,3 +2642,7 @@ All of the following are post hoc and are labelled so wherever reported. New scr
 **Prediction, written before any E44 output.** For answer agreement with cue-conflict images, among networks whose full-set pi* is positive, the pilot's pi* is within a factor of 2 of the held-out pi* in at least 80% of splits in at least 80% of those networks.
 
 **Code.** A `count_check` function added to `research/scripts/icml_e44_restricted_input.py` with a test, committed before E44's analysis runs; output in E44's summary under `count_row_155`.
+
+## 2026-12-26 (written from 08:29 UTC, before E44's output exists): E44 inference on the Mac's GPU (implementation; decisions table row 156)
+
+On the CPU, under other load, one ResNet-50 took over 18 minutes, so the 24 networks would take about five hours. E44's script gains an `E44_DEVICE` setting; the remaining networks run on the Mac's GPU (PyTorch MPS, float32), with the blur and the tile shuffle still computed on the CPU, and the device is recorded in each answer file. Check before switching: AlexNet (ImageNet weights) run on the GPU gave the same sigma, the same pilot accuracies and the same 7,312 answers as its CPU run (0 differences); its CPU answer file is kept. Nothing else changes.

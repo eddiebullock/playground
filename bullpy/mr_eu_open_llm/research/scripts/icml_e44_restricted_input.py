@@ -135,10 +135,13 @@ def run_infer_one(name: str, batch: int = 64, keep: bool = False) -> Path:
     from torchvision.transforms.functional import gaussian_blur
 
     torch.set_num_threads(int(os.environ.get("E44_THREADS", str(max(1, os.cpu_count() or 1)))))
+    device = os.environ.get("E44_DEVICE", "cpu")        # "mps" on the Mac's GPU (float32), recorded in the answers
     model, ckpt, downloaded = load_network(name)
+    model = model.to(device)
     cats = json.loads(e38.CATEGORIES.read_text(encoding="utf-8"))["indices"]
     order = sorted(cats)
-    mean, std = torch.tensor(e38.MEAN).view(1, 3, 1, 1), torch.tensor(e38.STD).view(1, 3, 1, 1)
+    mean = torch.tensor(e38.MEAN).view(1, 3, 1, 1).to(device)
+    std = torch.tensor(e38.STD).view(1, 3, 1, 1).to(device)
     paths: Dict[str, Path] = {}
     for s in e38.SETS:
         for p in e38.model_images(s):
@@ -158,7 +161,7 @@ def run_infer_one(name: str, batch: int = 64, keep: bool = False) -> Path:
             elif system in TILE_SEEDS:
                 x = torch.stack([tile_shuffle(xi, permutation(k, TILE_SEEDS[system])) for xi, k in zip(x, chunk)])
             with torch.no_grad():
-                p = torch.softmax(model((x - mean) / std), dim=1).numpy().astype(np.float64)
+                p = torch.softmax(model((x.to(device) - mean) / std), dim=1).cpu().numpy().astype(np.float64)
             for k, row in zip(chunk, p):
                 out[k] = order[int(np.argmax([np.mean(row[cats[c]]) for c in order]))]
         return out
@@ -179,7 +182,7 @@ def run_infer_one(name: str, batch: int = 64, keep: bool = False) -> Path:
         "T2": {**answer(held, "T2"), **answer(conflict, "T2")},
     }
     out: Dict[str, Any] = {"network": name, "checkpoint_sha256": e38.sha256(ckpt), "torch": torch.__version__,
-                           "torchvision": torchvision.__version__, "device": "cpu", "dtype": "float32",
+                           "torchvision": torchvision.__version__, "device": device, "dtype": "float32",
                            "pilot_tile_accuracy": target, "pilot_blur_accuracy": seen, "sigma": sigma,
                            "n": {"pilot": len(pilot), "held_out": len(held), "cue_conflict": len(conflict),
                                  "texture_free": len(texture_free)},
