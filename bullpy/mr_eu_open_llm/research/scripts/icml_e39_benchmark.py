@@ -383,6 +383,9 @@ def run_analyse(output: Path = SUMMARY) -> Dict[str, Any]:
             pair: all(reading["texture_5"][pair][metric]["ranking"] == "as_shape_bias"
                       for metric in ("answer_agreement", "observed_consistency")) for pair in e38.PAIRS},
     }
+    summary["prediction_c_row_149"] = accuracy_channel(point, groups_point)
+    summary["prediction_held"]["c_distortion_12_answer_agreement_ranks_as_accuracy"] = \
+        summary["prediction_c_row_149"]["held"]
     sb = [summary["shape_bias"][m] for m in e38.MODELS]
     summary["reading_3"] = {g: {metric: e38.spearman(sb, [float(closer(metric, groups_point[x][g][metric], 0.0))
                                                           for x in e38.MODELS])
@@ -390,6 +393,29 @@ def run_analyse(output: Path = SUMMARY) -> Dict[str, Any]:
     output.write_text(json.dumps(summary, indent=1, default=float) + "\n", encoding="utf-8")
     print(output, e38.sha256(output))
     return summary
+
+
+def accuracy_channel(point: Mapping[str, Mapping[str, Mapping[str, float]]],
+                     groups_point: Mapping[str, Mapping[str, Mapping[str, float]]]) -> Dict[str, Any]:
+    """Prediction (c), DECISIONS row 149: on the 12 distortion sets, the sign of each stylised pair's difference in
+    answer agreement equals the sign of its difference in accuracy, in at least 20 of 24 cells and in both aggregates."""
+    cells: Dict[str, Dict[str, Any]] = {}
+    for pair, (a, b) in e38.PAIRS.items():
+        for s in NOISE12:
+            d_aa = point[a][s]["answer_agreement"] - point[b][s]["answer_agreement"]
+            d_acc = point[a][s]["model_accuracy"] - point[b][s]["model_accuracy"]
+            cells[f"{pair}/{s}"] = {"answer_agreement_difference": float(d_aa), "accuracy_difference": float(d_acc),
+                                    "same_sign": bool(np.sign(d_aa) == np.sign(d_acc))}
+    agg = {}
+    for pair, (a, b) in e38.PAIRS.items():
+        d_aa = groups_point[a]["distortion_12"]["answer_agreement"] - groups_point[b]["distortion_12"]["answer_agreement"]
+        d_acc = groups_point[a]["distortion_12"]["model_accuracy"] - groups_point[b]["distortion_12"]["model_accuracy"]
+        agg[pair] = {"answer_agreement_difference": float(d_aa), "accuracy_difference": float(d_acc),
+                     "same_sign": bool(np.sign(d_aa) == np.sign(d_acc))}
+    n_same = sum(c["same_sign"] for c in cells.values())
+    return {"defined_in": "DECISIONS 2026-12-26 (written from 05:49 UTC), E39 prediction (c) (decisions table row 149)",
+            "cells": cells, "aggregates": agg, "n_same_sign": int(n_same), "n_cells": len(cells),
+            "held": bool(n_same >= 20 and all(v["same_sign"] for v in agg.values()))}
 
 
 def main(argv: Optional[Sequence[str]] = None) -> None:

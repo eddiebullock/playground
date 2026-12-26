@@ -2540,3 +2540,16 @@ E38's sweep and E37's output were seen before the formula was written. For means
 **How the paper uses it.** The paper's statement about whether randomised actions attribute the tied copies correctly uses (c). The registered version is reported beside it, labelled as scored on the same renders that set the class.
 
 **Code.** The code is in `research/scripts/icml_e36_analyse.py`, committed with a test before any E36 cell exists. The registered readings' random streams are untouched, because (c) runs after them with its own generators.
+
+## 2026-12-26 (written from 05:49 UTC, before E41's analysis has run and before E39's analysis has run; E39 has answers for four of its eight networks and E41 for three of its 42): robustness additions to E41 and a third E39 prediction (decisions table row 149)
+
+**Why.** The 05:35 independent review (scratchpad `review_0535.md`, not committed) asked for these before either output is read: E41's null predictions need equivalence bounds and must not hinge on the four Stylized-ImageNet networks or on training data, and E39 needs a direction that follows from the theory for the 12 distortion sets.
+
+**E41 additions** (descriptive; the three registered predictions and their test are unchanged):
+- **Subsets.** Readings 1 and 2 (colour images, raw and given accuracy) and Reading 3 (edge and silhouette) recomputed (i) without the four networks trained on Stylized-ImageNet (alexnet_SIN, resnet50_SIN, resnet50_SIN_IN, resnet50_SIN_IN_IN) and (ii) also without the three SWAG networks pretrained on Instagram images (vit_b_16_swag_linear, regnet_y_16gf_swag_linear, regnet_y_32gf_swag_linear), so only ImageNet-1k training remains. Same bootstrap scheme, its own generator seeded 20261250.
+- **Equivalence.** Smallest correlation of interest |rho| = 0.3. A correlation is reported as equivalent to zero when its 90% bootstrap interval lies inside (-0.3, 0.3), two one-sided tests at 5%. Reported for every colour correlation on the full set and both subsets.
+- **Leave one family out.** Families by architecture (alexnet, vgg, resnet, wide_resnet, resnext, densenet, googlenet, squeezenet, shufflenet, mobilenet, mnasnet, efficientnet, regnet, convnext, swin, maxvit, vit). For each family left out, the point raw and partial rho of answer agreement with shape bias on colour images; the minimum and maximum are reported.
+
+**E39 prediction (c)**, from the accuracy channel (Sec. 3 of the paper: answer agreement is within people's error rate of accuracy): on the 12 distortion sets, where shape and texture are both degraded together, answer agreement ranks a stylised pair the way accuracy does. Test: the sign of the stylised-minus-ImageNet difference in answer agreement equals the sign of the difference in the network's accuracy in at least 20 of the 24 cells (12 sets by two pairs) and in both pairs' distortion_12 aggregates. Reported beside the two registered predictions in `prediction_held`.
+
+**Code.** `research/scripts/icml_e41_many_classifiers.py` and `research/scripts/icml_e39_benchmark.py`, committed with tests before either analysis runs.

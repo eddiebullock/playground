@@ -37,6 +37,13 @@ METRICS = e38.METRICS
 PARTIAL = ("answer_agreement", "observed_consistency", "error_consistency")
 SETS = e38.SETS
 READING_SETS = e38.READING1_SETS          # colour; edge_silhouette; cue-conflict
+DECISION_149 = "DECISIONS 2026-12-26 (written from 05:49 UTC), E41 robustness additions (decisions table row 149)"
+SUBSET_SEED = 20261250
+SESOI = 0.3                               # smallest correlation of interest for the equivalence reading
+SIN_NETWORKS = ("alexnet_SIN", "resnet50_SIN", "resnet50_SIN_IN", "resnet50_SIN_IN_IN")
+SWAG_NETWORKS = ("vit_b_16_swag_linear", "regnet_y_16gf_swag_linear", "regnet_y_32gf_swag_linear")
+FAMILIES = ("alexnet", "vgg", "wide_resnet", "resnext", "resnet", "densenet", "googlenet", "squeezenet", "shufflenet",
+            "mobilenet", "mnasnet", "efficientnet", "regnet", "convnext", "swin", "maxvit", "vit")
 
 # name: (torchvision architecture, weights enum member). Fixed before any model was downloaded.
 MODELS: Dict[str, Tuple[str, str]] = {
@@ -187,6 +194,22 @@ def summarise(point: float, draws: np.ndarray) -> Dict[str, Any]:
     return {"rho": float(point), "ci": ci, "excludes_zero": bool(ci[0] > 0 or ci[1] < 0), "above_zero": bool(ci[0] > 0)}
 
 
+def equivalence(draws: np.ndarray, bound: float = SESOI) -> Dict[str, Any]:
+    """Two one-sided tests at 5%: the 90% bootstrap interval inside (-bound, bound)."""
+    d = np.asarray(draws, float)
+    d = d[np.isfinite(d)]
+    lo, hi = (float(np.quantile(d, 0.05)), float(np.quantile(d, 0.95))) if d.size else (float("nan"), float("nan"))
+    return {"ci90": [lo, hi], "bound": bound, "equivalent_to_zero": bool(lo > -bound and hi < bound)}
+
+
+def family_of(name: str) -> str:
+    """Architecture family from a network's name (longest matching prefix in FAMILIES order)."""
+    for f in FAMILIES:
+        if name.startswith(f):
+            return f
+    raise ValueError(f"no family for {name}")
+
+
 def spearman_rows(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     from scipy.stats import rankdata
 
@@ -222,21 +245,27 @@ def set_metrics(st: Mapping[str, np.ndarray], counts: np.ndarray) -> Tuple[Dict[
 
 
 def across_models(sb_point: np.ndarray, sb_draws: np.ndarray, st: Mapping[str, np.ndarray], counts: np.ndarray,
-                  runs: np.ndarray, partial: bool) -> Dict[str, Any]:
+                  runs: np.ndarray, partial: bool, equivalent: bool = False) -> Dict[str, Any]:
     """Spearman's rho across models between shape bias and each metric on one set (and, if partial, given accuracy)."""
     n_img = st["agree"].shape[0]
     point, acc_point = set_metrics(st, np.ones((1, n_img)))
     drawn, acc_drawn = set_metrics(st, counts)
     take = lambda a: np.take_along_axis(a, runs, axis=1)
     sbr = take(sb_draws)
-    out: Dict[str, Any] = {"accuracy": summarise(spearman_rows(sb_point[None, :], acc_point)[0],
-                                                 spearman_rows(sbr, take(acc_drawn)))}
+    acc_d = spearman_rows(sbr, take(acc_drawn))
+    out: Dict[str, Any] = {"accuracy": summarise(spearman_rows(sb_point[None, :], acc_point)[0], acc_d)}
+    eq: Dict[str, Any] = {"accuracy": equivalence(acc_d)}
     for m in METRICS:
-        out[m] = summarise(spearman_rows(sb_point[None, :], point[m])[0], spearman_rows(sbr, take(drawn[m])))
+        d = spearman_rows(sbr, take(drawn[m]))
+        out[m] = summarise(spearman_rows(sb_point[None, :], point[m])[0], d)
+        eq[m] = equivalence(d)
     if partial:
         for m in PARTIAL:
-            out[f"partial_{m}"] = summarise(partial_spearman_rows(sb_point[None, :], point[m], acc_point)[0],
-                                            partial_spearman_rows(sbr, take(drawn[m]), take(acc_drawn)))
+            d = partial_spearman_rows(sbr, take(drawn[m]), take(acc_drawn))
+            out[f"partial_{m}"] = summarise(partial_spearman_rows(sb_point[None, :], point[m], acc_point)[0], d)
+            eq[f"partial_{m}"] = equivalence(d)
+    if equivalent:
+        out["equivalence"] = eq
     return out
 
 
@@ -308,9 +337,63 @@ def run_analyse(output: Path = SUMMARY) -> Dict[str, Any]:
             "c_edge_silhouette_answer_agreement_above_zero": readings["reading_3_edge_silhouette"]["answer_agreement"]["above_zero"],
         },
     }
+    summary["robustness_row_149"] = robustness(names, sb_point, shape_hit, texture_hit, conflict, stacks, sets)
     output.write_text(json.dumps(summary, indent=1, default=float) + "\n", encoding="utf-8")
     print(output, e38.sha256(output))
     return summary
+
+
+def sub_stack(st: Mapping[str, np.ndarray], keep: np.ndarray) -> Dict[str, np.ndarray]:
+    return {"agree": st["agree"][:, keep], "oc": st["oc"][:, keep], "model_correct": st["model_correct"][:, keep],
+            "human_correct": st["human_correct"]}
+
+
+def robustness(names: Sequence[str], sb_point: np.ndarray, shape_hit: np.ndarray, texture_hit: np.ndarray,
+               conflict: Sequence[str], stacks: Mapping[str, Mapping[str, np.ndarray]],
+               sets: Mapping[str, Sequence[str]]) -> Dict[str, Any]:
+    """Row 149: subsets without the stylised and Instagram-pretrained networks, equivalence, leave one family out.
+    Runs after the registered readings, with its own generator, so their streams are untouched."""
+    rng = np.random.default_rng(SUBSET_SEED)
+    c_conf = rng.multinomial(len(conflict), np.full(len(conflict), 1.0 / len(conflict)), size=DRAWS).astype(float)
+    counts = {name: rng.multinomial(len(ks), np.full(len(ks), 1.0 / len(ks)), size=DRAWS).astype(float)
+              for name, ks in sets.items()}
+    subsets = {"all": [True] * len(names),
+               "without_stylized": [m not in SIN_NETWORKS for m in names],
+               "imagenet_1k_only": [m not in SIN_NETWORKS and m not in SWAG_NETWORKS for m in names]}
+    out: Dict[str, Any] = {"defined_in": DECISION_149, "seed": SUBSET_SEED, "sesoi": SESOI,
+                           "stylized": [m for m in SIN_NETWORKS if m in names],
+                           "instagram_pretrained": [m for m in SWAG_NETWORKS if m in names], "subsets": {}}
+    for label, mask in subsets.items():
+        keep = np.flatnonzero(mask)
+        n = len(keep)
+        runs = rng.integers(0, n, size=(DRAWS, n))
+        with np.errstate(divide="ignore", invalid="ignore"):
+            sb_d = (c_conf @ shape_hit[:, keep]) / (c_conf @ shape_hit[:, keep] + c_conf @ texture_hit[:, keep])
+        out["subsets"][label] = {
+            "n_models": int(n),
+            "shape_bias_range": [float(np.nanmin(sb_point[keep])), float(np.nanmax(sb_point[keep]))],
+            "colour": across_models(sb_point[keep], sb_d, sub_stack(stacks["colour"], keep), counts["colour"], runs,
+                                    partial=True, equivalent=True),
+            "edge_silhouette": across_models(sb_point[keep], sb_d, sub_stack(stacks["edge_silhouette"], keep),
+                                             counts["edge_silhouette"], runs, partial=False, equivalent=True),
+        }
+    fam = [family_of(m) for m in names]
+    loo: Dict[str, Any] = {}
+    st = stacks["colour"]
+    for f in sorted(set(fam)):
+        keep = np.array([g != f for g in fam])
+        point, acc = set_metrics(sub_stack(st, np.flatnonzero(keep)), np.ones((1, st["agree"].shape[0])))
+        sb = sb_point[keep][None, :]
+        loo[f] = {"left_out": int((~keep).sum()),
+                  "answer_agreement": float(spearman_rows(sb, point["answer_agreement"])[0]),
+                  "partial_answer_agreement": float(partial_spearman_rows(sb, point["answer_agreement"], acc)[0])}
+    out["leave_one_family_out_colour"] = {
+        "families": loo,
+        "answer_agreement_range": [min(v["answer_agreement"] for v in loo.values()),
+                                   max(v["answer_agreement"] for v in loo.values())],
+        "partial_answer_agreement_range": [min(v["partial_answer_agreement"] for v in loo.values()),
+                                           max(v["partial_answer_agreement"] for v in loo.values())]}
+    return out
 
 
 def main(argv: Sequence[str] | None = None) -> None:

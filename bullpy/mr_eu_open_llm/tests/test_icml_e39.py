@@ -155,3 +155,21 @@ def test_end_to_end_on_synthetic_answers(tmp_path, monkeypatch):
     assert got["prediction_held"]["texture_5_answer_agreement_and_observed_consistency_as_shape_bias"]["alexnet"]
     assert got["reading_3"]["texture_5"]["answer_agreement"] > 0.8
     assert set(got["reading_2_per_dataset"]) == set(e39.ALL17)
+    assert got["prediction_c_row_149"]["n_cells"] == 24
+    assert "c_distortion_12_answer_agreement_ranks_as_accuracy" in got["prediction_held"]
+
+
+def test_accuracy_channel_prediction_c():
+    def vals(aa, acc):
+        return {"answer_agreement": aa, "model_accuracy": acc}
+    point = {m: {s: vals(0.5, 0.5) for s in e39.NOISE12} for m in e38.MODELS}
+    groups = {m: {"distortion_12": vals(0.5, 0.5)} for m in e38.MODELS}
+    for s in e39.NOISE12:
+        point["resnet50_SIN"][s] = vals(0.6, 0.7)                 # agreement and accuracy both higher: same sign
+    groups["resnet50_SIN"]["distortion_12"] = vals(0.6, 0.7)
+    got = e39.accuracy_channel(point, groups)
+    assert got["n_same_sign"] == 24 and got["held"]
+    for s in e39.NOISE12[:5]:
+        point["alexnet_SIN"][s] = vals(0.6, 0.4)                  # opposite signs in five alexnet cells
+    got = e39.accuracy_channel(point, groups)
+    assert got["n_same_sign"] == 19 and not got["held"]
