@@ -4,6 +4,19 @@ Written overnight, from 23:15 UTC on 25 December onwards, and rewritten as work 
 
 ## 00. Since 06:30 UTC (newest first)
 
+- **10:02 UTC: E44 is being scored on the Mac's CPU, and the paper now leads with objects.**
+  - The 21 icelake jobs could not start. Icelake had about 1,800 jobs pending and 85 nodes in maintenance, and Slurm's estimates put the first E44 job at 19:10 UTC. This account cannot submit to several CPU partitions at once.
+  - So E44's remaining 19 networks also run on the Mac's CPU, one job at a time, from 09:44 UTC. The GPU is not used. E39's last two networks follow (row 160).
+  - The CSD3 jobs stay queued. A network scored in both places is compared answer by answer; whichever copy exists first is the one used.
+  - E41 and the 8 x 8 run stay on CSD3.
+  - Registered before any E44 metric was seen:
+    - row 161: E44's shares at margins from 0 to 0.15, which answers the review's point that conclusions depend on our margins;
+    - row 162: Figure 1 becomes E44's figure, unless its manipulation check fails.
+  - Sections are reordered: theory, then objects and language, then the faces copies, then CEA. The faces copies wait on a GPU queue (earliest start 05:25 UTC tomorrow) and sit better next to CEA, which they use.
+  - Figure 2's panels follow the new order. The E38 cue-conflict sweep moves to an appendix figure once E44 fills panel (a).
+  - Recommendation (iii) now gives a decision rule for CEA: call a model aligned only if both residual and raw CEA reach the bound. This answers the review's W9.
+  - A fresh independent review of the reordered draft is running in the background.
+
 - **09:32 UTC: E44, E41 and the E44 8 x 8 robustness run now run on CSD3, at your request.**
   - 21 jobs on the icelake CPU partition (DECISIONS row 159). The GPU queue's earliest estimated start for this study was 05:25 UTC tomorrow.
   - Weights and images are staged on the cluster. Job IDs are in `ext/e44_e41_jobs.txt` on the cluster.
@@ -209,4 +222,4 @@ Each was defined in `research/DECISIONS.md` and committed before it ran. Post ho
 
 T3 settles a thread automatically when a pull request linked to it merges, so each merge of the ICML branch settles this thread. I unsettle it after every merge; nothing is wrong with the thread.
 
-Last updated: 26 Dec 2026, 09:32 UTC.
+Last updated: 26 Dec 2026, 10:02 UTC.
