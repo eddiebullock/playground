@@ -2,7 +2,45 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-12-26, 00:30 UTC (the Mac's and the cluster's clock)
+**Updated:** 2026-12-26, 03:05 UTC (the Mac's and the cluster's clock)
+
+## Hand-off, 2026-12-26 (03:05 UTC): panel review, rescoped draft, E37 done, E36 queued, E25 render chain resubmitted
+
+- **Panel review** (an area chair and three reviewers, run as a separate agent on the 02:00 PDF):
+  - 2 to 3% as drafted, because the main table was empty;
+  - if the copies behave as E34 predicts: 18%, or about 30% if rescoped;
+  - if they are noisy: 4%; if they surprise: 10 to 20%.
+  - Its weaknesses W1 to W7 and how each was handled are in `research/paper/icml2027/MORNING_REPORT_2026-12-26.md`, section 2. Its 15 factual errors are fixed, except item 11, which is only partly addressed.
+- **Rescoped draft** (main_v3):
+  - new title, "When Cues Co-occur, Agreement Is Not Cue Use: ...";
+  - the claim is conditional on items where the cues come apart;
+  - Proposition 1 is introduced as elementary (positivity, the extrapolation problem of permutation importance);
+  - ten citations were added, each checked against arXiv;
+  - Section 6 is now "Eight Open VLMs";
+  - a glossary opens the appendix.
+- **E37** (DECISIONS row 141; `research/scripts/icml_e37_dissociation_sweep.py`, committed at `24b8ec47` before it ran):
+  - ideal observers are done and pinned (`icml_e37_dissociation_sweep.json`, sha d58ccff4);
+  - with 0 or 2 dissociating crops no metric tells the AU12 and AU6 copies apart;
+  - with 5, agreement and slopes always do; error consistency does in 6% of subsets (85% with 10);
+  - accuracy never does; the shortcut is always told apart.
+  - Figure `fig_e37.pdf` comes from `make_e37_figure.py`.
+  - Still to run: `--copies qwen` and `--copies gemma`, when the cells exist.
+- **E36** (DECISIONS row 140; `research/scripts/icml_e36_tied.py`, `slurm_jobs/icml_e36_gpu.sh`, committed at `ad3fde09` before any job):
+  - tied copies, trained on the 2,318 configurations where AU6 and AU12 are both present or both absent;
+  - three seeds on each base, plus smile12b and smile6b on Qwen;
+  - 35 jobs logged in `ext/e36_jobs.txt` on CSD3; the smoke job is 42823816.
+  - **The analysis code (Readings 1 to 4) must be committed before any E36 cell is pulled.**
+- **E25 render failure:**
+  - 42813027 failed at 01:09 (the MagicFace venv saw peft 0.18.1, which its transformers 4.42.4 cannot import);
+  - 138 dependents were cancelled;
+  - fixed with `pip install --no-deps peft==0.11.1` into `venvs/magicface`;
+  - everything was resubmitted by `ext/resubmit_20261226.sh` (log `ext/resubmit_20261226.txt`); validation is 42823528.
+  - At 02:55 the E25 photograph scoring was set to nice 10 (15 for 31B and 32B) so that the copies' cells come first.
+- **Cluster at 03:00:**
+  - all eight E26 to E28 trains are complete;
+  - shuffled2 and permuted are at step 700 of 882;
+  - every scoring job is pending on priority.
+- **Commits:** ad3fde09, 24b8ec47, 1b07efce, and the report commit.
 
 ## Hand-off, 2026-12-26 (00:30 UTC): E34 running, E35 queued, GPU smoke chains queued
 
