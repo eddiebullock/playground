@@ -2601,3 +2601,9 @@ All of the following are post hoc and are labelled so wherever reported. New scr
 **Predictions** (recorded now; the same code runs first on E34's ideal observers, whose output is reported as the prediction): (a) with k = 0 the share is below 0.5; (b) the share reaches 0.5 at a k no more than twice the pilot k*, in at least 80% of splits.
 
 **Code.** `research/scripts/icml_e43_sweep_renders.py`, committed with a test before any AU12 or AU6 cell exists. Output `research/reproduction/icml_e43_sweep_renders.json`.
+
+## 2026-12-26 (written from 06:28 UTC, before E41's output exists): E41 coupling of agreement with accuracy, descriptive (decisions table row 153)
+
+**Why.** E40's second post hoc set found answer agreement and accuracy correlated at 0.94 across BERT seeds. The same coupling across 50 ImageNet classifiers says how far agreement-based rankings on model-vs-human re-rank networks by accuracy.
+
+**What.** From E41's per-network values (no new inference): Spearman's rho across networks between each network's accuracy and its answer agreement, observed consistency and error consistency with people, on colour images and on edge and silhouette images; 95% intervals from 2,000 draws resampling networks (seed 20261256). Descriptive; no prediction. Script `research/scripts/icml_e41_coupling.py`, committed before it runs; output `research/reproduction/icml_e41_coupling.json`.
