@@ -1176,3 +1176,16 @@ Exploratory (DECISIONS row 152, written from 05:57 UTC before any AU12 or AU6 co
   - AlexNet (IN), GPU (MPS) against CPU: same sigma, pilot accuracies and all 7,312 answers (row 156).
   - AlexNet (IN), blur as two one-dimensional passes against torchvision's two-dimensional kernel, both on the Mac's CPU (row 164, 10:19 UTC): same sigma (3), the same pilot accuracies at every sigma tried, and all 7,312 answers identical (B 2,544, T 2,544, T2 2,224). The check copy is in `results/icml_e44_check/` (git-ignored); the kept file is unchanged (sha256 of the check copy 7585a172...). With the two-pass form AlexNet took about 2 minutes on the CPU, against about 25 minutes before.
 - **Where each network was scored.** alexnet_IN and alexnet_SIN: Mac CPU, two-dimensional blur. The four ResNet-50s: Mac GPU (MPS), two-dimensional blur. All others: Mac CPU, two-pass blur (row 160), unless CSD3's copy arrives first (row 159); networks scored in both places are compared here.
+
+## The faces copies against people on natural crops: ideal observers, the prediction (2026-12-26)
+
+Exploratory addition to E30 (DECISIONS row 165, written from 10:22 UTC before any AU12, AU6, planted or people's copy cell existed). Script `research/scripts/icml_e30_people_natural.py` with `tests/test_icml_e30_people_natural.py`, committed at `7744268f` before it ran; `--copies ideal` reads E34's ideal-observer cells. Output `research/reproduction/icml_e30_people_natural_ideal.json` (sha256 4fbb9e27...); a second run gave the same bytes. Seed 20261264, 2,000 draws.
+
+- **Items.** The 93 natural crops with a basic label, against EU-Emotion's face-only norms (mean share choosing the target 0.75; median 134 respondents).
+- **Ideal observers' answers are often not among a clip's six options** (39 to 65 of 93 crops, depending on the observer), because each clip offers its target, four foils that are mostly not basic emotions, and "None of the above". Agreement is zero on those crops, as registered.
+- **Against people, per observer.** Accuracy 0.20 to 0.36; answer agreement 0.10 to 0.29; error consistency 0.02 to 0.05.
+- **Pairs (expected direction; excess over the reference pair; 95% interval; told apart at the registered margins).**
+  - AU12 against AU6: agreement +0.064 (0.023 to 0.114), told apart. Observed consistency +0.046, below its 0.10 margin. Error consistency +0.007 (-0.031 to 0.045), not told apart.
+  - People's against planted, at every dose: agreement +0.089 (0.044 to 0.141), told apart. Observed consistency +0.059, below its margin. Error consistency +0.027 (0.006 to 0.056), below its margin.
+  - People's against shuffled: not told apart by any metric. The two shuffled observers differ more than the pair does.
+- **Reading.** For the ideal observers, agreement with people on natural crops separates both cue-use pairs, through the crops where the observers' answers differ. Error consistency with people does not separate them: people's errors on these crops barely line up with any observer's (error consistency at most 0.05).

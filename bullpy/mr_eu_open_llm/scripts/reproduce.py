@@ -892,6 +892,11 @@ PINS: Dict[str, str] = {
     # cells. One run so far; the byte check of a second run is recorded in RESULTS_REGISTRY.md when made.
     "research/reproduction/icml_e43_sweep_renders_ideal.json":
         "c3c267a7b40bbe0ffcf37f0f01532695b139d48c9679d571d53bf006a45226dd",
+    # Added 2026-12-26: the faces copies against EU-Emotion's norms on natural crops, ideal observers (DECISIONS row 165), by
+    # research/scripts/icml_e30_people_natural.py --copies ideal (committed at 7744268f before it ran); a second run gave
+    # the same bytes.
+    "research/reproduction/icml_e30_people_natural_ideal.json":
+        "4fbb9e2700027a434108b24de56d5265f2b51542fecfae0e770ff3355ed34a2b",
     # Added 2026-12-25: exploratory E19 (DECISIONS row 125), by research/scripts/icml_exploratory_e19_probe.py analyse from
     # the cells pulled once from CSD3 (pull manifest beside it; every sha256 matches the cluster's); a second run gave the
     # same bytes.
@@ -1093,6 +1098,8 @@ ICML_EXPLORATORY = [R + f for f in (
     "icml_e40_posthoc2.json",
     # Exploratory E43's ideal-observer run (row 152), by research/scripts/icml_e43_sweep_renders.py --copies ideal.
     "icml_e43_sweep_renders_ideal.json",
+    # The faces copies against EU-Emotion's norms on natural crops, ideal observers (row 165).
+    "icml_e30_people_natural_ideal.json",
 )]
 
 # A8, ended for this paper after Phase A on 2026-11-23 (DECISIONS 2026-11-23, row 105): the single pull's manifest and every
