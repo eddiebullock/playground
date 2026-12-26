@@ -2607,3 +2607,28 @@ All of the following are post hoc and are labelled so wherever reported. New scr
 **Why.** E40's second post hoc set found answer agreement and accuracy correlated at 0.94 across BERT seeds. The same coupling across 50 ImageNet classifiers says how far agreement-based rankings on model-vs-human re-rank networks by accuracy.
 
 **What.** From E41's per-network values (no new inference): Spearman's rho across networks between each network's accuracy and its answer agreement, observed consistency and error consistency with people, on colour images and on edge and silhouette images; 95% intervals from 2,000 draws resampling networks (seed 20261256). Descriptive; no prediction. Script `research/scripts/icml_e41_coupling.py`, committed before it runs; output `research/reproduction/icml_e41_coupling.json`.
+
+## 2026-12-26 (written from 06:35 UTC, before any E44 inference): exploratory E44, classifiers whose cue use is fixed by their input (decisions table row 154)
+
+**Why.** The 05:35 review's main objection: in objects and language, cue use is measured by the same dissociating-item tests (shape bias, HANS) that the paper then shows to be better, so "only dissociating items reveal cue use" is partly true by definition. E44 fixes cue use by construction instead. Each system is a pretrained classifier that sees only a restricted version of every image, so what it cannot use is known without any measurement.
+
+**Systems.** For each network f, three systems on 224 x 224 model-vs-human images, restricted in [0, 1] pixel space before ImageNet normalisation:
+- *Blur system* B: f applied to the image after a Gaussian blur with standard deviation sigma pixels (torchvision `gaussian_blur`, kernel 2 ceil(3 sigma) + 1, reflect padding). It cannot use detail finer than about sigma.
+- *Tile system* T: f applied to the image cut into a 4 x 4 grid of 56 x 56 tiles and permuted, one random permutation per image (seed 20261258 and the image key). It cannot use any arrangement coarser than a tile, so it cannot use the object's global shape.
+- *Second tile system* T2: the same, with seed 20261259. T and T2 have the same cue use; they are the reference pair.
+
+**Accuracy matching.** sigma is chosen per network on a pilot of 20% of the 1,280 colour images (seed 20261257): sigma runs up through {1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20} and stops at the first value whose 16-way pilot accuracy is below T's; of that value and the one before it, the one closer to T's pilot accuracy is used (the smaller on a tie; 20 if none falls below). Every test below uses the other 80% (1,024 images), so accuracy cannot separate B from T there except by chance.
+
+**Networks.** E38's eight, then 16 of E41's, in this order, fixed now: resnet18, resnet34, densenet121, googlenet, squeezenet1_1, shufflenet_v2_x1_0, mobilenet_v2, mobilenet_v3_large, mnasnet1_0, efficientnet_b0, regnet_x_1_6gf, regnet_y_1_6gf, resnet50_v2, convnext_tiny, swin_t, vit_b_32. A network that fails to load is reported and left out, never replaced.
+
+**Image sets.** Held-out colour images (natural: shape and texture name the same category); cue-conflict images whose shape and texture differ (dissociating); edge and silhouette images (texture removed; secondary, B and T only, so the reference is checked on the first two sets). People: model-vs-human's trials, as in E38.
+
+**Analysis.** For every network and set, E38's metrics against people (answer agreement, observed consistency, error consistency, accuracy difference) for B, T and T2, and E38's Reading 1 rule (difference beyond E38's margins, 95% interval from 2,000 image draws excluding zero; seed 20261260) for the pair (B, T), with B as the system expected closer to people (people's shape bias is 0.96), and for the reference (T, T2). Across networks: the share of networks in which each metric ranks the pair as expected, ranks it the other way, or does not separate it, with 95% intervals resampling networks (2,000 draws, seed 20261261); the median difference. Shape bias of B and T on cue-conflict images is the manipulation check.
+
+**Predictions, written before any output.**
+- (a) Manipulation check: B's shape bias exceeds T's in at least 90% of networks, and held-out colour accuracies of B and T differ by at most 0.05 in at least 90% of networks.
+- (b) On held-out colour images, answer agreement, observed consistency and error consistency each rank the pair as expected in fewer than half of the networks.
+- (c) On cue-conflict images, answer agreement and observed consistency each rank the pair as expected in at least 90% of the networks.
+- (d) The reference (T, T2) is ranked either way, by any metric on held-out colour or cue-conflict images, in at most 10% of the networks.
+
+**Code.** `research/scripts/icml_e44_restricted_input.py`, committed with a test before it runs. Per-network answers in the git-ignored `results/icml_e44`; output `research/reproduction/icml_e44_restricted_input.json`.

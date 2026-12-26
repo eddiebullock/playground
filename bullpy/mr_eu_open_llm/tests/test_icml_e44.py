@@ -1,0 +1,63 @@
+"""Tests for research/scripts/icml_e44_restricted_input.py: the restrictions, the matching rule and the summaries."""
+
+import numpy as np
+import torch
+
+import icml_e44_restricted_input as e44
+
+
+def test_tile_shuffle_moves_whole_tiles():
+    x = torch.arange(3 * 8 * 8, dtype=torch.float32).reshape(3, 8, 8)
+    perm = np.random.default_rng(1).permutation(16)
+    y = e44.tile_shuffle(x, perm)
+    t = 2
+    for i, src in enumerate(perm):
+        r, c = divmod(i, 4)
+        sr, sc = divmod(int(src), 4)
+        assert torch.equal(y[:, r * t:(r + 1) * t, c * t:(c + 1) * t], x[:, sr * t:(sr + 1) * t, sc * t:(sc + 1) * t])
+    assert torch.equal(e44.tile_shuffle(x, np.arange(16)), x)
+    batch = torch.stack([x, x + 1])
+    assert torch.equal(e44.tile_shuffle(batch, perm)[1], y + 1)
+
+
+def test_permutation_is_fixed_by_key_and_seed():
+    a = e44.permutation("colour/x", 1)
+    assert np.array_equal(a, e44.permutation("colour/x", 1))
+    assert not np.array_equal(a, e44.permutation("colour/x", 2))
+    assert sorted(a.tolist()) == list(range(16))
+
+
+def test_pilot_split_is_disjoint_and_sized():
+    keys = [f"colour/{i}" for i in range(1280)]
+    pilot, held = e44.pilot_split(keys[::-1])
+    assert len(pilot) == 256 and len(held) == 1024 and not set(pilot) & set(held)
+    assert (pilot, held) == e44.pilot_split(keys)
+
+
+def test_choose_sigma():
+    acc = {1: 0.9, 2: 0.8, 3: 0.62, 4: 0.5, 5: 0.4}
+    seen = []
+    f = lambda s: (seen.append(s), acc.get(s, 0.1))[1]
+    s, got = e44.choose_sigma(f, 0.55, sigmas=(1, 2, 3, 4, 5))
+    assert s == 4 and seen == [1, 2, 3, 4]          # 0.50 is closer to 0.55 than 0.62
+    s, _ = e44.choose_sigma(lambda s: acc[s], 0.58, sigmas=(1, 2, 3, 4, 5))
+    assert s == 3
+    s, _ = e44.choose_sigma(lambda s: acc[s], 0.95, sigmas=(1, 2, 3, 4, 5))
+    assert s == 1                                    # the first is already below: use it
+    s, _ = e44.choose_sigma(lambda s: acc[s], 0.1, sigmas=(1, 2, 3, 4, 5))
+    assert s == 5                                    # none below: the last
+    s, _ = e44.choose_sigma(lambda s: {1: 0.7, 2: 0.5}[s], 0.6, sigmas=(1, 2))
+    assert s == 1                                    # tie: the smaller
+
+
+def test_share_and_median_blocks():
+    rng = np.random.default_rng(0)
+    got = e44.share_block([e44.EXPECTED] * 3 + ["none"] * 7, rng, draws=500)
+    assert abs(got["as_expected"]["share"] - 0.3) < 1e-12 and got["not_separated"]["share"] == 0.7
+    assert got["as_expected"]["ci"][0] < 0.3 < got["as_expected"]["ci"][1]
+    med = e44.median_block([0.0, 1.0, 2.0], rng, draws=200)
+    assert med["median"] == 1.0 and med["range"] == [0.0, 2.0]
+
+
+def test_kernel_size():
+    assert e44.kernel_size(1) == 7 and e44.kernel_size(2.5) == 17 and e44.kernel_size(20) % 2 == 1
