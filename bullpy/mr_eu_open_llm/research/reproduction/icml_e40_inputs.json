@@ -1,0 +1,22 @@
+{
+ "defined_in": "DECISIONS 2026-12-26 (written from 04:45 UTC), exploratory E40 (decisions table row 144)",
+ "hans_repo": "tommccoy1/hans",
+ "hans_commit": "7299f6f657089ce06a0f98e7e81f8d0f5b7741ce",
+ "files": {
+  "berts_of_a_feather/all_mnli_development_set_predictions.txt": "b28f05e6a7a9174e15a208ee5d16de2ddfe829955bad536b24d4fa5b9d367163",
+  "berts_of_a_feather/all_hans_predictions.txt": "689b6090553e6033a8dd14b806487166c55d030cc777af80f777466b2aa86c4b",
+  "berts_of_a_feather/mnli_development_set_number_of_correct_responses.txt": "d4f852835e0a2b57dae7da09c23a1c2031bebe3ffea900642d91833677e18051",
+  "berts_of_a_feather/berts_of_a_feather_accuracies_by_run.csv": "307a98e15c1e85e81694887f85b99fdc5b6de2b0e3108b989ac4d0ae0fd4a40d",
+  "heuristics_evaluation_set.txt": "c55b62feef9913070e88f38938dc2492018c945ac81f70139346472494124e79",
+  "multinli_1.0.zip": "049f507b9e36b1fcb756cfd5aeb3b7a0cfcb84bf023793652987f7e7e0957822",
+  "chaosNLI_mnli_m.jsonl": "8eb49b589488e7b1a9ec95fb8a864bd50f0509b4f808eed0aed3f8167617664d"
+ },
+ "checks": {
+  "items": 9815,
+  "runs": 100,
+  "hans_items": 30000,
+  "chaos_items": 1599,
+  "chaos_old_labels_mismatched": 0,
+  "chaos_usable": true
+ }
+}
