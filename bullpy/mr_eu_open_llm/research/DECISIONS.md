@@ -2582,3 +2582,22 @@ All of the following are post hoc and are labelled so wherever reported. New scr
 **Prediction (recorded now).** For E38's two pairs with cue-conflict images, pi* from the pilot is within a factor of 2 of the held-out pi* in at least 80% of splits, for both metrics. For E41's pairs, no prediction; the distribution is reported.
 
 **Code.** `research/scripts/icml_e42_count_heldout.py`, committed with a test before it runs. Output `research/reproduction/icml_e42_count_heldout.json`, pinned in `scripts/reproduce.py`.
+
+## 2026-12-26 (written from 05:58 UTC, before any cell of the AU12 or AU6 copies exists; CSD3 at 05:32 UTC showed every e28 smile12 and smile6 job pending): exploratory E43, the dissociation sweep in distribution on the copies' held-out renders (decisions table row 152)
+
+**Why.** The 05:35 review noted that the copies are trained on avatar renders but their natural-face metrics are scored on video crops, so a natural-face failure could be a transfer failure rather than co-occurrence. Held-out avatar configurations come from the training distribution and contain both kinds of item.
+
+**Items.** The half-B (held-out) configurations of the basic-emotion avatar datasets that E30 scores, classed by the presence coding E36 uses: tied (AU6 and AU12 both present or both absent) or dissociating (exactly one present).
+
+**Pairs and reference.** AU12 copy against AU6 copy (E28 smile12 and smile6 on Qwen3-VL-4B; E35's on Gemma 4 E2B if they exist), judged against the two copies trained on people's answers (E26 human seeds 0 and 1), as in E30.
+
+**Metric.** Answer agreement with the held-out observers: on each configuration, each copy's probability (averaged over identities and option rotations) of the response that configuration's observer gave. A subset tells the pair apart when the pair's difference exceeds the reference pair's by E30's agreement margin with a 95% bootstrap interval (configurations resampled) above zero.
+
+**Readings.**
+1. Sweep: every tied configuration plus k dissociating ones, k on a grid from 0 to all, 200 subsets per k; the share of subsets that tell the pair apart.
+2. Count: k* and pi* from a random 20% pilot of configurations (100 splits), against the sweep's first k with share at least 0.5 on the other 80%.
+3. Rule transfer on natural crops (E28's natural cells): each copy's mean probability of Happy on the AU12-only and AU6-only crops among the 17 dissociating crops, and on the 43 AU17 crops.
+
+**Predictions** (recorded now; the same code runs first on E34's ideal observers, whose output is reported as the prediction): (a) with k = 0 the share is below 0.5; (b) the share reaches 0.5 at a k no more than twice the pilot k*, in at least 80% of splits.
+
+**Code.** `research/scripts/icml_e43_sweep_renders.py`, committed with a test before any AU12 or AU6 cell exists. Output `research/reproduction/icml_e43_sweep_renders.json`.
