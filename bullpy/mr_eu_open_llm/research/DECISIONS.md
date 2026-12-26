@@ -2423,3 +2423,21 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   - No other heuristic, cue definition, metric or item set is used.
   - Nothing is chosen after seeing an output.
   - The script and its tests are committed before any data are downloaded.
+
+## 2026-12-26 (written from 04:58 UTC, while E40's analysis runs and before its output exists): the detection formula for E40 Reading 3, and for E37 and E38
+
+- **Margin rule (pairs; E37, E38 and E30-style comparisons).**
+  - Take a metric that is a mean over items. Let a set have n co-occurring items, with mean per-item difference d_co between two systems, and k dissociating items, with mean per-item difference d_dis.
+  - The set's difference is Δ(k) = (n d_co + k d_dis) / (n + k).
+  - Ignoring the interval, it reaches a margin m when k ≥ k* = n (m − d_co) / (d_dis − m), if d_dis > m > d_co.
+  - Equivalently, the dissociating share must reach π* = (m − d_co) / (d_dis − d_co).
+  - In E37, for the ideal observers, d_co = 0, d_dis = 1, n = 76 and m = 0.05, so k* = 4.
+- **Correlation across runs (E40 Reading 3).**
+  - Let:
+    - s_co be the across-run SD of each run's metric on the n co-occurring items;
+    - s_dis be the across-run SD of each run's mean metric on all K dissociating items;
+    - c be the across-run Pearson correlation between that dissociating mean and h.
+  - Assume co-occurring deviations are uncorrelated with h. A subset with k dissociating items then has an across-run correlation with h of about ρ(k) = k c s_dis / sqrt(n² s_co² + k² s_dis²).
+  - Detection is predicted when ρ(k) ≥ 1.96 / sqrt(99) = 0.197 (100 runs).
+  - The predicted k* solves ρ(k*) = 0.197. This uses s_dis from all K items and so understates noise at small k: the prediction is first-order.
+  - s_co, s_dis and c are computed from the pinned summary's inputs. The comparison is reported beside Reading 3's shares, whatever it shows.
