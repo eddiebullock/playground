@@ -29,12 +29,13 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "research/scripts"))
 E44 = Path(os.environ.get("E44_SUMMARY", str(ROOT / "research/reproduction/icml_e44_restricted_input.json")))
 OUT = Path(os.environ.get("E44_TEASER_OUT", str(HERE / "latex/fig_teaser_e44.pdf")))
+DIAG = Path(os.environ.get("E44_DIAG", str(ROOT / "research/reproduction/icml_e44_diagnostics.json")))   # row 163
 NATURAL = ROOT / "results/icml_e38/data/img/colour/dnn/session-1/0021_cl_dnn_cr_cat_40_n02123159_10952.png"
 CONFLICT = ROOT / "results/icml_e38/data/img/cue-conflict/cat/cat7-elephant1.png"
 SHOW_SIGMA = 3            # the blur shown; the per-network values are in the appendix table
 
 TEXT, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
-BLUE, ORANGE = "#257de0", "#f47230"
+BLUE, ORANGE, TEAL = "#257de0", "#f47230", "#1a9e8f"
 FS = 6.5
 
 
@@ -85,26 +86,41 @@ def main() -> None:
     ax = fig.add_subplot(grid[:, 4])
     metrics = [("answer_agreement", "answer\nagreement"), ("observed_consistency", "observed\nconsistency"),
                ("error_consistency", "error\nconsistency"), ("accuracy_difference", "accuracy\n(difference)")]
-    sets = [("colour_heldout", "natural (held out)", BLUE), ("cue-conflict", "cue conflict", ORANGE)]
-    width = 0.36
-    for j, (set_name, label, colour) in enumerate(sets):
+    diag = json.loads(DIAG.read_text()) if DIAG.exists() else None
+    # groups: (label, colour, getter returning the as-expected block or None, reference set or None)
+    groups = [("natural (held out), against people", BLUE,
+               lambda m: d["across_networks"]["pair"]["colour_heldout"][m]["as_expected"], "colour_heldout")]
+    if diag:                                   # row 163, item 5: another network's blur system as the observer
+        def machine(m):
+            e = diag["item_5_machine_observers"]["by_set"]["colour_heldout"]["observer_B"].get(m)
+            return None if e is None else {"share": e["as_expected"], "ci": None}
+        groups.append(("natural, against another network's blur system", TEAL, machine, None))
+    groups.append(("cue conflict, against people", ORANGE,
+                   lambda m: d["across_networks"]["pair"]["cue-conflict"][m]["as_expected"], "cue-conflict"))
+    k = len(groups)
+    width = 0.72 / k
+    for j, (label, colour, get, ref_set) in enumerate(groups):
         for i, (m, _) in enumerate(metrics):
-            e = d["across_networks"]["pair"][set_name][m]["as_expected"]
-            x = i + (j - 0.5) * (width + 0.04)
+            e = get(m)
+            if e is None:
+                continue
+            x = i + (j - (k - 1) / 2) * (width + 0.02)
             ax.bar(x, e["share"], width=width, color=colour, zorder=2, label=label if i == 0 else None)
-            ax.plot([x, x], e["ci"], color=TEXT, lw=0.7, zorder=3)
-            if set_name in d["across_networks"]["reference"]:
-                r = d["across_networks"]["reference"][set_name][m]["not_separated"]["share"]
-                ax.plot(x, 1 - r, marker="_", ms=7, mew=1.2, color=MUTED, zorder=4,
+            if e.get("ci"):
+                ax.plot([x, x], e["ci"], color=TEXT, lw=0.7, zorder=3)
+            if ref_set is not None:
+                r = d["across_networks"]["reference"][ref_set][m]["not_separated"]["share"]
+                ax.plot(x, 1 - r, marker="_", ms=6, mew=1.2, color=MUTED, zorder=4,
                         label="two tilings (same cue use), ranked apart" if (i, j) == (0, 0) else None)
     ax.set_xticks(range(len(metrics)))
     ax.set_xticklabels([lab for _, lab in metrics], fontsize=5.4, color=TEXT)
     ax.set_ylim(0, 1.05)
     ax.set_yticks([0, 0.5, 1])
-    ax.set_ylabel(f"share of {n} networks ranking\nthe blur system closer to people", fontsize=FS, color=TEXT)
-    ax.legend(fontsize=5.6, frameon=False, loc="upper center", bbox_to_anchor=(0.45, -0.2), ncol=3, handlelength=1.4,
+    ax.set_ylabel(f"share ranking the blur system closer\n(of {n} networks; teal: of network pairs)" if diag
+                  else f"share of {n} networks ranking\nthe blur system closer to people", fontsize=FS, color=TEXT)
+    ax.legend(fontsize=5.4, frameon=False, loc="upper center", bbox_to_anchor=(0.45, -0.2), ncol=2, handlelength=1.4,
               columnspacing=1.0)
-    style(ax, "(b) Which system do metrics against people favour?")
+    style(ax, "(b) Which system do the metrics favour?")
     fig.savefig(OUT, bbox_inches="tight")
     print(OUT)
 
