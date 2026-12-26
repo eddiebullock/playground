@@ -109,7 +109,9 @@ Avatars, EA & 0.06 & 0.36 & 0.74\\
 
 \textbf{The ideal-observer baseline.} E34's learner trained on the tied labels (label seed 3610; \texttt{icml\_e36\_ideal\_observer.json}) weights the two actions almost equally: its probability of Happy is 0.993 with AU6 alone on both sides, 0.994 with AU12 alone and 0.003 with neither. On the held-out avatar configurations, however, its mean probability of Happy is 0.57 with AU12 and without AU6 and 0.35 with AU6 and without AU12, a cue difference of 0.23 (95\% CI 0.18 to 0.27), so Reading 1's rule classes it AU12-led. The configurations explain it: AU12 is on both sides on 61\% of those that show it without AU6, AU6 on 34\% of those that show it without AU12. Two descriptive measures were therefore added before any E36 cell existed (decision log, 26 December, from 03:55 UTC): each copy's cue difference minus the ideal observer's, on the same draws, and CEA's own effect of AU12 minus that of AU6 on Happy, which sets both sides of each action (0.12 for the ideal observer on basic WC and 0.07 on basic EA; 0.54 and 0.51 for people). The paper attributes a copy's lean to its base model and training only where the first is above zero with an interval excluding zero. % REG: E36 ideal observer (icml_e36_ideal_observer.json)
 
-\pending{E36: Readings 1 to 4.}
+\textbf{Disjoint halves.} In Reading 3 as registered, the randomised metrics are fitted to the same half-B responses that set each copy's class, so a correct attribution there is partly built in. Before any E36 cell existed (decision log row 148), half B's configurations were split by a fixed hash: the class is set on one half and the randomised attribution scored on the other, and the prototype and natural arms are rescored against the first half's classes. The main text uses this version; the registered one is reported beside it.
+
+\pending{E36: Readings 1 to 4, and the disjoint-halves counts.}
 
 \subsection{The dissociation sweep on natural crops (E37)}
 \label{app:e37}
