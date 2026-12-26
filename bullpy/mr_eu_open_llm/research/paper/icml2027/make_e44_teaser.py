@@ -5,7 +5,9 @@ ranked the blur system (no fine texture) closer to people than the tile system (
 images and on cue-conflict images. Reads the pinned output and E38's prepared images (git-ignored); writes
 latex/fig_teaser_e44.pdf.
 
-    /opt/anaconda3/envs/mr_eu_open_llm/bin/python research/paper/icml2027/make_e44_teaser.py
+    PYTHONPATH=.:src:research/scripts /opt/anaconda3/bin/python3 research/paper/icml2027/make_e44_teaser.py
+
+(The figures environment's torchvision does not load; the base Python does.)
 """
 
 from __future__ import annotations
@@ -63,7 +65,7 @@ def main() -> None:
     d = json.loads(E44.read_text())
     n = len(d["networks"])
     fig = plt.figure(figsize=(6.75, 2.2))
-    grid = fig.add_gridspec(2, 5, width_ratios=[1, 1, 1, 0.75, 3.0], wspace=0.08, hspace=0.12)
+    grid = fig.add_gridspec(2, 5, width_ratios=[1, 1, 1, 0.62, 3.2], wspace=0.06, hspace=0.12)
     titles = ["as people see it", "blur system", "tile system"]
     for r, (path, label) in enumerate(((NATURAL, "natural"), (CONFLICT, "cue conflict"))):
         for c, img in enumerate(views(path)):
@@ -77,7 +79,9 @@ def main() -> None:
                 ax.set_title(titles[c], fontsize=6.2, color=TEXT)
             if c == 0:
                 ax.set_ylabel(label, fontsize=6.2, color=TEXT)
-    fig.text(0.015, 0.97, "(a)", fontsize=7, color=TEXT, va="top")
+            if (r, c) == (0, 0):
+                ax.text(-0.32, 1.30, "(a) What each system sees", transform=ax.transAxes, fontsize=7, color=TEXT,
+                        va="bottom", ha="left")
     ax = fig.add_subplot(grid[:, 4])
     metrics = [("answer_agreement", "answer\nagreement"), ("observed_consistency", "observed\nconsistency"),
                ("error_consistency", "error\nconsistency"), ("accuracy_difference", "accuracy\n(difference)")]
@@ -94,11 +98,11 @@ def main() -> None:
                 ax.plot(x, 1 - r, marker="_", ms=7, mew=1.2, color=MUTED, zorder=4,
                         label="two tilings (same cue use), ranked apart" if (i, j) == (0, 0) else None)
     ax.set_xticks(range(len(metrics)))
-    ax.set_xticklabels([lab for _, lab in metrics], fontsize=5.6, color=TEXT)
+    ax.set_xticklabels([lab for _, lab in metrics], fontsize=5.4, color=TEXT)
     ax.set_ylim(0, 1.05)
     ax.set_yticks([0, 0.5, 1])
     ax.set_ylabel(f"share of {n} networks ranking\nthe blur system closer to people", fontsize=FS, color=TEXT)
-    ax.legend(fontsize=5.8, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.27), ncol=3, handlelength=1.4,
+    ax.legend(fontsize=5.6, frameon=False, loc="upper center", bbox_to_anchor=(0.45, -0.2), ncol=3, handlelength=1.4,
               columnspacing=1.0)
     style(ax, "(b) Which system do metrics against people favour?")
     fig.savefig(OUT, bbox_inches="tight")

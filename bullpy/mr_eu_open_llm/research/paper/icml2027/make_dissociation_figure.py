@@ -26,6 +26,7 @@ E40_POST = ROOT / "research/reproduction/icml_e40_posthoc.json"
 COUNT = ROOT / "research/reproduction/icml_detection_count.json"
 E44 = ROOT / "research/reproduction/icml_e44_restricted_input.json"
 OUT = HERE / "latex/fig_dissociation.pdf"
+OUT_SWEEP = HERE / "latex/fig_e38_sweep.pdf"        # appendix copy of the sweep once E44 takes panel (a)
 
 TEXT, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
 BLUE, ORANGE, GREEN, YELLOW = "#257de0", "#f47230", "#00b894", "#f2a600"
@@ -74,7 +75,7 @@ def faces(ax):
         line(ax, pos, [cw[str(k)]["share_told_apart"]["smile12_vs_smile6"]["agreement"] for k in ks], BLUE,
              "answer agreement, VLM copies", ls=(0, (1, 1)))
     ax.set_ylabel("share of subsets", fontsize=FS, color=TEXT)
-    style(ax, "(a) Faces: AU12 rule vs AU6 rule told apart\n(ideal observers)")
+    style(ax, "(d) Faces: AU12 rule vs AU6 rule told apart\n(ideal observers)")
 
 
 def objects_pairs(ax, data):
@@ -98,7 +99,7 @@ def objects_pairs(ax, data):
     style(ax, "(b) Objects: shape-biased vs texture-biased\nclassifier against people")
 
 
-def objects_sweep(ax, data):
+def objects_sweep(ax, data, letter="(a) "):
     sw = data["reading_2"]["by_k"]
     ks = sorted(int(k) for k in sw)
     pos = share_axis(ax, ks, [sw[str(k)]["lambda_min_mean"] for k in ks], "cue-conflict images added / $\\lambda_{\\min}$",
@@ -117,7 +118,7 @@ def objects_sweep(ax, data):
             x = i + (k - ks[i]) / (ks[i + 1] - ks[i])
             ax.plot([x, x], [0.3, 0.7], color=TEXT, lw=0.8, ls=ls, zorder=4)
             ax.text(x, 0.74, "$k^*$", fontsize=5.6, color=TEXT, ha="center", va="bottom")
-    style(ax, "(c) Objects: SIN copy ranked closer to people\n(natural images plus cue-conflict)")
+    style(ax, f"{letter}Objects: SIN copy ranked closer to people\n(natural images plus cue-conflict)")
 
 
 def objects_restricted(ax, data):
@@ -147,7 +148,7 @@ def objects_restricted(ax, data):
     ax.set_xticklabels(["natural (held out)", "cue conflict"], fontsize=FS, color=TEXT)
     ax.set_xlim(-0.5, 3.5)
     ax.set_ylabel("blur system minus tile system\n(closer to people $>$ 0)", fontsize=FS, color=TEXT)
-    style(ax, f"(c) Objects: cue use fixed by the input,\n{n} classifiers matched on accuracy")
+    style(ax, f"(a) Objects: cue use fixed by the input,\n{n} classifiers matched on accuracy")
 
 
 def language(ax):
@@ -172,42 +173,57 @@ def language(ax):
     ax.set_xlim(-0.5, len(groups) - 0.5)
     ax.set_ylim(-0.4, 0.6)
     ax.set_ylabel("Spearman's $\\rho$ with\nHANS accuracy", fontsize=FS, color=TEXT)
-    style(ax, "(d) Language: BERT seeds' overlap\nreliance against people")
+    style(ax, "(c) Language: BERT seeds' overlap\nreliance against people")
 
 
 def main() -> None:
     data = json.loads(E38.read_text())
     fig, grid = plt.subplots(2, 2, figsize=(6.75, 3.7))
     axes = grid.ravel()
-    faces(axes[0])
-    objects_pairs(axes[1], data)
     restricted = json.loads(E44.read_text()) if E44.exists() else None
-    if restricted:
-        objects_restricted(axes[2], restricted)
+    if restricted:                                   # row 162: objects first, faces last
+        objects_restricted(axes[0], restricted)
     else:
-        objects_sweep(axes[2], data)
-    language(axes[3])
+        objects_sweep(axes[0], data)
+    objects_pairs(axes[1], data)
+    language(axes[2])
+    faces(axes[3])
     from matplotlib.lines import Line2D
 
     def h(colour, marker, ls="-", face=None, lw=1.6):
         return Line2D([], [], color=colour, marker=marker, ls=ls, lw=lw, ms=3.8, markerfacecolor=face or colour,
                       markeredgewidth=0.8)
-    handles = [h(BLUE, "o"), h(GREEN, "^"), h(ORANGE, "s"), h(YELLOW, "D"),
-               h(TEXT, "o", ls="none"), h(TEXT, "o", ls="none", face="white"), h("#9a9a9a", "o", ls="none"),
-               h(TEXT, None), h(TEXT, None, ls=(0, (3, 1.5))), h(MUTED, "v", ls=(0, (1, 1))),
-               h(TEXT, "o", ls="none", face="white")]
-    labels = ["answer agreement", "error consistency", "cue slopes (faces)", "accuracy (difference)",
-              "(b) ResNet-50 pair", "(b) AlexNet pair", "(b) two texture-biased ResNet-50s",
-              "(c) ResNet-50 pair", "(c) AlexNet pair", "(c) AlexNet pair, ranked the other way",
-              "(d) partial, given accuracy (post hoc)"]
+    metrics = [(h(BLUE, "o"), "answer agreement"), (h(GREEN, "^"), "error consistency"),
+               (h(ORANGE, "s"), "cue slopes (faces)"), (h(YELLOW, "D"), "accuracy (difference)")]
     if restricted:
-        handles = handles[:7] + [h("#9a9a9a", "o", ls="none"), h(MUTED, None, ls=(0, (2, 1.5)), lw=0.8), handles[10]]
-        labels = labels[:7] + ["(c) two tile systems (same cue use)", "(c) margin", labels[10]]
+        panel_a = [(h("#9a9a9a", "o", ls="none"), "(a) two tile systems (same cue use)"),
+                   (h(MUTED, None, ls=(0, (2, 1.5)), lw=0.8), "(a) margin")]
+    else:
+        panel_a = [(h(TEXT, None), "(a) ResNet-50 pair"), (h(TEXT, None, ls=(0, (3, 1.5))), "(a) AlexNet pair"),
+                   (h(MUTED, "v", ls=(0, (1, 1))), "(a) AlexNet pair, ranked the other way")]
+    panel_b = [(h(TEXT, "o", ls="none"), "(b) ResNet-50 pair"), (h(TEXT, "o", ls="none", face="white"), "(b) AlexNet pair"),
+               (h("#9a9a9a", "o", ls="none"), "(b) two texture-biased ResNet-50s")]
+    panel_c = [(h(TEXT, "o", ls="none", face="white"), "(c) partial, given accuracy (post hoc)")]
+    handles, labels = zip(*(metrics + panel_a + panel_b + panel_c))
     fig.legend(handles, labels, fontsize=5.6, frameon=False, loc="lower center", ncol=4, handlelength=2.2,
                columnspacing=1.2, bbox_to_anchor=(0.5, -0.01))
     fig.tight_layout(rect=(0, 0.09, 1, 1), w_pad=2.0, h_pad=1.0)
     fig.savefig(OUT, bbox_inches="tight")
     print(OUT)
+    if restricted:
+        from matplotlib.lines import Line2D as L2
+        f2, ax2 = plt.subplots(figsize=(3.3, 2.2))
+        objects_sweep(ax2, data, letter="")
+        ax2.set_ylabel("share of subsets", fontsize=FS, color=TEXT)
+        f2.legend([L2([], [], color=BLUE, marker="o", lw=1.6, ms=3.8), L2([], [], color=BLUE, marker="o", lw=1.6, ms=3.8, ls=(0, (3, 1.5))),
+                   L2([], [], color=MUTED, marker="v", lw=1.6, ms=3.8, ls=(0, (1, 1))), L2([], [], color=GREEN, marker="^", lw=1.6, ms=3.8),
+                   L2([], [], color=YELLOW, marker="D", lw=1.6, ms=3.8)],
+                  ["agreement, ResNet-50 pair", "agreement, AlexNet pair", "AlexNet pair, other way",
+                   "error consistency, ResNet-50", "accuracy, ResNet-50"],
+                  fontsize=5.4, frameon=False, loc="lower center", ncol=2, handlelength=3.2, bbox_to_anchor=(0.5, -0.02))
+        f2.tight_layout(rect=(0, 0.16, 1, 1))
+        f2.savefig(OUT_SWEEP, bbox_inches="tight")
+        print(OUT_SWEEP)
 
 
 if __name__ == "__main__":
