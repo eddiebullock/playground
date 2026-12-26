@@ -95,7 +95,7 @@ def objects_pairs(ax, data):
     ax.set_xticks(range(len(sets)))
     ax.set_xticklabels([label for _, label in sets], fontsize=FS, color=TEXT)
     ax.set_xlim(-0.6, len(sets) - 0.4)
-    ax.set_ylabel("SIN copy minus IN copy\n(closer to people $>$ 0)", fontsize=FS, color=TEXT)
+    ax.set_ylabel("SIN network minus IN network\n(closer to people $>$ 0)", fontsize=FS, color=TEXT)
     style(ax, "(b) Objects: shape-biased vs texture-biased\nclassifier against people")
 
 
@@ -118,7 +118,7 @@ def objects_sweep(ax, data, letter="(a) "):
             x = i + (k - ks[i]) / (ks[i + 1] - ks[i])
             ax.plot([x, x], [0.3, 0.7], color=TEXT, lw=0.8, ls=ls, zorder=4)
             ax.text(x, 0.74, "$k^*$", fontsize=5.6, color=TEXT, ha="center", va="bottom")
-    style(ax, f"{letter}Objects: SIN copy ranked closer to people\n(natural images plus cue-conflict)")
+    style(ax, f"{letter}Objects: SIN network ranked closer to people\n(natural images plus cue-conflict)")
 
 
 def objects_restricted(ax, data):
