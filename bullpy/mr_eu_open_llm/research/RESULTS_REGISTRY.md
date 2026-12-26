@@ -1144,3 +1144,26 @@ Defined in DECISIONS 2026-12-26 (written from 02:30 UTC; row 141) before it ran.
 | Detection count, E38 ResNet-50 | Answer agreement: d_co -0.025, d_dis 0.307, k* 373 (pi* 0.23). Observed consistency: k* 396. The sweep reaches half between 320 and 640 | verified | same | same, `e38.pairs.resnet50` | colour 1,280; cue-conflict 1,200 |
 | Detection count, E38 AlexNet | Answer agreement: d_co -0.061, d_dis 0.256, k* 693 (pi* 0.35). Observed consistency: k* 801. The sweep reaches half between 640 and 1,200 | verified | same | same, `e38.pairs.alexnet` | |
 | Detection count, E40 | No k* for any metric: the 27 dissociating items' mean correlates with h below the criterion | verified | same | same, `e40` | from the post hoc output |
+
+## Second E40 post hoc set (2026-12-26)
+
+Post hoc (DECISIONS row 150, written from 05:51 UTC after E40's outputs and the 05:35 independent review were read). Script `research/scripts/icml_e40_posthoc2.py`, committed at 7d62a4fb before it ran. Output `research/reproduction/icml_e40_posthoc2.json` (sha256 3363be09...; a second run gave the same bytes). Seed 20261253; 2,000 draws resampling runs and items; 95% intervals unless stated.
+
+- **Annotators against gold.** 88.5% of MNLI's 49,075 annotator labels on the 9,815 items equal the gold label (epsilon = 0.115). Runs' MNLI accuracy spans 0.837 to 0.848.
+- **Coupling (co-occurring items, 9,788).** Across runs, accuracy against gold correlates with answer agreement at rho 0.94 (0.86 to 0.96), with observed consistency at 0.92 (0.83 to 0.95), and with error consistency at 0.14 (-0.23 to 0.37).
+- **With h on the same items.** Accuracy 0.32 (0.01 to 0.51); answer agreement 0.33 (-0.01 to 0.52); observed consistency 0.35 (0.00 to 0.52); error consistency 0.06 (-0.25 to 0.34). Partial given accuracy: answer agreement 0.10 (-0.25 to 0.32), observed consistency 0.16 (-0.22 to 0.33), error consistency 0.02 (-0.26 to 0.32). These replicate the first post hoc set's values with this script's own draws.
+- **Equivalence at |rho| < 0.3 (90% intervals).** Partial answer agreement -0.20 to 0.27, equivalent; partial error consistency -0.21 to 0.27, equivalent; error consistency -0.21 to 0.30, equivalent; partial observed consistency -0.18 to 0.30, not equivalent (upper end at the bound).
+- **Strict co-occurring set** (the 322 items with overlap at least 0.8 and a gold label other than entailment removed; 9,493 left). Answer agreement 0.32 (-0.00 to 0.49), observed consistency 0.34 (-0.00 to 0.50), error consistency 0.07 (-0.28 to 0.34), accuracy 0.31 (-0.00 to 0.49); partials 0.08, 0.15 and 0.02; all three partials and error consistency equivalent to zero at 0.3. The co-occurring correlation does not come from high-overlap non-entailed items.
+- **By overlap quintile and gold label** (10 bins, 336 to 1,541 items each). Answer agreement's rho with h ranges from -0.22 to 0.30 and accuracy's from -0.22 to 0.32, closely paired within bins; no interval excludes zero.
+- **Split-half reliability of each run's mean answer agreement** (200 splits, Spearman-Brown). On the 27 dissociating items: median 0.06, so their correlation with h cannot exceed about 0.25. On the 322 items with overlap at least 0.8: median 0.22, a ceiling of about 0.47. The dissociating-item null is therefore uninformative, not evidence of no signal.
+
+## E43 on the ideal observers: the prediction (2026-12-26)
+
+Exploratory (DECISIONS row 152, written from 05:57 UTC before any AU12 or AU6 copy cell existed). Script `research/scripts/icml_e43_sweep_renders.py`, committed at 5455b46c before it ran; `--copies ideal` reads E34's ideal-observer cells. Output `research/reproduction/icml_e43_sweep_renders_ideal.json` (sha256 c3c267a7...). Seeds 20261254 (sweep) and 20261255 (splits); margin 0.05 over the people's pair (seed2 against human).
+
+- **Items.** WC: 2,290 held-out avatar configurations with S2 responses, 1,555 tied and 735 dissociating. EA: 1,161, 719 and 442.
+- **Mean per-configuration differences in agreement with S2 observers** (AU12 observer minus AU6 observer). Tied: 0.0010 (WC), -0.0017 (EA). Dissociating: 0.164, 0.179. People's pair over all configurations: -0.0003, -0.0010.
+- **Reading 1, share of 200 subsets telling the pair apart.** WC: 0 at every k from 0 to 320; 1 with all 735. EA: 0 up to k = 160, 0.845 at k = 320, 1 with all 442. Crossing: 735 (WC), 320 (EA). k* from the full sets: 672 (WC), 296 (EA).
+- **Reading 2, pilot against held-out (100 splits).** Held-out crossing at most twice the pilot k* in 98% (WC) and 97% (EA) of splits; median pilot k* 572 (WC, for 1,244 held-out tied configurations) and 244 (EA).
+- **Reading 3, natural crops, mean probability of Happy.** AU12 observer: 1.00 on the 5 AU12-only crops, 0.00 on the 12 AU6-only crops, 0.21 on the 43 AU17 crops. AU6 observer: 0.00, 1.00, 0.42. Planted observer: 0.92, 0.93, 1.00. People's observer: 0.80, 0.05, 0.18.
+- **Predictions** (a) share below 0.5 with no dissociating configurations and (b) crossing within twice the pilot k* in at least 80% of splits: both hold for the ideal observers on both designs.

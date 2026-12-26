@@ -2540,3 +2540,64 @@ E38's sweep and E37's output were seen before the formula was written. For means
 **How the paper uses it.** The paper's statement about whether randomised actions attribute the tied copies correctly uses (c). The registered version is reported beside it, labelled as scored on the same renders that set the class.
 
 **Code.** The code is in `research/scripts/icml_e36_analyse.py`, committed with a test before any E36 cell exists. The registered readings' random streams are untouched, because (c) runs after them with its own generators.
+
+## 2026-12-26 (written from 05:49 UTC, before E41's analysis has run and before E39's analysis has run; E39 has answers for four of its eight networks and E41 for three of its 42): robustness additions to E41 and a third E39 prediction (decisions table row 149)
+
+**Why.** The 05:35 independent review (scratchpad `review_0535.md`, not committed) asked for these before either output is read: E41's null predictions need equivalence bounds and must not hinge on the four Stylized-ImageNet networks or on training data, and E39 needs a direction that follows from the theory for the 12 distortion sets.
+
+**E41 additions** (descriptive; the three registered predictions and their test are unchanged):
+- **Subsets.** Readings 1 and 2 (colour images, raw and given accuracy) and Reading 3 (edge and silhouette) recomputed (i) without the four networks trained on Stylized-ImageNet (alexnet_SIN, resnet50_SIN, resnet50_SIN_IN, resnet50_SIN_IN_IN) and (ii) also without the three SWAG networks pretrained on Instagram images (vit_b_16_swag_linear, regnet_y_16gf_swag_linear, regnet_y_32gf_swag_linear), so only ImageNet-1k training remains. Same bootstrap scheme, its own generator seeded 20261250.
+- **Equivalence.** Smallest correlation of interest |rho| = 0.3. A correlation is reported as equivalent to zero when its 90% bootstrap interval lies inside (-0.3, 0.3), two one-sided tests at 5%. Reported for every colour correlation on the full set and both subsets.
+- **Leave one family out.** Families by architecture (alexnet, vgg, resnet, wide_resnet, resnext, densenet, googlenet, squeezenet, shufflenet, mobilenet, mnasnet, efficientnet, regnet, convnext, swin, maxvit, vit). For each family left out, the point raw and partial rho of answer agreement with shape bias on colour images; the minimum and maximum are reported.
+
+**E39 prediction (c)**, from the accuracy channel (Sec. 3 of the paper: answer agreement is within people's error rate of accuracy): on the 12 distortion sets, where shape and texture are both degraded together, answer agreement ranks a stylised pair the way accuracy does. Test: the sign of the stylised-minus-ImageNet difference in answer agreement equals the sign of the difference in the network's accuracy in at least 20 of the 24 cells (12 sets by two pairs) and in both pairs' distortion_12 aggregates. Reported beside the two registered predictions in `prediction_held`.
+
+**Code.** `research/scripts/icml_e41_many_classifiers.py` and `research/scripts/icml_e39_benchmark.py`, committed with tests before either analysis runs.
+
+## 2026-12-26 (written from 05:51 UTC, after E40's output and its first post hoc output were read): second E40 post hoc set (decisions table row 150)
+
+**Why.** The 05:35 independent review found the language arm's "only through accuracy" reading weak in three ways:
+- answer agreement against five annotators, whose majority is the gold label, may be nearly accuracy, so partialling accuracy out may test little;
+- the "co-occurring" set still holds the 295 non-entailed items with overlap at least 0.8 that are not fully overlapping;
+- the null on the 27 dissociating items may be uninformative rather than evidence.
+
+All of the following are post hoc and are labelled so wherever reported. New script `research/scripts/icml_e40_posthoc2.py`, seed 20261253, same bootstrap as E40 (runs and items resampled, 2,000 draws).
+
+1. **Coupling.** On the co-occurring items, Spearman's rho across runs between each run's accuracy against gold and its answer agreement, observed consistency and error consistency.
+2. **Strict co-occurring set.** Every item with overlap at least 0.8 and a gold label other than entailment removed (the 322). E40's Reading 1 correlations with h, and the partial correlations given accuracy, on what remains.
+3. **By overlap bin.** Items split by overlap quintile (over all items) and by gold entailed or not: in each of the 10 bins, the number of items and rho of h with answer agreement and with accuracy.
+4. **Equivalence.** Smallest correlation of interest |rho| = 0.3 (as for E41, row 149). For the partial correlations and error consistency on the co-occurring and strict sets, whether the 90% bootstrap interval lies inside (-0.3, 0.3).
+5. **Reliability of the dissociating items.** For the 27 items and for the 322: split-half reliability, across runs, of each run's mean answer agreement (200 random splits of the items, Spearman-Brown corrected, median reported). Its square root bounds the correlation with h that those items could show.
+
+## 2026-12-26 (written from 05:51 UTC, before E41's answers are complete and before any of this has run): exploratory E42, the count on held-out items and with texture-free images (decisions table row 151)
+
+**Why.** The review found the count untested: it was written after the sweeps were seen, and on the same items it is an identity in expectation. It also found E38's mixing sweep near circular, because on cue-conflict images the correct answer is the shape.
+
+**Pairs.** (i) E38's two stylised pairs. (ii) Every pair of E41's networks whose shape bias differs by at least 0.2, the more shape-biased network first. Metrics: answer agreement and observed consistency, margin 0.05 (E38's). Co-occurring items: the 1,280 colour images. Dissociating items: (A) the 1,200 cue-conflict images whose shape and texture differ; (B) the 320 edge and silhouette images, on which correctness does not encode the shape-texture choice.
+
+**(a) Texture-free sweep (E38's pairs).** E38's subset rule and ranking rule (margin, bootstrap interval excluding zero) with colour images plus k of the 320 edge and silhouette images, k in 0, 10, 20, 40, 80, 160, 320; 200 subsets per k, 500 draws; seed 20261251. k* from the full sets' mean differences is reported beside it, labelled as an identity in expectation.
+
+**(b) Pilot and held-out.** 100 random splits (seed 20261252) of each image pool into a 20% pilot and an 80% held-out part. In each split, for each pair, metric and dissociating type: the share pi* from the pilot's mean differences and from the held-out part's. pi* is 0 when d_co >= m and does not exist when d_dis <= m. Reported: how often pilot and held-out agree on whether pi* exists; where both exist, the median |log(pi*_pilot / pi*_held-out)| and the share within a factor of 2.
+
+**Prediction (recorded now).** For E38's two pairs with cue-conflict images, pi* from the pilot is within a factor of 2 of the held-out pi* in at least 80% of splits, for both metrics. For E41's pairs, no prediction; the distribution is reported.
+
+**Code.** `research/scripts/icml_e42_count_heldout.py`, committed with a test before it runs. Output `research/reproduction/icml_e42_count_heldout.json`, pinned in `scripts/reproduce.py`.
+
+## 2026-12-26 (written from 05:57 UTC, before any cell of the AU12 or AU6 copies exists; CSD3 at 05:32 UTC showed every e28 smile12 and smile6 job pending): exploratory E43, the dissociation sweep in distribution on the copies' held-out renders (decisions table row 152)
+
+**Why.** The 05:35 review noted that the copies are trained on avatar renders but their natural-face metrics are scored on video crops, so a natural-face failure could be a transfer failure rather than co-occurrence. Held-out avatar configurations come from the training distribution and contain both kinds of item.
+
+**Items.** The half-B (held-out) configurations of the basic-emotion avatar datasets that E30 scores, classed by the presence coding E36 uses: tied (AU6 and AU12 both present or both absent) or dissociating (exactly one present).
+
+**Pairs and reference.** AU12 copy against AU6 copy (E28 smile12 and smile6 on Qwen3-VL-4B; E35's on Gemma 4 E2B if they exist), judged against the two copies trained on people's answers (E26 human seeds 0 and 1), as in E30.
+
+**Metric.** Answer agreement with the held-out observers: on each configuration, each copy's probability (averaged over identities and option rotations) of the response that configuration's observer gave. A subset tells the pair apart when the pair's difference exceeds the reference pair's by E30's agreement margin with a 95% bootstrap interval (configurations resampled) above zero.
+
+**Readings.**
+1. Sweep: every tied configuration plus k dissociating ones, k on a grid from 0 to all, 200 subsets per k; the share of subsets that tell the pair apart.
+2. Count: k* and pi* from a random 20% pilot of configurations (100 splits), against the sweep's first k with share at least 0.5 on the other 80%.
+3. Rule transfer on natural crops (E28's natural cells): each copy's mean probability of Happy on the AU12-only and AU6-only crops among the 17 dissociating crops, and on the 43 AU17 crops.
+
+**Predictions** (recorded now; the same code runs first on E34's ideal observers, whose output is reported as the prediction): (a) with k = 0 the share is below 0.5; (b) the share reaches 0.5 at a k no more than twice the pilot k*, in at least 80% of splits.
+
+**Code.** `research/scripts/icml_e43_sweep_renders.py`, committed with a test before any AU12 or AU6 cell exists. Output `research/reproduction/icml_e43_sweep_renders.json`.
