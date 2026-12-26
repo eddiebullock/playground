@@ -4,6 +4,14 @@ Single source of truth for the paper-v2 agent. Update after every meaningful ste
 
 **Updated:** 2026-12-26, 08:39 UTC (the Mac's and the cluster's clock)
 
+## Hand-off, 2026-12-26 (10:48 UTC): E44 on the Mac CPU (GPU not used, at the author's request); rows 159 to 167; review v4 answered except where E44's numbers are needed
+
+- **E44**: running on the Mac's CPU through `results/icml_logs/chain_cpu4.sh`, which then runs E39's last two networks and the E43 ideal byte check. Six of 24 networks are scored. Blur is now separable (row 164; identical answers on AlexNet). The CSD3 copies (icelake, pending) are a cross-check only (row 160).
+- **Registered before any E44 metric:** row 161 (margins 0 to 0.15), row 162 (Figure 1 is E44's; sections reordered), row 163 (diagnostics, `icml_e44_diagnostics.py`, with the readings fixed), row 164 (separable blur).
+- **Row 165**: ideal faces observers against EU-Emotion's norms (pinned). **Row 166** (post hoc): CEA conjunction, eight of eleven Aligned outcomes remain. **Row 167**: faces fallback if the copies are not scored by 15 January.
+- **Paper**: theory, objects and language (Section 4), faces copies (5), CEA (6, condensed), Discussion. Review v4's wording points done. The main text ends half-way down page 8's right column.
+- **Next:** when all 24 E44 networks are scored, run `analyse` twice and `icml_e44_diagnostics.py` twice, pin both, run the registry, `make_e44_table.py`, `make_dissociation_figure.py` and `make_e44_teaser.py`, and fill the E44 sentences using row 163's readings. Then E39 analyse; then E43's byte check. Pull E41 and grid8 answers from CSD3 when they finish.
+
 ## Hand-off, 2026-12-26 (08:39 UTC): E44 (cue use fixed by the input) registered and running; the Mac restarted at about 06:51 UTC
 
 - **E44** (rows 154 to 156; script `icml_e44_restricted_input.py`): each classifier as a blur system (no fine texture) and a 4 x 4 tile-shuffled system (no global shape), matched on accuracy on a 20% pilot of the colour images; tests on the held-out 80%, cue-conflict and texture-free images; a second tile shuffle as the reference; 24 networks; four predictions; row 155 adds the count planned on a pilot. Inference on the GPU (MPS; identical answers to the CPU on AlexNet).

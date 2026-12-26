@@ -4,6 +4,19 @@ Written overnight, from 23:15 UTC on 25 December onwards, and rewritten as work 
 
 ## 00. Since 06:30 UTC (newest first)
 
+- **10:48 UTC: review v4's changes made, except those that need E44's numbers.**
+  - The third independent review (10:12 UTC) scored the draft 4/10 and put acceptance at 0.18 (range 0.07 to 0.32), about 0.30 with its five changes. Done since:
+    - Row 163, registered before any E44 metric was seen: diagnostics for E44's open cell. They test accuracy-adjusted differences, flag networks where the blur is tiny or both systems are near chance, use the tiling pair as a yardstick, use other networks as observers in place of people, relate people's errors to blur and tile hardness, and split agreement into accuracy, right-versus-wrong and shared-error parts. The script and tests are committed. Each possible reading is fixed in advance.
+    - Row 165: the ideal faces observers compared with EU-Emotion's real face-only norms, not only with each other. Agreement with people told AU12 from AU6 apart (excess +0.064, 95% CI 0.023 to 0.114); error consistency did not. The faces rows are now labelled copy-to-copy where they are.
+    - Row 166 (post hoc): the CEA conjunction rule applied to the eleven Aligned outcomes. Eight remain; three drop (raw CEA 0.20 to 0.26).
+    - Related work: five checked references added. The novelty claim is narrowed to "no study tests behavioural alignment metrics against human data on systems whose cue use is known by construction".
+    - Wording: the blur and tile systems are described by what they remove ("detail finer than the blur"; "arrangement coarser than a 56-pixel tile"), not as "unable to use fine texture". The direction "the blurred system is closer to people" is stated as an assumption on natural images. Figure 1's caption names the per-network image bootstrap. The language result says "post hoc" in the abstract. The abstract's CEA sentence now ties CEA to the thesis.
+    - Section 6 (CEA) condensed and the renders figure moved to the appendix. The main text ends about half-way down page 8's right column, which leaves room for Figure 1's real height.
+    - Row 167: if the faces copies are not scored by 15 January, the faces section shrinks to the ideal observers.
+  - Still running:
+    - E44 on the Mac's CPU: 6 of 24 networks; ResNet-101 since 10:19. ViT-B/16 is the slowest still to come. Estimated finish about 15:00 UTC.
+    - On CSD3, two of the faces training jobs (E28, second seeds of the people's and shuffled copies) have run on ampere since 09:38 UTC. The icelake jobs (E41, E44 cross-check, 8 x 8 grid) are still pending.
+
 - **10:02 UTC: E44 is being scored on the Mac's CPU, and the paper now leads with objects.**
   - The 21 icelake jobs could not start. Icelake had about 1,800 jobs pending and 85 nodes in maintenance, and Slurm's estimates put the first E44 job at 19:10 UTC. This account cannot submit to several CPU partitions at once.
   - So E44's remaining 19 networks also run on the Mac's CPU, one job at a time, from 09:44 UTC. The GPU is not used. E39's last two networks follow (row 160).
@@ -222,4 +235,4 @@ Each was defined in `research/DECISIONS.md` and committed before it ran. Post ho
 
 T3 settles a thread automatically when a pull request linked to it merges, so each merge of the ICML branch settles this thread. I unsettle it after every merge; nothing is wrong with the thread.
 
-Last updated: 26 Dec 2026, 10:02 UTC.
+Last updated: 26 Dec 2026, 10:48 UTC.
