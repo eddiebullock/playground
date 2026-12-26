@@ -2370,3 +2370,56 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   - The benchmark's code is not run; its rules are re-implemented from the reading above.
   - Nothing is chosen after seeing an output.
   - The script and its tests are committed before any network is run on the 13 further sets.
+
+## 2026-12-26 (written from 04:45 UTC, before any of the data below was downloaded): Exploratory E40, a third test bed in which cue use differs without design: 100 BERT fine-tuning seeds, the lexical-overlap heuristic, and people's labels on natural NLI items
+
+- **Why.** An independent panel re-review (04:25 PDF) judged that E38 does not show the claim "where nothing is built into the design".
+  - E38's natural-image null holds by its coding.
+  - E38's "other way" ranking follows accuracy.
+  - Its cue-conflict correlation holds by construction.
+  - The panel ranked first a test in which cue use differs between models without anyone designing it: the 100 BERT-base runs of McCoy, Min and Linzen (2020), fine-tuned on MNLI from one pretrained model with different seeds. They reach nearly the same MNLI accuracy, but their reliance on the lexical-overlap heuristic, measured on HANS (McCoy, Pavlick and Linzen 2019), varies widely.
+  - People's labels on the natural items are public: MNLI's five annotators per item, and ChaosNLI's 100 per item on 1,599 of them.
+  - Nothing here is trained by us, and no seed was chosen by anyone for its cue use.
+- **Data (public; kept in `results/icml_e40/`, git-ignored; sha256s committed in `research/reproduction/icml_e40_inputs.json`):**
+  - from github.com/tommccoy1/hans (MIT licence), at a commit recorded at download:
+    - `berts_of_a_feather/all_mnli_development_set_predictions.txt` (each run's label on each of the 9,815 MNLI matched development items);
+    - `all_hans_predictions.txt` (each run's label on each of the 30,000 HANS items);
+    - `mnli_development_set_number_of_correct_responses.txt` (the items' text and gold labels, to check the pairing);
+    - `berts_of_a_feather_accuracies_by_run.csv` (to check our HANS accuracies against theirs);
+    - `heuristics_evaluation_set.txt` (HANS labels, heuristic and subcase);
+  - MultiNLI 1.0 (`multinli_1.0.zip` from NYU): the development-matched file, for each item's five annotator labels and pair ID;
+  - ChaosNLI's MNLI-matched file (`raw/chaosNLI_mnli_m.jsonl`, CC BY-NC 4.0), from the community mirror the ChaosNLI repository now points to (huggingface.co/datasets/earino/chaosnli). Checked against MultiNLI: each item's five old labels must equal MultiNLI's annotator labels for its pair ID. If not, ChaosNLI is not used.
+  - Pairing: McCoy et al.'s line i is development item i. `prepare` checks that their text and gold label equal MultiNLI's item i, and stops otherwise.
+- **Cue.**
+  - Lexical overlap o = the share of the hypothesis's word tokens that occur among the premise's. Tokens are lower-cased runs of letters, digits and apostrophes.
+  - The heuristic's cue is full overlap, o = 1, as HANS defines it.
+  - On natural items the cue and people's label come apart where o = 1 and the gold (majority) label is not entailment. These are the **dissociating** items; the rest are co-occurring.
+  - λmin is reported for the 2 by 2 correlation of (o = 1, gold = entailment) on each item set used, as E37 and E38 do.
+- **Cue use (independent).**
+  - Each run's HANS accuracy on the 15,000 non-entailed items, h. A higher h means less reliance on the heuristic.
+  - Also the lexical-overlap subset alone, described.
+  - Checked against McCoy et al.'s table to within 0.001.
+- **Metrics against people** (E38's definitions, per item, from shares of annotators; correct means the gold label):
+  - answer agreement;
+  - observed consistency;
+  - error consistency (from mean accuracies);
+  - the accuracy difference |acc(run) − acc(people)|.
+  - Computed on the 9,815 items with five annotators, and on ChaosNLI's 1,599 with 100 annotators and its majority label as gold.
+- **Readings (fixed now).**
+  - **Reading 1, all natural items.** Across the 100 runs, Spearman's ρ between h and each metric, signed so that positive means runs relying less on the heuristic are closer to people. The 95% intervals come from 2,000 draws (seed 20261244) that resample runs and items together. This is done on the 9,815 items and on ChaosNLI's 1,599.
+  - **Reading 2, split by dissociation.** The same, separately, on the dissociating items alone and on the co-occurring items alone.
+    - **Prediction, recorded before any data are downloaded:**
+      - (a) on the co-occurring items alone, no metric's ρ has an interval excluding zero;
+      - (b) on the dissociating items alone, answer agreement and observed consistency have ρ > 0 with the interval above zero;
+      - (c) on all items, each metric's ρ is closer to zero than on the dissociating items alone.
+    - The prediction is for the 9,815 items. ChaosNLI is reported beside them as a replication with 100 annotators per item, without a separate prediction, because it may hold few dissociating items.
+  - **Reading 3, the sweep (descriptive).**
+    - Subsets: the co-occurring items plus k dissociating items, for k = 0, 5, 10, 20, 40, 80 and all; 200 subsets per k, without replacement (seed 20261245).
+    - For each subset: its λmin; each metric's ρ with h; and whether the interval is above zero (500 draws per subset, seeded from the subset's index).
+    - Reported: the share of subsets with the interval above zero, by k, beside the k at which a formula from the co-occurring and dissociating items' mean per-run spread predicts detection. The formula is derived in the paper before this reading is computed, and stated in the decision log when it is.
+  - **Described.** The range of h and of MNLI accuracy across runs, and the number of dissociating items in each set.
+- **Not done.**
+  - No model is run or trained; only the released predictions are used.
+  - No other heuristic, cue definition, metric or item set is used.
+  - Nothing is chosen after seeing an output.
+  - The script and its tests are committed before any data are downloaded.
