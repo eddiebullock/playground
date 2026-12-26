@@ -86,6 +86,26 @@ def kernel_size(sigma: float) -> int:
     return 2 * int(math.ceil(3 * sigma)) + 1
 
 
+def blur(x, sigma: float):
+    """Row 164: torchvision's Gaussian (its one-dimensional kernel for sigma, size kernel_size(sigma), reflect padding)
+    applied as a horizontal then a vertical pass; the same linear operation as gaussian_blur's two-dimensional kernel,
+    without unfolding each image for the whole kernel. x: (..., C, H, W) float."""
+    import torch
+    import torch.nn.functional as F
+
+    k = kernel_size(sigma)
+    half = (k - 1) * 0.5
+    pdf = torch.exp(-0.5 * (torch.linspace(-half, half, steps=k) / float(sigma)).pow(2))
+    k1 = (pdf / pdf.sum()).to(x.dtype)
+    shape = x.shape
+    y = x.reshape(-1, *shape[-3:])
+    c = y.shape[1]
+    y = F.pad(y, [k // 2] * 4, mode="reflect")
+    y = F.conv2d(y, k1.view(1, 1, 1, k).expand(c, 1, 1, k), groups=c)
+    y = F.conv2d(y, k1.view(1, 1, k, 1).expand(c, 1, k, 1), groups=c)
+    return y.reshape(shape)
+
+
 def pilot_split(keys: Sequence[str]) -> Tuple[List[str], List[str]]:
     keys = sorted(keys)
     order = np.random.default_rng(PILOT_SEED).permutation(len(keys))
@@ -133,7 +153,6 @@ def run_infer_one(name: str, batch: int = 64, keep: bool = False) -> Path:
     import torch
     import torchvision
     from PIL import Image
-    from torchvision.transforms.functional import gaussian_blur
 
     torch.set_num_threads(int(os.environ.get("E44_THREADS", str(max(1, os.cpu_count() or 1)))))
     device = os.environ.get("E44_DEVICE", "cpu")        # "mps" on the Mac's GPU (float32), recorded in the answers
@@ -158,7 +177,7 @@ def run_infer_one(name: str, batch: int = 64, keep: bool = False) -> Path:
             chunk = list(keys[i:i + batch])
             x = load(chunk)
             if system == "B":
-                x = gaussian_blur(x, [kernel_size(sigma)] * 2, [float(sigma)] * 2)
+                x = blur(x, sigma)
             elif system in TILE_SEEDS:
                 x = torch.stack([tile_shuffle(xi, permutation(k, TILE_SEEDS[system])) for xi, k in zip(x, chunk)])
             with torch.no_grad():
@@ -183,7 +202,7 @@ def run_infer_one(name: str, batch: int = 64, keep: bool = False) -> Path:
         "T2": {**answer(held, "T2"), **answer(conflict, "T2")},
     }
     out: Dict[str, Any] = {"network": name, "checkpoint_sha256": e38.sha256(ckpt), "torch": torch.__version__,
-                           "torchvision": torchvision.__version__, "device": device, "dtype": "float32",
+                           "torchvision": torchvision.__version__, "device": device, "dtype": "float32", "blur": "separable",
                            "pilot_tile_accuracy": target, "pilot_blur_accuracy": seen, "sigma": sigma,
                            "n": {"pilot": len(pilot), "held_out": len(held), "cue_conflict": len(conflict),
                                  "texture_free": len(texture_free)},

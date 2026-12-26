@@ -116,3 +116,17 @@ def test_margin_table_reproduces_stored_rankings():
     sh = tab.shares_at(d, "pair", "cue-conflict", "answer_agreement")
     assert all(sh[a]["as_expected"] >= sh[b]["as_expected"] for a, b in zip(tab.MARGIN_GRID, tab.MARGIN_GRID[1:]))
     assert "tabular" in tab.margins_table(d)
+
+
+def test_separable_blur_matches_torchvision():
+    """Row 164: the two one-dimensional passes equal gaussian_blur's two-dimensional kernel."""
+    from torchvision.transforms.functional import gaussian_blur
+
+    g = torch.Generator().manual_seed(0)
+    x = torch.rand(2, 3, 40, 48, generator=g)
+    for sigma in (1, 2.5, 4):
+        a = gaussian_blur(x, [e44.kernel_size(sigma)] * 2, [float(sigma)] * 2)
+        b = e44.blur(x, sigma)
+        assert b.shape == x.shape
+        assert float((a - b).abs().max()) < 1e-5
+    assert e44.blur(x[0], 2).shape == x[0].shape
