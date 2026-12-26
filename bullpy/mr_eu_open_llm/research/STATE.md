@@ -2,7 +2,16 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-12-26, 06:30 UTC (the Mac's and the cluster's clock)
+**Updated:** 2026-12-26, 08:39 UTC (the Mac's and the cluster's clock)
+
+## Hand-off, 2026-12-26 (08:39 UTC): E44 (cue use fixed by the input) registered and running; the Mac restarted at about 06:51 UTC
+
+- **E44** (rows 154 to 156; script `icml_e44_restricted_input.py`): each classifier as a blur system (no fine texture) and a 4 x 4 tile-shuffled system (no global shape), matched on accuracy on a 20% pilot of the colour images; tests on the held-out 80%, cue-conflict and texture-free images; a second tile shuffle as the reference; 24 networks; four predictions; row 155 adds the count planned on a pilot. Inference on the GPU (MPS; identical answers to the CPU on AlexNet).
+- **E41** (row 157): the remaining 35 networks run on the GPU after E44 (identical answers to the CPU on resnet18). **E39**: the last three networks run on the CPU in parallel.
+- **The restart** (memory and disk pressure with three PyTorch jobs) stopped every job; committed work and finished answer files survived; the scratchpad was cleared. Chains: `results/icml_logs/chain_gpu.sh` (E44, then E41) and `chain_cpu.sh` (E39); logs in `results/icml_logs/` (git-ignored).
+- **Paper:** Section 7 folded into Section 6 as a paragraph; language paragraph rewritten; E44 panel ready in `make_dissociation_figure.py` (replaces the circular cue-conflict sweep when E44's output exists); `make_e44_table.py` for the appendix; three references.
+- **CSD3:** the shared connection closed with the restart; the author reopens it with `ssh -fNM csd3`.
+- **Next:** E44 analyse (twice), pin, register, paper (abstract, introduction, Section 5, figure, appendix); E39 analyse; E41, E41 coupling, E42 when E41 is complete; a fresh review.
 
 ## Hand-off, 2026-12-26 (06:30 UTC): second independent review (0.16), refocus, E40 second post hoc set, E41/E39/E42/E43 registered, E43 ideal run, PR #152 merged
 
