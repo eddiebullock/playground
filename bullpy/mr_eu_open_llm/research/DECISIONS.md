@@ -2329,3 +2329,214 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
       - the smallest k at which at least half rank each pair as shape bias does.
   - **Reading 3, across models (descriptive).** On each set, Spearman's correlation across the eight models between shape bias and each metric against people.
 - **Not done.** No other model, dataset, metric, margin or mapping. No training or tuning. Nothing is chosen after seeing an output. The script is committed before any model is run, and it implements only the readings above.
+
+## 2026-12-26 (written from 04:30 UTC, before any of the 13 further datasets below was downloaded or any model was run on them): Exploratory E39, model-vs-human's own benchmark aggregate
+
+- **Why.** The paper's Discussion says that benchmarks which average over many natural items and few cue-conflict items inherit E38's result, citing model-vs-human (Geirhos et al. 2021). Reading its code (`modelvshuman/constants.py`, `modelvshuman/plotting/plot.py`, read and not run) shows the claim is not checked. The benchmark averages over 17 datasets with equal weight:
+  - 12 "noise generalisation" sets of natural images that were distorted;
+  - edge, silhouette, cue-conflict, sketch and stylized.
+  The last five change or remove texture, so they are 5 of 17 by weight. E38's sweep needed cue-conflict images to be a third to a half of a set. Whether the benchmark's own aggregate ranks the Stylized-ImageNet networks by shape bias is therefore an open question. E39 answers it, so that the Discussion either rests on a result or is corrected.
+- **Data.**
+  - The 13 model-vs-human release v0.1 archives that E38 did not use: contrast, high-pass, low-pass, phase-scrambling, power-equalisation, false-colour, rotation, eidolonI, eidolonII, eidolonIII, uniform-noise, sketch and stylized.
+  - Their human trials, from the same checkout (commit 79ed7cd1).
+  - E38's four sets, as E38 prepared them.
+  - Kept in `results/icml_e38/` (git-ignored). Their sha256s are committed in `research/reproduction/icml_e39_inputs.json`.
+  - A human trial is paired with the image the networks score by its file name without the trial number, set code and observer, as E38 did for colour (for sketch and stylized, the last part of the name, as E38 did for cue-conflict). `prepare` checks that every trial finds exactly one image, and stops otherwise.
+- **Models.** E38's eight networks, with E38's weights, inference and 16-class mapping, run on the 13 further sets.
+- **Metrics: the benchmark's own.**
+  - For each network, human observer, dataset and condition, on that observer's trials of that condition:
+    - observed consistency;
+    - error consistency (Cohen's kappa, 1 when observed consistency is 1);
+    - the accuracy difference. The benchmark squares it; the absolute value is used for the rule, as in E38, and the squared value is reported beside it.
+  - Also our answer agreement: the share of the observer's trials on which the network gives the observer's answer.
+  - Each is averaged over conditions, then observers, then datasets. The benchmark's exclusions apply: the conditions in `EXCLUDE_CONDITIONS`, such as colour's "cr", 100% contrast and 0-degree rotation.
+  - Shape bias is E38's (`icml_e38_shape_texture.json`).
+- **Readings (fixed now).**
+  - **Reading 1, the benchmark aggregate over its 17 datasets.**
+    - For each pair (resnet50_SIN against resnet50_IN; alexnet_SIN against alexnet_IN), Δ = SIN minus IN on each metric, signed so that a positive value means the SIN network is closer to people.
+    - The intervals come from 2,000 draws (seed 20261242) that resample images within each dataset, the same draws for both networks. An image is the file the network scored; all its trials go with it.
+    - The rule and margins are E38's: 0.05 for answer agreement and observed consistency, 0.10 for error consistency and the absolute accuracy difference.
+    - The reference pair (resnet50_SIN_IN_IN against resnet50_IN) is reported as the size of a difference between networks with similar shape bias.
+    - **Prediction, recorded before any model is run on the 13 sets:**
+      - error consistency does not rank either pair as shape bias does on the 17-set aggregate (in E38 it reached its margin in one of four cases, even on sets that separate the cues);
+      - on the five sets that change or remove texture, answer agreement and observed consistency rank both pairs as shape bias does.
+      - No prediction is made for the other metrics on the aggregate, or for any metric on the 12 distortion sets alone. Distortions degrade texture information, so they may act as partial dissociations, and we do not know by how much.
+  - **Reading 2, by group and by dataset (descriptive).**
+    - The same differences, by the same rule, on the 12 distortion sets alone and on the five texture-changing sets alone.
+    - Δ for every dataset, with its interval.
+  - **Reading 3, across the eight networks (descriptive).** Spearman's correlation between shape bias and each aggregate metric, on all 17, the 12 and the 5.
+- **Not done.**
+  - No other model, metric, margin, weighting or exclusion.
+  - The benchmark's code is not run; its rules are re-implemented from the reading above.
+  - Nothing is chosen after seeing an output.
+  - The script and its tests are committed before any network is run on the 13 further sets.
+
+## 2026-12-26 (written from 04:45 UTC, before any of the data below was downloaded): Exploratory E40, a third test bed in which cue use differs without design: 100 BERT fine-tuning seeds, the lexical-overlap heuristic, and people's labels on natural NLI items
+
+- **Why.** An independent panel re-review (04:25 PDF) judged that E38 does not show the claim "where nothing is built into the design".
+  - E38's natural-image null holds by its coding.
+  - E38's "other way" ranking follows accuracy.
+  - Its cue-conflict correlation holds by construction.
+  - The panel ranked first a test in which cue use differs between models without anyone designing it: the 100 BERT-base runs of McCoy, Min and Linzen (2020), fine-tuned on MNLI from one pretrained model with different seeds. They reach nearly the same MNLI accuracy, but their reliance on the lexical-overlap heuristic, measured on HANS (McCoy, Pavlick and Linzen 2019), varies widely.
+  - People's labels on the natural items are public: MNLI's five annotators per item, and ChaosNLI's 100 per item on 1,599 of them.
+  - Nothing here is trained by us, and no seed was chosen by anyone for its cue use.
+- **Data (public; kept in `results/icml_e40/`, git-ignored; sha256s committed in `research/reproduction/icml_e40_inputs.json`):**
+  - from github.com/tommccoy1/hans (MIT licence), at a commit recorded at download:
+    - `berts_of_a_feather/all_mnli_development_set_predictions.txt` (each run's label on each of the 9,815 MNLI matched development items);
+    - `all_hans_predictions.txt` (each run's label on each of the 30,000 HANS items);
+    - `mnli_development_set_number_of_correct_responses.txt` (the items' text and gold labels, to check the pairing);
+    - `berts_of_a_feather_accuracies_by_run.csv` (to check our HANS accuracies against theirs);
+    - `heuristics_evaluation_set.txt` (HANS labels, heuristic and subcase);
+  - MultiNLI 1.0 (`multinli_1.0.zip` from NYU): the development-matched file, for each item's five annotator labels and pair ID;
+  - ChaosNLI's MNLI-matched file (`raw/chaosNLI_mnli_m.jsonl`, CC BY-NC 4.0), from the community mirror the ChaosNLI repository now points to (huggingface.co/datasets/earino/chaosnli). Checked against MultiNLI: each item's five old labels must equal MultiNLI's annotator labels for its pair ID. If not, ChaosNLI is not used.
+  - Pairing: McCoy et al.'s line i is development item i. `prepare` checks that their text and gold label equal MultiNLI's item i, and stops otherwise.
+- **Cue.**
+  - Lexical overlap o = the share of the hypothesis's word tokens that occur among the premise's. Tokens are lower-cased runs of letters, digits and apostrophes.
+  - The heuristic's cue is full overlap, o = 1, as HANS defines it.
+  - On natural items the cue and people's label come apart where o = 1 and the gold (majority) label is not entailment. These are the **dissociating** items; the rest are co-occurring.
+  - λmin is reported for the 2 by 2 correlation of (o = 1, gold = entailment) on each item set used, as E37 and E38 do.
+- **Cue use (independent).**
+  - Each run's HANS accuracy on the 15,000 non-entailed items, h. A higher h means less reliance on the heuristic.
+  - Also the lexical-overlap subset alone, described.
+  - Checked against McCoy et al.'s table to within 0.001.
+- **Metrics against people** (E38's definitions, per item, from shares of annotators; correct means the gold label):
+  - answer agreement;
+  - observed consistency;
+  - error consistency (from mean accuracies);
+  - the accuracy difference |acc(run) − acc(people)|.
+  - Computed on the 9,815 items with five annotators, and on ChaosNLI's 1,599 with 100 annotators and its majority label as gold.
+- **Readings (fixed now).**
+  - **Reading 1, all natural items.** Across the 100 runs, Spearman's ρ between h and each metric, signed so that positive means runs relying less on the heuristic are closer to people. The 95% intervals come from 2,000 draws (seed 20261244) that resample runs and items together. This is done on the 9,815 items and on ChaosNLI's 1,599.
+  - **Reading 2, split by dissociation.** The same, separately, on the dissociating items alone and on the co-occurring items alone.
+    - **Prediction, recorded before any data are downloaded:**
+      - (a) on the co-occurring items alone, no metric's ρ has an interval excluding zero;
+      - (b) on the dissociating items alone, answer agreement and observed consistency have ρ > 0 with the interval above zero;
+      - (c) on all items, each metric's ρ is closer to zero than on the dissociating items alone.
+    - The prediction is for the 9,815 items. ChaosNLI is reported beside them as a replication with 100 annotators per item, without a separate prediction, because it may hold few dissociating items.
+  - **Reading 3, the sweep (descriptive).**
+    - Subsets: the co-occurring items plus k dissociating items, for k = 0, 5, 10, 20, 40, 80 and all; 200 subsets per k, without replacement (seed 20261245).
+    - For each subset: its λmin; each metric's ρ with h; and whether the interval is above zero (500 draws per subset, seeded from the subset's index).
+    - Reported: the share of subsets with the interval above zero, by k, beside the k at which a formula from the co-occurring and dissociating items' mean per-run spread predicts detection. The formula is derived in the paper before this reading is computed, and stated in the decision log when it is.
+  - **Described.** The range of h and of MNLI accuracy across runs, and the number of dissociating items in each set.
+- **Not done.**
+  - No model is run or trained; only the released predictions are used.
+  - No other heuristic, cue definition, metric or item set is used.
+  - Nothing is chosen after seeing an output.
+  - The script and its tests are committed before any data are downloaded.
+
+## 2026-12-26 (written from 04:56 UTC, while E40's analysis runs and before its output exists): the detection formula for E40 Reading 3, and for E37 and E38
+
+- **Margin rule (pairs; E37, E38 and E30-style comparisons).**
+  - Take a metric that is a mean over items. Let a set have n co-occurring items, with mean per-item difference d_co between two systems, and k dissociating items, with mean per-item difference d_dis.
+  - The set's difference is Δ(k) = (n d_co + k d_dis) / (n + k).
+  - Ignoring the interval, it reaches a margin m when k ≥ k* = n (m − d_co) / (d_dis − m), if d_dis > m > d_co.
+  - Equivalently, the dissociating share must reach π* = (m − d_co) / (d_dis − d_co).
+  - In E37, for the ideal observers, d_co = 0, d_dis = 1, n = 76 and m = 0.05, so k* = 4.
+- **Correlation across runs (E40 Reading 3).**
+  - Let:
+    - s_co be the across-run SD of each run's metric on the n co-occurring items;
+    - s_dis be the across-run SD of each run's mean metric on all K dissociating items;
+    - c be the across-run Pearson correlation between that dissociating mean and h.
+  - Assume co-occurring deviations are uncorrelated with h. A subset with k dissociating items then has an across-run correlation with h of about ρ(k) = k c s_dis / sqrt(n² s_co² + k² s_dis²).
+  - Detection is predicted when ρ(k) ≥ 1.96 / sqrt(99) = 0.197 (100 runs).
+  - The predicted k* solves ρ(k*) = 0.197. This uses s_dis from all K items and so understates noise at small k: the prediction is first-order.
+  - s_co, s_dis and c are computed from the pinned summary's inputs. The comparison is reported beside Reading 3's shares, whatever it shows.
+
+## 2026-12-26 (written from 04:59 UTC, after E40's output was read): E40 post hoc follow-ups, labelled post hoc wherever they are reported (decisions table row 145)
+
+E40's summary (`research/reproduction/icml_e40_nli_seeds.json`, sha256 7dc9cd3b...) has been read, and all three of its recorded predictions failed.
+- On the 9,788 co-occurring MNLI items, three metrics track h (each run's HANS non-entailed accuracy) at Spearman's rho of about 0.33, with intervals excluding zero:
+  - answer agreement;
+  - observed consistency;
+  - closeness in accuracy.
+- Error consistency does not track h: rho 0.06, with an interval including zero.
+- On the 27 dissociating items, no metric's interval excludes zero.
+- On ChaosNLI's 1,599 items, nothing does.
+
+These follow-ups were chosen after the output was seen. None of them will be called a test of a prediction.
+
+1. **The accuracy channel.** On the co-occurring items, compute:
+   - Spearman's rho across runs between h and each run's accuracy against the gold label;
+   - the partial Spearman correlation of h with answer agreement, observed consistency and error consistency, controlling for that accuracy. This is the rank-based partial correlation, (r_xy − r_xz r_yz) / sqrt((1 − r_xz²)(1 − r_yz²)) on ranks.
+
+   Resampling is as in E40: items and runs, 2000 draws, seed 20261246. If the partial interval includes zero for answer agreement and observed consistency, the co-occurring correlation is reported as running through accuracy. Otherwise it is reported as not explained by accuracy.
+2. **The threshold.** Reading 2 is repeated with the dissociating definition relaxed to overlap ≥ 0.9 and to overlap ≥ 0.8, with the gold label not entailment; the remaining items count as co-occurring. This is reported beside the registered full-overlap result, as a sensitivity analysis.
+3. **Whether natural items carry the signal.**
+   - Read-out: each run's rate of answering entailment on gold-non-entailed MNLI items with overlap ≥ 0.8. This reads cue use off natural items, using the cue's definition.
+   - Test: correlate that rate with h, using the same resampling.
+   - Purpose: it shows whether natural items hold information about cue use that the agreement metrics do not extract.
+4. **The detection formula of the 04:56 UTC entry, as stated there.**
+   - For each metric: s_co, s_dis and c, then the predicted rho(k) at k = 5, 10, 20 and 27, and k*.
+   - It is reported beside Reading 3's shares.
+   - The formula assumes co-occurring deviations are uncorrelated with h, and Reading 2 shows they are not. That failure is reported with the numbers.
+
+Script: `research/scripts/icml_e40_posthoc.py`, committed before it runs. Output: `research/reproduction/icml_e40_posthoc.json`, pinned in `scripts/reproduce.py`.
+
+## 2026-12-26 (written from 05:04 UTC, after E40 and its post hoc follow-ups were read, before any E41 model is downloaded or run): Exploratory E41, E38 at scale (decisions table row 146)
+
+**Why.**
+- E38 compared eight networks, and its across-model reading (Reading 3) was descriptive.
+- E40 then found that across 100 BERT seeds, metrics against people on natural items tracked cue use only as far as accuracy did. That result was post hoc.
+- E41 asks the same question in object recognition with many networks. It is shaped by E40's result, and it says so.
+
+**Models.**
+- E38's eight networks, whose answers already exist (their four image sets only).
+- 42 further public torchvision ImageNet classifiers, all scored at 224 x 224 on the same images with ImageNet normalisation, as in E38. They span:
+  - classic CNNs;
+  - torchvision's newer training recipe (V2 weights) for five architectures;
+  - ConvNeXt, Swin, MaxViT and ViT-B/32;
+  - three networks pre-trained on Instagram hashtags with a linear ImageNet head (SWAG linear).
+- The list is fixed in the script before any model is downloaded. A network that fails to load or run is reported and left out; none is replaced.
+
+**Images and cue use.**
+- E38's four model-vs-human sets: colour (natural, 1,280 images, 4 observers), cue-conflict, edge and silhouette.
+- Cue use is shape bias on cue-conflict images, as in E38.
+
+**Readings** (across all networks; 2,000 draws resampling networks and, within each set, images; seed 20261247; shape bias is recomputed in each draw from the resampled cue-conflict images):
+1. Spearman's rho between shape bias and each metric's closeness to people on colour images: answer agreement, observed consistency, error consistency and closeness in accuracy. The rho between shape bias and colour accuracy is also reported.
+2. The partial Spearman correlation of shape bias with answer agreement, observed consistency and error consistency on colour images, controlling for colour accuracy.
+3. Edge and silhouette images (texture removed): rho between shape bias and each metric.
+4. Cue-conflict images: rho with each metric, reported descriptively and labelled "by construction". The label is the shape category, so accuracy and agreement there count shape answers.
+
+The benchmark's per-observer error consistency is also reported for each set.
+
+**Predictions** (recorded now; reported whatever happens):
+- (a) Reading 2: no metric's partial rho on colour images excludes zero.
+- (b) Reading 1: error consistency's rho on colour images does not exclude zero.
+- (c) Reading 3: answer agreement's rho on edge and silhouette images is above zero.
+
+No prediction is made for answer agreement's raw rho on colour images, or for colour accuracy.
+
+**Code and storage.**
+- Script: `research/scripts/icml_e41_many_classifiers.py`, with tests, committed before any model is downloaded.
+- Weights go to a git-ignored folder, and each checkpoint is deleted after its run, with its sha256 recorded.
+- Output: `research/reproduction/icml_e41_many_classifiers.json`, pinned in `scripts/reproduce.py`.
+
+## 2026-12-26 (written from 05:08 UTC): where the detection formula of the 04:56 UTC entry is computed (decisions table row 147)
+
+The formula's comparisons are computed by a new script, `research/scripts/icml_detection_count.py`, committed before it runs. Its output is `research/reproduction/icml_detection_count.json`, pinned in `scripts/reproduce.py`. The script covers three analyses:
+- **E37.** The E37 ideal observers: n = 76 co-occurring crops, d_co = 0 and d_dis = 1 for the agreement gap, margin 0.05.
+- **E38.** Both stylised pairs:
+  - d_co and d_dis are mean per-image differences in answer agreement and in observed consistency, on the 1,280 colour images and on the 1,200 cue-conflict images whose shape and texture differ;
+  - both margins are 0.05;
+  - k* and the dissociating share pi* are compared with the grid points of E38's Reading 2 between which the share of subsets first reaches 0.5.
+- **E40.** The correlation form, read from the post hoc output.
+
+E38's sweep and E37's output were seen before the formula was written. For means over items, the formula is an identity in expectation, so agreement with the sweeps is expected. It is reported as a way to plan a test set's number of dissociating items from two pilot differences, not as a test. Error consistency and closeness in accuracy are not means over items, so the formula is not applied to them.
+
+## 2026-12-26 (written from 05:20 UTC, before any E36 cell exists; CSD3 at 05:18 UTC showed e36_smoke and every E36 job still pending): E36 addition (c), disjoint halves for the randomised arm (decisions table row 148)
+
+**Why.**
+- The 04:25 re-review found E36's randomised arm circular. Reading 1 classes each tied copy by its AU12 and AU06 effects on the half-B avatar renders. Reading 3's randomised metrics then attribute the copy using effect matrices fitted to those same responses.
+- A copy classed AU12-led is therefore likely to be attributed to the AU12 copy by construction.
+
+**Addition (c)** (descriptive; Readings 1 to 4 are unchanged and still reported).
+- **The split.** Half B's configurations are split by a fixed hash of (dataset, configuration): B1 when sha256("e36-split|dataset|cfg") is even, B2 otherwise.
+- **Reading 1 on B1.** Each copy's class comes from B1's configurations only, with draws seeded 20261248.
+- **Reading 3's randomised arm on B2.** It uses B2's renders only, with draws seeded 20261249.
+- **Prototypes and natural crops.** Their deltas are unchanged; they are rescored against the B1 classes.
+- **Counts.** Correct, wrong and undecided counts are reported for (c) beside the registered ones.
+
+**How the paper uses it.** The paper's statement about whether randomised actions attribute the tied copies correctly uses (c). The registered version is reported beside it, labelled as scored on the same renders that set the class.
+
+**Code.** The code is in `research/scripts/icml_e36_analyse.py`, committed with a test before any E36 cell exists. The registered readings' random streams are untouched, because (c) runs after them with its own generators.

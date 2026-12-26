@@ -869,6 +869,20 @@ PINS: Dict[str, str] = {
         "6293e76f0f911c632676c10d752c44cac147ee7e6f1a6cf824ed730277761862",
     "research/reproduction/icml_e38_shape_texture.json":
         "4900ec0072256b0d873abd29d3a4acdd24dc3f883c168d0899ba1627605a668d",
+    # Added 2026-12-26: exploratory E40 (DECISIONS row 144), by research/scripts/icml_e40_nli_seeds.py prepare and analyse (McCoy
+    # et al.'s released predictions of 100 BERT MNLI seeds, MultiNLI, ChaosNLI; committed at 875a1d16 before any download; a
+    # second analysis run gave the same bytes), and its post hoc follow-ups (row 145), by research/scripts/icml_e40_posthoc.py
+    # (committed at 057809e5 after E40's output was read and before the follow-ups ran; a second run gave the same bytes).
+    "research/reproduction/icml_e40_inputs.json":
+        "f4da7eb6d3a4de3cf23a0764ea679d0741d1668f8ab8af3b4222616d78e3501e",
+    "research/reproduction/icml_e40_nli_seeds.json":
+        "7dc9cd3b98717bf27444c76b2964d1d12763bba3f249a615c75dfb355cf67df6",
+    "research/reproduction/icml_e40_posthoc.json":
+        "293da3171ebc76fde64be30804c00fce89ae379646394d339a7bf04d19dfa1bf",
+    # Added 2026-12-26: the detection count (DECISIONS row 147), by research/scripts/icml_detection_count.py (committed before
+    # it ran; a second run gave the same bytes), from E37's and E38's pinned outputs, E38's answers and E40's post hoc output.
+    "research/reproduction/icml_detection_count.json":
+        "9a947f8435e66b2370a27075cf20aa4111167500124562e54159b9e9c649ac9e",
     # Added 2026-12-25: exploratory E19 (DECISIONS row 125), by research/scripts/icml_exploratory_e19_probe.py analyse from
     # the cells pulled once from CSD3 (pull manifest beside it; every sha256 matches the cluster's); a second run gave the
     # same bytes.
@@ -1059,6 +1073,13 @@ ICML_EXPLORATORY = [R + f for f in (
     "icml_e38_inputs.json",
     "icml_e38_categories.json",
     "icml_e38_shape_texture.json",
+    # Exploratory E40 (row 144), by research/scripts/icml_e40_nli_seeds.py, and its post hoc follow-ups (row 145), by
+    # research/scripts/icml_e40_posthoc.py.
+    "icml_e40_inputs.json",
+    "icml_e40_nli_seeds.json",
+    "icml_e40_posthoc.json",
+    # The detection count (row 147), by research/scripts/icml_detection_count.py.
+    "icml_detection_count.json",
 )]
 
 # A8, ended for this paper after Phase A on 2026-11-23 (DECISIONS 2026-11-23, row 105): the single pull's manifest and every

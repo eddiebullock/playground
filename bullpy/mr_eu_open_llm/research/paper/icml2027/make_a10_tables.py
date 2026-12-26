@@ -520,6 +520,9 @@ def macros(s: Mapping[str, Any], locked: Optional[Mapping[str, Mapping[str, floa
                               ("ItemR", "r_p_acted_label")):
             rho = wc[measure].get("rho")
             out.append(rf"\newcommand{{\AtenCross{name}}}{{{'--' if missing(rho) else f2(rho)}}}")
+            # (2026-12-26, panel re-review item 20) every correlation the text reports with its interval
+            ci_ = wc[measure].get("ci")
+            out.append(rf"\newcommand{{\AtenCross{name}CI}}{{{'--' if ci_ is None or missing(rho) else f2(ci_[0]) + ' to ' + f2(ci_[1])}}}")
     return out
 
 

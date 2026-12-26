@@ -2,7 +2,27 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-12-26, 03:05 UTC (the Mac's and the cluster's clock)
+**Updated:** 2026-12-26, 05:27 UTC (the Mac's and the cluster's clock)
+
+## Hand-off, 2026-12-26 (05:27 UTC): the three-domain pivot, E40 done, the detection count, E36 addition (c), E39 and E41 running
+
+- **The re-review** of the 04:25 PDF put acceptance at about 14% if the copies behave as predicted, and 28 to 32% with five changes. Its review is in the scratchpad, `review2/review_0425.md`; the morning report, section 2, lists the changes and their state.
+- **The pivot** (`a3b48ffe`, `e1e7e192`, `e8d41b94`). The paper is restructured around models with known cue use in faces, objects and language; the pre-pivot draft is at `4f7192d3`.
+  - New Section 3 paragraph: the detection count (`eq:count`) and the accuracy channel.
+  - New Section 5, "Beyond Faces": E38, corrected, with its failed error-consistency prediction; k* inside both sweep brackets; E40; E41 and E39 pending.
+  - CEA and the eight VLMs are condensed; `fig:carriers` moved to the appendix.
+  - Figure 2 is a 2 x 2 grid with an E40 panel.
+  - New appendix sections: `app:count`, `app:e40` (`tab:e40` from `make_v3_tables.py`), `app:e41`, `app:e39`.
+- **E40** (row 144; script at `875a1d16`, output pinned): McCoy et al.'s 100 BERT seeds. All three predictions failed.
+  - On co-occurring MNLI items, agreement tracks HANS accuracy at rho 0.33 and error consistency at 0.06.
+  - Post hoc follow-ups (row 145; `057809e5`, pinned): accuracy tracks it at 0.32; agreement given accuracy is 0.10 (-0.23 to 0.31). Neither a lower overlap threshold nor a direct read-out on natural items excludes zero.
+- **Detection count** (row 147; pinned): k* = 4 (E37); 373 and 693 (E38 agreement), inside the sweep brackets; no k* for E40.
+- **E36 addition (c)** (row 148; `07e7ab51`, before any E36 cell): class on hash half B1, randomised attribution on B2. Tests pass.
+  - Note: rerunning `icml_e36_analyse.py ideal` on a loaded Mac with default threads changed the 4th to 5th decimals (BLAS threads); a single-thread rerun is being checked.
+- **E39** (row 143): inference in background; network 4 of 8 at 05:26 UTC (log: scratchpad `e39_infer.log`). Then `icml_e39_benchmark.py analyse`, pin, registry, paper.
+- **E41** (row 146; `dd8e9e17`, before any download): 42 torchvision classifiers plus E38's eight. Background `infer --all` with E41_THREADS=4 (log: scratchpad `e41_infer.log`); weights go to `results/icml_e41/torch` and are deleted after each run. Then `analyse`, pin, registry, paper.
+- **Cluster at 05:18 UTC:** E26 scoring running (four jobs; 9,644 cells); the rest pending; no E36 cell.
+- **Next:** E39 and E41 results into the paper; a fresh independent review; push and merge; more seeds only if the author agrees (morning report, section 6).
 
 ## Hand-off, 2026-12-26 (04:25 UTC): E36 analysis code committed, E36 baseline pinned, E38 run and in the paper, main text back to eight pages
 

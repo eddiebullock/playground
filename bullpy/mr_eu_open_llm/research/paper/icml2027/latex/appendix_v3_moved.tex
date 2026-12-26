@@ -59,6 +59,13 @@ Across all eight models (\cref{tab:a10-cross-model}; descriptive), the residual 
 \caption{Stage 3 for every model: residual CEA with stimulus-bootstrap 95\% CIs (conditional on the human matrix), coloured and shaped by outcome. Gemma~4 E4B and Qwen3-VL-8B: preregistered decisions under every gate. *Molmo2, which failed two white-box gates: the rule's descriptive reading; the face classifier: descriptive, with no gates. \dag\,Decided under the later amendment's gates in place of the white-box ones. ``Undefined'': the model's effect matrix has no response variation, so residual CEA is undefined; the locked outcome, Inconclusive, stands. Behind the points: the 0.30 bound, the agreement between human samples (for the second sample, with the first sample's WC group), the middle half of individual observers set against the others in their group (the four first-sample datasets) and the textbook prototype matrix (basic emotions).}
 \label{fig:all}
 \end{figure*}
+
+\begin{figure*}[h]
+\centering
+\figorpending{fig_carriers.pdf}{\textwidth}{Figure: E25 per model, avatars against photographs (make\_e25\_e26\_figures.py), drawn once its cells exist}
+\caption{CEA per model on the basic-emotion datasets: residual CEA over the 12 AU families the photograph editor moves, with 95\% intervals, on avatars with every AU rendered, on avatars with the same 12, and on photographs, coloured by the photographs' outcome. Solid line: agreement between the WC and EA groups. Shaded: the middle half of individual observers. Dashed: the 0.30 bound.}
+\label{fig:carriers}
+\end{figure*}
 % REG: built by research/paper/icml2027/make_icml_figures.py (fig_sources.json) from results/a4/summary.json, results/a9/summary.json, results/a10/summary/molmo2_a4.json, molmo2_a9.json, stage_b_a4.json, stage_b_a9.json, classifier.json, E11 (icml_e11_cea_anchors.json) and E16 (icml_e16_decomposition.json)
 
 For every model on every dataset, every main stimulus entered, and rendered AUs moved the responses (signal $P=0.001$, the permutation floor), except Qwen3-VL-4B's on conversational EA ($P=0.1$), although for the undefined matrices below the movement is numerically negligible. Most models abstained on most renders: on the basic-emotion datasets every model but Molmo2 put \EsixteenNoneRange\ of its probability on ``None of the above'' (Gemma~4 E4B \EsixteenNoneGemma), and Molmo2 \EsixteenNoneMolmo. \Cref{fig:all} gives every outcome. % REG: A4 share of main stimuli lost; A4 table; A10.2 Stage B (stage_b_a4.json, stage_b_a9.json; p_signal, share_lost)

@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 """Figure: detection of cue use depends on items where the cues come apart, in faces (E37, DECISIONS row 141) and in
-objects (E38, row 142). Reads the pinned outputs; writes latex/fig_dissociation.pdf.
+objects (E38, row 142), with the detection count (row 147), and in language only through accuracy (E40, rows 144 and
+145). Reads the pinned outputs; writes latex/fig_dissociation.pdf.
 
     /opt/anaconda3/envs/mr_eu_open_llm/bin/python research/paper/icml2027/make_dissociation_figure.py
 """
@@ -20,6 +21,9 @@ ROOT = HERE.parents[2]
 E37 = ROOT / "research/reproduction/icml_e37_dissociation_sweep.json"
 E37_COPIES = ROOT / "research/reproduction/icml_e37_dissociation_sweep_copies.json"
 E38 = ROOT / "research/reproduction/icml_e38_shape_texture.json"
+E40 = ROOT / "research/reproduction/icml_e40_nli_seeds.json"
+E40_POST = ROOT / "research/reproduction/icml_e40_posthoc.json"
+COUNT = ROOT / "research/reproduction/icml_detection_count.json"
 OUT = HERE / "latex/fig_dissociation.pdf"
 
 TEXT, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
@@ -104,15 +108,50 @@ def objects_sweep(ax, data):
     line(ax, pos, share("alexnet", "answer_agreement", "other_way"), MUTED, "_", ls=(0, (1, 1)), marker="v")
     line(ax, pos, [v + 0.02 for v in share("resnet50", "error_consistency")], GREEN, "_", marker="^")
     line(ax, pos, share("resnet50", "accuracy_difference"), YELLOW, "_", marker="D")
+    if COUNT.exists():                        # k* from the two sets' mean differences, placed between grid points
+        count = json.loads(COUNT.read_text())["e38"]["pairs"]
+        for pair, ls in (("resnet50", "-"), ("alexnet", (0, (3, 1.5)))):
+            k = count[pair]["answer_agreement"]["k_star"]
+            i = max(j for j, kk in enumerate(ks) if kk <= k)
+            x = i + (k - ks[i]) / (ks[i + 1] - ks[i])
+            ax.plot([x, x], [0.3, 0.7], color=TEXT, lw=0.8, ls=ls, zorder=4)
+            ax.text(x, 0.74, "$k^*$", fontsize=5.6, color=TEXT, ha="center", va="bottom")
     style(ax, "(c) Objects: SIN copy ranked closer to people\n(natural images plus cue-conflict, E38)")
+
+
+def language(ax):
+    s = json.loads(E40.read_text())["sets"]["mnli_five_annotators"]
+    post = json.loads(E40_POST.read_text())["1_accuracy_channel_co_occurring"]
+    groups = [("co-occurring\n(9,788)", lambda m: s["reading_2_co_occurring"][m]),
+              ("same, given\naccuracy", lambda m: post.get(f"partial_{m}")),
+              ("dissociating\n(27)", lambda m: s["reading_2_dissociating"][m])]
+    metrics = [("answer_agreement", BLUE, "o"), ("error_consistency", GREEN, "^"), ("accuracy_difference", YELLOW, "D")]
+    for i, (_label, get) in enumerate(groups):
+        for j, (m, colour, marker) in enumerate(metrics):
+            e = get(m)
+            if e is None:
+                continue
+            x = i + (j - 1) * 0.22
+            ax.plot([x, x], e["ci"], color=colour, lw=0.9, zorder=2)
+            ax.plot(x, e["rho"], marker=marker, ms=3.6, color=colour, zorder=3, markeredgewidth=0.8,
+                    markerfacecolor=colour if i != 1 else "white")
+    ax.axhline(0, color=MUTED, lw=0.6, zorder=1)
+    ax.set_xticks(range(len(groups)))
+    ax.set_xticklabels([g for g, _ in groups], fontsize=5.8, color=TEXT)
+    ax.set_xlim(-0.5, len(groups) - 0.5)
+    ax.set_ylim(-0.4, 0.6)
+    ax.set_ylabel("Spearman's $\\rho$ with\nHANS accuracy", fontsize=FS, color=TEXT)
+    style(ax, "(d) Language: BERT seeds' overlap\nreliance against people (E40)")
 
 
 def main() -> None:
     data = json.loads(E38.read_text())
-    fig, axes = plt.subplots(1, 3, figsize=(6.75, 2.15), gridspec_kw={"width_ratios": [1, 1.05, 1]})
+    fig, grid = plt.subplots(2, 2, figsize=(6.75, 3.7))
+    axes = grid.ravel()
     faces(axes[0])
     objects_pairs(axes[1], data)
     objects_sweep(axes[2], data)
+    language(axes[3])
     from matplotlib.lines import Line2D
 
     def h(colour, marker, ls="-", face=None, lw=1.6):
@@ -120,13 +159,15 @@ def main() -> None:
                       markeredgewidth=0.8)
     handles = [h(BLUE, "o"), h(GREEN, "^"), h(ORANGE, "s"), h(YELLOW, "D"),
                h(TEXT, "o", ls="none"), h(TEXT, "o", ls="none", face="white"), h("#9a9a9a", "o", ls="none"),
-               h(TEXT, None), h(TEXT, None, ls=(0, (3, 1.5))), h(MUTED, "v", ls=(0, (1, 1)))]
+               h(TEXT, None), h(TEXT, None, ls=(0, (3, 1.5))), h(MUTED, "v", ls=(0, (1, 1))),
+               h(TEXT, "o", ls="none", face="white")]
     labels = ["answer agreement", "error consistency", "cue slopes (faces)", "accuracy (difference)",
               "(b) ResNet-50 pair", "(b) AlexNet pair", "(b) two texture-biased ResNet-50s",
-              "(c) ResNet-50 pair", "(c) AlexNet pair", "(c) AlexNet pair, ranked the other way"]
-    fig.legend(handles, labels, fontsize=5.6, frameon=False, loc="lower center", ncol=5, handlelength=2.2,
-               columnspacing=1.0, bbox_to_anchor=(0.5, -0.04))
-    fig.tight_layout(rect=(0, 0.10, 1, 1), w_pad=1.2)
+              "(c) ResNet-50 pair", "(c) AlexNet pair", "(c) AlexNet pair, ranked the other way",
+              "(d) partial, given accuracy (post hoc)"]
+    fig.legend(handles, labels, fontsize=5.6, frameon=False, loc="lower center", ncol=4, handlelength=2.2,
+               columnspacing=1.2, bbox_to_anchor=(0.5, -0.01))
+    fig.tight_layout(rect=(0, 0.09, 1, 1), w_pad=2.0, h_pad=1.0)
     fig.savefig(OUT, bbox_inches="tight")
     print(OUT)
 

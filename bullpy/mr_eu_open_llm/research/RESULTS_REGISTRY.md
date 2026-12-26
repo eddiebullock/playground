@@ -1101,3 +1101,46 @@ Defined in DECISIONS 2026-12-26 (written from 02:30 UTC; row 141) before it ran.
 | E38 Reading 1, edge and silhouette | Answer agreement, observed consistency and accuracy difference rank both pairs as shape bias does. Error consistency moves the same way (+0.09, +0.07), below its margin | verified | same | same, `reading_1.*.edge_silhouette` | prediction held except error consistency |
 | E38 Reading 2, sweep | Natural images plus k cue-conflict images. Answer agreement ranks ResNet-50's SIN copy above its IN copy in 0% of subsets up to k = 160, 3% at 320 and 100% at 640 (lambda_min 0.36). For AlexNet it ranks them the other way in 100% up to k = 20 and 76% at 40, and as shape bias does only with all 1,200 (lambda_min 0.52). Error consistency never reaches its margin | verified | same | same, `reading_2` | smallest k with share at least 0.5: 640 (ResNet-50) and 1,200 (AlexNet) |
 | E38 Reading 3, across eight models | Spearman's rho with shape bias. Natural images: answer agreement -0.19, observed consistency -0.38, error consistency 0.45, accuracy difference 0.24. Edge and silhouette: 0.83 to 0.97. Cue-conflict: 0.98 to 1.00 | verified | same | same, `reading_3` | descriptive |
+
+## ICML exploratory analysis E40 and its post hoc follow-ups (2026-12-26)
+
+- **Definition.**
+  - E40: DECISIONS 2026-12-26 (written from 04:45 UTC; row 144), before any of its data were downloaded.
+  - Detection formula: the 04:56 UTC entry, before E40's output existed.
+  - Post hoc follow-ups: the 04:59 UTC entry (row 145), after E40's output was read. They are labelled post hoc wherever they are reported.
+- **Code.**
+  - `research/scripts/icml_e40_nli_seeds.py`, with its tests (`tests/test_icml_e40.py`), committed at `875a1d16` before any download.
+  - `research/scripts/icml_e40_posthoc.py`, with its tests (`tests/test_icml_e40_posthoc.py`), committed at `057809e5` before it ran.
+- **Inputs.** All three sources are hashed in `research/reproduction/icml_e40_inputs.json`.
+  - McCoy, Min and Linzen's (2020) released predictions of 100 BERT-base MNLI seeds on MNLI dev matched and on HANS, from `tommccoy1/hans` at a pinned commit.
+  - MultiNLI 1.0, with each dev item's five annotator labels.
+  - ChaosNLI's 100 labels per item for 1,599 MNLI items (CC BY-NC 4.0). None of its old labels mismatched MultiNLI's.
+- **Reproducibility.** Second runs of both gave the same bytes. The outputs are pinned in `scripts/reproduce.py`.
+
+| claim | value | status | script | output file | notes |
+|---|---|---|---|---|---|
+| E40 seeds | 100 runs. MNLI accuracy 0.837 to 0.848. HANS non-entailed accuracy (h) 0.065 to 0.287, median 0.145 (lexical overlap 0.28, subsequence 0.05, constituent 0.13) | verified | `python research/scripts/icml_e40_nli_seeds.py analyse` | `research/reproduction/icml_e40_nli_seeds.json` (`7dc9cd3b`) `described` | h matches McCoy et al.'s table to 6e-17 |
+| E40 items | MNLI dev matched, five annotators: 9,815 items, 236 with full lexical overlap, 27 of them not entailment (dissociating). ChaosNLI: 1,599 items, 4 dissociating | verified | same | same, `sets.*.n_*` | overlap: share of hypothesis tokens in the premise |
+| E40 Reading 2, co-occurring (9,788 items) | Spearman's rho with h: answer agreement 0.33 (0.01 to 0.51), observed consistency 0.35 (0.01 to 0.51), closeness in accuracy 0.32 (0.02 to 0.51), error consistency 0.06 (-0.26 to 0.34) | verified | same | same, `sets.mnli_five_annotators.reading_2_co_occurring` | prediction (a) failed |
+| E40 Reading 2, dissociating (27 items) | answer agreement 0.12 (-0.31 to 0.40), observed consistency 0.10 (-0.31 to 0.40), error consistency 0.03, closeness in accuracy 0.10; no interval excludes zero | verified | same | same, `reading_2_dissociating` | prediction (b) failed |
+| E40 Reading 1, all items | answer agreement 0.34 (0.03 to 0.51), observed consistency 0.35, closeness in accuracy 0.33, error consistency 0.07 (-0.26 to 0.35) | verified | same | same, `reading_1_all` | prediction (c) failed |
+| E40 Reading 3, sweep | Co-occurring items plus k of the 27: share of 200 subsets with rho above zero, answer agreement 0.78, 0.79, 0.86 at k = 5, 10, 20 (1.00 at 0 and 27 with 2,000 draws; 500 per subset); error consistency 0 at every k; mean rho flat (0.33 to 0.34) | verified | same | same, `reading_3_sweep` | detection comes from the co-occurring items, not the dissociating |
+| E40 ChaosNLI (100 annotators) | no metric's rho with h excludes zero on any split | verified | same | same, `sets.chaosnli_100_annotators` | items chosen for low agreement |
+| E40 post hoc 1, accuracy | rho(h, accuracy against gold) 0.32 (0.03 to 0.51) on co-occurring items. Partial rho given accuracy: answer agreement 0.10 (-0.23 to 0.31), observed consistency 0.16 (-0.22 to 0.34), error consistency 0.02 (-0.25 to 0.30) | verified, post hoc | `python research/scripts/icml_e40_posthoc.py` | `research/reproduction/icml_e40_posthoc.json` (`293da317`) `1_accuracy_channel_co_occurring` | by the rule written first, reported as running through accuracy |
+| E40 post hoc 2, threshold | overlap at least 0.9: 76 dissociating items, no interval excludes zero (answer agreement 0.11). At least 0.8: 322 items, answer agreement 0.29 (-0.11 to 0.52), none excludes zero | verified, post hoc | same | same, `2_threshold` | |
+| E40 post hoc 3, natural read-out | Each run's entailment rate on the 322 high-overlap non-entailed items (0.087 to 0.130) against h: rho 0.34 (-0.07 to 0.52) | verified, post hoc | same | same, `3_natural_readout` | even a direct read-out on natural items misses |
+| E40 detection formula (04:56 entry) | c (dissociating mean vs h) 0.12 to 0.13 for agreement, observed consistency and accuracy, 0.04 for error consistency, all below the criterion 0.197: k* undefined; predicted rho at k = 27 at most 0.005 | verified | same | same, `4_detection_formula` | its assumption (co-occurring deviations uncorrelated with h) fails: Pearson 0.33 to 0.35 |
+
+## The detection count (2026-12-26)
+
+- **Definition.** DECISIONS 2026-12-26: the formula in the 04:56 UTC entry, and where it is computed in the 05:08 UTC entry (row 147).
+- **Code.** `research/scripts/icml_detection_count.py`, with its tests (`tests/test_icml_detection_count.py`), committed before it ran.
+- **Reproducibility.** A second run gave the same bytes. The output is pinned in `scripts/reproduce.py`.
+- **Status.** For item means the formula is an identity in expectation. It is reported as a planning tool, not as a test.
+
+| claim | value | status | script | output file | notes |
+|---|---|---|---|---|---|
+| Detection count, E37 | k* = 76 x 0.05 / 0.95 = 4. The sweep first reaches half at k = 5, after 2 | verified | `python research/scripts/icml_detection_count.py` | `research/reproduction/icml_detection_count.json` (`9a947f84`) `e37` | |
+| Detection count, E38 ResNet-50 | Answer agreement: d_co -0.025, d_dis 0.307, k* 373 (pi* 0.23). Observed consistency: k* 396. The sweep reaches half between 320 and 640 | verified | same | same, `e38.pairs.resnet50` | colour 1,280; cue-conflict 1,200 |
+| Detection count, E38 AlexNet | Answer agreement: d_co -0.061, d_dis 0.256, k* 693 (pi* 0.35). Observed consistency: k* 801. The sweep reaches half between 640 and 1,200 | verified | same | same, `e38.pairs.alexnet` | |
+| Detection count, E40 | No k* for any metric: the 27 dissociating items' mean correlates with h below the criterion | verified | same | same, `e40` | from the post hoc output |
