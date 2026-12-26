@@ -2511,3 +2511,15 @@ No prediction is made for answer agreement's raw rho on colour images, or for co
 - Script: `research/scripts/icml_e41_many_classifiers.py`, with tests, committed before any model is downloaded.
 - Weights go to a git-ignored folder, and each checkpoint is deleted after its run, with its sha256 recorded.
 - Output: `research/reproduction/icml_e41_many_classifiers.json`, pinned in `scripts/reproduce.py`.
+
+## 2026-12-26 (written from 05:08 UTC): where the detection formula of the 04:56 UTC entry is computed (decisions table row 147)
+
+The formula's comparisons are computed by a new script, `research/scripts/icml_detection_count.py`, committed before it runs. Its output is `research/reproduction/icml_detection_count.json`, pinned in `scripts/reproduce.py`. The script covers three analyses:
+- **E37.** The E37 ideal observers: n = 76 co-occurring crops, d_co = 0 and d_dis = 1 for the agreement gap, margin 0.05.
+- **E38.** Both stylised pairs:
+  - d_co and d_dis are mean per-image differences in answer agreement and in observed consistency, on the 1,280 colour images and on the 1,200 cue-conflict images whose shape and texture differ;
+  - both margins are 0.05;
+  - k* and the dissociating share pi* are compared with the grid points of E38's Reading 2 between which the share of subsets first reaches 0.5.
+- **E40.** The correlation form, read from the post hoc output.
+
+E38's sweep and E37's output were seen before the formula was written. For means over items, the formula is an identity in expectation, so agreement with the sweeps is expected. It is reported as a way to plan a test set's number of dissociating items from two pilot differences, not as a test. Error consistency and closeness in accuracy are not means over items, so the formula is not applied to them.
