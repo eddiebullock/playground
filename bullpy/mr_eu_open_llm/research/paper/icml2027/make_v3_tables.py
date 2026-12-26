@@ -21,7 +21,9 @@ SOURCES = {"e29": REPRO / "icml_e29_cue_rows.json", "e30": REPRO / "icml_e30_met
            "e31": REPRO / "icml_e31_stage2_placebo.json", "e32": REPRO / "icml_e32_stage3_more.json",
            "e34": REPRO / "icml_e34_ideal_observers.json", "e35": REPRO / "icml_e35_second_base.json",
            "e38": REPRO / "icml_e38_shape_texture.json", "e40": REPRO / "icml_e40_nli_seeds.json",
-           "e40p": REPRO / "icml_e40_posthoc.json"}
+           "e40p": REPRO / "icml_e40_posthoc.json",
+           # row 165: each copy against EU-Emotion's face-only norms on the natural crops
+           "e30p": REPRO / "icml_e30_people_natural_qwen.json", "e30p_ideal": REPRO / "icml_e30_people_natural_ideal.json"}
 NAMES = {"gemma4": "Gemma 4 E4B", "qwen3vl": "Qwen3-VL-8B", "molmo2": "Molmo2-O-7B", "qwen3vl_2b": "Qwen3-VL-2B",
          "qwen3vl_4b": "Qwen3-VL-4B", "gemma4_e2b": "Gemma 4 E2B", "pixtral_12b": "Pixtral-12B",
          "internvl35_8b": "InternVL3.5-8B", "gemma4_31b": "Gemma 4 31B", "qwen3vl_32b": "Qwen3-VL-32B"}
@@ -46,10 +48,12 @@ def load(name: str) -> Optional[Dict[str, Any]]:
 # --------------------------------------------------------------------------
 
 ROWS = (
-    ("Prototypes", "prototypes", (("accuracy_difference", "Accuracy"), ("agreement", "Same answer"),
-                                                ("error_consistency", "Error consistency"))),
-    ("Natural faces", "natural", (("accuracy_difference", "Accuracy"), ("agreement", "Same answer"),
-                                  ("error_consistency", "Error consistency"),
+    ("Prototypes", "prototypes", (("accuracy_difference", "Accuracy"), ("agreement", "Same answer, copy to copy"),
+                                                ("error_consistency", "Error consistency, copy to copy"))),
+    ("Natural faces", "natural", (("accuracy_difference", "Accuracy"), ("agreement", "Same answer, copy to copy"),
+                                  ("error_consistency", "Error consistency, copy to copy"),
+                                  ("people_answer_agreement", "Agreement with people"),
+                                  ("people_error_consistency", "Error consistency with people"),
                                   ("natural_slope_correlation", "Cue slopes within category"))),
     ("Randomised actions", "randomised", (("residual", "Residual CEA with people"), ("raw", "Raw CEA with people"),
                                                  ("happy_row", "Happy row with people"),
@@ -68,12 +72,22 @@ def flags(e30: Optional[Mapping[str, Any]], kind: str, metric: str, pair: str) -
     return [g for g in got if g is not None]
 
 
+def people_flags(people: Optional[Mapping[str, Any]], metric: str, pair: str) -> Optional[list]:
+    """Row 165: whether a metric against EU-Emotion's norms told the pair apart (None if no output)."""
+    if people is None:
+        return None
+    got = people.get("pairs", {}).get(pair, {}).get(metric[len("people_"):], {}).get("told_apart")
+    return [] if got is None else [got]
+
+
 def count_cell(e30: Optional[Mapping[str, Any]], kind: str, metric: str, pair: str,
-               ideal: Optional[Mapping[str, Any]] = None) -> str:
+               ideal: Optional[Mapping[str, Any]] = None, people: Optional[Mapping[str, Any]] = None,
+               people_ideal: Optional[Mapping[str, Any]] = None) -> str:
     """k/n: in how many of the n settings (carriers; carriers by datasets) the metric told the pair apart; with
-    the ideal observers' count (E34) in grey brackets when it exists."""
+    the ideal observers' count (E34; row 165 for the rows against people) in grey brackets when it exists."""
     n = {"prototypes": 2, "natural": 1, "randomised": 4}[kind]
-    got = flags(e30, kind, metric, pair)
+    against_people = metric.startswith("people_")
+    got = people_flags(people, metric, pair) if against_people else flags(e30, kind, metric, pair)
     if got is None:
         text = rf"\pending{{$\cdot$/{n}}}"
     elif not got:
@@ -81,13 +95,14 @@ def count_cell(e30: Optional[Mapping[str, Any]], kind: str, metric: str, pair: s
     else:
         k = sum(bool(g) for g in got)
         text = rf"\textbf{{{k}/{len(got)}}}" if k else f"{k}/{len(got)}"
-    pred = flags(ideal, kind, metric, pair)
+    pred = people_flags(people_ideal, metric, pair) if against_people else flags(ideal, kind, metric, pair)
     if pred:
         text += rf" \textcolor{{gray}}{{({sum(bool(g) for g in pred)})}}"
     return text
 
 
-def table_e30_main(e30: Optional[Mapping[str, Any]], ideal: Optional[Mapping[str, Any]] = None) -> str:
+def table_e30_main(e30: Optional[Mapping[str, Any]], ideal: Optional[Mapping[str, Any]] = None,
+                   people: Optional[Mapping[str, Any]] = None, people_ideal: Optional[Mapping[str, Any]] = None) -> str:
     cols = "@{}ll" + "c" * len(PAIR_COLUMNS) + "@{}"
     head = " & ".join(["Stimuli", "Metric", *[name for _, name in PAIR_COLUMNS]])
     lines = [r"\begin{tabular}{" + cols + "}", r"\toprule", head + r"\\", r"\midrule"]
@@ -96,7 +111,7 @@ def table_e30_main(e30: Optional[Mapping[str, Any]], ideal: Optional[Mapping[str
             lines.append(r"\midrule")
         for i, (metric, label) in enumerate(metrics):
             first = group if i == 0 else ""
-            cells = [count_cell(e30, kind, metric, pair, ideal) for pair, _ in PAIR_COLUMNS]
+            cells = [count_cell(e30, kind, metric, pair, ideal, people, people_ideal) for pair, _ in PAIR_COLUMNS]
             lines.append(" & ".join([first, label, *cells]) + r"\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(lines)
@@ -266,7 +281,7 @@ def main() -> None:
     if d["e38"] is not None:
         macros.update(macros_e38(d["e38"]))
     ideal = d["e34"]["e30"] if d["e34"] else None
-    tables = {"TabEthirtyMain": table_e30_main(d["e30"], ideal), "TabEthirtyone": table_e31(d["e31"]), "TabEtwentynine": table_e29(d["e29"])}
+    tables = {"TabEthirtyMain": table_e30_main(d["e30"], ideal, d["e30p"], d["e30p_ideal"]), "TabEthirtyone": table_e31(d["e31"]), "TabEtwentynine": table_e29(d["e29"])}
     if d["e38"] is not None:
         tables["TabEthirtyeight"] = table_e38(d["e38"])
     if d["e40"] is not None and d["e40p"] is not None:
