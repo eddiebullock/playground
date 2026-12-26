@@ -2646,3 +2646,7 @@ All of the following are post hoc and are labelled so wherever reported. New scr
 ## 2026-12-26 (written from 08:29 UTC, before E44's output exists): E44 inference on the Mac's GPU (implementation; decisions table row 156)
 
 On the CPU, under other load, one ResNet-50 took over 18 minutes, so the 24 networks would take about five hours. E44's script gains an `E44_DEVICE` setting; the remaining networks run on the Mac's GPU (PyTorch MPS, float32), with the blur and the tile shuffle still computed on the CPU, and the device is recorded in each answer file. Check before switching: AlexNet (ImageNet weights) run on the GPU gave the same sigma, the same pilot accuracies and the same 7,312 answers as its CPU run (0 differences); its CPU answer file is kept. Nothing else changes.
+
+## 2026-12-26 (written from 08:32 UTC, with 7 of E41's 42 networks scored and before its analysis): E41's remaining inference on the Mac's GPU (implementation; decisions table row 157)
+
+As for E44 (row 156): E41's script gains an `E41_DEVICE` setting and its remaining 35 networks run on the Mac's GPU (PyTorch MPS, float32), the device recorded in each answer file. Check before switching: resnet18, already scored on the CPU, run again on the GPU gave the same answer on all 2,880 images and probabilities within 6e-6 of the CPU run's; the CPU answer files are kept. E41's analysis uses each network's answers only. Nothing else changes.

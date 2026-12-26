@@ -114,15 +114,17 @@ def run_infer_one(name: str, batch: int = 32, keep: bool = False) -> Path:
 
     torch.hub.set_dir(str(WORK / "torch"))
     torch.set_num_threads(int(os.environ.get("E41_THREADS", str(max(1, os.cpu_count() or 1)))))
+    device = os.environ.get("E41_DEVICE", "cpu")        # "mps": the Mac's GPU, float32 (DECISIONS row 157); recorded
     weights = weights_of(name)
-    model = torchvision.models.get_model(MODELS[name][0], weights=weights).eval()
+    model = torchvision.models.get_model(MODELS[name][0], weights=weights).eval().to(device)
     ckpt = Path(torch.hub.get_dir()) / "checkpoints" / os.path.basename(weights.url)
     cats = json.loads(e38.CATEGORIES.read_text(encoding="utf-8"))["indices"]
     order = sorted(cats)
-    mean, std = torch.tensor(e38.MEAN).view(1, 3, 1, 1), torch.tensor(e38.STD).view(1, 3, 1, 1)
+    mean = torch.tensor(e38.MEAN).view(1, 3, 1, 1).to(device)
+    std = torch.tensor(e38.STD).view(1, 3, 1, 1).to(device)
     out: Dict[str, Any] = {"model": name, "spec": list(MODELS[name]), "url": weights.url,
                            "checkpoint_sha256": e38.sha256(ckpt), "torch": torch.__version__,
-                           "torchvision": torchvision.__version__, "device": "cpu", "dtype": "float32",
+                           "torchvision": torchvision.__version__, "device": device, "dtype": "float32",
                            "input": "224 x 224 model-vs-human images, ImageNet normalisation, as E38", "categories": order,
                            "sets": {}}
     for s in SETS:
@@ -133,7 +135,7 @@ def run_infer_one(name: str, batch: int = 32, keep: bool = False) -> Path:
             x = torch.stack([torch.from_numpy(np.asarray(Image.open(p).convert("RGB"), dtype=np.float32) / 255.0).permute(2, 0, 1)
                              for p in chunk])
             with torch.no_grad():
-                p = torch.softmax(model((x - mean) / std), dim=1).numpy().astype(np.float64)
+                p = torch.softmax(model((x.to(device) - mean) / std), dim=1).cpu().numpy().astype(np.float64)
             for path, row in zip(chunk, p):
                 probs[e38.image_key(s, str(path))] = [round(float(np.mean(row[cats[c]])), 10) for c in order]
         out["sets"][s] = probs
