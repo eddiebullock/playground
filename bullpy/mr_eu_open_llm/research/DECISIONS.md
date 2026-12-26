@@ -2553,3 +2553,32 @@ E38's sweep and E37's output were seen before the formula was written. For means
 **E39 prediction (c)**, from the accuracy channel (Sec. 3 of the paper: answer agreement is within people's error rate of accuracy): on the 12 distortion sets, where shape and texture are both degraded together, answer agreement ranks a stylised pair the way accuracy does. Test: the sign of the stylised-minus-ImageNet difference in answer agreement equals the sign of the difference in the network's accuracy in at least 20 of the 24 cells (12 sets by two pairs) and in both pairs' distortion_12 aggregates. Reported beside the two registered predictions in `prediction_held`.
 
 **Code.** `research/scripts/icml_e41_many_classifiers.py` and `research/scripts/icml_e39_benchmark.py`, committed with tests before either analysis runs.
+
+## 2026-12-26 (written from 05:51 UTC, after E40's output and its first post hoc output were read): second E40 post hoc set (decisions table row 150)
+
+**Why.** The 05:35 independent review found the language arm's "only through accuracy" reading weak in three ways:
+- answer agreement against five annotators, whose majority is the gold label, may be nearly accuracy, so partialling accuracy out may test little;
+- the "co-occurring" set still holds the 295 non-entailed items with overlap at least 0.8 that are not fully overlapping;
+- the null on the 27 dissociating items may be uninformative rather than evidence.
+
+All of the following are post hoc and are labelled so wherever reported. New script `research/scripts/icml_e40_posthoc2.py`, seed 20261253, same bootstrap as E40 (runs and items resampled, 2,000 draws).
+
+1. **Coupling.** On the co-occurring items, Spearman's rho across runs between each run's accuracy against gold and its answer agreement, observed consistency and error consistency.
+2. **Strict co-occurring set.** Every item with overlap at least 0.8 and a gold label other than entailment removed (the 322). E40's Reading 1 correlations with h, and the partial correlations given accuracy, on what remains.
+3. **By overlap bin.** Items split by overlap quintile (over all items) and by gold entailed or not: in each of the 10 bins, the number of items and rho of h with answer agreement and with accuracy.
+4. **Equivalence.** Smallest correlation of interest |rho| = 0.3 (as for E41, row 149). For the partial correlations and error consistency on the co-occurring and strict sets, whether the 90% bootstrap interval lies inside (-0.3, 0.3).
+5. **Reliability of the dissociating items.** For the 27 items and for the 322: split-half reliability, across runs, of each run's mean answer agreement (200 random splits of the items, Spearman-Brown corrected, median reported). Its square root bounds the correlation with h that those items could show.
+
+## 2026-12-26 (written from 05:51 UTC, before E41's answers are complete and before any of this has run): exploratory E42, the count on held-out items and with texture-free images (decisions table row 151)
+
+**Why.** The review found the count untested: it was written after the sweeps were seen, and on the same items it is an identity in expectation. It also found E38's mixing sweep near circular, because on cue-conflict images the correct answer is the shape.
+
+**Pairs.** (i) E38's two stylised pairs. (ii) Every pair of E41's networks whose shape bias differs by at least 0.2, the more shape-biased network first. Metrics: answer agreement and observed consistency, margin 0.05 (E38's). Co-occurring items: the 1,280 colour images. Dissociating items: (A) the 1,200 cue-conflict images whose shape and texture differ; (B) the 320 edge and silhouette images, on which correctness does not encode the shape-texture choice.
+
+**(a) Texture-free sweep (E38's pairs).** E38's subset rule and ranking rule (margin, bootstrap interval excluding zero) with colour images plus k of the 320 edge and silhouette images, k in 0, 10, 20, 40, 80, 160, 320; 200 subsets per k, 500 draws; seed 20261251. k* from the full sets' mean differences is reported beside it, labelled as an identity in expectation.
+
+**(b) Pilot and held-out.** 100 random splits (seed 20261252) of each image pool into a 20% pilot and an 80% held-out part. In each split, for each pair, metric and dissociating type: the share pi* from the pilot's mean differences and from the held-out part's. pi* is 0 when d_co >= m and does not exist when d_dis <= m. Reported: how often pilot and held-out agree on whether pi* exists; where both exist, the median |log(pi*_pilot / pi*_held-out)| and the share within a factor of 2.
+
+**Prediction (recorded now).** For E38's two pairs with cue-conflict images, pi* from the pilot is within a factor of 2 of the held-out pi* in at least 80% of splits, for both metrics. For E41's pairs, no prediction; the distribution is reported.
+
+**Code.** `research/scripts/icml_e42_count_heldout.py`, committed with a test before it runs. Output `research/reproduction/icml_e42_count_heldout.json`, pinned in `scripts/reproduce.py`.
