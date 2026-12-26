@@ -325,6 +325,7 @@ def load_model(name: str):
         model = getattr(torchvision.models, arch)(weights=None)
         path = Path(torch.hub.get_dir()) / "checkpoints" / os.path.basename(where)
         if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
             torch.hub.download_url_to_file(where, str(path))
         checkpoint = torch.load(path, map_location="cpu", weights_only=True)
         model.load_state_dict(clean_state_dict(checkpoint.get("state_dict", checkpoint)))
