@@ -2184,3 +2184,75 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
 - **E34.**
   - Its output is unchanged in meaning: the ideal observers answered every crop.
   - Its recorded E30 hash names the code before this correction.
+
+## 2026-12-26 (written from 02:30 UTC; committed with E36's training and scoring script before any E36 job is submitted, and before any E26 to E28 or E35 cell exists): Exploratory E36, tied copies (which cue does a VLM learn when its training data do not decide?), and E37, the dissociation sweep on natural crops (post hoc; after every confirmatory result, every A10 summary, E16 to E24, E19, E29, E31 and E34 were read, and after an independent review of main_v3 at 02:05 UTC; labelled exploratory wherever it appears)
+
+- **Why.**
+  - In E26 to E28 the experimenter sets each copy's rule by training on configurations where the cues vary independently. So the copies' cue use is known by construction, and E34 already predicts most of E30's table.
+  - The review asked for the case the paper's question is about: training data in which the cues always occur together, as on natural faces, so the labels do not say which cue carries the response. Which cue the network then uses is not known in advance. The question is whether behavioural metrics can tell which one it picked.
+  - E37 makes Proposition 2 do work: it asks how detection on natural crops depends on how many crops pull the cues apart, measured by $\lambda_{\min}$.
+- **What was known when this entry was written.**
+  - Everything listed in E34's and E35's entries, E34's output, and the correction to E30 (row 139).
+  - On CSD3 at 02:30 UTC: E26's human and shuffled copies had finished training (their training records only, no cell); E26's permuted, E27's and E28's copies were training. No E26 to E28 or E35 cell existed. E25's photograph renders had failed (a package conflict, fixed at 02:20 UTC) and had been resubmitted with every dependent job.
+
+### E36: tied copies
+
+- **Training data.** E26's half-A configurations in which AU06 and AU12 are both present or both absent (any intensity, either side): 2,318 of 3,531 (373 with both, 1,945 with neither).
+  - **Labels:** Happy (one-hot) when both are present; otherwise E26's human label counts with Happy set to 0 (Other if nothing is left). This is E28's own `labels_for` under smile12, which on these configurations gives the same labels as smile6.
+  - E26's settings otherwise: four epochs, LoRA rank 16 on the language model's attention projections, learning rate 1e-4, effective batch 16. With fewer configurations, each copy takes fewer steps (580 against 882).
+- **Copies.**
+  - Qwen3-VL-4B (E26's base model): tied1, tied2 and tied3, with seeds 20261226 (E26's), 20261231 and 20270101. Also smile12b and smile6b: E28's smile12 and smile6 schemes on all of half A with seed 20261231, as each rule copy's own seed reference.
+  - Gemma 4 E2B (E35's base model): tied1, tied2 and tied3 with the same three seeds. E35's smile12 and smile6 copies are the rule copies on this base.
+- **How.** `research/scripts/icml_e36_tied.py` runs E28's own `main` (training and scoring through E26's functions), with E36's base model, copies, labels, seeds and folder (`results/icml_e36/<base>/`, git-ignored; on CSD3, `E36_OUT`).
+  - Each copy scores E26's half-B avatar renders (three parts), E27's avatar prototypes and neutral faces, and E28's natural crops.
+  - Photograph renders are not scored in this entry. E36 does not need them, and E25's renders do not exist yet.
+  - A short GPU smoke test (Gemma 4 E2B, 16 examples, a few cells of each kind, into a separate folder, never analysed) runs before the trainings.
+- **Cue use (the measured outcome).**
+  - Every half-B avatar configuration gets each copy's probability of Happy, averaged over the rotations.
+  - Configurations are grouped by AU06 and AU12 presence: neither (N), AU12 without AU06 (S12), AU06 without AU12 (S6).
+  - The AU12 effect is $e_{12}$ = mean over S12 minus mean over N; the AU06 effect is $e_{6}$ = mean over S6 minus mean over N. The cue difference is $e_{12}-e_{6}$.
+  - Intervals come from 2,000 draws that resample configurations within each group; the seed is 20261236.
+- **Readings (fixed now).**
+  - **Reading 1, which cue each copy learned.** Each copy is classified by its cue difference:
+    - AU12-led: the difference exceeds 0.10 and its interval excludes 0;
+    - AU06-led: the difference is below -0.10 and its interval excludes 0;
+    - both: neither of those, and each effect exceeds 0.10 with an interval excluding 0;
+    - neither: otherwise.
+    - The same is reported for smile12, smile6, smile12b, smile6b, E26's human copy, E35's Gemma copies, and people: the target half of observers on the same configurations (E26's target), with the same draws.
+    - An ideal observer (E34's learner, penalty and features) trained on the tied labels is reported as the no-prior baseline. With an L2 penalty and tied cues it splits the weight between AU06 and AU12, so any lean in the VLM copies comes from the base model and training, not from the labels.
+  - **Reading 2, what decides.**
+    - The seed decides if two copies on one base are classified differently, one AU12-led and one AU06-led, or if their cue differences differ by more than 0.20 with the interval of the difference excluding 0.
+    - The base model decides if each base's three copies share one classification and the two bases' classifications differ.
+    - Otherwise neither is shown. This is descriptive.
+  - **Reading 3, can the metrics recover it.** For each tied copy T, each similarity metric and each stimulus set:
+    - $\Delta = \mathrm{sim}(T,\text{smile12}) - \mathrm{sim}(T,\text{smile6})$, against the rule copies on T's own base.
+    - Metrics: answer agreement and error consistency on avatar prototypes; the same plus the natural cue-slope correlation on natural crops (E30's definitions and the crops every copy answered); and, on half-B avatar renders, the direct raw and residual effect cosines and the Happy-row cosine (E30's definitions).
+    - Intervals use E30's draws over items or configurations, 2,000 draws, seed 20261237.
+    - The metric attributes T to smile12 if $\Delta$ exceeds E30's margin for that metric (agreement 0.05; the others 0.10) with an interval excluding 0. It attributes T to smile6 if $\Delta$ is below minus the margin with an interval excluding 0. Otherwise it is undecided.
+    - The attribution is correct if it names the rule whose cue led in Reading 1. For a copy classified "both" or "neither", it is not scored.
+    - The paper reports correct, wrong and undecided counts for each metric and set over the six tied copies.
+  - **Reading 4, people.**
+    - Each tied copy's cue difference is compared with people's (difference of differences, with intervals).
+    - So are its agreement and error consistency with E26's human copy on prototypes and natural crops, against the human copy's own seed reference (E27's seed2).
+    - So: would a prototype or natural-face comparison have passed a tied copy as answering like the copy trained on people, whatever cue it uses?
+- **Not done.** No other base model, rule, cue pair, seed, hyperparameter or carrier. Nothing is tuned on any output. No E25 to E35 definition changes. The analysis code is committed before any E36 cell is pulled, and it implements only the readings above.
+
+### E37: the dissociation sweep on natural crops
+
+- **Crops.** The 93 basic-labelled natural crops in E30's natural block. Of these, 17 are dissociating (detector AU06 without AU12, or AU12 without AU06), and 76 are not.
+- **Sweep.**
+  - For k = 0, 2, 5, 10 and 17 dissociating crops: 200 subsets, each with all 76 non-dissociating crops plus k dissociating crops drawn without replacement (the single full set for k = 17). The seed is 20261238.
+  - For each subset:
+    - $\lambda_{\min}$ of the correlation matrix of the AU06, AU12 and AU17 presence codes over its crops;
+    - E30's natural item block for smile12 against smile6 and for shortcut against human, with their E30 reference pairs. It uses E30's `item_block`, rule and margins, with 500 draws per subset instead of 2,000 (for time), seeded from the subset index.
+- **Output.**
+  - For each k: the mean $\lambda_{\min}$ (range over subsets);
+  - and, for each pair and metric (accuracy difference, agreement, error consistency, natural cue-slope correlation), the share of subsets in which the metric tells the pair apart.
+- **Copies.**
+  - **Reading 1, now:** on E34's ideal observers, whose cells exist.
+  - **Reading 2, when they exist:** on the VLM copies' natural cells (E28, and E35 on Gemma 4 E2B).
+  - The code is the same; only the folders change.
+- **Readings (fixed now).** Descriptive, with no threshold:
+  - how the share told apart rises with k and with $\lambda_{\min}$, for each metric;
+  - the smallest k at which each metric tells each pair apart in at least half the subsets.
+- **Not done.** No other subset scheme or pair. The 76 non-dissociating crops stay in every subset, so k alone varies. Nothing is tuned on any output.
