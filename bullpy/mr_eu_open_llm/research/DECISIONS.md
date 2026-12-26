@@ -2729,3 +2729,14 @@ Correction to row 168 (written 10:52 UTC, still before any E44 metric): the same
 ## 2026-12-26 (written from 10:55 UTC, with no E41 analysis run): E41's remaining networks also scored on the Mac's CPU (implementation; decisions table row 169)
 
 CSD3's ten E41 jobs (icelake) are still pending with no start estimate (reason: priority). The author asked that nothing run on the Mac's GPU, so E41's remaining 35 networks are also scored on the Mac's CPU, in float32, one job at a time, after the current CPU chain (E44, E39's last two networks, E43's byte check) ends. As in row 160 for E44: whichever copy of a network's answers exists first is the one used; any network scored in both places is compared answer by answer and the comparison is reported. The device is recorded in each answer file. Nothing else about E41 (rows 149, 153, 157) changes.
+
+## 2026-12-26 (written from 11:25 UTC, with E44 at 9 of 24 networks and no E44 metric seen): people against each other, the ceiling for E44's metrics against people (exploratory; decisions table row 170)
+
+**Why.** E44's informative cell is error consistency with people on natural images (rows 163, 168). Model-vs-human's natural (colour) images were each judged by 4 observers, who err on about 10% of trials. If people's errors on these images are barely consistent with each other, no system's error consistency with people can be high, and a null there says little about cue use. This uses human data only and no E44 output.
+
+**What.** A new script, `research/scripts/icml_e44_people_ceiling.py`, on the image sets E44 tests (the 1,024 held-out colour images, the 1,200 cue-conflict images whose cues differ, the 320 edge and silhouette images):
+1. Each observer against the others: the observer's answers in place of a system, the remaining observers as people, E38's metrics (answer agreement, observed consistency, error consistency), with 95% intervals resampling images; the median and range over observers.
+2. Each pair of observers: error consistency (one observer as the system, the other as the only person).
+3. Split-half reliability of each image's human error rate: on colour images all three 2-versus-2 splits, otherwise 100 random even splits; Pearson's correlation of the halves' per-image error rates, with the Spearman-Brown value for the full group.
+
+Seed 20261265; 2,000 draws. Output `research/reproduction/icml_e44_people_ceiling.json`, run twice for a byte check. No prediction. The paper reports these values beside E44's error consistency with people as the ceiling that a system matching a typical observer would reach.
