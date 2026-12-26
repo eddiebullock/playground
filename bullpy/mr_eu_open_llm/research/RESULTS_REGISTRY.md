@@ -1069,3 +1069,35 @@ Defined in DECISIONS 2026-12-26 (written from 02:30 UTC; row 141) before it ran.
 | E37 lambda_min by k | 0, 0.06, 0.14, 0.24, 0.35 for k = 0, 2, 5, 10, 17 | verified | same | same, `sweep.by_k.*.lambda_min_mean` | AU6, AU12, AU17 presence codes |
 | E37 AU12 vs AU6 (ideal observers) | told apart in no subset at k = 0 or 2 by any metric; at k = 5 by agreement and cue slopes in 100%, error consistency 6%; at k = 10 error consistency 85%; at k = 17 all three; accuracy never (margin 0.10) | verified | same | same, `sweep.by_k.*.share_told_apart.smile12_vs_smile6` | smallest k with share at least 0.5: agreement 5, slopes 5, error consistency 10 |
 | E37 planted vs people's (ideal observers) | agreement, error consistency and cue slopes: 100% at every k; accuracy 0 to 3% | verified | same | same, `...shortcut_vs_human` | AU17 varies independently of the smile pair |
+
+## ICML exploratory analysis E36, ideal-observer baseline (2026-12-26)
+
+- **Definition.** DECISIONS 2026-12-26 (row 140, written from 02:30 UTC) and the entry written from 03:55 UTC. Both came before any E36 cell existed.
+- **Code.** `research/scripts/icml_e36_analyse.py`, with its tests (`tests/test_icml_e36_analyse.py`), committed at `7c94f07a` before the run. The step `ideal` needs no cluster cell.
+- **Reproducibility.** Two runs gave the same bytes. The output is pinned in `scripts/reproduce.py`.
+- **Still to run.** The copies' readings, when their cells exist.
+
+| claim | value | status | script | output file | notes |
+|---|---|---|---|---|---|
+| E36 groups | Half-B avatar configurations: 1,915 neither, 598 AU12 only, 579 AU06 only | verified | `python research/scripts/icml_e36_analyse.py ideal` | `research/reproduction/icml_e36_ideal_observer.json` (`c5a2cd5e`) `groups` | both datasets pooled |
+| E36 ideal observer, weights | P(Happy) 0.993 with AU06 on both sides, 0.994 with AU12 on both sides, 0.003 with neither | verified | same | same, `happy_probability` | trained on the 2,318 tied configurations |
+| E36 ideal observer, Reading 1 | Mean P(Happy) 0.57 (AU12 only) vs 0.35 (AU06 only). Difference 0.23 (0.18 to 0.27): classed AU12-led | verified | same | same, `reading_1` | from the configurations: bilateral in 61% (AU12 only) vs 34% (AU06 only), `share_bilateral` |
+| E36 do-effect contrast | AU12 minus AU06 effect on Happy. Ideal observer: 0.12 (0.09 to 0.14) on WC, 0.07 (0.04 to 0.11) on EA. People (S2): 0.54 (0.50 to 0.58) and 0.51 (0.47 to 0.55) | verified | same | same, `addition_b_do_contrast` | addition (b) |
+
+## ICML exploratory analysis E38 (2026-12-26)
+
+- **Definition.** DECISIONS 2026-12-26 (written from 03:30 UTC; row 142), before any model was run.
+- **Code.** `research/scripts/icml_e38_shape_texture.py`, with its tests (`tests/test_icml_e38.py`), committed at `e73dd41e` before any model ran. The only later change creates the checkpoint folder.
+- **Inputs.** model-vs-human release v0.1 images and its human trials (commit `79ed7cd1`), sha256s in `research/reproduction/icml_e38_inputs.json`.
+- **Models.** Eight public ImageNet classifiers, run on the Mac's CPU in float32. A repeated inference gave the same bytes.
+- **Reproducibility.** A second analysis run gave the same bytes. The outputs are pinned in `scripts/reproduce.py`.
+
+| claim | value | status | script | output file | notes |
+|---|---|---|---|---|---|
+| E38 shape bias | People 0.96. ResNet-50: IN 0.21, SIN 0.81, SIN+IN 0.35, SIN+IN then IN 0.21. AlexNet: IN 0.24, SIN 0.77. ResNet-101 0.25. ViT-B/16 0.38 | verified | `python research/scripts/icml_e38_shape_texture.py analyse` | `research/reproduction/icml_e38_shape_texture.json` (`4900ec00`) `shape_bias` | matches Geirhos et al. 2019 and 2021 |
+| E38 lambda_min | Natural (colour) images 0; cue-conflict images 0.93 | verified | same | same, `lambda_min` | shape vs texture category codes |
+| E38 Reading 1, natural images | No metric ranks either SIN copy above its IN copy. Answer agreement ranks AlexNet's the other way (-0.06, -0.08 to -0.05). ResNet-50's error consistency difference is +0.09 (0.02 to 0.17), below the 0.10 margin; the same-cue-use reference pair differs by -0.07 (-0.13 to -0.02) | verified | same | same, `reading_1.*.colour` | prediction held |
+| E38 Reading 1, cue-conflict | ResNet-50: all four metrics rank as shape bias does (answer agreement +0.29). AlexNet: three of four; error consistency +0.08 (0.06 to 0.11), below its margin | verified | same | same, `reading_1.*.cue-conflict` | prediction held except AlexNet's error consistency |
+| E38 Reading 1, edge and silhouette | Answer agreement, observed consistency and accuracy difference rank both pairs as shape bias does. Error consistency moves the same way (+0.09, +0.07), below its margin | verified | same | same, `reading_1.*.edge_silhouette` | prediction held except error consistency |
+| E38 Reading 2, sweep | Natural images plus k cue-conflict images. Answer agreement ranks ResNet-50's SIN copy above its IN copy in 0% of subsets up to k = 160, 3% at 320 and 100% at 640 (lambda_min 0.36). For AlexNet it ranks them the other way in 100% up to k = 20 and 76% at 40, and as shape bias does only with all 1,200 (lambda_min 0.52). Error consistency never reaches its margin | verified | same | same, `reading_2` | smallest k with share at least 0.5: 640 (ResNet-50) and 1,200 (AlexNet) |
+| E38 Reading 3, across eight models | Spearman's rho with shape bias. Natural images: answer agreement -0.19, observed consistency -0.38, error consistency 0.45, accuracy difference 0.24. Edge and silhouette: 0.83 to 0.97. Cue-conflict: 0.98 to 1.00 | verified | same | same, `reading_3` | descriptive |

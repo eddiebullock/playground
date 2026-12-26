@@ -4,6 +4,35 @@ Single source of truth for the paper-v2 agent. Update after every meaningful ste
 
 **Updated:** 2026-12-26, 03:05 UTC (the Mac's and the cluster's clock)
 
+## Hand-off, 2026-12-26 (04:25 UTC): E36 analysis code committed, E36 baseline pinned, E38 run and in the paper, main text back to eight pages
+
+- **E36 analysis code** (`research/scripts/icml_e36_analyse.py`, tests in `tests/test_icml_e36_analyse.py`; committed at `7c94f07a` before any E36 cell exists):
+  - Readings 1 to 4, plus two descriptive additions recorded in DECISIONS first: (a) each copy's AU12-minus-AU6 difference minus the ideal observer's; (b) CEA's do-contrast against people's.
+  - E35's `analyse` now points E27's prototype loader at E28's folder, where E35 writes all four copies' prototype cells (a latent path bug, fixed before any E35 cell).
+- **E36 ideal-observer baseline** (`icml_e36_ideal_observer.json`, pinned at `ec23c3b3`):
+  - the weights are almost symmetric (P(Happy) 0.993 with AU6 alone, 0.994 with AU12 alone);
+  - yet Reading 1 calls it AU12-led (0.23, 0.18 to 0.27), because AU12-only configurations are bilateral in 61% of cases and AU6-only in 34%;
+  - so a copy's lean counts as its own only beyond this baseline (addition a).
+- **E38, shape and texture** (DECISIONS row 142; `research/scripts/icml_e38_shape_texture.py`, committed at `e73dd41e` before any model ran; results pinned at `6b1be5f3`):
+  - eight public ImageNet classifiers against model-vs-human's human trials;
+  - on natural images no metric ranks a Stylized-ImageNet network above its ImageNet twin, and answer agreement ranks the AlexNet pair the other way;
+  - texture-free and cue-conflict images rank both pairs by shape bias;
+  - a natural set needs 640 (ResNet-50) to 1,200 (AlexNet) cue-conflict images before agreement follows cue use;
+  - error consistency's lean to the stylised ResNet-50 on natural images (0.09) is below its margin and the size of the gap between two texture-biased ResNet-50s.
+  - The images and trials stay in the git-ignored `results/icml_e38/`; the model-vs-human checkout was read, not run.
+- **Paper** (`419bd1c4`):
+  - title "When Cues Co-occur, Agreement Is Not Cue Use: Testing Human-Alignment Metrics on Models with Known Cue Use";
+  - `fig_dissociation.pdf` (`make_dissociation_figure.py`) replaces `fig_e37` in the main text, with (a) E37 faces, (b) E38 Reading 1 and (c) E38 Reading 2;
+  - appendix E38 with `tab:e38` (`make_v3_tables.py`);
+  - the main text was cut back to end on page 8, with about four lines spare.
+- **Cluster at 04:20 UTC:**
+  - E26 to E28 avatar scoring has started (`e26_human_avatar_0` running; its first cell file exists);
+  - everything else is pending on priority: E26 to E28 scoring, E35 trains, E36 smoke and trains, the E25 render chain, E32 and E33.
+- **Next:**
+  - push and merge;
+  - an independent re-review of the current PDF;
+  - pull cells as they land, run E26 to E28, E30, E37 `--copies`, E35 and E36, and fill the pending text.
+
 ## Hand-off, 2026-12-26 (03:05 UTC): panel review, rescoped draft, E37 done, E36 queued, E25 render chain resubmitted
 
 - **Panel review** (an area chair and three reviewers, run as a separate agent on the 02:00 PDF):

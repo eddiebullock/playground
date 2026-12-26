@@ -1,0 +1,53 @@
+{
+ "defined_in": "DECISIONS 2026-12-26 (written from 03:30 UTC), exploratory E38 (decisions table row 142)",
+ "release": "https://github.com/bethgelab/model-vs-human/releases/download/v0.1/{}.tar.gz",
+ "archives": {
+  "colour": "d9d5355e0c02a48ead56cbc3e2745b4d9e5f667f9eec42f6549eb68ede8b28ae",
+  "cue-conflict": "70459b639dc543b3012f9ad4c8847395a9ae63837c5c9e727c3d122f83f6e597",
+  "edge": "ad4735b43c57a7b42c6f5ce97b6883581a5706d3f0211b6aee4b69f5d5daed7c",
+  "silhouette": "b89b3aa77bf7fec85257099c53ca4e082ae9f7c1e2817e8b871b4f7a95efadc7"
+ },
+ "human_trials": {
+  "colour/colour_subject-01_session_1.csv": "412a6acabff27e364955e82a4a51c600feffba44ac782e20c4952b6b4aa1e2a5",
+  "colour/colour_subject-02_session_1.csv": "ab317fd6e5dbfb91b3623a6230cdf34259f316c227dd11a986a798395a77e81d",
+  "colour/colour_subject-03_session_1.csv": "24f909d219cc95af0c5b87a5a77be3d3b33d9bb9db127811fe981d515364605a",
+  "colour/colour_subject-04_session_1.csv": "b6ff61a7d830683ec49202f4b8180b009ef1c2fda5a010b160329962cdb1379c",
+  "cue-conflict/cue-conflict_subject-01_session_1.csv": "8e100c7aad0e4ab891cb16a1fea9768edc882f9e47369549d45aa765b0897b1a",
+  "cue-conflict/cue-conflict_subject-02_session_1.csv": "e9988e3eee0d4f9500fdf626d043e8382e96032a3f791b0d4886807a46e632ad",
+  "cue-conflict/cue-conflict_subject-03_session_1.csv": "d3907fee2e612e6cd13c316a069f2e5fd41b0a55218b79be9537e1276c507d88",
+  "cue-conflict/cue-conflict_subject-04_session_1.csv": "1d7b093f1174229a68e3bfac2f68877b2747bac001ad4aadbff5d5f89a44630e",
+  "cue-conflict/cue-conflict_subject-05_session_1.csv": "f7e69864b7a981f6daaf51d9fc9945b185020e482956b38f477bf8eec9a5fa86",
+  "cue-conflict/cue-conflict_subject-06_session_1.csv": "b63d7b4c52374a583f5e342aab46de5c445ef314501abc4b36736531c4d5f532",
+  "cue-conflict/cue-conflict_subject-07_session_1.csv": "75959b12b8ccb9a265e20cb2beef05ac0dbf4052746742dd7e88818e69e2774c",
+  "cue-conflict/cue-conflict_subject-08_session_1.csv": "b50f6956933c0a20eaf19e846c1fb5896068550da4597e8a7fc30aaf557ea02f",
+  "cue-conflict/cue-conflict_subject-09_session_1.csv": "c94aba7fb9bf6887ec2fd0f554b145a6ed66c295b26a5c19594e1c0174253878",
+  "cue-conflict/cue-conflict_subject-10_session_1.csv": "aa7b4f124bf605fd614b704d7556bb1a8088364b3113f9f918257b5cd3925f1b",
+  "edge/edge_subject-01_session_1.csv": "e4b737c8fd3849a55fa9c037de9ba59d29a4cbc291e6ec06347c25758feac0f2",
+  "edge/edge_subject-02_session_1.csv": "d4726cbc9ec15020cad3942fd55d6bbb946cb607164ca1661356d579158b00b0",
+  "edge/edge_subject-03_session_1.csv": "6b2e8a93ceb81d676ebe13a8b8ea724794f08d7d0d536c6f8b0ca360abb2f524",
+  "edge/edge_subject-04_session_1.csv": "76d67ec52994f6c41eb5ae443fb2b4234efb29d12245f23cbd235a4e9f9c52e7",
+  "edge/edge_subject-05_session_1.csv": "e2ae02950ce27b66bbf78b95bf8140034e4d85d9a815bab29bdb8b9d4491b976",
+  "edge/edge_subject-06_session_1.csv": "09070d0a650b99dd27de93db75a3b333e9a317318679aa65ae759219e1442332",
+  "edge/edge_subject-07_session_1.csv": "7d3c41afd852beca3e6c5899bfb0ea309ec684deb5132cf7802a818587e8298f",
+  "edge/edge_subject-08_session_1.csv": "f54aa000f906c3e377da838e8cb6a2e47f6370042baa15a282b12eef4b329755",
+  "edge/edge_subject-09_session_1.csv": "5815bf679529a4d31d0c5af11d7f60aff15d55261aaa8bebf86f7d0e4fb1709e",
+  "edge/edge_subject-10_session_1.csv": "d3d52d6ae95158f74da7f630096501c7417156b2fb474f9716bf51fcb5a5a0f8",
+  "silhouette/silhouette_subject-01_session_1.csv": "34e1a7352b9494d6030e75ee356df8b01e980c51effd8088171b33e599359901",
+  "silhouette/silhouette_subject-02_session_1.csv": "a5075b5adf4452ebce0d198229f96028e965cb9f3539f0bc08045e5b6d93d2f9",
+  "silhouette/silhouette_subject-03_session_1.csv": "94087eb34ac2f7f3ba04b753667c0a8be6d9e191a90728f47788f444593ef932",
+  "silhouette/silhouette_subject-04_session_1.csv": "28befd9b2f3acbe2aeb1216c4eea039ec5fd177db472d0cb49dc370e96fce719",
+  "silhouette/silhouette_subject-05_session_1.csv": "230304aa89ce61d7c888b74a73b4601ec94fc42e00b5dd56cd58b32f11da12a0",
+  "silhouette/silhouette_subject-06_session_1.csv": "31480745aa878a6e53d75b61794d58a1501a79b6d2f6679d3449b8ec74a5bc6a",
+  "silhouette/silhouette_subject-07_session_1.csv": "598fcce05f3ba19a943a5c99da068bc2492e287849ef5331f3e741b531a3ae64",
+  "silhouette/silhouette_subject-08_session_1.csv": "da80bc431330e8af14287ea7b1d19caffeaae8283a41935d53da038efb642fd5",
+  "silhouette/silhouette_subject-09_session_1.csv": "a35f3ba5fd78990068c5fb70c4ba03cd325128a3fea8826c47df43dfdbd40732",
+  "silhouette/silhouette_subject-10_session_1.csv": "9fd39d41e6396ba0a5b6aaa2a6ac8c9ce351da03cf03e64cbfbb690e3e28196f"
+ },
+ "images": {
+  "colour": 1280,
+  "cue-conflict": 1280,
+  "edge": 160,
+  "silhouette": 160
+ },
+ "model_vs_human_commit": "79ed7cd1d9ac3a114e71b6638f0a98bdd627316c"
+}

@@ -2256,3 +2256,76 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   - how the share told apart rises with k and with $\lambda_{\min}$, for each metric;
   - the smallest k at which each metric tells each pair apart in at least half the subsets.
 - **Not done.** No other subset scheme or pair. The 76 non-dissociating crops stay in every subset, so k alone varies. Nothing is tuned on any output.
+
+## 2026-12-26 (written from 03:55 UTC, before any E35 or E36 cell existed): E36's analysis code, two descriptive additions, and a loader correction for E35
+
+- **E36's analysis code** is `research/scripts/icml_e36_analyse.py`, with tests in `tests/test_icml_e36_analyse.py`. One test writes synthetic cells where the cluster jobs write them and runs the analysis end to end. It implements Readings 1 to 4 as fixed above. Two choices the entry left open:
+  - Reading 1 pools both basic datasets' half-B avatar configurations: 1,915 neither, 598 AU12 only, 579 AU06 only.
+  - People's probability of Happy for a configuration is the share of the target observers' (E26's S2) answers to it that are Happy.
+  - Reading 3's and Reading 4's natural block keeps the crops every copy on that base answered.
+  - Reading 4's item draws continue Reading 3's generator.
+- **The ideal-observer baseline is not neutral.** The baseline (`research/reproduction/icml_e36_ideal_observer.json`, run before any E36 cell existed) is E34's learner, trained on the tied labels with label seed 3610.
+  - Its weights are close to symmetric: P(Happy | AU06 on both sides) is 0.993 and P(Happy | AU12 on both sides) is 0.994.
+  - Yet Reading 1's measure gives it mean P(Happy) 0.57 on AU12-only configurations and 0.35 on AU06-only ones. Its cue difference is 0.23 (0.18 to 0.27), so Reading 1's rule classes it AU12-led.
+  - The cause is the configurations, not the learner. AU12 is on both sides in 61% of the AU12-only configurations; AU06 is on both sides in 34% of the AU06-only ones.
+  - The entry's sentence that an L2 learner on tied cues gives no lean holds for its weights, not for Reading 1's measure.
+- **Additions (descriptive; Readings 1 to 4 are unchanged).**
+  - **(a)** Each copy's cue difference minus the ideal observer's, on Reading 1's draws.
+  - **(b)** CEA's own effect of AU12 minus that of AU06 on Happy: G-computation with both sides set, as in E28's `effect_on_happy`.
+    - It is computed for every copy, the ideal observer and people (the S2 mean matrix, with draws over observers), per basic dataset, on E26's grouped draws over renders (2,000; seed 20261239).
+    - On the ideal observer it is 0.12 on WC and 0.07 on EA. People's is 0.54 and 0.51.
+  - **How the paper uses them.** The paper says a tied copy's lean comes from the base model and training only where (a) is above 0 with its interval excluding 0. Otherwise it says the lean matches what the configurations alone produce.
+- **E35 loader correction** (`research/scripts/icml_e35_second_base.py`, `analyse` only).
+  - E35's `prototypes` step runs E28's, which writes all four copies' prototype cells into E35's E28 folder. E30 reads the human and seed2 copies' prototypes through E27's path, so it would have found none.
+  - For E35's analysis, E27's prototype path is pointed at E28's. E36's analysis does the same on Gemma 4 E2B.
+  - Nothing that runs on the cluster changes.
+
+## 2026-12-26 (written from 03:30 UTC, before any model below was run on any image): Exploratory E38, a second test bed: shape and texture in ImageNet classifiers
+
+- **Why.** The panel review's main objection to the paper is that its headline is built into the design: the copies were trained to use one cue, then shown not to differ where the cues agree. E38 asks the same question where nothing is built in. The models are public ImageNet classifiers whose cue use other people measured (Geirhos et al. 2019, shape bias on cue-conflict images). The human data are model-vs-human's (Geirhos et al. 2021). It also shows that the claim is not specific to faces.
+- **Question.** On images where shape and texture name the same object, do behavioural metrics against people rank classifiers by how human-like their cue use is? How many cue-conflict images does that take?
+- **Data.**
+  - model-vs-human's release v0.1 archives and its human trials, from its repository (MIT code; image licences as its overview lists them):
+    - colour: 1,280 natural images in colour or greyscale, 4 observers; shape and texture agree;
+    - cue-conflict: 1,280 images with the shape of one object and the texture of another, 10 observers. In 80 of them the two name the same category; these are left out of shape bias, as the benchmark does;
+    - edge and silhouette: 160 images each, 10 observers; texture removed.
+  - Every observer of a set saw the same images. A human trial is paired with its image by the image's identifier in the file name.
+  - Images and trials are kept in `results/icml_e38/` (git-ignored). Their sha256s are committed in `research/reproduction/icml_e38_inputs.json`.
+- **Models.** Inference only, public weights:
+  - `resnet50_IN` (torchvision IMAGENET1K_V1);
+  - `resnet50_SIN`, `resnet50_SIN_IN` and `resnet50_SIN_IN_IN` (Geirhos et al. 2019: trained on Stylized-ImageNet; on Stylized and plain ImageNet; the latter fine-tuned on ImageNet);
+  - `alexnet_IN` (torchvision) and `alexnet_SIN` (Geirhos et al. 2019);
+  - `resnet101_IN` and `vit_b_16` (torchvision IMAGENET1K_V1).
+  - Preprocessing: RGB, ImageNet normalisation, at the images' own 224 by 224 pixels.
+  - 16-class decision: the benchmark's mapping, the mean softmax probability over each category's ImageNet classes, then argmax. Its index lists are copied into `research/reproduction/icml_e38_categories.json` with attribution.
+  - Checkpoint sha256s are recorded with the answers.
+- **Cue use (the independent measure).** Shape bias on cue-conflict, for each model and for the pooled observers: shape answers / (shape + texture answers), over images where the two differ.
+- **Metrics against people.** For each image, the share of its observers who:
+  - give the model's answer (**answer agreement**);
+  - are right or wrong as the model is (**observed consistency**);
+  - from these, **error consistency**: (observed − expected) / (1 − expected), with expected = p_m p_h + (1 − p_m)(1 − p_h), from the model's and the observers' mean accuracy on the images;
+  - and the **accuracy difference**, |p_m − p_h|.
+  - Correct means the category the benchmark scores: the shape's on cue-conflict.
+  - Each metric is a mean over images, so a set can be split or mixed. (The benchmark averages error consistency per observer; that version is reported beside the main one for Reading 1.)
+- **Readings (fixed now).**
+  - **Reading 1, pairs.**
+    - Pairs: resnet50_SIN against resnet50_IN, and alexnet_SIN against alexnet_IN.
+    - Sets: colour; edge and silhouette pooled; cue-conflict.
+    - The difference is Δ = metric(SIN) − metric(IN), with the accuracy difference's sign flipped, so a positive Δ means the SIN copy is closer to people.
+    - The intervals come from 2,000 draws that resample images, the same draws for both models (seed 20261240).
+    - The metric ranks the pair as shape bias does if Δ exceeds the margin (0.05 for answer agreement and observed consistency, 0.10 for error consistency and the accuracy difference, as in E30) with its interval above 0. It ranks the pair the other way if Δ is below minus the margin with its interval below 0. Otherwise it does not rank the pair.
+    - The same difference for resnet50_SIN_IN_IN against resnet50_IN, two copies with similar shape bias in Geirhos et al., is reported as the size of a difference between copies with the same cue use.
+    - **Prediction, recorded before any model is run:**
+      - on colour, where the cues agree and $\lambda_{\min} = 0$, no metric ranks either pair as shape bias does;
+      - on cue-conflict, answer agreement, observed consistency and error consistency rank both pairs as shape bias does;
+      - on edge and silhouette, where texture is removed (a one-cue ablation, which Proposition 1's positivity allows), they do too.
+  - **Reading 2, the sweep.**
+    - Subsets: the colour images plus k cue-conflict images on which shape and texture differ, for k = 0, 10, 20, 40, 80, 160, 320, 640 and all 1,200. There are 200 subsets per k (one for k = 0 and for all), drawn without replacement with seed 20261241.
+    - For each subset:
+      - $\lambda_{\min}$ of the 2 by 2 correlation between "the shape names category c" and "the texture names category c", pooled over images and the 16 categories (texture names the image's category on colour images);
+      - for each pair, whether each metric ranks it as shape bias does, or the other way, by Reading 1's rule, with 500 draws per subset seeded from the subset's index.
+    - Readings, descriptive:
+      - the share of subsets ranking each way, by k and by $\lambda_{\min}$;
+      - the smallest k at which at least half rank each pair as shape bias does.
+  - **Reading 3, across models (descriptive).** On each set, Spearman's correlation across the eight models between shape bias and each metric against people.
+- **Not done.** No other model, dataset, metric, margin or mapping. No training or tuning. Nothing is chosen after seeing an output. The script is committed before any model is run, and it implements only the readings above.
