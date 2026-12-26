@@ -203,6 +203,15 @@ After an independent review and before the analysis ran (decision log row 149), 
 
 \pending{E43 copies.}
 
+\subsection{Classifiers whose cue use is fixed by their input (E44)}
+\label{app:e44}
+
+\textbf{Design} (decision log rows 154 to 156 and 158, written before any inference). For each network $f$, three systems act on the 224$\times$224 model-vs-human images, restricted in $[0,1]$ pixel space before ImageNet normalisation. The \emph{blur system} applies $f$ after a Gaussian blur of standard deviation $\sigma$ pixels (kernel $2\lceil3\sigma\rceil+1$, reflect padding), so it cannot use detail finer than about $\sigma$. The \emph{tile system} applies $f$ to the image cut into a $4\times4$ grid of 56-pixel tiles, permuted at random per image (the permutation fixed by a seed and the image's name), so it cannot use any arrangement coarser than a tile, including the object's global shape. A \emph{second tile system} uses another seed: the same cue use, the reference pair. $\sigma$ was chosen per network on a 20\% pilot of the 1,280 colour images: walking up $\{1,2,3,4,5,6,7,8,10,12,15,20\}$, the first value whose 16-way accuracy falls below the tile system's, or the value before it, whichever is closer. Tests use the other 1,024 colour images (natural: shape and texture name the same category), the 1,200 cue-conflict images whose shape and texture differ, and the 320 edge and silhouette images. Networks: E38's eight and 16 torchvision classifiers fixed in advance (ResNet-18 and -34, DenseNet-121, GoogLeNet, SqueezeNet 1.1, ShuffleNet V2, MobileNet V2 and V3-Large, MnasNet, EfficientNet-B0, RegNetX- and RegNetY-1.6GF, ResNet-50 with torchvision's newer recipe, ConvNeXt-T, Swin-T, ViT-B/32). Metrics and the ranking rule are E38's (margins 0.05 for agreement and observed consistency, 0.10 for error consistency and accuracy; 95\% intervals from 2,000 image draws), with the blur system as the one expected closer to people, whose shape bias is 0.96. Across networks: the share ranked each way, with 95\% intervals resampling networks. Inference ran on the Mac's GPU (MPS, float32); AlexNet's GPU and CPU runs gave identical answers. Predictions: (a) the blur system's shape bias exceeds the tile system's, and held-out natural accuracies differ by at most 0.05, each in at least 90\% of networks; (b) on held-out natural images, answer agreement, observed consistency and error consistency each rank the pair as expected in fewer than half of the networks; (c) on cue-conflict images, answer agreement and observed consistency each do so in at least 90\%; (d) the reference is ranked either way in at most 10\% of networks on natural or cue-conflict images. Row 155 adds the count planned on a pilot: E42's check on each network's per-image differences, with held-out natural images as co-occurring items. Row 158 repeats everything with an $8\times8$ grid.
+
+\pending{E44 results and \cref{tab:e44}.}
+
+\IfFileExists{tab_e44.tex}{\input{tab_e44.tex}}{}
+
 \subsection{Stage 3 under a neutral wording, and a larger model (E32, E33)}
 \label{app:e32}
 
