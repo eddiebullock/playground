@@ -2171,3 +2171,16 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   - **Reading 1.** E30's Readings 1 to 3 for smile12 against smile6 on Gemma 4 E2B, with seed2 against human as the reference.
   - **Reading 2, replication.** For each metric, stimulus set and setting, whether the Gemma 4 E2B flag for smile12 against smile6 matches Qwen3-VL-4B's in E30. The paper reports the number of matches and names each mismatch. It is descriptive.
 - **Not done.** No other base model, condition, hyperparameter or seed. Nothing is tuned on any output. No E25 to E34 definition changes.
+
+## 2026-12-26 (written from 01:59 UTC; committed with the code change, before any E26 to E28 cell exists): Correction to E30, the natural crops every copy answered
+
+- **What was known.**
+  - E34's output (ideal observers through E30's code) had been read.
+  - On CSD3 at 01:59 UTC, E26 to E28's trainings were running, and no E26, E27 or E28 cell existed.
+- **The problem.** In E30's natural block, a copy was kept only if it had answered every crop. E28's natural scoring writes a failed cell for a clip that A3's loader cannot read. So one unreadable clip would drop every copy from the block.
+- **The change.**
+  - The block keeps the crops that every copy answered, as E28's own `natural_table` does, and records how many were dropped (`n_crops_dropped`).
+  - No rule, margin, metric, pair or reading changes.
+- **E34.**
+  - Its output is unchanged in meaning: the ideal observers answered every crop.
+  - Its recorded E30 hash names the code before this correction.

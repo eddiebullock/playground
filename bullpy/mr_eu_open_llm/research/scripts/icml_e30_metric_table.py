@@ -306,14 +306,18 @@ def run(output: Path = SUMMARY) -> Dict[str, Any]:
             summary["missing"].append(f"natural/{m}")
         else:
             nat_answers[m] = e28.answers_of(cells, an)
-    emo = [r for r in rows_nat if r["basic_label"]]
+    labelled = [r for r in rows_nat if r["basic_label"]]
     if nat_answers:
+        # Correction (DECISIONS 2026-12-26, before any E26 to E28 cell existed): the crops every copy answered, as
+        # E28's natural_table keeps them, so that a clip A3's loader cannot read drops that crop, not every copy.
+        emo = [r for r in labelled if all(r["trial_id"] in a for a in nat_answers.values())]
         ids = [r["trial_id"] for r in emo]
         truth = np.array([labels.index(r["basic_label"]) for r in emo])
         category = np.array([r["basic_label"] for r in emo])
         aus = np.array([[int(r[a]) for a in NATURAL_AUS] for r in emo])
-        have = {m: np.vstack([a[s] for s in ids]) for m, a in nat_answers.items() if all(s in a for s in ids)}
+        have = {m: np.vstack([a[s] for s in ids]) for m, a in nat_answers.items()}
         summary["natural"] = item_block(have, truth, rng, natural=(category, aus))
+        summary["natural"]["n_crops_dropped"] = len(labelled) - len(emo)
         summary["natural"]["slopes"] = {m: np.round(natural_slopes(P, category, aus), 6).tolist() for m, P in have.items()}
     else:
         summary["natural"] = None
