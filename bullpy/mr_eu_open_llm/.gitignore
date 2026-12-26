@@ -146,3 +146,8 @@ results/face_input_validity/*.jsonl
 
 # bytecode under research/ (re-included above)
 research/**/__pycache__/
+results/icml_e35/
+results/icml_e35_smoke/
+results/icml_e36/
+results/icml_e36_smoke/
+results/icml_e37/

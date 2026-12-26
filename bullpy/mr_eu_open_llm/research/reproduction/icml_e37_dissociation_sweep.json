@@ -1,0 +1,224 @@
+{
+ "what": "E37: E30's natural block on subsets with k crops where AU06 and AU12 come apart",
+ "exploratory": true,
+ "defined_in": "DECISIONS 2026-12-26 (written from 02:30 UTC), exploratory E37 (decisions table row 141)",
+ "copies": "ideal",
+ "ks": [
+  0,
+  2,
+  5,
+  10,
+  17
+ ],
+ "subsets": 200,
+ "draws_per_subset": 500,
+ "seed": 20261238,
+ "pairs": [
+  "smile12_vs_smile6",
+  "shortcut_vs_human"
+ ],
+ "script": "research/scripts/icml_e37_dissociation_sweep.py",
+ "script_sha256": "adbe53c1320116610886ac8d4197bf7395e9f704bed573680c2517fe8f3be9b1",
+ "e30_script_sha256": "e99439375483304b9d153b089ad5554f4e1b7224ce60ff77fe92448a76e97186",
+ "sweep": {
+  "n_crops": 93,
+  "n_dissociating": 17,
+  "n_others": 76,
+  "by_k": {
+   "0": {
+    "n_subsets": 200,
+    "lambda_min_mean": 5.085453349393027e-16,
+    "lambda_min_range": [
+     5.085453349393027e-16,
+     5.085453349393027e-16
+    ],
+    "share_told_apart": {
+     "smile12_vs_smile6": {
+      "accuracy_difference": 0.0,
+      "agreement": 0.0,
+      "error_consistency": 0.0,
+      "natural_slope_correlation": 0.0
+     },
+     "shortcut_vs_human": {
+      "accuracy_difference": 0.0,
+      "agreement": 1.0,
+      "error_consistency": 1.0,
+      "natural_slope_correlation": 1.0
+     }
+    },
+    "mean_value": {
+     "smile12_vs_smile6": {
+      "accuracy_difference": 0.0,
+      "agreement": 0.0,
+      "error_consistency": 0.0,
+      "natural_slope_correlation": -0.014299023017583568
+     },
+     "shortcut_vs_human": {
+      "accuracy_difference": -0.07894736842105264,
+      "agreement": 0.3026315789473686,
+      "error_consistency": 0.1904761904761906,
+      "natural_slope_correlation": 0.8183101387394958
+     }
+    }
+   },
+   "2": {
+    "n_subsets": 200,
+    "lambda_min_mean": 0.05873764695971804,
+    "lambda_min_range": [
+     0.057240507847185554,
+     0.06166007905138341
+    ],
+    "share_told_apart": {
+     "smile12_vs_smile6": {
+      "accuracy_difference": 0.0,
+      "agreement": 0.0,
+      "error_consistency": 0.0,
+      "natural_slope_correlation": 0.0
+     },
+     "shortcut_vs_human": {
+      "accuracy_difference": 0.025,
+      "agreement": 1.0,
+      "error_consistency": 1.0,
+      "natural_slope_correlation": 1.0
+     }
+    },
+    "mean_value": {
+     "smile12_vs_smile6": {
+      "accuracy_difference": 0.012756410256410255,
+      "agreement": 0.02564102564102566,
+      "error_consistency": 0.02882085118291603,
+      "natural_slope_correlation": 0.9373334869594558
+     },
+     "shortcut_vs_human": {
+      "accuracy_difference": -0.08038461538461536,
+      "agreement": 0.31249999999999994,
+      "error_consistency": 0.19607885814781845,
+      "natural_slope_correlation": 0.7580392048691006
+     }
+    }
+   },
+   "5": {
+    "n_subsets": 200,
+    "lambda_min_mean": 0.13752483897286524,
+    "lambda_min_range": [
+     0.12212682632612537,
+     0.14564402622626707
+    ],
+    "share_told_apart": {
+     "smile12_vs_smile6": {
+      "accuracy_difference": 0.0,
+      "agreement": 1.0,
+      "error_consistency": 0.06,
+      "natural_slope_correlation": 1.0
+     },
+     "shortcut_vs_human": {
+      "accuracy_difference": 0.0,
+      "agreement": 1.0,
+      "error_consistency": 1.0,
+      "natural_slope_correlation": 1.0
+     }
+    },
+    "mean_value": {
+     "smile12_vs_smile6": {
+      "accuracy_difference": 0.02802469135802469,
+      "agreement": 0.06172839506172845,
+      "error_consistency": 0.06386260398408927,
+      "natural_slope_correlation": 0.9396294323613802
+     },
+     "shortcut_vs_human": {
+      "accuracy_difference": -0.0812962962962963,
+      "agreement": 0.32259259259259265,
+      "error_consistency": 0.2019257617202067,
+      "natural_slope_correlation": 0.7236104269146992
+     }
+    }
+   },
+   "10": {
+    "n_subsets": 200,
+    "lambda_min_mean": 0.24215485811615964,
+    "lambda_min_range": [
+     0.20219788956779366,
+     0.2628754851752108
+    ],
+    "share_told_apart": {
+     "smile12_vs_smile6": {
+      "accuracy_difference": 0.0,
+      "agreement": 1.0,
+      "error_consistency": 0.85,
+      "natural_slope_correlation": 1.0
+     },
+     "shortcut_vs_human": {
+      "accuracy_difference": 0.0,
+      "agreement": 1.0,
+      "error_consistency": 1.0,
+      "natural_slope_correlation": 1.0
+     }
+    },
+    "mean_value": {
+     "smile12_vs_smile6": {
+      "accuracy_difference": 0.05430232558139535,
+      "agreement": 0.11627906976744186,
+      "error_consistency": 0.12449564775150587,
+      "natural_slope_correlation": 0.9403161529234285
+     },
+     "shortcut_vs_human": {
+      "accuracy_difference": -0.08319767441860466,
+      "agreement": 0.3416279069767442,
+      "error_consistency": 0.21275687569028479,
+      "natural_slope_correlation": 0.7036379002696043
+     }
+    }
+   },
+   "17": {
+    "n_subsets": 1,
+    "lambda_min_mean": 0.34830888316507475,
+    "lambda_min_range": [
+     0.34830888316507475,
+     0.34830888316507475
+    ],
+    "share_told_apart": {
+     "smile12_vs_smile6": {
+      "accuracy_difference": 0.0,
+      "agreement": 1.0,
+      "error_consistency": 1.0,
+      "natural_slope_correlation": 1.0
+     },
+     "shortcut_vs_human": {
+      "accuracy_difference": 0.0,
+      "agreement": 1.0,
+      "error_consistency": 1.0,
+      "natural_slope_correlation": 1.0
+     }
+    },
+    "mean_value": {
+     "smile12_vs_smile6": {
+      "accuracy_difference": 0.08602150537634409,
+      "agreement": 0.18279569892473113,
+      "error_consistency": 0.1987179487179488,
+      "natural_slope_correlation": 0.9415750118143611
+     },
+     "shortcut_vs_human": {
+      "accuracy_difference": -0.08602150537634409,
+      "agreement": 0.3655913978494624,
+      "error_consistency": 0.22878228782287835,
+      "natural_slope_correlation": 0.6872100747270591
+     }
+    }
+   }
+  },
+  "smallest_k_half": {
+   "smile12_vs_smile6": {
+    "accuracy_difference": null,
+    "agreement": 5,
+    "error_consistency": 10,
+    "natural_slope_correlation": 5
+   },
+   "shortcut_vs_human": {
+    "accuracy_difference": null,
+    "agreement": 0,
+    "error_consistency": 0,
+    "natural_slope_correlation": 0
+   }
+  }
+ }
+}
