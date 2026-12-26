@@ -78,12 +78,22 @@ def with_models(argv: Sequence[str]) -> List[str]:
 
 
 def analyse(output: Path = SUMMARY) -> Dict[str, Any]:
+    import icml_e27_shortcut as e27
+    import icml_e28_cooccur as e28
     import icml_e30_metric_table as e30
     import icml_exploratory as ie
 
     with pointed():
-        scratch = OUT_DIR / "e30_on_second_base.json"
-        table = e30.run(output=scratch)
+        # Correction (DECISIONS 2026-12-26, 03:40 UTC, before any E35 cell existed): E35's `prototypes` step runs
+        # E28's, which writes all four copies' prototype cells into E35's E28 folder, while E30 reads the human and
+        # seed2 copies' prototypes through E27's path. E27's path is pointed at E28's for the analysis only.
+        saved = e27.proto_path
+        e27.proto_path = e28.proto_path
+        try:
+            scratch = OUT_DIR / "e30_on_second_base.json"
+            table = e30.run(output=scratch)
+        finally:
+            e27.proto_path = saved
     summary = {"what": "E35: the AU12 and AU06 copies and their reference pair on a second base model, through E30's code",
                "exploratory": True, "defined_in": DECISION, "base_model": BASE, "copies": list(COPIES),
                "script": ie.rel(Path(__file__)), "script_sha256": ie.sha256(Path(__file__)),

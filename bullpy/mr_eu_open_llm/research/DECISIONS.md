@@ -2256,3 +2256,26 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   - how the share told apart rises with k and with $\lambda_{\min}$, for each metric;
   - the smallest k at which each metric tells each pair apart in at least half the subsets.
 - **Not done.** No other subset scheme or pair. The 76 non-dissociating crops stay in every subset, so k alone varies. Nothing is tuned on any output.
+
+## 2026-12-26 (written from 03:55 UTC, before any E35 or E36 cell existed): E36's analysis code, two descriptive additions, and a loader correction for E35
+
+- **E36's analysis code** is `research/scripts/icml_e36_analyse.py`, with tests in `tests/test_icml_e36_analyse.py`. One test writes synthetic cells where the cluster jobs write them and runs the analysis end to end. It implements Readings 1 to 4 as fixed above. Two choices the entry left open:
+  - Reading 1 pools both basic datasets' half-B avatar configurations: 1,915 neither, 598 AU12 only, 579 AU06 only.
+  - People's probability of Happy for a configuration is the share of the target observers' (E26's S2) answers to it that are Happy.
+  - Reading 3's and Reading 4's natural block keeps the crops every copy on that base answered.
+  - Reading 4's item draws continue Reading 3's generator.
+- **The ideal-observer baseline is not neutral.** The baseline (`research/reproduction/icml_e36_ideal_observer.json`, run before any E36 cell existed) is E34's learner, trained on the tied labels with label seed 3610.
+  - Its weights are close to symmetric: P(Happy | AU06 on both sides) is 0.993 and P(Happy | AU12 on both sides) is 0.994.
+  - Yet Reading 1's measure gives it mean P(Happy) 0.57 on AU12-only configurations and 0.35 on AU06-only ones. Its cue difference is 0.23 (0.18 to 0.27), so Reading 1's rule classes it AU12-led.
+  - The cause is the configurations, not the learner. AU12 is on both sides in 61% of the AU12-only configurations; AU06 is on both sides in 34% of the AU06-only ones.
+  - The entry's sentence that an L2 learner on tied cues gives no lean holds for its weights, not for Reading 1's measure.
+- **Additions (descriptive; Readings 1 to 4 are unchanged).**
+  - **(a)** Each copy's cue difference minus the ideal observer's, on Reading 1's draws.
+  - **(b)** CEA's own effect of AU12 minus that of AU06 on Happy: G-computation with both sides set, as in E28's `effect_on_happy`.
+    - It is computed for every copy, the ideal observer and people (the S2 mean matrix, with draws over observers), per basic dataset, on E26's grouped draws over renders (2,000; seed 20261239).
+    - On the ideal observer it is 0.12 on WC and 0.07 on EA. People's is 0.54 and 0.51.
+  - **How the paper uses them.** The paper says a tied copy's lean comes from the base model and training only where (a) is above 0 with its interval excluding 0. Otherwise it says the lean matches what the configurations alone produce.
+- **E35 loader correction** (`research/scripts/icml_e35_second_base.py`, `analyse` only).
+  - E35's `prototypes` step runs E28's, which writes all four copies' prototype cells into E35's E28 folder. E30 reads the human and seed2 copies' prototypes through E27's path, so it would have found none.
+  - For E35's analysis, E27's prototype path is pointed at E28's. E36's analysis does the same on Gemma 4 E2B.
+  - Nothing that runs on the cluster changes.
