@@ -2583,7 +2583,7 @@ All of the following are post hoc and are labelled so wherever reported. New scr
 
 **Code.** `research/scripts/icml_e42_count_heldout.py`, committed with a test before it runs. Output `research/reproduction/icml_e42_count_heldout.json`, pinned in `scripts/reproduce.py`.
 
-## 2026-12-26 (written from 05:58 UTC, before any cell of the AU12 or AU6 copies exists; CSD3 at 05:32 UTC showed every e28 smile12 and smile6 job pending): exploratory E43, the dissociation sweep in distribution on the copies' held-out renders (decisions table row 152)
+## 2026-12-26 (written from 05:57 UTC, before any cell of the AU12 or AU6 copies exists; CSD3 at 05:32 UTC showed every e28 smile12 and smile6 job pending): exploratory E43, the dissociation sweep in distribution on the copies' held-out renders (decisions table row 152)
 
 **Why.** The 05:35 review noted that the copies are trained on avatar renders but their natural-face metrics are scored on video crops, so a natural-face failure could be a transfer failure rather than co-occurrence. Held-out avatar configurations come from the training distribution and contain both kinds of item.
 
