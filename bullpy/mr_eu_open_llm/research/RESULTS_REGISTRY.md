@@ -1177,6 +1177,18 @@ Exploratory (DECISIONS row 152, written from 05:57 UTC before any AU12 or AU6 co
   - AlexNet (IN), blur as two one-dimensional passes against torchvision's two-dimensional kernel, both on the Mac's CPU (row 164, 10:19 UTC): same sigma (3), the same pilot accuracies at every sigma tried, and all 7,312 answers identical (B 2,544, T 2,544, T2 2,224). The check copy is in `results/icml_e44_check/` (git-ignored); the kept file is unchanged (sha256 of the check copy 7585a172...). With the two-pass form AlexNet took about 2 minutes on the CPU, against about 25 minutes before.
 - **Where each network was scored.** alexnet_IN and alexnet_SIN: Mac CPU, two-dimensional blur. The four ResNet-50s: Mac GPU (MPS), two-dimensional blur. All others: Mac CPU, two-pass blur (row 160), unless CSD3's copy arrives first (row 159); networks scored in both places are compared here.
 
+## People against each other on E44's image sets: the ceiling for metrics against people (2026-12-26)
+
+Exploratory (DECISIONS row 170, written from 11:25 UTC before any E44 metric was seen; human data only). Script `research/scripts/icml_e44_people_ceiling.py` with `tests/test_icml_e44_people_ceiling.py`, committed before it ran. Output `research/reproduction/icml_e44_people_ceiling.json` (sha256 9bfe1b11...); a second run gave the same bytes. Seed 20261265, 2,000 draws.
+
+- **Held-out natural (colour) images** (1,024; 4 observers, each saw every image; people's error rate 0.103).
+  - Each observer against the other three: answer agreement median 0.870 (0.862 to 0.875), observed consistency 0.899 (0.895 to 0.907), error consistency 0.455 (0.426 to 0.494); each observer's error consistency has a 95% image interval of about +-0.07 (for example 0.426, 0.345 to 0.499).
+  - Pairs of observers: error consistency median 0.446 (range 0.403 to 0.521, 6 pairs).
+  - Split-half reliability of each image's error rate (three 2-versus-2 splits): Pearson 0.632 (0.614 to 0.648), Spearman-Brown 0.774.
+- **Cue-conflict images** (1,200; 10 observers; error rate 0.230): each against the rest, agreement 0.684, observed consistency 0.775, error consistency 0.343 (0.279 to 0.395); pairs 0.344 (0.178 to 0.456); split-half 0.725, Spearman-Brown 0.841.
+- **Edge images** (160; 10 observers; error 0.129): error consistency against the rest 0.297 (0.187 to 0.382); split-half 0.710. **Silhouettes** (160; 10 observers; error 0.247): 0.481 (0.335 to 0.579); split-half 0.824.
+- **Reading.** People's errors on the natural images are few (about one trial in ten) but consistent across observers: one observer's error consistency with the other three is about 0.45, and the per-image error rate is reliable (0.77 for four observers). A system that erred where a typical observer errs would reach error consistency of about 0.45 with people on these images.
+
 ## The faces copies against people on natural crops: ideal observers, the prediction (2026-12-26)
 
 Exploratory addition to E30 (DECISIONS row 165, written from 10:22 UTC before any AU12, AU6, planted or people's copy cell existed). Script `research/scripts/icml_e30_people_natural.py` with `tests/test_icml_e30_people_natural.py`, committed at `7744268f` before it ran; `--copies ideal` reads E34's ideal-observer cells. Output `research/reproduction/icml_e30_people_natural_ideal.json` (sha256 4fbb9e27...); a second run gave the same bytes. Seed 20261264, 2,000 draws.

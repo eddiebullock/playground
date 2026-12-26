@@ -897,6 +897,10 @@ PINS: Dict[str, str] = {
     # the same bytes.
     "research/reproduction/icml_e30_people_natural_ideal.json":
         "4fbb9e2700027a434108b24de56d5265f2b51542fecfae0e770ff3355ed34a2b",
+    # Added 2026-12-26: exploratory row 170, people against each other on E44's image sets, by
+    # research/scripts/icml_e44_people_ceiling.py (model-vs-human's trials only); a second run gave the same bytes.
+    "research/reproduction/icml_e44_people_ceiling.json":
+        "9bfe1b11238b87c7c86c6b5a6b328c7782b264f8dc43632f6e5e4fec05241cfd",
     # Added 2026-12-25: exploratory E19 (DECISIONS row 125), by research/scripts/icml_exploratory_e19_probe.py analyse from
     # the cells pulled once from CSD3 (pull manifest beside it; every sha256 matches the cluster's); a second run gave the
     # same bytes.
@@ -1100,6 +1104,7 @@ ICML_EXPLORATORY = [R + f for f in (
     "icml_e43_sweep_renders_ideal.json",
     # The faces copies against EU-Emotion's norms on natural crops, ideal observers (row 165).
     "icml_e30_people_natural_ideal.json",
+    "icml_e44_people_ceiling.json",
 )]
 
 # A8, ended for this paper after Phase A on 2026-11-23 (DECISIONS 2026-11-23, row 105): the single pull's manifest and every
