@@ -1058,3 +1058,14 @@ Defined in DECISIONS 2026-12-25 (written from 23:50 UTC; row 137) before it ran,
 | E34 natural crops (predicted) | AU12 vs AU06 told apart by agreement (0.82 against 1.00), error consistency (0.80) and slope correlation (0.05 against 0.99); the planted, half and quarter doses by agreement and error consistency; accuracy tells no pair apart | verified | same | same, `e30.natural` | AU06 occurs without AU12 on 12 of 93 crops and AU12 without AU06 on 5, all outside happiness; ideal observers see only the detector's AU06, AU12 and AU17 flags |
 | E34 randomised (predicted) | AU12 vs AU06: raw CEA (difference .35 to .42) and the Happy row (.73 to .95) in 4 of 4 settings; residual CEA in 2 of 4 (.11 and .14 on WC; .03 and .06 on EA). Planted and half dose: every metric in every setting. Quarter dose: the Happy row in 2 of 4. People's vs shuffled: every metric | verified | same | same, `e30.randomised` | |
 | E34 Readings (E30's statements) | Reading 1: "answers on prototypical expressions cannot tell apart copies that randomised facial actions can" | verified | same | same, `e30.readings` | the prediction for E30 |
+
+## ICML exploratory analysis E37 (2026-12-26)
+
+Defined in DECISIONS 2026-12-26 (written from 02:30 UTC; row 141) before it ran. Script `research/scripts/icml_e37_dissociation_sweep.py`, committed with its tests (`tests/test_icml_e37.py`) at `24b8ec47` before the run. Reading 1 ran on E34's ideal-observer cells through E30's committed `item_block` (E30 script sha256 recorded in the output). Two runs gave the same bytes; output pinned in `scripts/reproduce.py`. Figure: `research/paper/icml2027/make_e37_figure.py` writes `latex/fig_e37.pdf` from this output.
+
+| claim | value | status | script | output file | notes |
+|---|---|---|---|---|---|
+| E37 crops | 93 basic-labelled crops: AU6 and AU12 come apart on 17 (all outside happiness), agree on 76 | verified | `python research/scripts/icml_e37_dissociation_sweep.py --copies ideal` | `research/reproduction/icml_e37_dissociation_sweep.json` (`d58ccff4`) `sweep` | |
+| E37 lambda_min by k | 0, 0.06, 0.14, 0.24, 0.35 for k = 0, 2, 5, 10, 17 | verified | same | same, `sweep.by_k.*.lambda_min_mean` | AU6, AU12, AU17 presence codes |
+| E37 AU12 vs AU6 (ideal observers) | told apart in no subset at k = 0 or 2 by any metric; at k = 5 by agreement and cue slopes in 100%, error consistency 6%; at k = 10 error consistency 85%; at k = 17 all three; accuracy never (margin 0.10) | verified | same | same, `sweep.by_k.*.share_told_apart.smile12_vs_smile6` | smallest k with share at least 0.5: agreement 5, slopes 5, error consistency 10 |
+| E37 planted vs people's (ideal observers) | agreement, error consistency and cue slopes: 100% at every k; accuracy 0 to 3% | verified | same | same, `...shortcut_vs_human` | AU17 varies independently of the smile pair |

@@ -105,17 +105,28 @@ def table_e30_main(e30: Optional[Mapping[str, Any]], ideal: Optional[Mapping[str
 
 
 def macros_e31(e31: Mapping[str, Any]) -> Dict[str, str]:
+    """Raw and residual crop scores reported separately (an independent review found them pooled), with P bounds
+    rounded outwards so that "every P <= x" and "every P > x" hold as printed."""
+    import math
+
     models = e31["models"]
-    real = [v for m in models.values() for v in (m["real"]["raw"]["score"], m["real"]["residual"]["score"])]
-    real_p = max(max(m["real"]["raw"]["p"], m["real"]["residual"]["p"]) for m in models.values())
-    plac = [v for m in models.values() for v in (m["placebo"]["raw"]["score"], m["placebo"]["residual"]["score"])]
-    plac_p = min(min(m["placebo"]["raw"]["p"], m["placebo"]["residual"]["p"]) for m in models.values())
     if e31["reading"]["placebo_passes"]:
         raise SystemExit("E31: the macros assume no placebo passed")
+
+    def span(kind: str, part: str) -> str:
+        v = [m[kind][part]["score"] for m in models.values()]
+        return f"{f2(min(v))} to {f2(max(v))}"
+
+    real_p = {part: max(m["real"][part]["p"] for m in models.values()) for part in ("raw", "residual")}
+    plac_p = min(min(m["placebo"]["raw"]["p"], m["placebo"]["residual"]["p"]) for m in models.values())
+    up = lambda x: math.ceil(x * 1000) / 1000      # noqa: E731
+    down = lambda x: math.floor(x * 100) / 100     # noqa: E731
     words = {8: "eight", 3: "three", 5: "five"}
     return {"EthirtyoneN": words.get(len(models), str(len(models))),
-            "EthirtyoneReal": f"{f2(min(real))} to {f2(max(real))}, every $P\\le{real_p:.3f}$",
-            "EthirtyonePlacebo": f"{f2(min(plac))} to {f2(max(plac))}, every $P\\ge{plac_p:.2f}$"}
+            "EthirtyoneReal": (f"raw {span('real', 'raw')}, every $P\\le{up(real_p['raw']):.3f}$; residual "
+                               f"{span('real', 'residual')}, every $P\\le{up(real_p['residual']):.3f}$"),
+            "EthirtyonePlacebo": (f"raw {span('placebo', 'raw')}, residual {span('placebo', 'residual')}, "
+                                  f"every $P>{down(plac_p):.2f}$")}
 
 
 def table_e31(e31: Mapping[str, Any]) -> str:

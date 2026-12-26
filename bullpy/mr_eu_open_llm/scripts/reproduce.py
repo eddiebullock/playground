@@ -852,6 +852,10 @@ PINS: Dict[str, str] = {
     # ae42aaa2 before the run), through E30's committed run (icml_e30_metric_table.py at sha256 ee6d1a94...).
     "research/reproduction/icml_e34_ideal_observers.json":
         "0c53eb33c2360d22b0f36084d1eabfb76f0f45a5623f9ae2269111519897754a",
+    # Added 2026-12-26: exploratory E37 (DECISIONS row 141), by research/scripts/icml_e37_dissociation_sweep.py --copies ideal
+    # (committed at 24b8ec47 before the run; a second run gave the same bytes), on E34's ideal-observer cells.
+    "research/reproduction/icml_e37_dissociation_sweep.json":
+        "d58ccff4c8579ea4f6f3bf6eb061b48d794bfe7cb2656210eb42194385cfa257",
     # Added 2026-12-25: exploratory E19 (DECISIONS row 125), by research/scripts/icml_exploratory_e19_probe.py analyse from
     # the cells pulled once from CSD3 (pull manifest beside it; every sha256 matches the cluster's); a second run gave the
     # same bytes.
@@ -1034,6 +1038,8 @@ ICML_EXPLORATORY = [R + f for f in (
     "icml_e31_stage2_placebo.json",
     # Exploratory E34 (row 137), by research/scripts/icml_e34_ideal_observers.py.
     "icml_e34_ideal_observers.json",
+    # Exploratory E37 (row 141), by research/scripts/icml_e37_dissociation_sweep.py --copies ideal.
+    "icml_e37_dissociation_sweep.json",
 )]
 
 # A8, ended for this paper after Phase A on 2026-11-23 (DECISIONS 2026-11-23, row 105): the single pull's manifest and every
