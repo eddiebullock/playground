@@ -1130,3 +1130,17 @@ Defined in DECISIONS 2026-12-26 (written from 02:30 UTC; row 141) before it ran.
 | E40 post hoc 2, threshold | overlap at least 0.9: 76 dissociating items, no interval excludes zero (answer agreement 0.11). At least 0.8: 322 items, answer agreement 0.29 (-0.11 to 0.52), none excludes zero | verified, post hoc | same | same, `2_threshold` | |
 | E40 post hoc 3, natural read-out | Each run's entailment rate on the 322 high-overlap non-entailed items (0.087 to 0.130) against h: rho 0.34 (-0.07 to 0.52) | verified, post hoc | same | same, `3_natural_readout` | even a direct read-out on natural items misses |
 | E40 detection formula (04:56 entry) | c (dissociating mean vs h) 0.12 to 0.13 for agreement, observed consistency and accuracy, 0.04 for error consistency, all below the criterion 0.197: k* undefined; predicted rho at k = 27 at most 0.005 | verified | same | same, `4_detection_formula` | its assumption (co-occurring deviations uncorrelated with h) fails: Pearson 0.33 to 0.35 |
+
+## The detection count (2026-12-26)
+
+- **Definition.** DECISIONS 2026-12-26: the formula in the 04:56 UTC entry, and where it is computed in the 05:08 UTC entry (row 147).
+- **Code.** `research/scripts/icml_detection_count.py`, with its tests (`tests/test_icml_detection_count.py`), committed before it ran.
+- **Reproducibility.** A second run gave the same bytes. The output is pinned in `scripts/reproduce.py`.
+- **Status.** For item means the formula is an identity in expectation. It is reported as a planning tool, not as a test.
+
+| claim | value | status | script | output file | notes |
+|---|---|---|---|---|---|
+| Detection count, E37 | k* = 76 x 0.05 / 0.95 = 4. The sweep first reaches half at k = 5, after 2 | verified | `python research/scripts/icml_detection_count.py` | `research/reproduction/icml_detection_count.json` (`9a947f84`) `e37` | |
+| Detection count, E38 ResNet-50 | Answer agreement: d_co -0.025, d_dis 0.307, k* 373 (pi* 0.23). Observed consistency: k* 396. The sweep reaches half between 320 and 640 | verified | same | same, `e38.pairs.resnet50` | colour 1,280; cue-conflict 1,200 |
+| Detection count, E38 AlexNet | Answer agreement: d_co -0.061, d_dis 0.256, k* 693 (pi* 0.35). Observed consistency: k* 801. The sweep reaches half between 640 and 1,200 | verified | same | same, `e38.pairs.alexnet` | |
+| Detection count, E40 | No k* for any metric: the 27 dissociating items' mean correlates with h below the criterion | verified | same | same, `e40` | from the post hoc output |

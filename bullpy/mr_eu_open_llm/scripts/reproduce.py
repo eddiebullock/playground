@@ -879,6 +879,10 @@ PINS: Dict[str, str] = {
         "7dc9cd3b98717bf27444c76b2964d1d12763bba3f249a615c75dfb355cf67df6",
     "research/reproduction/icml_e40_posthoc.json":
         "293da3171ebc76fde64be30804c00fce89ae379646394d339a7bf04d19dfa1bf",
+    # Added 2026-12-26: the detection count (DECISIONS row 147), by research/scripts/icml_detection_count.py (committed before
+    # it ran; a second run gave the same bytes), from E37's and E38's pinned outputs, E38's answers and E40's post hoc output.
+    "research/reproduction/icml_detection_count.json":
+        "9a947f8435e66b2370a27075cf20aa4111167500124562e54159b9e9c649ac9e",
     # Added 2026-12-25: exploratory E19 (DECISIONS row 125), by research/scripts/icml_exploratory_e19_probe.py analyse from
     # the cells pulled once from CSD3 (pull manifest beside it; every sha256 matches the cluster's); a second run gave the
     # same bytes.
@@ -1074,6 +1078,8 @@ ICML_EXPLORATORY = [R + f for f in (
     "icml_e40_inputs.json",
     "icml_e40_nli_seeds.json",
     "icml_e40_posthoc.json",
+    # The detection count (row 147), by research/scripts/icml_detection_count.py.
+    "icml_detection_count.json",
 )]
 
 # A8, ended for this paper after Phase A on 2026-11-23 (DECISIONS 2026-11-23, row 105): the single pull's manifest and every
