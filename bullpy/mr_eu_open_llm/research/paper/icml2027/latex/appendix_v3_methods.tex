@@ -1,10 +1,10 @@
-% Methods of the exploratory photograph, fine-tuning and metric studies (E25 to E28, E30, E32, E33), written from
+% Methods of the exploratory photograph, fine-tuning and metric studies (E25 to E28, E30, E32 to E35), written from
 % research/DECISIONS.md (entries of 2026-12-25; decisions table rows 130 to 133, 135 and 136). Every number here is a design constant fixed in those entries.
 
 \section{Methods of the Photograph and Fine-Tuning Studies (Exploratory)}
 \label{app:e25e28}
 
-The studies below (E25 to E28, E30, E32 and E33) were added after every confirmatory result had been read, to test the paper's claims more severely. Each was defined in the dated decision log, with its readings and thresholds, before any model scored or was trained on its stimuli (decisions table rows 130 to 133; \cref{app:prereg}). They change no confirmatory result, and every result from them is labelled exploratory. Renders, edited photographs, adapters and model outputs stay on the cluster; hashes, training records and summaries are committed.
+The studies below (E25 to E28, E30 and E32 to E35) were added after every confirmatory result had been read, to test the paper's claims more severely. Each was defined in the dated decision log, with its readings and thresholds, before any model scored or was trained on its stimuli (decisions table rows 130 to 133; \cref{app:prereg}). They change no confirmatory result, and every result from them is labelled exploratory. Renders, edited photographs, adapters and model outputs stay on the cluster; hashes, training records and summaries are committed.
 
 \subsection{Photographs edited by action unit (E25)}
 \label{app:e25}
@@ -61,6 +61,20 @@ The studies below (E25 to E28, E30, E32 and E33) were added after every confirma
 \textbf{Readings fixed in advance.} Reading~1: if, on prototypes, no metric tells the AU12 copy from the AU6 copy or the planted copy from the people's copy, and at least one metric on randomised actions tells each of the two pairs apart, the paper says that answers on prototypical expressions cannot tell apart copies that randomised facial actions can; otherwise it says which metric told which pair apart. Reading~2: for each pair, the natural-crop metrics that tell it apart, as found. Reading~3: for each pair and setting, which of residual CEA, raw CEA and the Happy row tell it apart, against the synthetic prediction that residual CEA is weakest for the single-cue rules (\cref{prop:blind}).
 
 \pending{E30: the full table of values and intervals (every pair, metric, stimulus kind and carrier).}
+
+\subsection{Ideal observers: the table predicted before any copy was trained (E34)}
+\label{app:e34}
+
+\textbf{Design.} Before any copy was trained, E30's committed code was run on ideal observers, one for each copy it needs. Each ideal observer is a multinomial logistic regression that sees the configuration's 33 AU amplitude columns, their presence indicators and centred gender, instead of the image. It is trained on that copy's own labels: four labels drawn per configuration from its label counts, as the VLM copies draw one per epoch over four epochs. The fit uses an L2 penalty of 1.0 on the AU weights and runs to convergence. Natural crops enter only through the detector's AU6, AU12 and AU17 flags. Copies trained alike differ only through the label draws, so the ideal observers' reference pairs are closer than the VLM copies' can be. Their probabilities were written as cells in the copies' formats and read by E30's own loaders. Defined in the decision log (row 137) before it ran.
+
+\pending{E34: what the ideal observers predict, and how many of E30's flags match.}
+
+\subsection{A second base model (E35)}
+\label{app:e35}
+
+\textbf{Design.} The people's, reseeded, AU12 and AU6 copies were also trained on Gemma~4 E2B, a model from another family, with E26 to E28's code, settings and seeds unchanged. They were scored on the same three stimulus sets and analysed with E30's code. Defined in the decision log (row 138) before any job was submitted.
+
+\pending{E35: Readings 1 and 2 (the AU12 against AU6 pair on Gemma~4 E2B, and its agreement with Qwen3-VL-4B's flags).}
 
 \subsection{Stage 3 under a neutral wording, and a larger model (E32, E33)}
 \label{app:e32}
