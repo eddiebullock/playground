@@ -2329,3 +2329,44 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
       - the smallest k at which at least half rank each pair as shape bias does.
   - **Reading 3, across models (descriptive).** On each set, Spearman's correlation across the eight models between shape bias and each metric against people.
 - **Not done.** No other model, dataset, metric, margin or mapping. No training or tuning. Nothing is chosen after seeing an output. The script is committed before any model is run, and it implements only the readings above.
+
+## 2026-12-26 (written from 04:30 UTC, before any of the 13 further datasets below was downloaded or any model was run on them): Exploratory E39, model-vs-human's own benchmark aggregate
+
+- **Why.** The paper's Discussion says that benchmarks which average over many natural items and few cue-conflict items inherit E38's result, citing model-vs-human (Geirhos et al. 2021). Reading its code (`modelvshuman/constants.py`, `modelvshuman/plotting/plot.py`, read and not run) shows the claim is not checked. The benchmark averages over 17 datasets with equal weight:
+  - 12 "noise generalisation" sets of natural images that were distorted;
+  - edge, silhouette, cue-conflict, sketch and stylized.
+  The last five change or remove texture, so they are 5 of 17 by weight. E38's sweep needed cue-conflict images to be a third to a half of a set. Whether the benchmark's own aggregate ranks the Stylized-ImageNet networks by shape bias is therefore an open question. E39 answers it, so that the Discussion either rests on a result or is corrected.
+- **Data.**
+  - The 13 model-vs-human release v0.1 archives that E38 did not use: contrast, high-pass, low-pass, phase-scrambling, power-equalisation, false-colour, rotation, eidolonI, eidolonII, eidolonIII, uniform-noise, sketch and stylized.
+  - Their human trials, from the same checkout (commit 79ed7cd1).
+  - E38's four sets, as E38 prepared them.
+  - Kept in `results/icml_e38/` (git-ignored). Their sha256s are committed in `research/reproduction/icml_e39_inputs.json`.
+  - A human trial is paired with the image the networks score by its file name without the trial number, set code and observer, as E38 did for colour (for sketch and stylized, the last part of the name, as E38 did for cue-conflict). `prepare` checks that every trial finds exactly one image, and stops otherwise.
+- **Models.** E38's eight networks, with E38's weights, inference and 16-class mapping, run on the 13 further sets.
+- **Metrics: the benchmark's own.**
+  - For each network, human observer, dataset and condition, on that observer's trials of that condition:
+    - observed consistency;
+    - error consistency (Cohen's kappa, 1 when observed consistency is 1);
+    - the accuracy difference. The benchmark squares it; the absolute value is used for the rule, as in E38, and the squared value is reported beside it.
+  - Also our answer agreement: the share of the observer's trials on which the network gives the observer's answer.
+  - Each is averaged over conditions, then observers, then datasets. The benchmark's exclusions apply: the conditions in `EXCLUDE_CONDITIONS`, such as colour's "cr", 100% contrast and 0-degree rotation.
+  - Shape bias is E38's (`icml_e38_shape_texture.json`).
+- **Readings (fixed now).**
+  - **Reading 1, the benchmark aggregate over its 17 datasets.**
+    - For each pair (resnet50_SIN against resnet50_IN; alexnet_SIN against alexnet_IN), Δ = SIN minus IN on each metric, signed so that a positive value means the SIN network is closer to people.
+    - The intervals come from 2,000 draws (seed 20261242) that resample images within each dataset, the same draws for both networks. An image is the file the network scored; all its trials go with it.
+    - The rule and margins are E38's: 0.05 for answer agreement and observed consistency, 0.10 for error consistency and the absolute accuracy difference.
+    - The reference pair (resnet50_SIN_IN_IN against resnet50_IN) is reported as the size of a difference between networks with similar shape bias.
+    - **Prediction, recorded before any model is run on the 13 sets:**
+      - error consistency does not rank either pair as shape bias does on the 17-set aggregate (in E38 it reached its margin in one of four cases, even on sets that separate the cues);
+      - on the five sets that change or remove texture, answer agreement and observed consistency rank both pairs as shape bias does.
+      - No prediction is made for the other metrics on the aggregate, or for any metric on the 12 distortion sets alone. Distortions degrade texture information, so they may act as partial dissociations, and we do not know by how much.
+  - **Reading 2, by group and by dataset (descriptive).**
+    - The same differences, by the same rule, on the 12 distortion sets alone and on the five texture-changing sets alone.
+    - Δ for every dataset, with its interval.
+  - **Reading 3, across the eight networks (descriptive).** Spearman's correlation between shape bias and each aggregate metric, on all 17, the 12 and the 5.
+- **Not done.**
+  - No other model, metric, margin, weighting or exclusion.
+  - The benchmark's code is not run; its rules are re-implemented from the reading above.
+  - Nothing is chosen after seeing an output.
+  - The script and its tests are committed before any network is run on the 13 further sets.
