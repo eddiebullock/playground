@@ -2650,3 +2650,9 @@ On the CPU, under other load, one ResNet-50 took over 18 minutes, so the 24 netw
 ## 2026-12-26 (written from 08:32 UTC, with 7 of E41's 42 networks scored and before its analysis): E41's remaining inference on the Mac's GPU (implementation; decisions table row 157)
 
 As for E44 (row 156): E41's script gains an `E41_DEVICE` setting and its remaining 35 networks run on the Mac's GPU (PyTorch MPS, float32), the device recorded in each answer file. Check before switching: resnet18, already scored on the CPU, run again on the GPU gave the same answer on all 2,880 images and probabilities within 6e-6 of the CPU run's; the CPU answer files are kept. E41's analysis uses each network's answers only. Nothing else changes.
+
+## 2026-12-26 (written from 08:43 UTC, before E44's output exists): E44 at a second operating point, an 8 x 8 tile grid (robustness; decisions table row 158)
+
+**Why.** E44's main run fixes one restriction strength (4 x 4 tiles of 56 pixels, and the blur matched to it). A reviewer can ask whether its result depends on that choice. Smaller tiles destroy more of the object's shape while keeping local texture, and lower the tile system's accuracy, so the matched blur is stronger.
+
+**What.** The same script with `E44_GRID=8` (64 tiles of 28 pixels; permutations of 64 from the same seeds), the same 24 networks, sigma grid, pilot, image sets, metrics, rules, predictions (a) to (d) and the row 155 count check; GPU inference as in row 156; answers in `results/icml_e44_grid8`; output `research/reproduction/icml_e44_restricted_input_grid8.json`. It runs after E41's inference, and is reported beside the main run whatever it shows; the main run (4 x 4) stays the one the paper's claims rest on.

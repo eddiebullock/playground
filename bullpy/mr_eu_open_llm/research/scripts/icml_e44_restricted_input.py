@@ -34,9 +34,10 @@ import icml_e41_many_classifiers as e41
 ROOT = e38.ROOT
 DECISION = "DECISIONS 2026-12-26 (written from 06:35 UTC), exploratory E44 (decisions table row 154)"
 DECISION_155 = "DECISIONS 2026-12-26 (written from 08:24 UTC), E44 addition: the count planned on a pilot (decisions table row 155)"
-WORK = Path(os.environ.get("E44_WORK", str(ROOT / "results/icml_e44")))     # answers and weights: never committed
-SUMMARY = ROOT / "research/reproduction/icml_e44_restricted_input.json"
-GRID = 4
+GRID = int(os.environ.get("E44_GRID", "4"))      # 4: the main run (row 154); 8: the robustness run (row 158)
+_SUFFIX = "" if GRID == 4 else f"_grid{GRID}"
+WORK = Path(os.environ.get("E44_WORK", str(ROOT / f"results/icml_e44{_SUFFIX}")))     # answers and weights: never committed
+SUMMARY = ROOT / f"research/reproduction/icml_e44_restricted_input{_SUFFIX}.json"
 SIZE = 224
 SIGMAS = (1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20)
 PILOT = 0.2
