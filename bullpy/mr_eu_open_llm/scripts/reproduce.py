@@ -856,6 +856,10 @@ PINS: Dict[str, str] = {
     # (committed at 24b8ec47 before the run; a second run gave the same bytes), on E34's ideal-observer cells.
     "research/reproduction/icml_e37_dissociation_sweep.json":
         "d58ccff4c8579ea4f6f3bf6eb061b48d794bfe7cb2656210eb42194385cfa257",
+    # Added 2026-12-26: exploratory E36's ideal-observer baseline (DECISIONS row 140 and the 03:55 UTC entry), by
+    # research/scripts/icml_e36_analyse.py ideal (committed at 7c94f07a before any E36 cell; a second run gave the same bytes).
+    "research/reproduction/icml_e36_ideal_observer.json":
+        "c5a2cd5eba1f7e93f2f144c007fb6f2d06b5d606a8e56087c94319f6767b1d41",
     # Added 2026-12-25: exploratory E19 (DECISIONS row 125), by research/scripts/icml_exploratory_e19_probe.py analyse from
     # the cells pulled once from CSD3 (pull manifest beside it; every sha256 matches the cluster's); a second run gave the
     # same bytes.
@@ -1040,6 +1044,8 @@ ICML_EXPLORATORY = [R + f for f in (
     "icml_e34_ideal_observers.json",
     # Exploratory E37 (row 141), by research/scripts/icml_e37_dissociation_sweep.py --copies ideal.
     "icml_e37_dissociation_sweep.json",
+    # Exploratory E36's ideal-observer baseline (row 140), by research/scripts/icml_e36_analyse.py ideal.
+    "icml_e36_ideal_observer.json",
 )]
 
 # A8, ended for this paper after Phase A on 2026-11-23 (DECISIONS 2026-11-23, row 105): the single pull's manifest and every

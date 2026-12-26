@@ -1069,3 +1069,17 @@ Defined in DECISIONS 2026-12-26 (written from 02:30 UTC; row 141) before it ran.
 | E37 lambda_min by k | 0, 0.06, 0.14, 0.24, 0.35 for k = 0, 2, 5, 10, 17 | verified | same | same, `sweep.by_k.*.lambda_min_mean` | AU6, AU12, AU17 presence codes |
 | E37 AU12 vs AU6 (ideal observers) | told apart in no subset at k = 0 or 2 by any metric; at k = 5 by agreement and cue slopes in 100%, error consistency 6%; at k = 10 error consistency 85%; at k = 17 all three; accuracy never (margin 0.10) | verified | same | same, `sweep.by_k.*.share_told_apart.smile12_vs_smile6` | smallest k with share at least 0.5: agreement 5, slopes 5, error consistency 10 |
 | E37 planted vs people's (ideal observers) | agreement, error consistency and cue slopes: 100% at every k; accuracy 0 to 3% | verified | same | same, `...shortcut_vs_human` | AU17 varies independently of the smile pair |
+
+## ICML exploratory analysis E36, ideal-observer baseline (2026-12-26)
+
+- **Definition.** DECISIONS 2026-12-26 (row 140, written from 02:30 UTC) and the entry written from 03:55 UTC. Both came before any E36 cell existed.
+- **Code.** `research/scripts/icml_e36_analyse.py`, with its tests (`tests/test_icml_e36_analyse.py`), committed at `7c94f07a` before the run. The step `ideal` needs no cluster cell.
+- **Reproducibility.** Two runs gave the same bytes. The output is pinned in `scripts/reproduce.py`.
+- **Still to run.** The copies' readings, when their cells exist.
+
+| claim | value | status | script | output file | notes |
+|---|---|---|---|---|---|
+| E36 groups | Half-B avatar configurations: 1,915 neither, 598 AU12 only, 579 AU06 only | verified | `python research/scripts/icml_e36_analyse.py ideal` | `research/reproduction/icml_e36_ideal_observer.json` (`c5a2cd5e`) `groups` | both datasets pooled |
+| E36 ideal observer, weights | P(Happy) 0.993 with AU06 on both sides, 0.994 with AU12 on both sides, 0.003 with neither | verified | same | same, `happy_probability` | trained on the 2,318 tied configurations |
+| E36 ideal observer, Reading 1 | Mean P(Happy) 0.57 (AU12 only) vs 0.35 (AU06 only). Difference 0.23 (0.18 to 0.27): classed AU12-led | verified | same | same, `reading_1` | from the configurations: bilateral in 61% (AU12 only) vs 34% (AU06 only), `share_bilateral` |
+| E36 do-effect contrast | AU12 minus AU06 effect on Happy. Ideal observer: 0.12 (0.09 to 0.14) on WC, 0.07 (0.04 to 0.11) on EA. People (S2): 0.54 (0.50 to 0.58) and 0.51 (0.47 to 0.55) | verified | same | same, `addition_b_do_contrast` | addition (b) |

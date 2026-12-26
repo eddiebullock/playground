@@ -1,0 +1,118 @@
+{
+ "what": "E36 Reading 1's no-prior baseline: an ideal observer trained on the tied labels",
+ "exploratory": true,
+ "defined_in": "DECISIONS 2026-12-26 (written from 02:30 UTC), exploratory E36 (decisions table row 140)",
+ "learner": "E34's (multinomial logistic, L2 on the AU columns)",
+ "penalty": 1.0,
+ "labels_per_configuration": 4,
+ "label_seed": 3610,
+ "n_training_configurations": 2318,
+ "converged": true,
+ "happy_probability": {
+  "none": 0.002846,
+  "AU06": 0.992753,
+  "AU12": 0.994267,
+  "AU17": 0.001474,
+  "AU06_and_AU12": 1.0
+ },
+ "happy_weights_amplitude_presence": {
+  "AU06L": [
+   1.7451853339806718,
+   3.0475515805743
+  ],
+  "AU06R": [
+   1.5467354917649907,
+   2.8870407970670215
+  ],
+  "AU12L": [
+   1.711404835312426,
+   3.1544234169537564
+  ],
+  "AU12R": [
+   1.613125496825196,
+   2.956897883913325
+  ]
+ },
+ "groups": {
+  "neither": 1915,
+  "au12_only": 598,
+  "au06_only": 579
+ },
+ "share_bilateral": {
+  "au12_only": 0.6120401337792643,
+  "au06_only": 0.33678756476683935
+ },
+ "cue_draws_seed": 20261236,
+ "do_draws_seed": 20261239,
+ "draws": 2000,
+ "reading_1": {
+  "mean_happy": {
+   "neither": 0.000757756060340598,
+   "au12_only": 0.5725820019088473,
+   "au06_only": 0.34555499714316285
+  },
+  "e12": 0.5718242458485068,
+  "e12_ci": [
+   0.5405266202120242,
+   0.600690971203511
+  ],
+  "e6": 0.3447972410828222,
+  "e6_ci": [
+   0.3152378495859474,
+   0.37447252591841523
+  ],
+  "difference": 0.22702700476568455,
+  "difference_ci": [
+   0.1842520208248117,
+   0.26664809907855336
+  ],
+  "class": "AU12-led"
+ },
+ "addition_b_do_contrast": {
+  "basic_WC": {
+   "ideal_observer": {
+    "au12": 0.8420190472031598,
+    "au06": 0.72661925888822,
+    "contrast": 0.1153997883149398,
+    "ci": [
+     0.0881713163433797,
+     0.14328935853197144
+    ]
+   },
+   "people": {
+    "au12": 0.49536620712436136,
+    "au06": -0.04369932658613428,
+    "contrast": 0.5390655337104957,
+    "ci": [
+     0.49650632116263277,
+     0.5820015633667549
+    ],
+    "n_observers": 31
+   }
+  },
+  "basic_EA": {
+   "ideal_observer": {
+    "au12": 0.8187462193552489,
+    "au06": 0.7455562534374284,
+    "contrast": 0.07318996591782057,
+    "ci": [
+     0.03730804405939726,
+     0.11250255712361132
+    ]
+   },
+   "people": {
+    "au12": 0.5602353204796241,
+    "au06": 0.05089055155516965,
+    "contrast": 0.5093447689244545,
+    "ci": [
+     0.4662621850619712,
+     0.5499833091909357
+    ],
+    "n_observers": 35
+   }
+  }
+ },
+ "script": "research/scripts/icml_e36_analyse.py",
+ "script_sha256": "72b3ef94900e310cb8d12525c40165076a96a5697d6d17a5e2b61106ac4c5221",
+ "e34_script_sha256": "eaa6ee3996122a43ad8f0e47b3fd363e633a5dcd74c7ffdb655ff61ec56ba493"
+}
