@@ -1189,3 +1189,17 @@ Exploratory addition to E30 (DECISIONS row 165, written from 10:22 UTC before an
   - People's against planted, at every dose: agreement +0.089 (0.044 to 0.141), told apart. Observed consistency +0.059, below its margin. Error consistency +0.027 (0.006 to 0.056), below its margin.
   - People's against shuffled: not told apart by any metric. The two shuffled observers differ more than the pair does.
 - **Reading.** For the ideal observers, agreement with people on natural crops separates both cue-use pairs, through the crops where the observers' answers differ. Error consistency with people does not separate them: people's errors on these crops barely line up with any observer's (error consistency at most 0.05).
+
+## Recommendation (iii) applied to the paper's own Aligned outcomes (post hoc, 2026-12-26)
+
+DECISIONS row 166, written after the values were read. Source values: `research/paper/icml2027/latex/tables_generated.tex` (Stage 3, frozen) and `results/a10/summary/stage_b_a4.json` (sha256 99885dfd...) and `stage_b_a9.json` (5df1da7f...), raw CEA point estimates.
+
+| outcome | residual CEA | raw CEA | under the conjunction |
+|---|---|---|---|
+| Gemma 4 E4B, basic WC / EA / second sample | 0.386 / 0.516 / 0.483 | 0.382 / 0.369 / 0.450 | Aligned |
+| Gemma 4 E4B, conversational EA | 0.369 | 0.241 | not Aligned |
+| Gemma 4 E2B, basic WC / EA / second sample | 0.322 / 0.436 / 0.462 | 0.395 / 0.338 / 0.452 | Aligned |
+| Pixtral-12B, basic EA / second sample | 0.353 / 0.451 | 0.391 / 0.357 | Aligned |
+| Qwen3-VL-2B, basic EA / second sample | 0.418 / 0.400 | 0.260 / 0.203 | not Aligned |
+
+Eight of eleven remain. The paper reports this beside the registered outcomes, labelled post hoc.
