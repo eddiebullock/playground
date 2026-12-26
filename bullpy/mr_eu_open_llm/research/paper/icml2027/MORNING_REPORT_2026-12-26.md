@@ -4,6 +4,21 @@ Written overnight, from 23:15 UTC on 25 December onwards, and rewritten as work 
 
 ## 00. Since 06:30 UTC (newest first)
 
+- **09:32 UTC: E44, E41 and the E44 8 x 8 robustness run now run on CSD3, at your request.**
+  - 21 jobs on the icelake CPU partition (DECISIONS row 159). The GPU queue's earliest estimated start for this study was 05:25 UTC tomorrow.
+  - Weights and images are staged on the cluster. Job IDs are in `ext/e44_e41_jobs.txt` on the cluster.
+  - Nothing runs on the Mac's GPU. E39's last three networks still run on the Mac's CPU.
+- **Rows 155 to 158, all registered before any E44 output:**
+  - 155: the count fitted on a pilot and checked on held-out images, per pair;
+  - 156 and 157: GPU inference, which gave answers identical to the CPU on AlexNet and ResNet-18;
+  - 158: an 8 x 8 grid as a robustness run.
+- **Paper:**
+  - the abstract is rewritten around systems with known cue use;
+  - Section 5 is retitled "Objects and Language: Cue Use Fixed and Measured" and opens with E44;
+  - the E44 appendix design is written;
+  - a Figure 1 candidate for E44 is ready (`make_e44_teaser.py`).
+- **Your question about the original VLM results:** they are kept, condensed. Section 6's last paragraph covers the face swap, the natural-item placebo and CEA for eight VLMs; the full results are in the appendix.
+
 - **New analysis E44: cue use fixed by construction in objects.** This answers the review's main objection, that in objects and language cue use is measured by the same dissociating tests the paper then favours.
   - What it is: each pretrained classifier is made into two systems. One sees only a blurred image, so it cannot use fine texture. The other sees a 4 x 4 tile-shuffled image, so it cannot use global shape.
   - They are matched on natural-image accuracy using a 20% pilot. Tests use the other 80%, plus cue-conflict and texture-free images. A second tile shuffle is the same-cue-use reference.
@@ -194,4 +209,4 @@ Each was defined in `research/DECISIONS.md` and committed before it ran. Post ho
 
 T3 settles a thread automatically when a pull request linked to it merges, so each merge of the ICML branch settles this thread. I unsettle it after every merge; nothing is wrong with the thread.
 
-Last updated: 26 Dec 2026, 08:22 UTC.
+Last updated: 26 Dec 2026, 09:32 UTC.
