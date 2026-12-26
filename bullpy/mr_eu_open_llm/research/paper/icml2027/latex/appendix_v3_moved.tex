@@ -12,17 +12,6 @@
 \section{Further Results of the Main Study}
 \label{app:moved}
 
-\subsection{Example Avatar Renders}
-% Example renders (NEEDS_INPUT 22, option (a); DECISIONS row 117): PDF only. The PNGs are fetched from the
-% cluster's A4 render tars into the git-ignored renders_local/; without them the build draws empty frames.
-\newcommand{\renderpanel}[1]{\IfFileExists{renders_local/#1.png}{\includegraphics[height=2.35cm,trim=170 60 170 70,clip]{renders_local/#1.png}}{\fbox{\parbox[c][2.25cm][c]{1.75cm}{\centering\scriptsize render\\not\\included}}}}
-\begin{figure}[h]
-\centering
-\renderpanel{60d9a1fb888c31b47659}\hfill\renderpanel{127b58d0f457b6a9b522}\hfill\renderpanel{02a9018a092c8d53c0bb}
-\caption{Three of the static renders scored in Stage 3 (synthetic avatars, not real people). Left: neutral, all AUs at 0. Middle: a basic-emotion configuration on the same identity (right AU6 at 0.8 of peak, right AU7 at 0.6, AU38 at 0.2). Right: another identity, from the East Asian set (left AU10 at 0.66, right AU12 at 0.5). Chosen by a rule fixed before any was viewed (\cref{app:repro}); renders are not distributed.}
-\label{fig:renders}
-\end{figure}
-
 \subsection{Stage 1 on Both Inputs}
 
 \begin{table}[h]

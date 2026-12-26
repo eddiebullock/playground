@@ -2,7 +2,23 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-12-25, 23:50 UTC (the Mac's and the cluster's clock)
+**Updated:** 2026-12-26, 00:30 UTC (the Mac's and the cluster's clock)
+
+## Hand-off, 2026-12-26 (00:30 UTC): E34 running, E35 queued, GPU smoke chains queued
+
+- **Merged:** PR #147 (the reframe, E30 to E33 setup, E31). The thread was unsettled after the merge.
+- **E34** (DECISIONS row 137; `research/scripts/icml_e34_ideal_observers.py`, committed at `ae42aaa2` before it ran):
+  - ideal-observer copies, logistic regressions on each configuration's AUs trained on each copy's labels, run through E30's committed code;
+  - running on the Mac since 25 Dec 23:50;
+  - the observers learned their rules (P(Happy | AU12 only) = 1.00 for smile12, 0.002 for smile6; AU17 0.9998 for the planted copy, 0.61 at a half dose and 0.34 at a quarter);
+  - output `research/reproduction/icml_e34_ideal_observers.json` when done; then pin, register, and fill the grey counts in Table 1 (`make_v3_tables.py` reads it).
+- **E35** (DECISIONS row 138; `research/scripts/icml_e35_second_base.py`, `slurm_jobs/icml_e35_gpu.sh`, committed at `c687c221` before any job):
+  - the human, seed2, smile12 and smile6 copies on Gemma 4 E2B, through E26 to E28's code;
+  - 23 jobs, 42820393 (GPU smoke, 40 min) to 42820415, logged in `ext/e35_jobs.txt` on CSD3; trains wait on the smoke (afterok); nice 15.
+- **Qwen GPU smoke** (an engineering check, outputs never analysed; `results/icml_gpu_smoke_qwen` on CSD3): 42820462 (train smile12 on 16 examples), then 42820463 to 42820465 (score, natural, prototypes; a few cells each). Logged in `ext/gpu_smoke_qwen_jobs.txt`. It tests the shared training and scoring code on a GPU, because the CPU smoke jobs on icelake show starts of 28 Dec.
+- **Planned correction to E30, before any cell exists:** the natural block should keep the crops every copy answered (E28's rule), not drop a copy that misses one. Apply after E34 finishes, so that E34's recorded E30 hash matches the code it ran.
+- **Paper:** the example renders are now in the main text (Figure 2). Related work adds Ding et al. 2021 and Klein et al. 2025, each checked against arXiv. The appendix has E34 and E35 methods. Table 1's caption describes the grey E34 counts.
+- **Morning report draft:** `research/paper/icml2027/MORNING_REPORT_2026-12-26.md`.
 
 ## Hand-off, 2026-12-25 (23:50 UTC): the paper reframed around the metric test; E30 to E33 defined; E31 run; E32 and E33 queued
 
