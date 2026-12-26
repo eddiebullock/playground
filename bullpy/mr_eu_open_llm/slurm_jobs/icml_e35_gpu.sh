@@ -19,7 +19,9 @@
 #   sbatch -A "$SLURM_GPU_ACCOUNT" --export=ALL,STEP=score,CONDITION=smile12,CARRIER=photo,SHARD=0,N_SHARDS=2,A10_MODELS_DIR=... slurm_jobs/icml_e35_gpu.sh
 #   sbatch -A "$SLURM_GPU_ACCOUNT" --time=00:40:00 --export=ALL,STEP=smoke,A10_MODELS_DIR=... slurm_jobs/icml_e35_gpu.sh
 #
-# STEP=smoke trains on 16 examples and scores a few cells of each kind into results/icml_e35_smoke (never analysed).
+# STEP=smoke trains on 16 examples and scores a few avatar, prototype and natural cells into results/icml_e35_smoke (never
+# analysed). Photographs are not in the smoke: their renders (E25's render jobs) may not exist yet. Photo scoring jobs
+# wait on E26's dependencies: the training job and E25's 13 render jobs; prototypes also wait on E25's render_b job.
 
 set -euo pipefail
 PROJECT_ROOT=~/rds/hpc-work/study3
@@ -61,7 +63,6 @@ case "${STEP}" in
   smoke)
     export E35_OUT="${PROJECT_ROOT}/results/icml_e35_smoke"
     python "$S" train --condition smile12 --dtype "${DTYPE}" "${DEV[@]}" --max_examples 16
-    python "$S" score --condition smile12 --carrier photo --shard 0 --n_shards 1 --dtype "${DTYPE}" "${DEV[@]}" --max_cells 20
     python "$S" score --condition smile12 --carrier avatar --shard 0 --n_shards 1 --dtype "${DTYPE}" "${DEV[@]}" --max_cells 20
     python "$S" prototypes --models smile12 --dtype "${DTYPE}" "${DEV[@]}" --max_cells 12
     natural_path
