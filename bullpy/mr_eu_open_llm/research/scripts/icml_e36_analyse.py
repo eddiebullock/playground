@@ -34,6 +34,8 @@ CUE_SEED = 20261236          # Reading 1's draws (and Reading 2's and Reading 4'
 METRIC_SEED = 20261237       # Reading 3's draws; Reading 4's item draws continue the same generator
 IDEAL_SEED = 3610            # the ideal observer's label draws (E34 used 3401 to 3409)
 DO_SEED = 20261239           # addition (b)'s draws
+SPLIT_CUE_SEED = 20261248    # addition (c): Reading 1 on B1 (DECISIONS 2026-12-26, written from 05:20 UTC; row 148)
+SPLIT_METRIC_SEED = 20261249  # addition (c): Reading 3's randomised arm on B2
 DRAWS = 2000
 CUE_MARGIN = 0.10            # Reading 1
 SEED_GAP = 0.20              # Reading 2
@@ -218,6 +220,24 @@ def item_deltas(have: Mapping[str, np.ndarray], truth: np.ndarray, tied: Sequenc
             diffs = np.array([f(have[t], have["smile12"], i) - f(have[t], have["smile6"], i) for i in draws])
             block[k] = delta_entry(point, diffs, k, classes.get(t, "missing"))
         out[t] = block
+    return out
+
+
+def split_half(dataset: str, cfg: str) -> str:
+    """Addition (c): a fixed hash half of half B's configurations."""
+    import icml_e26_finetune as e26
+
+    return "B1" if int(e26.hash_key("e36-split", dataset, cfg), 16) % 2 == 0 else "B2"
+
+
+def rescore(block: Mapping[str, Any], classes: Mapping[str, str]) -> Dict[str, Any]:
+    """An item arm's deltas, scored against other classes (addition (c))."""
+    out: Dict[str, Any] = {}
+    for t, entries in block.items():
+        if not isinstance(entries, dict):
+            out[t] = entries
+            continue
+        out[t] = {k: {**e, "scored": scored(classes.get(t, "missing"), e["attribution"])} for k, e in entries.items()}
     return out
 
 
@@ -641,6 +661,36 @@ def run(output: Path = SUMMARY) -> Dict[str, Any]:
             block[base] = do_contrasts(design, lam, an, do_rng)
         add_b[ds] = block
     summary["addition_b_do_contrast"] = add_b
+    # addition (c): Reading 1 on B1, Reading 3's randomised arm on B2 (own generators, after everything registered)
+    split = [split_half(r["dataset"], r["cfg"]) for r in rows]
+    index_c = group_indices([group_of(r["au_json"]) if s == "B1" else None for r, s in zip(rows, split)])
+    draws_c = cue_draws(index_c, np.random.default_rng(SPLIT_CUE_SEED))
+    entries_c: Dict[str, Dict[str, Any]] = {}
+    for base, models in data.items():
+        for m, got in models.items():
+            if "avatar" in got:
+                h = np.array([got["avatar"][s][happy] for s in ids])
+                entries_c.setdefault(base, {})[m] = cue_use(h, index_c, draws_c)[0]
+    classes_c = {b: {t: e["class"] for t, e in entries_c.get(b, {}).items()} for b in e36.BASES}
+    b2 = {(r["dataset"], r["cfg"]) for r, s in zip(rows, split) if s == "B2"}
+    rows_eval_b2 = [r for r in rows_eval if r["carrier"] != "avatar" or (r["dataset"], r["cfg"]) in b2]
+    rng_c = np.random.default_rng(SPLIT_METRIC_SEED)
+    r3c: Dict[str, Any] = {}
+    for base, models in data.items():
+        r3: Dict[str, Any] = {k: rescore(v, classes_c[base]) for k, v in reading3[base].items()
+                              if k in ("prototypes", "natural")}
+        for ds in e26.DATASETS:
+            design = {m: e26.design_for(rows_eval_b2, "avatar", ds, g["avatar"], an) for m, g in models.items()
+                      if "avatar" in g and m in ("smile12", "smile6", *e36.TIED)}
+            lam = an.human_matrix(store, ds)[1]
+            r3[f"avatar_b2:{ds}"] = render_deltas(design, lam, e36.TIED, classes_c[base], an, rng_c)
+        r3c[base] = r3
+    summary["addition_c_disjoint_halves"] = {
+        "defined_in": "DECISIONS 2026-12-26 (written from 05:20 UTC), E36 addition (c) (decisions table row 148)",
+        "seeds": {"cue_draws": SPLIT_CUE_SEED, "metric_draws": SPLIT_METRIC_SEED},
+        "configurations": {"B1": int(sum(s == "B1" for s in split)), "B2": int(sum(s == "B2" for s in split))},
+        "groups_b1": {k: int(len(v)) for k, v in index_c.items()},
+        "reading_1_b1": entries_c, "reading_3": r3c, "counts": counts(r3c, {b: e36.TIED for b in e36.BASES})}
     output.write_text(json.dumps(summary, indent=1, default=float) + "\n", encoding="utf-8")
     print(output, ie.sha256(output))
     return summary

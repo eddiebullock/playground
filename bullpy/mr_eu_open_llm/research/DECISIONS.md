@@ -2523,3 +2523,20 @@ The formula's comparisons are computed by a new script, `research/scripts/icml_d
 - **E40.** The correlation form, read from the post hoc output.
 
 E38's sweep and E37's output were seen before the formula was written. For means over items, the formula is an identity in expectation, so agreement with the sweeps is expected. It is reported as a way to plan a test set's number of dissociating items from two pilot differences, not as a test. Error consistency and closeness in accuracy are not means over items, so the formula is not applied to them.
+
+## 2026-12-26 (written from 05:20 UTC, before any E36 cell exists; CSD3 at 05:18 UTC showed e36_smoke and every E36 job still pending): E36 addition (c), disjoint halves for the randomised arm (decisions table row 148)
+
+**Why.**
+- The 04:25 re-review found E36's randomised arm circular. Reading 1 classes each tied copy by its AU12 and AU06 effects on the half-B avatar renders. Reading 3's randomised metrics then attribute the copy using effect matrices fitted to those same responses.
+- A copy classed AU12-led is therefore likely to be attributed to the AU12 copy by construction.
+
+**Addition (c)** (descriptive; Readings 1 to 4 are unchanged and still reported).
+- **The split.** Half B's configurations are split by a fixed hash of (dataset, configuration): B1 when sha256("e36-split|dataset|cfg") is even, B2 otherwise.
+- **Reading 1 on B1.** Each copy's class comes from B1's configurations only, with draws seeded 20261248.
+- **Reading 3's randomised arm on B2.** It uses B2's renders only, with draws seeded 20261249.
+- **Prototypes and natural crops.** Their deltas are unchanged; they are rescored against the B1 classes.
+- **Counts.** Correct, wrong and undecided counts are reported for (c) beside the registered ones.
+
+**How the paper uses it.** The paper's statement about whether randomised actions attribute the tied copies correctly uses (c). The registered version is reported beside it, labelled as scored on the same renders that set the class.
+
+**Code.** The code is in `research/scripts/icml_e36_analyse.py`, committed with a test before any E36 cell exists. The registered readings' random streams are untouched, because (c) runs after them with its own generators.

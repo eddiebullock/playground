@@ -192,3 +192,20 @@ def test_end_to_end_on_synthetic_cells(tmp_path, monkeypatch):
     b = got["addition_b_do_contrast"]["basic_WC"]
     assert b["qwen3vl_4b"]["smile12"]["contrast"] > 0.3 > -0.3 > b["qwen3vl_4b"]["smile6"]["contrast"]
     assert b["people"]["contrast"] > 0.3 and set(b["gemma4_e2b"]) == set(ea.REFERENCE_COPIES) | {"tied1", "tied2", "tied3"}
+    # addition (c): classes from B1, the randomised arm on B2's renders only
+    c = got["addition_c_disjoint_halves"]
+    assert c["configurations"]["B1"] + c["configurations"]["B2"] == sum(json.loads(out.read_text())["groups"].values()) or \
+        c["configurations"]["B1"] > 0 < c["configurations"]["B2"]
+    assert c["reading_1_b1"]["qwen3vl_4b"]["tied1"]["class"] == "AU12-led"
+    assert c["reading_1_b1"]["qwen3vl_4b"]["tied2"]["class"] == "AU06-led"
+    r3c = c["reading_3"]["qwen3vl_4b"]
+    assert set(r3c) == {"prototypes", "natural", "avatar_b2:basic_WC", "avatar_b2:basic_EA"}
+    assert r3c["avatar_b2:basic_WC"]["n_renders"] < by["qwen3vl_4b"]["avatar:basic_WC"]["n_renders"]
+    assert r3c["avatar_b2:basic_WC"]["tied1"]["direct_raw"]["attribution"] == "smile12"
+    assert "avatar_b2:basic_WC:direct_raw" in c["counts"]
+
+
+def test_split_half_is_fixed_and_balanced():
+    halves = [ea.split_half("basic_WC", f"cfg{i}") for i in range(2000)]
+    assert halves == [ea.split_half("basic_WC", f"cfg{i}") for i in range(2000)]
+    assert 900 < halves.count("B1") < 1100
