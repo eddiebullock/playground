@@ -33,6 +33,7 @@ import icml_e41_many_classifiers as e41
 
 ROOT = e38.ROOT
 DECISION = "DECISIONS 2026-12-26 (written from 06:35 UTC), exploratory E44 (decisions table row 154)"
+DECISION_155 = "DECISIONS 2026-12-26 (written from 08:24 UTC), E44 addition: the count planned on a pilot (decisions table row 155)"
 WORK = Path(os.environ.get("E44_WORK", str(ROOT / "results/icml_e44")))     # answers and weights: never committed
 SUMMARY = ROOT / "research/reproduction/icml_e44_restricted_input.json"
 GRID = 4
@@ -53,6 +54,8 @@ SYSTEMS = ("B", "T", "T2")
 ANALYSIS_SETS = {"colour_heldout": ("colour",), "cue-conflict": ("cue-conflict",), "edge_silhouette": ("edge", "silhouette")}
 REFERENCE_SETS = ("colour_heldout", "cue-conflict")
 METRICS = e38.METRICS
+COUNT_SEED = 20261262                # row 155: the count planned on a pilot
+COUNT_DISSOCIATING = ("cue-conflict", "edge_silhouette")
 EXPECTED = "as_shape_bias"           # E38's code for "the system expected closer to people is closer", here B
 
 
@@ -230,6 +233,31 @@ def median_block(values: Sequence[float], rng: np.random.Generator, draws: int =
             "range": [float(v.min()), float(v.max())]}
 
 
+def count_check(per_network: Mapping[str, Mapping[str, Mapping[str, np.ndarray]]], rng: np.random.Generator,
+                splits: int = 100) -> Dict[str, Any]:
+    """Row 155. per_network[name][set][column]: per-image differences (blur minus tile) with columns "agree" and "oc";
+    E42's pilot against held-out check per network, co-occurring = held-out colour images."""
+    import icml_e42_count_heldout as e42
+
+    out: Dict[str, Any] = {"by_network": {}, "summary": {}}
+    for name, sets in per_network.items():
+        out["by_network"][name] = {
+            dis: {m: e42.heldout(sets["colour_heldout"][col], sets[dis][col], rng, splits)
+                  for m, col in e42.COLUMN.items()} for dis in COUNT_DISSOCIATING}
+    for dis in COUNT_DISSOCIATING:
+        for m in e42.COLUMN:
+            rows = [out["by_network"][n][dis][m] for n in per_network]
+            pos = [r for r in rows if r["full_set_share"] is not None and r["full_set_share"] > 0]
+            out["summary"].setdefault(dis, {})[m] = {
+                "n_networks": len(rows), "n_positive_full_set_share": len(pos),
+                "share_of_those_within_2_in_80pct": float(np.mean([r["share_within_2"] >= 0.8 for r in pos])) if pos else None,
+                "median_share_within_2": float(np.median([r["share_within_2"] for r in pos])) if pos else None,
+                "median_full_set_share": float(np.median([r["full_set_share"] for r in pos])) if pos else None}
+    s = out["summary"]["cue-conflict"]["answer_agreement"]["share_of_those_within_2_in_80pct"]
+    out["prediction_held"] = bool(s is not None and s >= 0.8)
+    return out
+
+
 def load_all() -> Tuple[Dict[str, Dict[str, Any]], List[Dict[str, Any]]]:
     got: Dict[str, Dict[str, Any]] = {}
     failed: List[Dict[str, Any]] = []
@@ -265,11 +293,11 @@ def run_analyse(output: Path = SUMMARY) -> Dict[str, Any]:
     sets = {"colour_heldout": held, "cue-conflict": conflict, "edge_silhouette": texture_free}
     summary: Dict[str, Any] = {
         "what": "E44: classifiers whose cue use is fixed by their input (blur versus tile shuffle), against model-vs-human's people",
-        "exploratory": True, "defined_in": DECISION, "script": e38.rel(Path(__file__)), "script_sha256": e38.sha256(Path(__file__)),
+        "exploratory": True, "defined_in": DECISION, "addition": DECISION_155, "script": e38.rel(Path(__file__)), "script_sha256": e38.sha256(Path(__file__)),
         "inputs_sha256": e38.sha256(e38.INPUTS), "categories_sha256": e38.sha256(e38.CATEGORIES),
         "answers_sha256": {n: got[n]["_sha256"] for n in names}, "failed": failed,
         "grid": GRID, "sigmas": list(SIGMAS), "pilot": PILOT, "margins": e38.MARGINS, "draws": DRAWS, "network_draws": NET_DRAWS,
-        "seeds": {"pilot": PILOT_SEED, "tiles": TILE_SEEDS, "images": SEED, "networks": NET_SEED},
+        "seeds": {"pilot": PILOT_SEED, "tiles": TILE_SEEDS, "images": SEED, "networks": NET_SEED, "count": COUNT_SEED},
         "n_images": {k: len(v) for k, v in sets.items()},
         "people": {"accuracy": {k: float(np.mean([np.mean(np.asarray(human[x]) == truth[x]) for x in v])) for k, v in sets.items()},
                    "shape_bias": e38.shape_bias({k: human[k] for k in conflict})["shape_bias"]},
@@ -316,6 +344,15 @@ def run_analyse(output: Path = SUMMARY) -> Dict[str, Any]:
                               "heldout_colour_accuracy_gap": median_block(acc_gap, nrng),
                               "share_accuracy_gap_at_most_0.05": float(np.mean(np.asarray(acc_gap) <= 0.05))}
     summary["across_networks"] = across
+    diffs: Dict[str, Dict[str, Dict[str, np.ndarray]]] = {}
+    for n in names:
+        ans = got[n]["answers"]
+        diffs[n] = {}
+        for set_name in ("colour_heldout",) + COUNT_DISSOCIATING:
+            tb = e38.item_table(ans["B"], human, truth, sets[set_name])
+            tt = e38.item_table(ans["T"], human, truth, sets[set_name])
+            diffs[n][set_name] = {"agree": tb["agree"] - tt["agree"], "oc": tb["oc"] - tt["oc"]}
+    summary["count_row_155"] = count_check(diffs, np.random.default_rng(COUNT_SEED))
     share = lambda kind, s, m, lab: across[kind][s][m][lab]["share"]
     summary["prediction_held"] = {
         "a_manipulation": bool(across["manipulation"]["share_shape_bias_B_above_T"] >= 0.9

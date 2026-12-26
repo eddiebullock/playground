@@ -2,6 +2,24 @@
 
 Written overnight, from 23:15 UTC on 25 December onwards, and rewritten as work landed. The last update time is at the bottom. Section 8 summarises the earlier (04:25 UTC) material.
 
+## 00. Since 06:30 UTC (newest first)
+
+- **New analysis E44: cue use fixed by construction in objects.** This answers the review's main objection, that in objects and language cue use is measured by the same dissociating tests the paper then favours.
+  - What it is: each pretrained classifier is made into two systems. One sees only a blurred image, so it cannot use fine texture. The other sees a 4 x 4 tile-shuffled image, so it cannot use global shape.
+  - They are matched on natural-image accuracy using a 20% pilot. Tests use the other 80%, plus cue-conflict and texture-free images. A second tile shuffle is the same-cue-use reference.
+  - Scale and predictions: 24 networks. Four predictions were registered before any inference (DECISIONS row 154, commit `09927231`).
+  - First network (AlexNet): shape bias was 0.69 for the blur system and 0.12 for the tile system, and held-out accuracy differed by only 0.02, so the manipulation works. No metric results have been read yet.
+- **The Mac restarted at about 06:51 UTC** under memory and disk pressure. Three PyTorch jobs were running at once, swap reached 11 GB and the disk was full. Nothing committed was lost.
+  - Since 08:09 UTC one chain runs one job at a time: E44, then the last three E39 networks, then E41 (7 of 42 done).
+  - Logs are in `results/icml_logs/`.
+  - The CSD3 shared connection closed with the restart. Run `ssh -fNM csd3` when you want the cluster checked.
+- **Paper:**
+  - the eight-VLM section is now a paragraph in Section 6, which frees space for E44;
+  - the language paragraph is rewritten with fewer numbers per sentence;
+  - the figure's internal codes are removed;
+  - the figure has an E44 panel ready to replace the circular cue-conflict sweep;
+  - three references were added and checked (Brendel and Bethge 2019; Geirhos et al. 2018; Baker et al. 2018).
+
 ## 0. Since 05:26 UTC (read this first)
 
 - **A second fresh independent review** read the three-domain PDF at 05:35 UTC. It put acceptance at **0.16** as drafted, with the pending results coming out as it expected (0.32 if they go well, 0.05 if badly). It estimated **about 0.30** with its five changes. Review file: `/private/tmp/claude-502/-Users-eb2007-playground/0697923a-72cf-46b0-9387-791190c6bf42/scratchpad/review_0535.md`. It is not committed.
@@ -176,4 +194,4 @@ Each was defined in `research/DECISIONS.md` and committed before it ran. Post ho
 
 T3 settles a thread automatically when a pull request linked to it merges, so each merge of the ICML branch settles this thread. I unsettle it after every merge; nothing is wrong with the thread.
 
-Last updated: 26 Dec 2026, 05:26 UTC.
+Last updated: 26 Dec 2026, 08:22 UTC.

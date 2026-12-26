@@ -2632,3 +2632,13 @@ All of the following are post hoc and are labelled so wherever reported. New scr
 - (d) The reference (T, T2) is ranked either way, by any metric on held-out colour or cue-conflict images, in at most 10% of the networks.
 
 **Code.** `research/scripts/icml_e44_restricted_input.py`, committed with a test before it runs. Per-network answers in the git-ignored `results/icml_e44`; output `research/reproduction/icml_e44_restricted_input.json`.
+
+## 2026-12-26 (written from 08:24 UTC, before E44's output exists): E44 addition, the detection count planned on a pilot (decisions table row 155)
+
+**Why.** The count (paper eq. 2) holds by construction on the items it is estimated from; E42 checks it on held-out images for pairs whose cue use is measured. E44's pairs have cue use fixed by their input, so the same check there tests the count as a planning tool where nothing about cue use is estimated.
+
+**What.** For each E44 network, the per-image differences (blur system minus tile system) in answer agreement and observed consistency with people, on the 1,024 held-out colour images (co-occurring) and on the 1,200 cue-conflict images (dissociating), and, secondary, on the 320 edge and silhouette images (dissociating). E42's `heldout` function unchanged: 100 random splits of each pool into a 20% pilot and the other 80%; the planned share pi* from each part; agreement means both absent, both zero, or both positive and within a factor of 2 (seed 20261262). No new inference.
+
+**Prediction, written before any E44 output.** For answer agreement with cue-conflict images, among networks whose full-set pi* is positive, the pilot's pi* is within a factor of 2 of the held-out pi* in at least 80% of splits in at least 80% of those networks.
+
+**Code.** A `count_check` function added to `research/scripts/icml_e44_restricted_input.py` with a test, committed before E44's analysis runs; output in E44's summary under `count_row_155`.

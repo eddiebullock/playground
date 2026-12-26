@@ -61,3 +61,17 @@ def test_share_and_median_blocks():
 
 def test_kernel_size():
     assert e44.kernel_size(1) == 7 and e44.kernel_size(2.5) == 17 and e44.kernel_size(20) % 2 == 1
+
+
+def test_count_check_recovers_a_stable_share():
+    rng = np.random.default_rng(3)
+    per = {}
+    for i in range(5):
+        co = rng.normal(0.0, 0.05, 1000)
+        dis = rng.normal(0.30, 0.05, 1200)
+        per[f"n{i}"] = {"colour_heldout": {"agree": co, "oc": co},
+                        "cue-conflict": {"agree": dis, "oc": dis}, "edge_silhouette": {"agree": dis[:300], "oc": dis[:300]}}
+    got = e44.count_check(per, np.random.default_rng(0), splits=20)
+    s = got["summary"]["cue-conflict"]["answer_agreement"]
+    assert s["n_positive_full_set_share"] == 5 and s["share_of_those_within_2_in_80pct"] == 1.0
+    assert abs(s["median_full_set_share"] - 1 / 6) < 0.02 and got["prediction_held"]
