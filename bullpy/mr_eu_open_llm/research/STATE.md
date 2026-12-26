@@ -2,7 +2,7 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-12-26, 08:39 UTC (the Mac's and the cluster's clock)
+**Updated:** 2026-12-26, 10:49 UTC (the Mac's and the cluster's clock)
 
 ## Hand-off, 2026-12-26 (10:48 UTC): E44 on the Mac CPU (GPU not used, at the author's request); rows 159 to 167; review v4 answered except where E44's numbers are needed
 
