@@ -2424,7 +2424,7 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   - Nothing is chosen after seeing an output.
   - The script and its tests are committed before any data are downloaded.
 
-## 2026-12-26 (written from 04:58 UTC, while E40's analysis runs and before its output exists): the detection formula for E40 Reading 3, and for E37 and E38
+## 2026-12-26 (written from 04:56 UTC, while E40's analysis runs and before its output exists): the detection formula for E40 Reading 3, and for E37 and E38
 
 - **Margin rule (pairs; E37, E38 and E30-style comparisons).**
   - Take a metric that is a mean over items. Let a set have n co-occurring items, with mean per-item difference d_co between two systems, and k dissociating items, with mean per-item difference d_dis.
@@ -2441,3 +2441,33 @@ The test is the one in the entry "A8's GPU equivalence test runs as one intr job
   - Detection is predicted when ρ(k) ≥ 1.96 / sqrt(99) = 0.197 (100 runs).
   - The predicted k* solves ρ(k*) = 0.197. This uses s_dis from all K items and so understates noise at small k: the prediction is first-order.
   - s_co, s_dis and c are computed from the pinned summary's inputs. The comparison is reported beside Reading 3's shares, whatever it shows.
+
+## 2026-12-26 (written from 04:59 UTC, after E40's output was read): E40 post hoc follow-ups, labelled post hoc wherever they are reported (decisions table row 145)
+
+E40's summary (`research/reproduction/icml_e40_nli_seeds.json`, sha256 7dc9cd3b...) has been read, and all three of its recorded predictions failed.
+- On the 9,788 co-occurring MNLI items, three metrics track h (each run's HANS non-entailed accuracy) at Spearman's rho of about 0.33, with intervals excluding zero:
+  - answer agreement;
+  - observed consistency;
+  - closeness in accuracy.
+- Error consistency does not track h: rho 0.06, with an interval including zero.
+- On the 27 dissociating items, no metric's interval excludes zero.
+- On ChaosNLI's 1,599 items, nothing does.
+
+These follow-ups were chosen after the output was seen. None of them will be called a test of a prediction.
+
+1. **The accuracy channel.** On the co-occurring items, compute:
+   - Spearman's rho across runs between h and each run's accuracy against the gold label;
+   - the partial Spearman correlation of h with answer agreement, observed consistency and error consistency, controlling for that accuracy. This is the rank-based partial correlation, (r_xy − r_xz r_yz) / sqrt((1 − r_xz²)(1 − r_yz²)) on ranks.
+
+   Resampling is as in E40: items and runs, 2000 draws, seed 20261246. If the partial interval includes zero for answer agreement and observed consistency, the co-occurring correlation is reported as running through accuracy. Otherwise it is reported as not explained by accuracy.
+2. **The threshold.** Reading 2 is repeated with the dissociating definition relaxed to overlap ≥ 0.9 and to overlap ≥ 0.8, with the gold label not entailment; the remaining items count as co-occurring. This is reported beside the registered full-overlap result, as a sensitivity analysis.
+3. **Whether natural items carry the signal.**
+   - Read-out: each run's rate of answering entailment on gold-non-entailed MNLI items with overlap ≥ 0.8. This reads cue use off natural items, using the cue's definition.
+   - Test: correlate that rate with h, using the same resampling.
+   - Purpose: it shows whether natural items hold information about cue use that the agreement metrics do not extract.
+4. **The detection formula of the 04:56 UTC entry, as stated there.**
+   - For each metric: s_co, s_dis and c, then the predicted rho(k) at k = 5, 10, 20 and 27, and k*.
+   - It is reported beside Reading 3's shares.
+   - The formula assumes co-occurring deviations are uncorrelated with h, and Reading 2 shows they are not. That failure is reported with the numbers.
+
+Script: `research/scripts/icml_e40_posthoc.py`, committed before it runs. Output: `research/reproduction/icml_e40_posthoc.json`, pinned in `scripts/reproduce.py`.
