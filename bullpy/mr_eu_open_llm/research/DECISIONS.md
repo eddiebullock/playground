@@ -2471,3 +2471,43 @@ These follow-ups were chosen after the output was seen. None of them will be cal
    - The formula assumes co-occurring deviations are uncorrelated with h, and Reading 2 shows they are not. That failure is reported with the numbers.
 
 Script: `research/scripts/icml_e40_posthoc.py`, committed before it runs. Output: `research/reproduction/icml_e40_posthoc.json`, pinned in `scripts/reproduce.py`.
+
+## 2026-12-26 (written from 05:04 UTC, after E40 and its post hoc follow-ups were read, before any E41 model is downloaded or run): Exploratory E41, E38 at scale (decisions table row 146)
+
+**Why.**
+- E38 compared eight networks, and its across-model reading (Reading 3) was descriptive.
+- E40 then found that across 100 BERT seeds, metrics against people on natural items tracked cue use only as far as accuracy did. That result was post hoc.
+- E41 asks the same question in object recognition with many networks. It is shaped by E40's result, and it says so.
+
+**Models.**
+- E38's eight networks, whose answers already exist (their four image sets only).
+- 42 further public torchvision ImageNet classifiers, all scored at 224 x 224 on the same images with ImageNet normalisation, as in E38. They span:
+  - classic CNNs;
+  - torchvision's newer training recipe (V2 weights) for five architectures;
+  - ConvNeXt, Swin, MaxViT and ViT-B/32;
+  - three networks pre-trained on Instagram hashtags with a linear ImageNet head (SWAG linear).
+- The list is fixed in the script before any model is downloaded. A network that fails to load or run is reported and left out; none is replaced.
+
+**Images and cue use.**
+- E38's four model-vs-human sets: colour (natural, 1,280 images, 4 observers), cue-conflict, edge and silhouette.
+- Cue use is shape bias on cue-conflict images, as in E38.
+
+**Readings** (across all networks; 2,000 draws resampling networks and, within each set, images; seed 20261247; shape bias is recomputed in each draw from the resampled cue-conflict images):
+1. Spearman's rho between shape bias and each metric's closeness to people on colour images: answer agreement, observed consistency, error consistency and closeness in accuracy. The rho between shape bias and colour accuracy is also reported.
+2. The partial Spearman correlation of shape bias with answer agreement, observed consistency and error consistency on colour images, controlling for colour accuracy.
+3. Edge and silhouette images (texture removed): rho between shape bias and each metric.
+4. Cue-conflict images: rho with each metric, reported descriptively and labelled "by construction". The label is the shape category, so accuracy and agreement there count shape answers.
+
+The benchmark's per-observer error consistency is also reported for each set.
+
+**Predictions** (recorded now; reported whatever happens):
+- (a) Reading 2: no metric's partial rho on colour images excludes zero.
+- (b) Reading 1: error consistency's rho on colour images does not exclude zero.
+- (c) Reading 3: answer agreement's rho on edge and silhouette images is above zero.
+
+No prediction is made for answer agreement's raw rho on colour images, or for colour accuracy.
+
+**Code and storage.**
+- Script: `research/scripts/icml_e41_many_classifiers.py`, with tests, committed before any model is downloaded.
+- Weights go to a git-ignored folder, and each checkpoint is deleted after its run, with its sha256 recorded.
+- Output: `research/reproduction/icml_e41_many_classifiers.json`, pinned in `scripts/reproduce.py`.
