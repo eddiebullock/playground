@@ -1,130 +1,128 @@
 # Morning report, 26 December 2026
 
-Written overnight, from 25 Dec 23:15 UTC onwards, and rewritten as work landed. The last update time is at the bottom.
+Written overnight, from 23:15 UTC on 25 December onwards, and rewritten as work landed. The last update time is at the bottom. Section 8 summarises the earlier (04:25 UTC) material.
 
 ## 1. Summary
 
-- An independent panel review (an area chair and three reviewers, run as a separate agent on the built PDF) put acceptance at **2 to 3% as the draft stood** at 02:00 UTC, because its main table was still empty.
-- Its estimates by outcome:
-  - **(a)** the fine-tuned copies behave as the ideal observers predict: **18%**, or **about 30% if the paper is rescoped** around what the copies can and cannot show;
-  - **(b)** the copies are noisy: 4%;
-  - **(c)** a surprise: 10 to 20%.
-- **I rescoped the paper as it advised.**
-  - The claim is now conditional: agreement can show which cue a model uses only on items where the cues come apart.
-- **New since 03:05 UTC: E38, a second domain with nothing built into the design** (section 3).
-  - The test: public ImageNet classifiers whose shape or texture bias others measured, scored against model-vs-human's human trials.
-  - On natural images, no metric ranked a shape-biased network above its texture-biased twin. Answer agreement ranked the AlexNet pair the wrong way round.
-  - Cue-conflict and texture-free images ranked both pairs by shape bias.
-  - A natural set needed 640 to 1,200 cue-conflict images before agreement followed cue use.
-  - This answers the review's main objection (W1) with networks nobody trained for our purpose.
-  - New title: **"When Cues Co-occur, Agreement Is Not Cue Use: Testing Human-Alignment Metrics on Models with Known Cue Use"**.
-- I added the two studies the review asked for:
-  - **E37**, done: a dissociation sweep;
-  - **E36**, queued: copies trained where the two smile cues never come apart.
-- **The E25 photograph render failed at 01:09 UTC**, and Slurm cancelled 138 jobs that depended on it. The cause was fixed, and everything was resubmitted by 02:41 UTC (section 4).
-- **Nothing needs you before the cluster results arrive.** Section 6 lists your decisions.
+- **Your last message asked for a study with a high chance of acceptance, pivoting if needed.**
+- **An independent panel re-review of the 04:25 UTC PDF put acceptance at:**
+  - 1 to 2% as drafted;
+  - **about 14%** if the copies behave as predicted;
+  - 28 to 32% with all five changes it recommended.
+- **Its main criticisms:**
+  - E38 (shape and texture) was expected by construction;
+  - E37 is arithmetic;
+  - E36's randomised arm was circular;
+  - E38's failed prediction was unreported, and one sentence was wrong;
+  - the paper was two papers in one.
+- **I pivoted the paper to the question the review proposed: can human-alignment metrics tell which cues a model uses?**
+  - It is now tested on models with known cue use in three domains: faces, objects and language.
+  - It is committed, builds cleanly, and the main text ends early on page 8.
+  - The pre-pivot draft is `main_v3.tex` at commit `4f7192d3`. Nothing was deleted.
+- **New study E40: language, with nothing built into the design.**
+  - The models are McCoy et al.'s 100 BERT fine-tuning seeds. They reach nearly equal MNLI accuracy (83.7 to 84.8%), but rely on lexical overlap to very different degrees (HANS non-entailed accuracy 6.5 to 28.7%).
+  - **All three recorded predictions failed, and the paper says so.**
+  - On natural MNLI items, three metrics tracked heuristic reliance, each at rho about 0.33: agreement with people, observed consistency and closeness in accuracy. **Error consistency did not (0.06).**
+  - A follow-up, labelled post hoc and logged before it ran, explains why. Accuracy itself tracks reliance (rho 0.32). Holding accuracy fixed, agreement drops to 0.10 (95% CI -0.23 to 0.31).
+  - The 27 natural items that pull the cue apart from the label showed nothing.
+  - So agreement followed cue use only as far as accuracy did.
+- **The detection count, the review's change 5.**
+  - The formula is k\* = n(m - d_co)/(d_dis - m).
+  - It is pinned. It reproduces E37 (k\* = 4) and both E38 sweeps (373 and 693, inside the observed brackets of 320 to 640 and 640 to 1,200).
+  - It replaces a sweep with two pilot numbers. The paper presents it as a planning tool, not as a test.
+- **E36's circular arm is fixed, before any E36 cell exists (addition (c)).** A copy's cue is set on one half of the held-out configurations, and the randomised metrics are scored on the other half.
+- **Running at 05:26 UTC:**
+  - **E39**, model-vs-human's own 17-dataset aggregate for the eight networks: inference is on network 4 of 8.
+  - **E41**, E38 at scale with 50 ImageNet classifiers: downloading and scoring network 2 of 42. Its predictions were recorded before any download.
 
-## 2. What the review found, and what changed
+## 2. The re-review's five changes, and where each stands
 
-The review's main weaknesses, and what was done about each:
-
-| | Weakness | Done |
+| # | Change asked for | State |
 |---|---|---|
-| W1 | The headline (agreement cannot tell an AU12 copy from an AU6 copy) is built into the design, and E34 already shows the natural faces can tell them apart | Rescoped: detection depends on items where the cues come apart, and E37 measures how many are needed. **E38** repeats the test on public ImageNet classifiers with independently measured shape bias |
-| W2 | Copies told which cue to use are a weak test; the real question is which cue a model picks when the data do not say | E36: copies trained only where AU6 and AU12 occur together (queued) |
-| W3 | The positive case for the eight VLMs rests on weak stimuli | Partly: the claims are narrowed, and observer percentiles are reported. Photographs (E25) are queued |
-| W4 | Two papers in one; too much shorthand | A glossary at the start of the appendix; Section 6 compressed |
-| W5 | One seed per copy | E36 adds reseeded AU12 and AU6 copies, and three seeds per tied copy |
-| W6 | The theory is oversold; prior work on feature attribution is missing | Proposition 1 is introduced as elementary (a failure of positivity). Ten citations were added, each checked against arXiv: underspecification, shortcut learning, texture bias, unrestricted permutation importance, Shapley extrapolation and others |
-| W7 | The decision rule is lenient | Not yet changed. The plan is to lead with joint intervals and observer percentiles |
+| 1 | A test bed where cue use differs without design (BERT seeds, HANS, ChaosNLI), or E38 at scale | **E40 done**: all predictions failed; the accuracy channel. **E41 running** (50 classifiers) |
+| 2 | More seeds and equivalence (TOST) tests | **Not done.** Seeds need GPU time on an already long queue; see section 6 |
+| 3 | E36 with an independent ground truth and 5 to 10 seeds | **Disjoint halves done** (addition (c)). Seeds unchanged (three per base) |
+| 4 | Restructure: Section 6 shorter, no E-codes in the main text, recommendation (i) dropped | **Done.** A new Section 5, "Beyond Faces"; CEA and the eight VLMs condensed to about 1.5 pages; recommendations rewritten |
+| 5 | A predictive formula for the sweeps | **Done** (the detection count) |
 
-All 15 of the review's factual errors are fixed, except one that is only partly addressed (item 11, how strongly CEA sees a cue substitution). Examples of the fixes:
+**Smaller fixes from the review, all done:**
+- E38's error-consistency prediction is reported as failed in three of six cells.
+- The wrong sentence ("0.09 below ... 0.07") is corrected.
+- The cue-conflict correlation across networks is labelled "by construction".
+- AlexNet's shape bias is reconciled with Geirhos et al. (2019): they used a Caffe AlexNet, we use torchvision's.
+- Proposition 2's wording: it bounds a mean squared output difference, not "agreement".
+- The proof's last step is matched to the statement.
+- E37 is given as the arithmetic k/(76+k).
+- Table 1 has the quarter-dose column.
+- The eight-model correlations have interval macros.
+- Three references were added, each checked against its ACL Anthology record.
 
-- the 32B and 31B models ran the face swap only;
-- accuracy's difference is 0.09 (0.03 to 0.15), below the 0.10 margin;
-- every Aligned value on the four datasets is below the median observer.
+## 3. The paper now
 
-The built PDF has no errors, undefined references or overfull boxes. With E38 added, the main text ran a column past page 8. It was cut back by shortening the abstract, related work, captions and repeated sentences, and it now ends on page 8 with about four lines spare.
+- **Title (unchanged):** "When Cues Co-occur, Agreement Is Not Cue Use: Testing Human-Alignment Metrics on Models with Known Cue Use".
+- **Sections:**
+  1. Introduction.
+  2. Related work.
+  3. When can agreement show cue use? (Propositions 1 and 2, the detection count, the accuracy channel.)
+  4. Faces: VLM copies with known cue use (Table 1, ideal observers, the dissociation sweep, tied copies).
+  5. Beyond faces: shape and texture (E38, with E41 and E39 pending) and lexical overlap (E40).
+  6. Cue Effect Alignment.
+  7. Eight open VLMs.
+  8. Discussion.
+- **Figure 2** is a 2 x 2 grid: the faces sweep, the object pairs, the object sweep with k\* marked, and a language panel (E40).
+- **Still pending (orange in the PDF):**
+  - the copies' results, E30 and E36, which wait for cluster cells;
+  - E41 and E39, running on the Mac;
+  - E25 photographs, E32 and E33, on the cluster.
 
-## 3. New studies tonight
+## 4. New analyses since the 04:25 report
 
-Each was defined in `research/DECISIONS.md` and committed before it ran.
+Each was defined in `research/DECISIONS.md` and committed before it ran. Post hoc analyses are labelled as such.
 
-| Code | What | State |
+| Code | Decisions row | State |
 |---|---|---|
-| E30 | Every metric on every pair of fine-tuned copies (the main table) | Waits for the E26 to E28 cells |
-| E31 | Stage 2 placebo | Done earlier: the natural-item score depends on the face shown |
-| E32, E33 | Stage 3 under the neutral wording; Gemma 4 31B on avatars | Queued |
-| E34 | Ideal-observer predictions for E30 | Done (pinned). Prototypes tell no pair apart. Natural faces tell the AU12 and AU6 copies apart only through the crops where AU6 and AU12 come apart. Randomised configurations tell every pair apart on raw CEA and the Happy row |
-| E35 | The headline pair on a second base model (Gemma 4 E2B) | Smoke test passed (01:19 UTC); the four trains are queued |
-| **E36** | **Tied copies** (DECISIONS row 140): trained only on the 2,318 of 3,531 configurations where AU6 and AU12 are both present or both absent. There are three seeds on Qwen3-VL-4B and three on Gemma 4 E2B, plus a reseeded AU12 copy and a reseeded AU6 copy on Qwen. Four readings: (1) which cue each copy uses; (2) whether the seed or the base model decides; (3) whether each metric names the right cue; (4) comparison with people | 35 jobs queued (smoke 42823816 first). **The analysis code was committed (7c94f07a) before any cell exists.** The ideal-observer baseline is pinned, and it is not neutral: weights are almost equal (0.993 against 0.994), yet the measure reads 0.23 AU12-led, because AU12-only faces are more often bilateral. So a copy's lean counts as its own only beyond that baseline (recorded in DECISIONS before any cell) |
-| **E37** | **Dissociation sweep** (row 141): E30's natural-face block on subsets of the 93 crops with 0, 2, 5, 10 or 17 crops where AU6 and AU12 come apart (200 subsets each) | **Done for the ideal observers** (pinned; two runs gave identical bytes). See below. The run on the real copies waits for their cells |
-| **E38** | **Shape and texture** (row 142): eight public ImageNet classifiers (torchvision, and Geirhos et al.'s Stylized-ImageNet weights) scored against model-vs-human's human trials, on natural, texture-free and cue-conflict images, using E30's rule and margins. The prediction was recorded before any model ran | **Done** (pinned; two runs gave identical bytes). See below. Runs on the Mac CPU; images and trials stay in a git-ignored folder |
+| E39: model-vs-human's own aggregate (17 datasets) for E38's eight networks | 143 | Inference running (network 4 of 8); analysis follows |
+| E40: 100 BERT seeds, lexical overlap, against people's labels on MNLI and ChaosNLI | 144 | **Done.** Pinned; a second run was byte-identical. All three predictions failed |
+| E40 follow-ups: accuracy channel, overlap threshold, natural read-out (post hoc) | 145 | **Done.** Pinned |
+| E41: E38 at scale (50 ImageNet classifiers). Does agreement on natural images track shape bias beyond accuracy? | 146 | Running (network 2 of 42); downloads at about 2.5 MB/s |
+| Detection count (k\*) for E37, E38 and E40 | 147 | **Done.** Pinned |
+| E36 addition (c): disjoint halves | 148 | Committed before any E36 cell existed |
 
-E37, ideal observers:
+**E40 in numbers.** Spearman's rho across the 100 seeds, against HANS non-entailed accuracy. The 95% CIs resample items and runs.
 
-| Dissociating crops | 0 | 2 | 5 | 10 | 17 |
-|---|---|---|---|---|---|
-| Mean lambda_min | 0 | 0.06 | 0.14 | 0.24 | 0.35 |
-| AU12 vs AU6 told apart by agreement | 0% | 0% | 100% | 100% | 100% |
-| ... by error consistency | 0% | 0% | 6% | 85% | 100% |
-| ... by slopes | 0% | 0% | 100% | 100% | 100% |
-| ... by accuracy | 0% | 0% | 0% | 0% | 0% |
-| Shortcut vs human, by agreement, error consistency, slopes | 100% | 100% | 100% | 100% | 100% |
-
-On natural faces, whether a metric can tell an AU12 rule from an AU6 rule depends on a handful of items where the two cues come apart; accuracy never can. Telling a planted shortcut from the human rule needs no such items. This is now panel (a) of Figure 3 and a paragraph in Section 5.
-
-E38, public classifiers (shape bias: people 0.96; ResNet-50 and AlexNet trained on ImageNet 0.21 and 0.24; the same trained on Stylized-ImageNet 0.81 and 0.77):
-
-| | Natural images | Texture-free | Cue-conflict |
+| Metric against people | Co-occurring (9,788 items) | Given accuracy (post hoc) | Dissociating (27) |
 |---|---|---|---|
-| Answer agreement, ResNet-50 pair (SIN minus IN) | -0.03 | ranked by shape bias | ranked by shape bias |
-| Answer agreement, AlexNet pair | **-0.06** (wrong way) | ranked by shape bias | ranked by shape bias |
-| Error consistency | +0.09 and below its margin (ResNet-50), the size of the gap between two texture-biased ResNet-50s | same direction, short of its margin | reached its margin once in four |
-| Spearman with shape bias across the eight networks (agreement) | -0.19 | 0.83 to 0.97 | 1.00 |
-
-Sweep: cue-conflict images were added to the natural set. Agreement ranked the ResNet-50 pair by shape bias only at 640 images (lambda_min 0.36), and the AlexNet pair only at all 1,200. With up to 40 images it ranked the AlexNet pair the other way in most subsets.
-
-One caveat, stated in the paper: error consistency on natural images correlates 0.45 with shape bias across the eight networks.
-
-## 4. Cluster
-
-- **At 04:20 UTC:**
-  - Scoring for E26 to E28 has started: `e26_human_avatar_0` is running, and its first cell file exists.
-  - All eight E26 to E28 trains finished earlier, including permuted (42814884) and shuffled2 (42817479).
-  - Pending on priority:
-    - the rest of the E26 to E28 scoring;
-    - the E35 trains (42822103, 42822109, 42822115, 42822121);
-    - the E36 smoke test (42823816) and its trains;
-    - the E25 render validation (42823528) and its chain;
-    - E32 and E33.
-- **Earlier failure, now fixed.**
-  - The E25 photograph render (42813027) failed at 01:09 UTC. The MagicFace environment saw a newer `peft` that its `transformers` cannot load.
-  - Slurm then cancelled the 138 jobs that depended on it.
-  - The fix: `peft` 0.11.1 was installed into that environment only.
-  - Everything was resubmitted by 02:41 UTC. The record is `ext/resubmit_20261226.txt` on CSD3.
-  - At 02:55 UTC the E25 photograph scoring was set to nice 10, so the copies' cells, which E30 and E36 need, come first.
-- **GPU balance:** about 1,880 hours.
-- **Not touched:** your swm jobs and the intr partition.
+| Answer agreement | 0.33 (0.01, 0.51) | 0.10 (-0.23, 0.31) | 0.12 (-0.31, 0.40) |
+| Observed consistency | 0.35 (0.01, 0.51) | 0.16 (-0.22, 0.34) | 0.10 (-0.31, 0.40) |
+| Error consistency | 0.06 (-0.26, 0.34) | 0.02 (-0.25, 0.30) | 0.03 (-0.29, 0.32) |
+| Closeness in accuracy | 0.32 (0.02, 0.51) | (not defined) | 0.10 (-0.30, 0.40) |
 
 ## 5. Honest estimate
 
-- **About 30%,** if the copies' cells arrive by about 10 January and behave as E34 predicts. This is up from 25 to 30%.
-  - E38 removes the objection that the main result is built into the design.
-  - It also takes the claim beyond faces, which suits ICML's general audience.
-  - It rests on two stylised and ImageNet pairs, which a reviewer can call thin.
-- **Two things would raise it further:**
-  - E36 gives a clear answer;
-  - E25's photographs repeat the avatar results.
-- **If the copies are noisy,** the paper still has the theory, E34, E37 and E38. That is a smaller but coherent paper, at about 10 to 15%.
-- **Next:**
-  - a fresh independent review of the new PDF, to check this estimate rather than trust my own;
-  - further studies if that review points to them.
+- **The panel's figure for the 04:25 draft** was about 14%, if the copies behave as predicted.
+- **What has changed since:** three and a half of its five changes are done, and a third domain is in.
+- **My own guess, not yet checked: 20 to 25%,** if the copies' cells arrive in time.
+- **What lifts it:**
+  - a general claim tested in three domains;
+  - an honest record of failed predictions;
+  - a usable planning formula;
+  - the accuracy-channel finding, which applies to any benchmark that ranks models by agreement with people.
+- **What holds it down:**
+  - the faces results are still pending;
+  - E40's key analysis is post hoc;
+  - the copies have three seeds at most.
+- **E41 is the swing factor.** It asks E40's question in vision with 50 networks, and its predictions were recorded before any download. If agreement there also follows shape bias only through accuracy, the cross-domain claim holds both post hoc (language) and with recorded predictions (vision).
+- **Next:** a fresh independent review of the PDF once E41 and E39 are in, to check my number.
 
 ## 6. What needs you
 
-- **E33** (Gemma 4 31B, the reduced WP8) and **E35/E36**: I started these on your broad mandate ("different studies are fine"). Confirm, or say if you want any cancelled.
-- **Render-set release** (DECISIONS row 117).
+- **More seeds (change 2).**
+  - Five more tied seeds per base for E36, and two more seeds each for the AU12, AU6 and planted copies.
+  - This would answer the "three seeds" criticism and allow equivalence tests.
+  - Cost: about 20 trainings plus scoring, roughly 150 to 250 GPU hours, behind an already long queue. About 1,880 hours are left.
+  - I have not submitted these. Say if you want them.
+- **E33 (Gemma 4 31B) and E35/E36.** I started these on your broad mandate. Confirm them, or cancel.
+- **Render-set release:** DECISIONS row 117.
 - **Deadlines:**
   - OpenReview profiles by 31 December;
   - abstract, author list and reciprocal reviewer by 14 January;
@@ -133,8 +131,25 @@ One caveat, stated in the paper: error consistency on natural images correlates 
   - the pdflatex font check;
   - the AI Disclosure sign-off.
 
-## 7. Why the thread keeps settling
+## 7. Cluster (CSD3, 05:18 UTC)
 
-T3 settles a thread automatically when a pull request linked to it merges. Each merge of the ICML branch therefore settles this thread. I unsettle it after every merge; nothing is wrong with the thread.
+- **Running:** E26 scoring (human avatar 0 to 2, shuffled avatar 0), and the E26, E27 and E28 smoke trains. There are 9,644 E26 cells so far.
+- **Pending on priority:**
+  - the rest of E26 to E28 scoring;
+  - the E35 trains;
+  - the E36 smoke test and chain;
+  - the E25 render chain;
+  - E32 and E33.
+- **No E36 cell exists yet,** which is why addition (c) could still be made.
+- **Not touched:** your swm jobs and the intr partition.
 
-Last updated: 26 Dec 2026, 04:25 UTC.
+## 8. Earlier tonight, in brief
+
+- **First panel review, 02:00 UTC:** 2 to 3% as drafted. Rescoped; E36 and E37 added; E38 run. In E38, no metric on natural images ranks a shape-biased network above its texture-biased twin.
+- **The E25 render failure at 01:09 UTC** was fixed with `peft` 0.11.1 in the MagicFace environment, and 138 jobs were resubmitted by 02:41 UTC.
+
+## 9. Why the thread keeps settling
+
+T3 settles a thread automatically when a pull request linked to it merges, so each merge of the ICML branch settles this thread. I unsettle it after every merge; nothing is wrong with the thread.
+
+Last updated: 26 Dec 2026, 05:26 UTC.
