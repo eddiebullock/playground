@@ -2,6 +2,30 @@
 
 Written overnight, from 23:15 UTC on 25 December onwards, and rewritten as work landed. The last update time is at the bottom. Section 8 summarises the earlier (04:25 UTC) material.
 
+## 0. Since 05:26 UTC (read this first)
+
+- **A second fresh independent review** read the three-domain PDF at 05:35 UTC. It put acceptance at **0.16** as drafted, with the pending results coming out as it expected (0.32 if they go well, 0.05 if badly). It estimated **about 0.30** with its five changes. Review file: `/private/tmp/claude-502/-Users-eb2007-playground/0697923a-72cf-46b0-9387-791190c6bf42/scratchpad/review_0535.md`. It is not committed.
+- **Its changes, and where each stands:**
+  1. **Repair the language arm: done.** A second post hoc set (DECISIONS row 150) found:
+     - across seeds, answer agreement and accuracy correlate at **0.94**, so agreement tracks heuristic reliance as accuracy does;
+     - removing the 322 high-overlap non-entailed items changes nothing;
+     - given accuracy, the partial correlations are **equivalent to zero at |rho| < 0.3**, and so is error consistency;
+     - the 27 dissociating items are too unreliable to test anything (**split-half 0.06**).
+     The paper now also states that all three registered E40 predictions failed.
+  2. **Co-occurrence tested in distribution on the copies: registered and coded.** E43 (row 152) was registered before any AU12 or AU6 cell existed. The ideal observers run first and give the prediction. The copies' run waits for the cluster.
+  3. **The count made prospective, and the E41/E39 checks registered before their outputs: done.**
+     - E42 (row 151) fits the count on a 20% pilot and checks it on held-out images, and adds a texture-free sweep. It runs when E41's answers are complete.
+     - E41 robustness checks (row 149): without the Stylized-ImageNet networks, ImageNet-1k only, equivalence, leave one family out.
+     - E39 prediction (c) (row 149): on the 12 distortion sets, agreement ranks each pair as accuracy does.
+  4. **Refocus and remove the overclaims: done.**
+     - abstract at 200 words;
+     - the introduction now targets error consistency's stated purpose ("accuracy alone cannot distinguish between strategies");
+     - six references added (Meding 2022, Juneja 2023, Hermann 2024, Muttenthaler 2023, Peterson 2019, Avitan and Golan 2025);
+     - Section 7 cut to one paragraph, with the rest moved to the appendix;
+     - the listed overclaims fixed, such as "the count predicted", "only through accuracy", "prototypes tell no pair apart", the 7% false-Aligned rate and the AU17 denominator;
+     - Section 3 now states and proves the accuracy inside answer agreement and observed consistency.
+  5. **More seeds: needs you** (section 6). E36 already trains second seeds of the AU12 and AU6 copies.
+
 ## 1. Summary
 
 - **Your last message asked for a study with a high chance of acceptance, pivoting if needed.**

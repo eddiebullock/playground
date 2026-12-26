@@ -887,6 +887,11 @@ PINS: Dict[str, str] = {
     # at 7d62a4fb after E40's outputs and the 05:35 review were read and before it ran; a second run gave the same bytes).
     "research/reproduction/icml_e40_posthoc2.json":
         "3363be092ec99593ae04ad24c79c1f9e8def854926092b354518fc7558a0d0ee",
+    # Added 2026-12-26: exploratory E43's ideal-observer run (DECISIONS row 152, the prediction), by
+    # research/scripts/icml_e43_sweep_renders.py --copies ideal (committed at 5455b46c before it ran), from E34's ideal-observer
+    # cells. One run so far; the byte check of a second run is recorded in RESULTS_REGISTRY.md when made.
+    "research/reproduction/icml_e43_sweep_renders_ideal.json":
+        "c3c267a7b40bbe0ffcf37f0f01532695b139d48c9679d571d53bf006a45226dd",
     # Added 2026-12-25: exploratory E19 (DECISIONS row 125), by research/scripts/icml_exploratory_e19_probe.py analyse from
     # the cells pulled once from CSD3 (pull manifest beside it; every sha256 matches the cluster's); a second run gave the
     # same bytes.
@@ -1086,6 +1091,8 @@ ICML_EXPLORATORY = [R + f for f in (
     "icml_detection_count.json",
     # The second E40 post hoc set (row 150), by research/scripts/icml_e40_posthoc2.py.
     "icml_e40_posthoc2.json",
+    # Exploratory E43's ideal-observer run (row 152), by research/scripts/icml_e43_sweep_renders.py --copies ideal.
+    "icml_e43_sweep_renders_ideal.json",
 )]
 
 # A8, ended for this paper after Phase A on 2026-11-23 (DECISIONS 2026-11-23, row 105): the single pull's manifest and every

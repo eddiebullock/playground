@@ -1156,3 +1156,14 @@ Post hoc (DECISIONS row 150, written from 05:51 UTC after E40's outputs and the 
 - **Strict co-occurring set** (the 322 items with overlap at least 0.8 and a gold label other than entailment removed; 9,493 left). Answer agreement 0.32 (-0.00 to 0.49), observed consistency 0.34 (-0.00 to 0.50), error consistency 0.07 (-0.28 to 0.34), accuracy 0.31 (-0.00 to 0.49); partials 0.08, 0.15 and 0.02; all three partials and error consistency equivalent to zero at 0.3. The co-occurring correlation does not come from high-overlap non-entailed items.
 - **By overlap quintile and gold label** (10 bins, 336 to 1,541 items each). Answer agreement's rho with h ranges from -0.22 to 0.30 and accuracy's from -0.22 to 0.32, closely paired within bins; no interval excludes zero.
 - **Split-half reliability of each run's mean answer agreement** (200 splits, Spearman-Brown). On the 27 dissociating items: median 0.06, so their correlation with h cannot exceed about 0.25. On the 322 items with overlap at least 0.8: median 0.22, a ceiling of about 0.47. The dissociating-item null is therefore uninformative, not evidence of no signal.
+
+## E43 on the ideal observers: the prediction (2026-12-26)
+
+Exploratory (DECISIONS row 152, written from 05:57 UTC before any AU12 or AU6 copy cell existed). Script `research/scripts/icml_e43_sweep_renders.py`, committed at 5455b46c before it ran; `--copies ideal` reads E34's ideal-observer cells. Output `research/reproduction/icml_e43_sweep_renders_ideal.json` (sha256 c3c267a7...). Seeds 20261254 (sweep) and 20261255 (splits); margin 0.05 over the people's pair (seed2 against human).
+
+- **Items.** WC: 2,290 held-out avatar configurations with S2 responses, 1,555 tied and 735 dissociating. EA: 1,161, 719 and 442.
+- **Mean per-configuration differences in agreement with S2 observers** (AU12 observer minus AU6 observer). Tied: 0.0010 (WC), -0.0017 (EA). Dissociating: 0.164, 0.179. People's pair over all configurations: -0.0003, -0.0010.
+- **Reading 1, share of 200 subsets telling the pair apart.** WC: 0 at every k from 0 to 320; 1 with all 735. EA: 0 up to k = 160, 0.845 at k = 320, 1 with all 442. Crossing: 735 (WC), 320 (EA). k* from the full sets: 672 (WC), 296 (EA).
+- **Reading 2, pilot against held-out (100 splits).** Held-out crossing at most twice the pilot k* in 98% (WC) and 97% (EA) of splits; median pilot k* 572 (WC, for 1,244 held-out tied configurations) and 244 (EA).
+- **Reading 3, natural crops, mean probability of Happy.** AU12 observer: 1.00 on the 5 AU12-only crops, 0.00 on the 12 AU6-only crops, 0.21 on the 43 AU17 crops. AU6 observer: 0.00, 1.00, 0.42. Planted observer: 0.92, 0.93, 1.00. People's observer: 0.80, 0.05, 0.18.
+- **Predictions** (a) share below 0.5 with no dissociating configurations and (b) crossing within twice the pilot k* in at least 80% of splits: both hold for the ideal observers on both designs.
