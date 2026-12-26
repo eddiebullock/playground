@@ -2,7 +2,17 @@
 
 Single source of truth for the paper-v2 agent. Update after every meaningful step.
 
-**Updated:** 2026-12-26, 05:27 UTC (the Mac's and the cluster's clock)
+**Updated:** 2026-12-26, 06:30 UTC (the Mac's and the cluster's clock)
+
+## Hand-off, 2026-12-26 (06:30 UTC): second independent review (0.16), refocus, E40 second post hoc set, E41/E39/E42/E43 registered, E43 ideal run, PR #152 merged
+
+- **Second fresh review** of the three-domain PDF (05:35 UTC; scratchpad `review_0535.md`, not committed): 0.16 as it stands, about 0.30 with its five changes, 0.32 or 0.05 under the best or worst pending outcomes.
+- **Registered before outputs:** row 149 (E41 robustness; E39 prediction (c)), row 151 (E42: count from a pilot on held-out images, texture-free sweep), row 152 (E43: sweep on held-out renders), row 153 (E41 coupling). Scripts and tests committed: `icml_e42_count_heldout.py`, `icml_e43_sweep_renders.py`, `icml_e41_coupling.py`; E41 and E39 scripts extended.
+- **Run:** row 150, second E40 post hoc set (`icml_e40_posthoc2.json`, pinned): coupling 0.94; strict set unchanged; partials and error consistency equivalent to zero at 0.3; 27 items' split-half reliability 0.06. E43 `--copies ideal` (`icml_e43_sweep_renders_ideal.json`, pinned, one run so far): both predictions hold for the ideal observers.
+- **Paper refocused** (`26e8f122`): abstract 200 words; introduction aimed at error consistency's stated purpose; six references added; accuracy inside agreement stated and proved; overclaims fixed; Section 7 condensed, details in `app:models`; E42 and E43 appendix subsections. Main text ends mid page 8.
+- **Fixed:** the E40, E40 post hoc and detection-count outputs had been pinned but never committed; committed in `55de41b0` (hashes match).
+- **Running on the Mac:** E39 inference (task `boe3yb8ga`, network 5 of 8), E41 inference (nohup, `results/icml_e41`, 6 of 42; prefetcher `$S/e41_prefetch.py`).
+- **Next:** E39 analyse, pin, paper; E41 analyse (with row 149 additions), E41 coupling, E42, figure (`make_e41_figure.py`), paper; second byte check of E43 ideal; a fresh review; E43 `--copies qwen` when E26 human/seed2 and E28 smile12/smile6 avatar cells exist.
 
 ## Hand-off, 2026-12-26 (05:27 UTC): the three-domain pivot, E40 done, the detection count, E36 addition (c), E39 and E41 running
 
