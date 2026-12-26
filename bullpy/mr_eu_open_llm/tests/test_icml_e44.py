@@ -75,3 +75,44 @@ def test_count_check_recovers_a_stable_share():
     s = got["summary"]["cue-conflict"]["answer_agreement"]
     assert s["n_positive_full_set_share"] == 5 and s["share_of_those_within_2_in_80pct"] == 1.0
     assert abs(s["median_full_set_share"] - 1 / 6) < 0.02 and got["prediction_held"]
+
+
+def test_margin_table_reproduces_stored_rankings():
+    """Row 161: the recomputation at the registered margins equals the stored rankings."""
+    import importlib.util
+    from pathlib import Path
+
+    import icml_e38_shape_texture as e38
+
+    spec = importlib.util.spec_from_file_location(
+        "make_e44_table", Path(__file__).resolve().parents[1] / "research/paper/icml2027/make_e44_table.py")
+    tab = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tab)
+    rng = np.random.default_rng(0)
+    nets = {}
+    for i in range(10):
+        sets = {}
+        for s in ("colour_heldout", "cue-conflict", "edge_silhouette"):
+            blocks = {}
+            for key in ("pair_B_vs_T", "reference_T_vs_T2"):
+                if key == "reference_T_vs_T2" and s == "edge_silhouette":
+                    continue
+                blocks[key] = {}
+                for m, margin in e38.MARGINS.items():
+                    delta = float(rng.normal(0, 0.1))
+                    ci = sorted([delta - abs(rng.normal(0.05, 0.03)), delta + abs(rng.normal(0.05, 0.03))])
+                    blocks[key][m] = {"delta": delta, "ci": ci, "margin": margin,
+                                      "ranking": e38.ranking(delta, ci, margin)}
+            sets[s] = blocks
+        nets[f"n{i}"] = {"sets": sets}
+    d = {"networks": nets}
+    for s in ("colour_heldout", "cue-conflict"):
+        for m, margin in e38.MARGINS.items():
+            for kind, key in (("pair", "pair_B_vs_T"), ("reference", "reference_T_vs_T2")):
+                stored = [b["sets"][s][key][m]["ranking"] for b in nets.values()]
+                got = tab.shares_at(d, kind, s, m, margins=(margin,))[margin]
+                assert got["as_expected"] == np.mean([r == "as_shape_bias" for r in stored])
+                assert got["other_way"] == np.mean([r == "other_way" for r in stored])
+    sh = tab.shares_at(d, "pair", "cue-conflict", "answer_agreement")
+    assert all(sh[a]["as_expected"] >= sh[b]["as_expected"] for a, b in zip(tab.MARGIN_GRID, tab.MARGIN_GRID[1:]))
+    assert "tabular" in tab.margins_table(d)
