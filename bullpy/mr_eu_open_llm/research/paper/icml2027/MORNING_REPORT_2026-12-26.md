@@ -4,6 +4,12 @@ Written overnight, from 23:15 UTC on 25 December onwards, and rewritten as work 
 
 ## 00. Since 06:30 UTC (newest first)
 
+- **11:28 UTC: a new proposition, Table 1 against people, and the human ceiling for E44.**
+  - Proposition 3 (row 168, before any E44 metric): with the paper's own metric code, answer agreement = a - r + w, observed consistency = a + eps - 2r, and error consistency follows from the same means. At equal accuracy, every difference comes from the few items people get wrong, and observed and error consistency rank a pair the same way. This answers the review's call to make the accuracy bound a proposition (change 4a).
+  - Table 1 now has rows against EU-Emotion's norms beside the copy-to-copy rows (review change 5). For the ideal observers, agreement with people separates AU12 from AU6 only by way of accuracy, and error consistency with people separates neither pair, while copy-to-copy error consistency does.
+  - Row 170 (human data only, before any E44 metric): model-vs-human's 4 natural-image observers err on 10% of trials, but their errors are shared. One observer's error consistency with the other three is 0.455; the per-image error rate has split-half reliability 0.77. So a system that erred where a typical person errs would reach about 0.45 with people. This rules out "people's natural-image errors are pure noise" as the reason for any E44 null.
+  - E44: 10 of 24 networks scored on the Mac CPU (ResNet-101 took 41 minutes, ViT-B/16 15, ResNet-18 3). Expected done about 13:00 UTC. Row 169: E41 follows on the Mac CPU, because CSD3's CPU jobs have no start estimate.
+
 - **10:48 UTC: review v4's changes made, except those that need E44's numbers.**
   - The third independent review (10:12 UTC) scored the draft 4/10 and put acceptance at 0.18 (range 0.07 to 0.32), about 0.30 with its five changes. Done since:
     - Row 163, registered before any E44 metric was seen: diagnostics for E44's open cell. They test accuracy-adjusted differences, flag networks where the blur is tiny or both systems are near chance, use the tiling pair as a yardstick, use other networks as observers in place of people, relate people's errors to blur and tile hardness, and split agreement into accuracy, right-versus-wrong and shared-error parts. The script and tests are committed. Each possible reading is fixed in advance.
@@ -235,4 +241,4 @@ Each was defined in `research/DECISIONS.md` and committed before it ran. Post ho
 
 T3 settles a thread automatically when a pull request linked to it merges, so each merge of the ICML branch settles this thread. I unsettle it after every merge; nothing is wrong with the thread.
 
-Last updated: 26 Dec 2026, 10:48 UTC.
+Last updated: 26 Dec 2026, 11:28 UTC.
